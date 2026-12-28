@@ -5,7 +5,7 @@ design:
   view: Data
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, prd.capability]
+  references: [hld.components, prd.capability, mld.content, mld.authoring]
   describes: [content, authoring, session, execution, records, presentation]
   relations:
     - {id: data.lesson, from: content, type: dataFlow, to: session, label: 해석한 단원}
@@ -48,6 +48,8 @@ flowchart LR
 예를 들어 변환 단원은 질문 → 식 → 격자 실험 → 구현 → 반례 순이다. 실험은 계산 모듈과 버전, 입력 타입·단위·초깃값, 조작 대상, 관측량과 비교 기준을 정한다. 시각 요소는 관측량을 객체에 연결한다. 확인 질문은 예상 좌표, 검산 기준과 해설을 갖는다. 코드가 단순 예시이면 실행 위치와 구분한다.
 
 저작자는 기존 블록을 특정 판본으로 참조하거나 독립 사본으로 편집한다. 해석기는 빠진 참조, 맞지 않는 입력 차원과 없는 관측량을 블록 위치와 함께 알린다. 미리보기에서 관계 양끝과 설명 순서를 확인하고 계산 예제는 실행해 예상 결과와 대조한다. 발행 시 새 판본을 만들고 적용할 경로의 참조를 갱신한다.
+
+[원본의 소유와 참조](../mld/content.md)는 작업 파일과 발행 묶음의 경계를 정한다. 저작이 [저장과 발행](../mld/authoring.md)을 담당하고 해석은 선택한 파일 집합에서 단원과 진단을 만든다. 세션에서 바뀐 조건은 원본으로 자동 전파되지 않는다.
 
 ## 기록의 흐름과 수명
 

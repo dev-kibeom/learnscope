@@ -1,0 +1,35 @@
+format: 1
+id: orders.dip
+edition: 1
+title: 결제 구현을 교체할 때 주문 서비스가 알아야 하는 것은?
+goal: 소스 의존 방향과 실행 중 호출 방향을 구별한다
+concepts: [design.dip]
+sources: [{origin: LearnScope 자체 작성, version: 1}]
+blocks:
+  - id: before
+    scene: dependencies
+    text: 화살표는 소스가 참조하는 타입을 향한다. 주문 서비스가 카드 결제 타입을 직접 사용한다.
+  - id: after
+    scene: dependencies
+    text: 주문 쪽에 결제 계약을 정의한다. 서비스는 계약을 사용하고 카드 구현은 이를 구현하도록 바꿔 보자.
+    action: invert
+  - id: check
+    uses: [before, after]
+    question: 카드 구현을 다른 구현으로 교체하면 서비스에 남는 의존선은?
+    explanation: 서비스에서 결제 계약과 영수증으로 향하는 두 선이다. 실행 중에는 계약을 통해 실제 구현이 호출될 수 있다.
+scenes:
+  dependencies:
+    objects:
+      service: {kind: class, label: 주문 서비스}
+      card: {kind: class, label: 카드 결제}
+      port: {kind: interface, label: 결제 계약}
+      receipt: {kind: class, label: 영수증}
+    edges:
+      direct: {from: service, to: card, kind: uses}
+      stable: {from: service, to: receipt, kind: uses}
+    actions:
+      - id: invert
+        remove: [direct]
+        add:
+          abstractUse: {from: service, to: port, kind: uses}
+          conforms: {from: card, to: port, kind: implements}

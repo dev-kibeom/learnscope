@@ -5,7 +5,7 @@ design:
   view: System Overview
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.definition, prd.capability, prd.ux, prd.tech, hld.components, hld.data, hld.runtime, hld.ai]
+  references: [prd.definition, prd.capability, prd.ux, prd.tech, hld.components, hld.data, hld.runtime, hld.ai, mld.content, mld.activity, mld.authoring]
   describes: [learnscope]
 ---
 # LearnScope System Overview
@@ -105,3 +105,5 @@ sequenceDiagram
 ## 확장 원칙
 
 같은 객체를 구조도와 동작 순서에서 함께 가리킬 수 있다. 행렬 단원에서 쓰는 선택과 비교를 의존 관계, 프로토콜 사건, 수치 궤적과 3D 장면에도 적용한다. 개념은 경로에 독립적이며 개인 기록은 발행 원본을 바꾸지 않는다. 이 두 경계를 유지하면 새 과정과 저작 방식이 추가되어도 기존 실험의 의미를 보존할 수 있다.
+
+[콘텐츠 원본](../mld/content.md)은 과정과 단원을 독립적으로 연결한다. [저작](../mld/authoring.md)은 초안과 발행본을 관리하고 [활동 계약](../mld/activity.md)을 통해 학습과 같은 해석·관찰 경로로 검토한다.

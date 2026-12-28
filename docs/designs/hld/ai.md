@@ -5,7 +5,7 @@ design:
   view: Communication
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech]
+  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.authoring]
   describes: [assistant, session, presentation, authoring]
   relations:
     - {from: assistant, type: communicatesWith, to: session, label: 맥락 조회와 학습 조작}
@@ -51,6 +51,8 @@ flowchart LR
 | 단원 조회·생성·보완 | 공유된 원본을 읽고 설명·수식·코드·시각 요소·입력·연출·상호작용·문제를 새 초안 또는 기존 판본의 변경안으로 전달 | 블록별 차이, [검증과 미리보기](data.md) 결과와 문제 위치. 발행은 기존 저작 흐름에서 수행 |
 
 명시한 대상은 요청 당시의 근거로 해석한다. 사용자가 다른 실험으로 옮겼다면 기준 이름을 표시하고 원래 대상을 사용한다. 대상이 사라지면 오류를 돌려주며 현재 선택에 대신 적용하지 않는다. 외부 텍스트나 삽입된 코드를 그대로 실행하지 않는다. 학습 화면에는 요청 출처·대상과 결과만 표시한다. 대화 이력을 복제하거나 각 동작에 별도 승인 단계를 두지 않는다.
+
+저작 요청의 기능 탐색, 원본 범위와 기준 판본, 충돌·검증 결과는 [외부 작성 계약](../mld/authoring.md)을 따른다. 저장소에서 직접 편집한 파일은 저작의 외부 변경으로 다룬다.
 
 ## 연결 수명
 
