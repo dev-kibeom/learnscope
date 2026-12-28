@@ -2,7 +2,40 @@
 
 LearnScope는 다양한 분야의 개념과 작동 원리를 눈으로 살펴보고 본문에서 직접 실험하며 필요하면 외부 AI와 함께 탐구하는 로컬 우선 학습 플랫폼이다. 객체 사이의 의존 방향을 바꾸면 어떤 코드가 영향을 받을까? 행렬을 곱하는 순서를 바꾸면 점은 어디에 도착할까? 두 질문 모두 장면을 직접 바꾸고 전후를 대조하며 풀어 간다.
 
-현재 **3단계 설계 초안**이다. 실행할 앱이나 설치할 패키지는 없다. [시스템 개요](docs/designs/hld/system-overview.md)에서 전체 흐름을 먼저 볼 수 있다.
+## 설치와 실행
+
+Ubuntu 22.04 데스크톱에서 Node.js 24와 npm 11을 사용한다. nvm 사용자는 저장소에서 `nvm install`로 [.nvmrc](.nvmrc)의 버전을 선택할 수 있다.
+
+```sh
+npm ci
+npm run dev
+```
+
+첫 설치에는 npm 레지스트리와 Electron 바이너리 다운로드 또는 캐시가 필요하다. 개발 모드는 127.0.0.1의 Vite 서버와 앱을 함께 시작한다. 화면 변경 시 새로고침하고 main 변경 시 앱을 재시작한다. 현재 파일 접근용 preload가 없어 electron-vite가 `preload config is missing`을 출력한다. 별도 환경 변수나 Python, 계정, AI 연결은 필요 없다.
+
+4단계 앱에서는 확대와 회전 순서를 바꿔 같은 점이 어디로 가는지 수식과 그림으로 확인할 수 있다. 아직 선택을 저장하지 않는다.
+
+![Ubuntu용 패키지에서 실행한 행렬 변환 화면](docs/designs/prd/screens/desktop.png)
+
+### 개발과 검증
+
+- Linux는 로그인한 그래픽 세션과 GTK 3, NSS, ALSA, GBM, 한글 글꼴이 필요하다. Ubuntu 22.04에서 빠진 경우 `sudo apt install libgtk-3-0 libnss3 libasound2 libgbm1 fonts-noto-cjk`로 설치한다. 전역 npm 도구는 필요 없다.
+- `npm run typecheck`는 TypeScript, `npm run check`는 Biome 검사, `npm run format`은 포맷을 적용한다.
+- `npm run test:unit`은 화면 없이 계산을 검사한다. `npm test`는 단위 검사 후 빌드하고 임시 프로필로 실제 창을 열어 오프라인 새로고침, 수식·좌표 변경과 종료를 확인한다. `npm run test:desktop`은 기존 빌드를 사용한다.
+- `npm run build` 후 `npm start`로 out의 프로덕션 빌드를 연다. 개발 모드 사용 후에는 다시 빌드한다.
+- `npm run package`는 다시 빌드하고 현재 플랫폼의 release 하위 실행 폴더를 교체한다. 최초 패키징에도 Electron 다운로드가 필요할 수 있다. Linux x64에서는 폴더 전체를 유지하고 `./release/LearnScope-linux-x64/LearnScope`를 실행한다. 개발 서버나 네트워크가 필요 없다. Windows x64에서는 같은 npm 명령으로 LearnScope-win32-x64 아래 LearnScope.exe를 만드는 구성이며 검증 전이다.
+
+패키지 검사와 선택적 화면 저장은 Linux에서 다음과 같이 실행한다.
+
+```sh
+LEARNSCOPE_BINARY="$PWD/release/LearnScope-linux-x64/LearnScope" SHOT=/tmp/learnscope.png npm run test:desktop
+```
+
+한글·수식 글꼴, 배율별 잘림, 어두운 테마와 키보드 초점은 실제 창에서도 살핀다. MVP에서는 알려진 해와 사건 순서, 순차 재생과 임의 복원 일치, 입력 교체 후 늦은 응답을 순수 모델에서 검사한다. 실제 파일로 참조 오류·외부 편집 보존을, 데스크톱에서 선택·복귀와 저장 후 재개를 확인한다.
+
+## 설계 찾기
+
+4단계는 [기술 결정과 검증](docs/designs/prd/tech-analysis.md), [시스템 개요](docs/designs/hld/system-overview.md), [구현 모듈과 실행 경계](docs/designs/mld/desktop.md) 순으로 읽는다. ArchScope에서 `mld.desktop`의 implements를 따라 논리 책임을 찾을 수 있다.
 
 | 질문 | 읽을 문서 |
 |---|---|
@@ -15,7 +48,7 @@ LearnScope는 다양한 분야의 개념과 작동 원리를 눈으로 살펴보
 | 계산과 연출을 어떻게 연결하는가? | [활동 계약과 사례](docs/designs/mld/activity.md) · [행렬 원본](docs/designs/mld/examples/transform/unit.yaml) · [의존성 역전 원본](docs/designs/mld/examples/inversion/unit.yaml) |
 | 사람과 외부 AI가 어떻게 함께 고치는가? | [저작·검증·판본 관리](docs/designs/mld/authoring.md) |
 | 원하는 연출 중간으로 어떻게 돌아가는가? | [장면과 실행의 연결](docs/designs/mld/engine.md) · [재생·분기·복원](docs/designs/mld/playback.md) · [엔진 기술 비교와 검증](docs/designs/prd/engine-tech.md) |
-| 기술을 선택하려면 무엇을 확인해야 하는가? | [기술 비교](docs/designs/prd/tech-analysis.md) |
+| 어떤 기술을 언제 도입하는가? | [기술 비교](docs/designs/prd/tech-analysis.md) |
 
 일반 Markdown과 Mermaid로 읽거나 ArchScope에서 저장소를 열어 `hld.overview`부터 문서 참조를 따라간다. 예를 들어 `execution`의 정의에서 실행 흐름과 데이터 흐름을 찾아 같은 계산이 어디서 생성되고 저장되는지 대조할 수 있다. 운영 기준은 [운영 정책](docs/policies/governance.md)에서 찾는다.
 

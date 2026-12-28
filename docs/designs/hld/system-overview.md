@@ -5,7 +5,7 @@ design:
   view: System Overview
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.definition, prd.capability, prd.ux, prd.tech, hld.components, hld.data, hld.runtime, hld.ai, mld.content, mld.activity, mld.authoring]
+  references: [prd.definition, prd.capability, prd.ux, prd.tech, hld.components, hld.data, hld.runtime, hld.ai, mld.content, mld.activity, mld.authoring, mld.desktop]
   describes: [learnscope]
 ---
 # LearnScope System Overview
@@ -31,7 +31,7 @@ Study는 참고 자료이며 ArchScope는 설계 탐색 도구다. 둘 다 실�
 
 ## 구성과 실행 환경
 
-데스크톱 설치물에 화면, 호스트, 기본 단원·폰트와 계산 모듈을 함께 둔다. 아래는 배치 제안이다. 실선은 로컬 학습의 기본 경로, 점선은 활동에 따라 쓰는 기능이다. [논리 구성](components.md)은 프로세스와 독립적으로 책임과 의존을 결정한다.
+데스크톱 설치물에 화면, 호스트, 기본 단원·수식 글꼴과 계산 모듈을 함께 둔다. 아래는 MVP와 후속 기능을 포함한 배치다. 실선은 로컬 학습의 기본 경로, 점선은 활동에 따라 쓰는 기능이다. [논리 구성](components.md)은 프로세스와 독립적으로 책임과 의존을 결정한다.
 
 ```mermaid
 flowchart TB
@@ -51,7 +51,7 @@ flowchart TB
     AI <-.-> External[로컬 또는 원격 MCP 클라이언트]
 ```
 
-호스트는 파일 접근과 외부 연결을 맡고 화면은 해석된 단원과 세션을 다룬다. 계산이 길어져도 화면이 조작을 받도록 워커를 분리한다. Python이 필요한 단원은 호스트를 통해 별도 실행기를 사용한다. 설치물 갱신과 사용자 저작물·기록의 수명은 분리한다. 지원 OS와 셸은 [기술 비교](../prd/tech-analysis.md)의 검증 대상으로 남긴다.
+호스트는 파일 접근과 외부 연결을 맡고 화면은 해석된 단원과 세션을 다룬다. 계산이 길어져도 화면이 조작을 받도록 워커를 분리한다. Python이 필요한 단원은 호스트를 통해 별도 실행기를 사용한다. 설치물 갱신과 사용자 저작물·기록의 수명은 분리한다. Ubuntu 22.04에서 Electron을 우선 사용한다. [기술 결정](../prd/tech-analysis.md)과 [현재 구현 및 확장 위치](../mld/desktop.md)를 구분한다.
 
 ## 한 단원이 학습 경험이 되는 과정
 

@@ -1,0 +1,42 @@
+{
+  "name": "learnscope",
+  "productName": "LearnScope",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": "24.x",
+    "npm": "11.x"
+  },
+  "scripts": {
+    "postinstall": "install-electron",
+    "dev": "electron-vite dev --watch",
+    "build": "electron-vite build",
+    "start": "electron .",
+    "package": "npm run build && node scripts/package.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "biome check src tests scripts package.json tsconfig.json biome.json electron.vite.config.ts",
+    "format": "biome format --write src tests scripts package.json tsconfig.json biome.json electron.vite.config.ts",
+    "test:unit": "node --test tests/transform.test.ts",
+    "test:desktop": "node --test tests/desktop.test.ts",
+    "test": "npm run test:unit && npm run build && npm run test:desktop"
+  },
+  "dependencies": {
+    "katex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@electron/packager": "20.3.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.8.2",
+    "electron-vite": "6.0.0",
+    "playwright-core": "1.66.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.6"
+  }
+}
