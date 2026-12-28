@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<title>외부 반례 변경안을 검토하는 저작자</title>
+<rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
+<rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
+<circle cx="31" cy="30" r="12" fill="#58DFCA"/>
+<circle cx="35" cy="26" r="6" fill="#172B40"/>
+<text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">‹    학습 복귀    /    변환 합성         ·         v1 기반 초안</text>
+<rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">초안 저장</text>
+<rect x="24" y="82" width="223" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">단원 구성</text>
+<text xml:space="preserve" x="46" y="176" font-size="16" fill="#52687B">01    목표와 선수</text>
+<text xml:space="preserve" x="46" y="227" font-size="16" fill="#52687B">02    질문과 예측</text>
+<text xml:space="preserve" x="46" y="278" font-size="16" fill="#52687B">03    변환식</text>
+<text xml:space="preserve" x="46" y="329" font-size="16" fill="#52687B">04    격자 실험</text>
+<text xml:space="preserve" x="46" y="380" font-size="16" fill="#52687B">05    구현 코드</text>
+<rect x="35" y="405" width="200" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="46" y="431" font-size="16" fill="#006B63" font-weight="700">06    반례 실험</text>
+<text xml:space="preserve" x="46" y="482" font-size="16" fill="#52687B">07    확인 질문</text>
+<rect x="47" y="546" width="177" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="60" y="570" font-size="15" fill="#172B40" font-weight="700">+  블록 추가</text>
+<rect x="47" y="650" width="177" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="60" y="674" font-size="15" fill="#172B40" font-weight="700">출처와 이용 조건</text>
+<rect x="263" y="82" width="529" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="285" y="120" font-size="18" fill="#172B40" font-weight="700">학습자 미리보기</text>
+<rect x="646" y="101" width="125" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="659" y="125" font-size="15" fill="#fff" font-weight="700">직접 실험</text>
+<text xml:space="preserve" x="285" y="186" font-size="22" fill="#172B40" font-weight="700">두 방향을 똑같이 늘리면?</text>
+<text xml:space="preserve" x="285" y="227" font-size="17" fill="#52687B">S = 2I       p = (1, 1)       R = 반시계 90°</text>
+<path d="M358 564 L358 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M415 564 L415 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M472 564 L472 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M529 564 L529 279" stroke="#52687B" stroke-width="1.6"/>
+<path d="M586 564 L586 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M643 564 L643 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M700 564 L700 279" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M358 564 L700 564" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M358 507 L700 507" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M358 450 L700 450" stroke="#52687B" stroke-width="1.6"/>
+<path d="M358 393 L700 393" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M358 336 L700 336" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M358 279 L700 279" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="710" y="455" font-size="16" fill="#172B40">x</text>
+<text xml:space="preserve" x="539" y="279" font-size="16" fill="#172B40">y</text>
+<text xml:space="preserve" x="511" y="471" font-size="14" fill="#52687B">0</text>
+<text xml:space="preserve" x="409" y="471" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="537" y="559" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="466" y="471" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="537" y="502" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="580" y="471" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="537" y="388" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="637" y="471" font-size="14" fill="#52687B">2</text>
+<text xml:space="preserve" x="537" y="331" font-size="14" fill="#52687B">2</text>
+<circle cx="586" cy="393" r="7" fill="#172B40"/>
+<text xml:space="preserve" x="598" y="378" font-size="16" fill="#172B40" font-weight="700">p (1, 1)</text>
+<path d="M586 393 L415 336" stroke="#006B63" stroke-width="3"/>
+<circle cx="415" cy="336" r="11" fill="#006B63"/>
+<circle cx="415" cy="336" r="7" fill="#fff"/>
+<circle cx="415" cy="336" r="5" fill="#994600"/>
+<text xml:space="preserve" x="309" y="313" font-size="17" fill="#006B63" font-weight="700">A와 B  (−2, 2)</text>
+<rect x="282" y="606" width="491" height="88" rx="10" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="303" y="641" font-size="17" fill="#006B63" font-weight="700">검산    ·    두 순서의 최종점이 일치합니다.</text>
+<text xml:space="preserve" x="303" y="674" font-size="16" fill="#172B40">어떤 조건에서 순서를 바꿀 수 있을까요?</text>
+<rect x="808" y="82" width="368" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="830" y="120" font-size="18" fill="#172B40" font-weight="700">외부 변경안    /    원본과 비교</text>
+<text xml:space="preserve" x="830" y="177" font-size="19" fill="#172B40" font-weight="700">06    반례 실험 추가</text>
+<rect x="828" y="203" width="327" height="60" rx="10" fill="#F4F7FA" stroke="none"/>
+<text xml:space="preserve" x="847" y="241" font-size="17" fill="#52687B">기준    가로 2배   ·   세로 1배</text>
+<rect x="828" y="273" width="327" height="60" rx="10" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="847" y="311" font-size="17" fill="#006B63" font-weight="700">제안    가로 2배   ·   세로 2배</text>
+<text xml:space="preserve" x="831" y="387" font-size="16" fill="#52687B">입력         점 p와 확대 계수</text>
+<text xml:space="preserve" x="831" y="435" font-size="16" fill="#52687B">관찰         최종 x, y</text>
+<text xml:space="preserve" x="831" y="483" font-size="16" fill="#52687B">강조         두 점의 일치</text>
+<rect x="831" y="526" width="98" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="844" y="550" font-size="15" fill="#172B40" font-weight="700">제외</text>
+<rect x="939" y="526" width="98" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="952" y="550" font-size="15" fill="#172B40" font-weight="700">수정</text>
+<rect x="1047" y="526" width="106" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="1060" y="550" font-size="15" fill="#fff" font-weight="700">반영</text>
+<path d="M830 605 L1155 605" stroke="#D6E1E8" stroke-width="1"/>
+<rect x="831" y="650" width="321" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="844" y="674" font-size="15" fill="#172B40" font-weight="700">발행할 경로와 변경 확인</text>
+</svg>
