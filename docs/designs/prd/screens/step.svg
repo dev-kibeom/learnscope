@@ -48,7 +48,7 @@
 <text xml:space="preserve" x="505" y="384" font-size="15" fill="#006B63" font-weight="700">Sp (2, 1)</text>
 <circle cx="435" cy="352" r="7" fill="#172B40"/>
 <text xml:space="preserve" x="447" y="337" font-size="16" fill="#172B40" font-weight="700">p (1, 1)</text>
-<text xml:space="preserve" x="48" y="564" font-size="16" fill="#52687B">세로 점선은 계산된 x 위치입니다.  y는 다음 두 단계에서 구합니다.</text>
+<text xml:space="preserve" x="48" y="564" font-size="16" fill="#52687B">연출 3/3 완료    ·    계산한 합 −1을 투영선에 반영했습니다.  y는 다음 두 단계에서 구합니다.</text>
 <rect x="754" y="82" width="422" height="505" rx="12" fill="#fff" stroke="#D6E1E8"/>
 <text xml:space="preserve" x="776" y="120" font-size="18" fill="#172B40" font-weight="700">선택    /    첫 행 · 두 번째 항</text>
 <text xml:space="preserve" x="777" y="172" font-size="16" fill="#52687B">R의 첫 행                 [ 0, −1 ]</text>
