@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<title>A와 B의 변환 결과 비교</title>
+<rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
+<rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
+<circle cx="31" cy="30" r="12" fill="#58DFCA"/>
+<circle cx="35" cy="26" r="6" fill="#172B40"/>
+<text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">‹    수학    /    변환 합성    v1         ·         A + B     미저장</text>
+<rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">비교 저장</text>
+<rect x="24" y="82" width="691" height="505" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">같은 점, 다른 순서</text>
+<rect x="475" y="101" width="102" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="488" y="125" font-size="15" fill="#fff" font-weight="700">겹쳐 보기</text>
+<rect x="588" y="101" width="106" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="601" y="125" font-size="15" fill="#172B40" font-weight="700">좌우 분할</text>
+<text xml:space="preserve" x="46" y="174" font-size="17" fill="#006B63" font-weight="700">●   A    확대 → 회전</text>
+<text xml:space="preserve" x="280" y="174" font-size="17" fill="#994600" font-weight="700">◆   B    회전 → 확대</text>
+<path d="M159 558 L159 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M227 558 L227 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M295 558 L295 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M363 558 L363 218" stroke="#52687B" stroke-width="1.6"/>
+<path d="M431 558 L431 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M499 558 L499 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M567 558 L567 218" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M159 558 L567 558" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M159 490 L567 490" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M159 422 L567 422" stroke="#52687B" stroke-width="1.6"/>
+<path d="M159 354 L567 354" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M159 286 L567 286" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M159 218 L567 218" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="577" y="427" font-size="16" fill="#172B40">x</text>
+<text xml:space="preserve" x="373" y="218" font-size="16" fill="#172B40">y</text>
+<text xml:space="preserve" x="345" y="443" font-size="14" fill="#52687B">0</text>
+<text xml:space="preserve" x="221" y="443" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="371" y="553" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="289" y="443" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="371" y="485" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="425" y="443" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="371" y="349" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="493" y="443" font-size="14" fill="#52687B">2</text>
+<text xml:space="preserve" x="371" y="281" font-size="14" fill="#52687B">2</text>
+<path d="M431 354 L499 354" stroke="#006B63" stroke-width="3"/>
+<path d="M499 354 L295 286" stroke="#006B63" stroke-width="3"/>
+<circle cx="499" cy="354" r="7" fill="#006B63"/>
+<circle cx="295" cy="286" r="7" fill="#006B63"/>
+<path d="M431 354 L295 354" stroke="#994600" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M295 354 L227 354" stroke="#994600" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M295 345 l9 9 -9 9 -9 -9Z" fill="#994600"/>
+<path d="M227 345 l9 9 -9 9 -9 -9Z" fill="#994600"/>
+<text xml:space="preserve" x="201" y="273" font-size="18" fill="#006B63" font-weight="700">A  (−1, 2)</text>
+<text xml:space="preserve" x="155" y="339" font-size="18" fill="#994600" font-weight="700">B  (−2, 1)</text>
+<text xml:space="preserve" x="489" y="384" font-size="16" fill="#006B63">Sp</text>
+<text xml:space="preserve" x="285" y="383" font-size="16" fill="#994600">Rp</text>
+<circle cx="431" cy="354" r="7" fill="#172B40"/>
+<text xml:space="preserve" x="443" y="318" font-size="16" fill="#172B40" font-weight="700">p (1, 1)</text>
+<rect x="731" y="82" width="445" height="505" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="753" y="120" font-size="18" fill="#172B40" font-weight="700">두 실행의 차이</text>
+<text xml:space="preserve" x="754" y="169" font-size="16" fill="#52687B">같은 입력   p = (1, 1)    ·    변환 단계 맞춤</text>
+<path d="M755 250 L1152 250" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="754" y="231" font-size="16" fill="#52687B">위치</text>
+<text xml:space="preserve" x="890" y="231" font-size="18" fill="#006B63" font-weight="700">A  ·  RS</text>
+<text xml:space="preserve" x="1034" y="231" font-size="18" fill="#994600" font-weight="700">B  ·  SR</text>
+<path d="M755 306 L1152 306" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="754" y="287" font-size="16" fill="#52687B">첫 변환</text>
+<text xml:space="preserve" x="890" y="287" font-size="18" fill="#006B63" font-weight="700">(2, 1)</text>
+<text xml:space="preserve" x="1034" y="287" font-size="18" fill="#994600" font-weight="700">(−1, 1)</text>
+<path d="M755 362 L1152 362" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="754" y="343" font-size="16" fill="#52687B">최종점</text>
+<text xml:space="preserve" x="890" y="343" font-size="18" fill="#006B63" font-weight="700">(−1, 2)</text>
+<text xml:space="preserve" x="1034" y="343" font-size="18" fill="#994600" font-weight="700">(−2, 1)</text>
+<rect x="753" y="385" width="401" height="58" rx="10" fill="#FFF0DE" stroke="none"/>
+<text xml:space="preserve" x="774" y="423" font-size="20" fill="#994600" font-weight="700">끝점 차이    B − A  =  (−1, −1)</text>
+<text xml:space="preserve" x="754" y="489" font-size="16" fill="#172B40">B에서는 회전한 뒤 x를 두 배로 늘립니다.</text>
+<rect x="754" y="524" width="176" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="767" y="548" font-size="15" fill="#172B40" font-weight="700">B의 x 살펴보기</text>
+<rect x="947" y="524" width="205" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="960" y="548" font-size="15" fill="#172B40" font-weight="700">비교 메모</text>
+<rect x="24" y="607" width="1152" height="114" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="47" y="643" font-size="17" fill="#172B40" font-weight="700">끝점    ·    두 실행 연결됨         첫 변환은 4단계에서 확인할 수 있습니다.</text>
+<rect x="46" y="665" width="61" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="59" y="689" font-size="15" fill="#172B40" font-weight="700">처음</text>
+<rect x="114" y="665" width="61" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="127" y="689" font-size="15" fill="#172B40" font-weight="700">이전</text>
+<rect x="182" y="665" width="61" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="195" y="689" font-size="15" fill="#fff" font-weight="700">재생</text>
+<rect x="250" y="665" width="61" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="263" y="689" font-size="15" fill="#172B40" font-weight="700">다음</text>
+<rect x="318" y="665" width="61" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="331" y="689" font-size="15" fill="#172B40" font-weight="700">끝</text>
+<path d="M416 683 L824 683" stroke="#D6E1E8" stroke-width="5"/>
+<path d="M416 683 L824 683" stroke="#006B63" stroke-width="5"/>
+<circle cx="416" cy="683" r="4" fill="#006B63"/>
+<circle cx="467" cy="683" r="4" fill="#006B63"/>
+<circle cx="518" cy="683" r="4" fill="#006B63"/>
+<circle cx="569" cy="683" r="4" fill="#006B63"/>
+<circle cx="620" cy="683" r="4" fill="#006B63"/>
+<circle cx="671" cy="683" r="4" fill="#006B63"/>
+<circle cx="722" cy="683" r="4" fill="#006B63"/>
+<circle cx="773" cy="683" r="4" fill="#006B63"/>
+<circle cx="824" cy="683" r="9" fill="#006B63"/>
+<rect x="856" y="665" width="84" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="869" y="689" font-size="15" fill="#172B40" font-weight="700">8 / 8</text>
+<rect x="952" y="665" width="74" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="965" y="689" font-size="15" fill="#172B40" font-weight="700">1×</text>
+<rect x="1038" y="665" width="116" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1051" y="689" font-size="15" fill="#172B40" font-weight="700">구간 반복</text>
+</svg>

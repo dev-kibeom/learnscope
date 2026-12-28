@@ -2,14 +2,17 @@
 
 LearnScope는 다양한 분야의 개념과 작동 원리를 눈으로 살펴보고 직접 실험하며 AI와 함께 탐구하는 로컬 우선 학습 플랫폼이다. 객체 사이의 의존 방향을 바꾸면 어떤 코드가 영향을 받을까? 행렬을 곱하는 순서를 바꾸면 점은 어디에 도착할까? 두 질문 모두 장면을 직접 바꾸고 전후를 대조하며 풀어 간다.
 
-현재 **0단계 설계 초안**이다. 실행할 앱이나 설치할 패키지는 없다. [시스템 개요](docs/designs/hld/system-overview.md)에서 전체 흐름을 먼저 볼 수 있다.
+현재 **1단계 설계 초안**이다. 실행할 앱이나 설치할 패키지는 없다. [시스템 개요](docs/designs/hld/system-overview.md)에서 전체 흐름을 먼저 볼 수 있다.
 
 | 질문 | 읽을 문서 |
 |---|---|
 | 누가 무엇을 배우며 어디까지 먼저 만드는가? | [제품 정의와 로드맵](docs/designs/prd/definition.md) · [요구사항과 수락 기준](docs/designs/prd/capability.md) |
-| 학습자와 저작자는 어떤 화면을 오가는가? | [작업 공간과 시나리오](docs/designs/prd/use-case.md) |
+| 학습자와 저작자는 어떤 화면을 오가는가? | [학습 흐름과 화면 6종](docs/designs/prd/use-case.md) |
+| 선택·재생·비교는 어떻게 조작하고 표시하는가? | [작업 공간과 시각 디자인](docs/designs/prd/workspace.md) |
 | 어떤 모듈이 어떤 정보를 결정하는가? | [구성과 의존성](docs/designs/hld/components.md) · [콘텐츠와 기록](docs/designs/hld/data.md) |
 | 장면은 어떻게 바뀌고 무엇을 AI와 공유하는가? | [시각화와 실행](docs/designs/hld/runtime.md) · [AI 연동](docs/designs/hld/ai.md) |
 | 기술을 선택하려면 무엇을 확인해야 하는가? | [기술 비교](docs/designs/prd/tech-analysis.md) |
 
 일반 Markdown과 Mermaid로 읽거나 ArchScope에서 저장소를 열어 `hld.overview`부터 문서 참조를 따라간다. 예를 들어 `execution`의 정의에서 실행 흐름과 데이터 흐름을 찾아 같은 계산이 어디서 생성되고 저장되는지 대조할 수 있다. 운영 기준은 [운영 정책](docs/policies/governance.md)에서 찾는다.
+
+1단계는 `prd.ux`에서 시작한다. `ux.learn`으로 화면 이동을 살피고 `prd.workspace`에서 조작별 FR을 확인한 뒤 `hld.runtime`과 `hld.data`에서 실행과 복귀 근거를 찾는다. 화면 그림은 해당 문단에 연결된 정적 SVG다.

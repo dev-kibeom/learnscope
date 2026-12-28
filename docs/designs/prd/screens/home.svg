@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<title>홈과 과정 탐색</title>
+<rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
+<rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
+<circle cx="31" cy="30" r="12" fill="#58DFCA"/>
+<circle cx="35" cy="26" r="6" fill="#172B40"/>
+<text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">홈          탐색          기록          저작</text>
+<rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">환경 설정</text>
+<text xml:space="preserve" x="40" y="121" font-size="30" fill="#172B40" font-weight="700">어떤 원리를 탐구할까요?</text>
+<rect x="686" y="86" width="478" height="50" rx="9" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="708" y="118" font-size="17" fill="#52687B">개념 · 단원 검색                                             /</text>
+<rect x="36" y="165" width="1128" height="160" rx="10" fill="#172B40" stroke="none"/>
+<text xml:space="preserve" x="64" y="202" font-size="16" fill="#58DFCA" font-weight="700">이어보기     /     수학    ›    변환 합성</text>
+<text xml:space="preserve" x="64" y="250" font-size="26" fill="#fff" font-weight="700">확대와 회전의 순서를 바꾸면?</text>
+<text xml:space="preserve" x="64" y="292" font-size="16" fill="#fff">비교 저장됨     ·     B의 최종 x     ·     8 / 8 단계</text>
+<rect x="970" y="225" width="157" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="983" y="249" font-size="15" fill="#fff" font-weight="700">비교에서 재개</text>
+<rect x="36" y="351" width="234" height="355" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="58" y="389" font-size="18" fill="#172B40" font-weight="700">분야</text>
+<rect x="49" y="420" width="207" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="60" y="446" font-size="16" fill="#006B63" font-weight="700">수학</text>
+<text xml:space="preserve" x="60" y="494" font-size="16" fill="#52687B">컴퓨터 과학</text>
+<text xml:space="preserve" x="60" y="542" font-size="16" fill="#52687B">인공지능</text>
+<text xml:space="preserve" x="60" y="590" font-size="16" fill="#52687B">로보틱스</text>
+<text xml:space="preserve" x="60" y="638" font-size="16" fill="#52687B">소프트웨어 설계</text>
+<rect x="286" y="351" width="450" height="355" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="308" y="389" font-size="18" fill="#172B40" font-weight="700">과정    /    공간을 바꾸는 행렬</text>
+<text xml:space="preserve" x="309" y="432" font-size="15" fill="#52687B">2개 완료    ·    3개 단원</text>
+<rect x="310" y="453" width="398" height="6" rx="10" fill="#F4F7FA" stroke="none"/>
+<rect x="310" y="453" width="265" height="6" rx="10" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="316" y="511" font-size="16" fill="#52687B">01     내적과 투영                              완료</text>
+<text xml:space="preserve" x="316" y="567" font-size="16" fill="#52687B">02     행렬 곱셈                                 완료</text>
+<rect x="305" y="597" width="411" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="316" y="623" font-size="16" fill="#006B63" font-weight="700">03     변환 합성                              학습 중</text>
+<rect x="752" y="351" width="412" height="355" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="774" y="389" font-size="18" fill="#172B40" font-weight="700">변환 합성     /     주변 개념</text>
+<text xml:space="preserve" x="776" y="443" font-size="16" fill="#52687B">선수       내적  →  행렬 곱셈</text>
+<rect x="765" y="465" width="383" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="776" y="491" font-size="16" fill="#006B63" font-weight="700">현재       변환 합성</text>
+<text xml:space="preserve" x="776" y="539" font-size="16" fill="#52687B">응용       로봇 좌표계</text>
+<rect x="775" y="638" width="140" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="788" y="662" font-size="15" fill="#172B40" font-weight="700">지도 펼치기</text>
+<rect x="932" y="638" width="208" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="945" y="662" font-size="15" fill="#fff" font-weight="700">단원 처음부터 열기</text>
+</svg>
