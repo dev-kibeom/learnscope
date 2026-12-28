@@ -5,7 +5,7 @@ design:
   view: Definition
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.capability, prd.ux, prd.tech]
+  references: [prd.capability, prd.ux, prd.tech, mld.content, mld.activity, mld.authoring]
 ---
 # LearnScope 제품 정의와 로드맵
 
@@ -46,3 +46,5 @@ ChatGPT·Codex 같은 외부 클라이언트가 대화와 답변을 맡는다. L
 **선택적 연동의 순서.** 첫 단원과 병행해 로컬 클라이언트에서 선택 항을 실제로 읽는 소규모 검증을 제안한다. 원격 경로는 연결 가능성과 동일한 자료의 조회를 별도로 검증한다. 이후 장면 이미지와 탐색·재생, 입력 변경·실험 비교, 저작 단계의 변경안 순으로 확장한다. [연결 검증](tech-analysis.md)를 기다리지 않고 로컬 단원을 사용할 수 있게 설계한다.
 
 첫 단원은 작은 정확한 예제로 수식과 그림의 불일치를 발견하기 쉽다는 가정에 기반한다. 임의 코드 편집, 범용 저작기, 외부 연결, 3D는 첫 경험에 필요하지 않다. [기술 검증](tech-analysis.md)과 사용자 관찰에 따라 후속 순서를 조정한다.
+
+**콘텐츠 제작 순서.** MVP에서는 [기본 원본](../mld/content.md)을 직접 작성해 제공 모듈과 연결한다. 이후 정렬·최적화, 영상·3D 순으로 [활동 계약](../mld/activity.md)의 재사용 범위를 확인한다. [내부 저작과 외부 변경안](../mld/authoring.md)은 같은 원본을 편집하는 후속 기능이다.

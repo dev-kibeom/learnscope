@@ -5,7 +5,7 @@ design:
   view: Runtime
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, prd.capability, prd.workspace, hld.ai]
+  references: [hld.components, hld.data, prd.capability, prd.workspace, hld.ai, mld.activity]
   describes: [workspace, session, execution, presentation, records]
 ---
 # 장면을 탐구하고 계산을 재현하는 방법
@@ -68,6 +68,8 @@ sequenceDiagram
 [교재와 관찰](../prd/workspace.md)의 FR-11·12에서 세션은 근거 위치와 그 안의 연출 위치를 구별한다. 예를 들어 실제 6/8의 누적 기록은 하나다. 표시기는 ① 두 인수 강조 ② 곱을 합 옆에 배치 ③ 결과 반영을 같은 기록으로 그린다. 처음 두 장면의 0은 ‘직전 합’, −1은 ‘이번 곱’이다. 결과를 가려도 실행값은 바뀌지 않는다. 실행 줄과 이력은 세 장면 내내 6을 가리킨다.
 
 연출 한 칸 이동은 같은 근거 안에서 순서를 바꾸고 경계에서는 이웃 근거로 넘어간다. 계산 한 칸 이동은 대상 기록의 첫 연출부터 보여 준다. 위치 지정과 반복은 해당 근거에서 바로 그릴 수 있도록 이전 합과 대상 항을 함께 읽는다. 배치 전환은 실행을 요청하지 않는다. 입력을 바꿨을 때만 새 조건에 맞는 근거로 연출을 연결한다. 저작한 유도에는 실행 ID가 필요 없다. [외부 요청](ai.md)도 같은 세션 동작과 오류 처리를 사용한다.
+
+[활동 계약](../mld/activity.md)은 세션이 받는 저작 정의와 실행 관측을 구분하고 같은 계산으로 돌아갈 때 사용할 항·객체·코드 구간의 대응을 정한다.
 
 ## 서로 다른 시간의 처리
 
