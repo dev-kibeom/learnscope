@@ -5,7 +5,7 @@ design:
   view: Technology Analysis
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.capability, hld.overview, hld.ai, mld.content, mld.authoring]
+  references: [prd.capability, hld.overview, hld.ai, mld.content, mld.authoring, prd.engine-tech]
 ---
 # 로컬 학습 환경과 외부 연결 기술 비교
 
@@ -18,9 +18,8 @@ design:
 | [Electron](https://www.electronjs.org/docs/latest/tutorial/process-model) | Chromium과 메인·렌더러 구조로 렌더링 환경을 맞추기 쉽다. 런타임 배포와 업데이트, 프로세스 간 API 관리 부담이 있다 | ArchScope의 데스크톱 구성 경험을 활용할 첫 비교 기준 |
 | [Tauri](https://v2.tauri.app/concept/architecture/) | 시스템 WebView를 활용해 번들 부담을 줄일 여지가 있다. Rust 경계와 OS별 수식·그래픽 검증 비용이 있다 | 설치 크기와 유휴 자원 차이가 유의미하면 우선순위 상향 |
 | React + TypeScript / 직접 DOM | 패널과 선택 상태를 조합하고 계산 이벤트 타입을 공유하기 좋다. 매 프레임 컴포넌트 전체를 갱신하면 비용이 커진다. 단일 장면은 직접 DOM이 단순하다 | React는 화면 구성, TypeScript는 세션과 계산, 고빈도 그리기는 전용 표시기에 둔다 |
-| SVG / Canvas / D3.js | SVG는 소수 객체 선택과 텍스트 연결에 편리하다. Canvas는 픽셀·다수 객체에 유리한 후보지만 선택 판정을 직접 관리한다. D3는 축·척도·배치 재사용에 좋지만 DOM 관리 중복 가능성이 있다 | 첫 격자는 SVG, 영상은 Canvas, 복잡한 축이 필요하면 D3 일부 사용 |
-| Three.js | 카메라, 장면 계층과 공간 선택을 재사용할 수 있다. GPU 자원 수명과 좌표계 변환 검증이 추가된다 | 3D 단원에서 도입하고 계산 좌표와 화면 좌표를 대조 |
-| KaTeX / Monaco Editor | 수식 조판과 코드 편집을 각각 지원한다. 식의 하위 항과 실행 위치는 별도 연결이 필요하다. 편집기는 워커와 언어 자산 배포가 추가된다 | KaTeX와 읽기 전용 코드 강조로 시작하고 실제 편집 수요가 생기면 Monaco 비교 |
+| [시각화·수식·연출](engine-tech.md) | 표시 기술의 비용과 검증 근거는 엔진 비교에서 관리한다 | 첫 단원은 SVG와 로컬 조판을 비교 기준으로 둔다 |
+| 코드 표시 | 편집기는 워커와 언어 자산 배포가 추가된다 | 읽기 전용 강조로 시작하고 실제 편집 수요가 생기면 Monaco 비교 |
 | [SQLite](https://www.sqlite.org/whentouse.html) / 파일 | 진도·판본·실험을 함께 조회하기에는 로컬 DB가 편하다. 스키마 변경과 백업 관리가 필요하다. 파일은 이식이 쉽지만 여러 색인 갱신이 복잡하다 | 콘텐츠는 파일, 개인 기록은 SQLite 우선 검토. 대형 결과는 별도 파일 비용 비교 |
 
 ## 계산과 외부 연결의 도입 시점
