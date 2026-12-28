@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
-<title>반례를 추가하는 저작자</title>
+<title>외부 반례 변경안을 검토하는 저작자</title>
 <rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
 <rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
 <circle cx="31" cy="30" r="12" fill="#58DFCA"/>
@@ -63,7 +63,7 @@
 <text xml:space="preserve" x="303" y="641" font-size="17" fill="#006B63" font-weight="700">검산    ·    두 순서의 최종점이 일치합니다.</text>
 <text xml:space="preserve" x="303" y="674" font-size="16" fill="#172B40">어떤 조건에서 순서를 바꿀 수 있을까요?</text>
 <rect x="808" y="82" width="368" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="830" y="120" font-size="18" fill="#172B40" font-weight="700">AI 제안    /    원본과 비교</text>
+<text xml:space="preserve" x="830" y="120" font-size="18" fill="#172B40" font-weight="700">외부 변경안    /    원본과 비교</text>
 <text xml:space="preserve" x="830" y="177" font-size="19" fill="#172B40" font-weight="700">06    반례 실험 추가</text>
 <rect x="828" y="203" width="327" height="60" rx="10" fill="#F4F7FA" stroke="none"/>
 <text xml:space="preserve" x="847" y="241" font-size="17" fill="#52687B">기준    가로 2배   ·   세로 1배</text>

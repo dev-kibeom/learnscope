@@ -5,9 +5,9 @@ design:
   view: Technology Analysis
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.capability, hld.overview]
+  references: [prd.capability, hld.overview, hld.ai]
 ---
-# 로컬 학습 환경의 기술 비교
+# 로컬 학습 환경과 외부 연결 기술 비교
 
 [학습 요구](capability.md) 중 오프라인 실행, 단계 추적, 입력 반응성과 [배포 경계](../hld/system-overview.md)를 기준으로 비교했다. 아래 권고는 설계 가설이다. 설치 크기·성능·플랫폼 호환성은 측정 전이다.
 
@@ -28,7 +28,8 @@ design:
 - **기본 계산**은 TypeScript 워커에서 실제 연산 중 단계와 의미 키를 내보내는 안이다. 표시 소스와 실행 모듈을 같은 판본에서 준비한다. 별도 Python 설치 없이 첫 단원을 제공할 수 있으나 기존 과학 계산 코드의 직접 재사용은 제한된다.
 - **Python 프로세스**는 실행별 초기 상태를 명확히 할 수 있다. 반면 시작 시간, 배열 전달, 패키지 배포가 부담이다. NumPy는 배열·행렬, SciPy는 수치 적분과 기준해 비교, SymPy는 기호 유도에 필요할 때 선택한다. 내부 단계가 보이지 않는 일괄 연산은 결과 검산에 쓰고 교육용 반복 과정과 구분한다.
 - **[Jupyter Kernel](https://docs.jupyter.org/en/latest/projects/architecture/content-architecture.html)**은 셀과 변수 탐색에 유용하나 이전 실행의 숨은 상태와 커널 수명 관리가 추가된다. 반복 대화형 코드 실습이 필요해지면 새 커널에서 처음부터 재실행한 결과와 비교한다. 프로세스 분리만으로 임의 코드의 파일·네트워크 접근이 격리되지는 않는다. 외부 코드의 신뢰 범위와 실행 환경 배포 방식은 미정이다.
-- **[MCP](https://modelcontextprotocol.io/docs/learn/architecture)**는 여러 호스트에 같은 학습 자료를 제공할 수 있으나 전송·인증·클라이언트별 도구 지원을 확인해야 한다. 내장 모델 API는 질문 UI를 직접 다룰 수 있고 공급자별 유지 비용이 든다. [첫 단원의 검증](definition.md)에서는 모델 연결 전에 관계 변경과 계산 항을 각각 질문 자료로 구성해 불필요한 정보가 섞이는지 확인한다. 연결 방식 비교 시에는 같은 질문과 선택 범위를 사용한다.
+- **외부 연동**은 [MCP 서버](../hld/ai.md)로 한정한다. [ArchScope 로컬 검증](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/docs/designs/research/mcp.md)처럼 실행 중인 화면의 선택을 재사용한다. 별도 서버가 단원을 다시 읽으면 현재 연출과 실험을 동기화해야 한다. 로컬은 클라이언트가 시작하는 표준 입출력 연결부와 실행 중 앱의 연결을 먼저 시험한다. 원격은 접근 가능한 MCP 전송 경로나 중계가 필요하므로 운영 비용과 인증 범위가 늘어난다.
+- [ArchScope 원격 운영 기록](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/docs/chatgpt.md)에서 로컬 프록시 확인과 실제 계정의 도구 발견·이미지 판독은 별개였다. LearnScope도 두 경로에서 같은 선택을 조회하고 외부 클라이언트가 실제로 받은 식·단계와 이미지, 공유 종료 후 접근 여부를 대조한다. 로컬 연결이어도 클라이언트가 자료를 장치 밖으로 전달할 수 있다. 특정 터널이나 서비스의 지원 여부는 미리 가정하지 않는다.
 
 ## 선택을 바꿀 검증
 

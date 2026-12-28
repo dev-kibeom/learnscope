@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<title>인터랙티브 교재</title>
+<rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
+<rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
+<circle cx="31" cy="30" r="12" fill="#58DFCA"/>
+<circle cx="35" cy="26" r="6" fill="#172B40"/>
+<text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">수학    /    변환 합성    v1      ·      01    모눈종이 위의 로고</text>
+<rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">북마크</text>
+<rect x="24" y="82" width="193" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">이 단원에서</text>
+<rect x="35" y="156" width="170" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="46" y="182" font-size="16" fill="#006B63" font-weight="700">왜 행렬을 쓸까?</text>
+<text xml:space="preserve" x="46" y="230" font-size="16" fill="#52687B">두 변환의 순서</text>
+<text xml:space="preserve" x="46" y="278" font-size="16" fill="#52687B">합성식 유도</text>
+<text xml:space="preserve" x="46" y="326" font-size="16" fill="#52687B">직접 실험</text>
+<text xml:space="preserve" x="46" y="374" font-size="16" fill="#52687B">구현과 활용</text>
+<text xml:space="preserve" x="46" y="422" font-size="16" fill="#52687B">이해 확인</text>
+<rect x="44" y="654" width="154" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="57" y="678" font-size="15" fill="#172B40" font-weight="700">이전 학습 위치</text>
+<rect x="232" y="82" width="665" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="264" y="124" font-size="16" fill="#006B63" font-weight="700">01     변환이 필요한 순간</text>
+<text xml:space="preserve" x="264" y="173" font-size="28" fill="#172B40" font-weight="700">로고를 넓힌 뒤 돌리려면?</text>
+<text xml:space="preserve" x="264" y="213" font-size="16" fill="#52687B">점마다 새 좌표를 적는 대신, 투명한 모눈종이 전체를 늘려 봅시다.</text>
+<text xml:space="preserve" x="264" y="244" font-size="16" fill="#52687B">격자의 가로 한 칸을 두 배로 만들면 점 (1, 1)은 어디로 갈까요?</text>
+<rect x="261" y="270" width="606" height="262" rx="10" fill="#F4F7FA" stroke="none"/>
+<path d="M321 299 L473 299" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M321 299 L321 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M321 337 L473 337" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M359 299 L359 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M321 375 L473 375" stroke="#52687B" stroke-width="2"/>
+<path d="M397 299 L397 451" stroke="#52687B" stroke-width="2"/>
+<path d="M321 413 L473 413" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M435 299 L435 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M321 451 L473 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M473 299 L473 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M397 375 L435 337" stroke="#006B63" stroke-width="3"/>
+<circle cx="435" cy="337" r="6" fill="#006B63"/>
+<circle cx="397" cy="375" r="4" fill="#172B40"/>
+<path d="M540 299 L844 299" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M540 299 L540 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M540 337 L844 337" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M616 299 L616 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M540 375 L844 375" stroke="#52687B" stroke-width="2"/>
+<path d="M692 299 L692 451" stroke="#52687B" stroke-width="2"/>
+<path d="M540 413 L844 413" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M768 299 L768 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M540 451 L844 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M844 299 L844 451" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M692 375 L768 337" stroke="#006B63" stroke-width="3"/>
+<circle cx="768" cy="337" r="6" fill="#006B63"/>
+<circle cx="692" cy="375" r="4" fill="#172B40"/>
+<text xml:space="preserve" x="317" y="300" font-size="16" fill="#006B63" font-weight="700">원래 점</text>
+<text xml:space="preserve" x="643" y="300" font-size="16" fill="#006B63" font-weight="700">S 적용 후</text>
+<text xml:space="preserve" x="449" y="341" font-size="16" fill="#172B40">(1, 1)</text>
+<text xml:space="preserve" x="781" y="341" font-size="16" fill="#172B40">(2, 1)</text>
+<text xml:space="preserve" x="485" y="380" font-size="28" fill="#52687B">→</text>
+<rect x="282" y="478" width="154" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="295" y="502" font-size="15" fill="#172B40" font-weight="700">가로 배율    2</text>
+<rect x="448" y="478" width="184" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="461" y="502" font-size="15" fill="#fff" font-weight="700">한 번 돌려 보기</text>
+<rect x="644" y="478" width="204" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="657" y="502" font-size="15" fill="#172B40" font-weight="700">입력 펼치기</text>
+<text xml:space="preserve" x="264" y="579" font-size="21" fill="#172B40" font-weight="700">왜 오른쪽부터 읽을까?</text>
+<text xml:space="preserve" x="264" y="618" font-size="21" fill="#006B63" font-weight="700">R ( S p )  =  R ( 2x, y )  =  ( −y, 2x )</text>
+<text xml:space="preserve" x="264" y="665" font-size="16" fill="#172B40">첫 성분에서 y의 계수를 골라 보세요.</text>
+<rect x="692" y="640" width="153" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="705" y="664" font-size="15" fill="#fff" font-weight="700">크게 관찰</text>
+<rect x="912" y="82" width="264" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="934" y="120" font-size="18" fill="#172B40" font-weight="700">용어와 참고</text>
+<text xml:space="preserve" x="935" y="178" font-size="16" fill="#006B63" font-weight="700">기저</text>
+<text xml:space="preserve" x="935" y="214" font-size="16" fill="#52687B">가로와 세로 한 칸을</text>
+<text xml:space="preserve" x="935" y="245" font-size="16" fill="#52687B">나타내는 두 화살표입니다.</text>
+<path d="M935 284 L1152 284" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="935" y="329" font-size="16" fill="#006B63" font-weight="700">행렬의 열</text>
+<text xml:space="preserve" x="935" y="365" font-size="16" fill="#52687B">각 화살표가 이동한 뒤의</text>
+<text xml:space="preserve" x="935" y="396" font-size="16" fill="#52687B">좌표를 한 열에 적습니다.</text>
+<rect x="935" y="466" width="218" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="948" y="490" font-size="15" fill="#172B40" font-weight="700">선수 개념   ·   내적</text>
+<rect x="935" y="517" width="218" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="948" y="541" font-size="15" fill="#172B40" font-weight="700">참고 자료 펼치기</text>
+</svg>

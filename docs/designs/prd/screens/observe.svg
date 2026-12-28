@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<title>합성식의 한 칸을 관찰하기</title>
+<rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
+<rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
+<circle cx="31" cy="30" r="12" fill="#58DFCA"/>
+<circle cx="35" cy="26" r="6" fill="#172B40"/>
+<text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">‹    본문으로    /    변환 합성    v1       ·       합성식 유도</text>
+<rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">입력 펼치기</text>
+<rect x="24" y="82" width="801" height="640" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">세로 한 칸은 어디로 갈까?</text>
+<text xml:space="preserve" x="51" y="174" font-size="16" fill="#006B63" font-weight="700">유도    /    C의 첫 행 둘째 칸</text>
+<text xml:space="preserve" x="55" y="224" font-size="17" fill="#52687B" font-weight="700">R   회전</text>
+<rect x="55" y="246" width="68" height="59" rx="6" fill="#DEF4EE" stroke="#006B63"/>
+<text xml:space="preserve" x="75" y="285" font-size="25" fill="#006B63" font-weight="700">0</text>
+<rect x="129" y="246" width="68" height="59" rx="6" fill="#DEF4EE" stroke="#006B63"/>
+<text xml:space="preserve" x="149" y="285" font-size="25" fill="#006B63" font-weight="700">−1</text>
+<rect x="55" y="311" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="75" y="350" font-size="25" fill="#172B40" font-weight="700">1</text>
+<rect x="129" y="311" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="149" y="350" font-size="25" fill="#172B40" font-weight="700">0</text>
+<text xml:space="preserve" x="303" y="224" font-size="17" fill="#52687B" font-weight="700">S   확대</text>
+<rect x="303" y="246" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="323" y="285" font-size="25" fill="#172B40" font-weight="700">2</text>
+<rect x="377" y="246" width="68" height="59" rx="6" fill="#DEF4EE" stroke="#006B63"/>
+<text xml:space="preserve" x="397" y="285" font-size="25" fill="#006B63" font-weight="700">0</text>
+<rect x="303" y="311" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="323" y="350" font-size="25" fill="#172B40" font-weight="700">0</text>
+<rect x="377" y="311" width="68" height="59" rx="6" fill="#DEF4EE" stroke="#006B63"/>
+<text xml:space="preserve" x="397" y="350" font-size="25" fill="#006B63" font-weight="700">1</text>
+<text xml:space="preserve" x="613" y="224" font-size="17" fill="#52687B" font-weight="700">C   합성</text>
+<rect x="613" y="246" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="633" y="285" font-size="25" fill="#172B40" font-weight="700">0</text>
+<rect x="687" y="246" width="68" height="59" rx="6" fill="#DEF4EE" stroke="#006B63"/>
+<text xml:space="preserve" x="707" y="285" font-size="25" fill="#006B63" font-weight="700">?</text>
+<rect x="613" y="311" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="633" y="350" font-size="25" fill="#172B40" font-weight="700">2</text>
+<rect x="687" y="311" width="68" height="59" rx="6" fill="#F4F7FA" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="707" y="350" font-size="25" fill="#172B40" font-weight="700">0</text>
+<text xml:space="preserve" x="230" y="319" font-size="30" fill="#172B40">×</text>
+<text xml:space="preserve" x="518" y="319" font-size="30" fill="#172B40">=</text>
+<path d="M197 275 L209 275" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M209 275 L209 405" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M209 405 L327 447" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M411 371 L411 447" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="55" y="431" width="700" height="97" rx="10" fill="#F4F7FA" stroke="none"/>
+<text xml:space="preserve" x="87" y="490" font-size="24" fill="#52687B">0 × 0     +</text>
+<rect x="270" y="449" width="217" height="62" rx="10" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="296" y="490" font-size="26" fill="#006B63" font-weight="700">(−1) × 1</text>
+<text xml:space="preserve" x="527" y="490" font-size="20" fill="#172B40" font-weight="700">이번 곱   −1</text>
+<text xml:space="preserve" x="53" y="587" font-size="16" fill="#006B63" font-weight="700">둘째 원소를 곱합니다.  세로 성분 1에 −1이 곱해집니다.</text>
+<path d="M52 622 L792 622" stroke="#D6E1E8" stroke-width="1"/>
+<rect x="52" y="650" width="89" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="65" y="674" font-size="15" fill="#172B40" font-weight="700">이전</text>
+<rect x="153" y="650" width="100" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="166" y="674" font-size="15" fill="#fff" font-weight="700">재생</text>
+<rect x="265" y="650" width="89" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="278" y="674" font-size="15" fill="#172B40" font-weight="700">다음</text>
+<rect x="374" y="650" width="137" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="387" y="674" font-size="15" fill="#172B40" font-weight="700">이 항 반복</text>
+<text xml:space="preserve" x="688" y="675" font-size="18" fill="#52687B" font-weight="700">4 / 6</text>
+<rect x="842" y="82" width="334" height="640" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="864" y="120" font-size="18" fill="#172B40" font-weight="700">시각적 설명</text>
+<text xml:space="preserve" x="866" y="188" font-size="16" fill="#52687B">01   행과 열 선택</text>
+<text xml:space="preserve" x="866" y="241" font-size="16" fill="#52687B">02   대응하는 두 쌍</text>
+<text xml:space="preserve" x="866" y="294" font-size="16" fill="#52687B">03   첫 곱과 부분합</text>
+<rect x="855" y="321" width="306" height="39" rx="6" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="866" y="347" font-size="16" fill="#006B63" font-weight="700">04   두 번째 곱</text>
+<text xml:space="preserve" x="866" y="400" font-size="16" fill="#52687B">05   합을 칸에 기록</text>
+<text xml:space="preserve" x="866" y="453" font-size="16" fill="#52687B">06   기저로 읽기</text>
+<text xml:space="preserve" x="867" y="551" font-size="16" fill="#52687B">여기서는 합성 행렬의 한 칸을</text>
+<text xml:space="preserve" x="867" y="582" font-size="16" fill="#52687B">구합니다. 점의 좌표를 구하는</text>
+<text xml:space="preserve" x="867" y="613" font-size="16" fill="#52687B">계산과 비교해 보세요.</text>
+<rect x="867" y="650" width="282" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="880" y="674" font-size="15" fill="#172B40" font-weight="700">실제 계산 보기</text>
+</svg>

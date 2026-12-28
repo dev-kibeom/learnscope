@@ -1,66 +1,117 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" width="1200" height="744" role="img" font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif">
-<title>실험에 근거한 질문</title>
+<title>외부 연결 범위</title>
 <rect x="0" y="0" width="1200" height="744" rx="0" fill="#F4F7FA" stroke="none"/>
 <rect x="0" y="0" width="1200" height="60" rx="0" fill="#172B40" stroke="none"/>
 <circle cx="31" cy="30" r="12" fill="#58DFCA"/>
 <circle cx="35" cy="26" r="6" fill="#172B40"/>
 <text xml:space="preserve" x="55" y="37" font-size="20" fill="#fff" font-weight="700">LearnScope</text>
-<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">‹    최적화    /    경사하강법         ·         A + B     1회</text>
+<text xml:space="preserve" x="218" y="36" font-size="16" fill="#fff">‹    본문으로     /     변환 합성    v1      ·      실행 A</text>
 <rect x="1040" y="12" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">비교 닫기</text>
-<rect x="24" y="82" width="640" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">왜 B의 손실이 커졌을까?</text>
-<text xml:space="preserve" x="46" y="166" font-size="18" fill="#52687B">손실 L = x² / 2      ·      x의 초깃값 2</text>
-<path d="M68 461 L625 461" stroke="#52687B" stroke-width="1"/>
-<path d="M346 200 L346 464" stroke="#52687B" stroke-width="1"/>
-<text xml:space="preserve" x="613" y="485" font-size="16" fill="#172B40">x</text>
-<text xml:space="preserve" x="356" y="211" font-size="16" fill="#172B40">L</text>
-<path d="M90 205 Q346 717 602 205" fill="none" stroke="#597085" stroke-width="3"/>
-<circle cx="154" cy="317" r="8" fill="#994600"/>
-<text xml:space="preserve" x="77" y="291" font-size="17" fill="#994600" font-weight="700">B   4.5</text>
-<text xml:space="preserve" x="147" y="487" font-size="15" fill="#52687B">-3</text>
-<circle cx="410" cy="445" r="8" fill="#006B63"/>
-<text xml:space="preserve" x="375" y="419" font-size="17" fill="#006B63" font-weight="700">A   0.5</text>
-<text xml:space="preserve" x="403" y="487" font-size="15" fill="#52687B">1</text>
-<circle cx="474" cy="397" r="8" fill="#172B40"/>
-<text xml:space="preserve" x="397" y="371" font-size="17" fill="#172B40" font-weight="700">시작   2</text>
-<text xml:space="preserve" x="467" y="487" font-size="15" fill="#52687B">2</text>
-<rect x="41" y="632" width="600" height="40" rx="10" fill="#DEF4EE" stroke="none"/>
-<text xml:space="preserve" x="54" y="554" font-size="17" fill="#172B40">실행</text>
-<text xml:space="preserve" x="209" y="554" font-size="17" fill="#172B40">학습률</text>
-<text xml:space="preserve" x="364" y="554" font-size="17" fill="#172B40">x</text>
-<text xml:space="preserve" x="519" y="554" font-size="17" fill="#172B40">손실</text>
-<text xml:space="preserve" x="54" y="606" font-size="17" fill="#172B40">A</text>
-<text xml:space="preserve" x="209" y="606" font-size="17" fill="#172B40">0.5</text>
-<text xml:space="preserve" x="364" y="606" font-size="17" fill="#172B40">1</text>
-<text xml:space="preserve" x="519" y="606" font-size="17" fill="#172B40">0.5</text>
-<text xml:space="preserve" x="54" y="658" font-size="17" fill="#994600" font-weight="700">B</text>
-<text xml:space="preserve" x="209" y="658" font-size="17" fill="#994600" font-weight="700">2.5</text>
-<text xml:space="preserve" x="364" y="658" font-size="17" fill="#994600" font-weight="700">−3</text>
-<text xml:space="preserve" x="519" y="658" font-size="17" fill="#994600" font-weight="700">4.5</text>
-<rect x="680" y="82" width="496" height="638" rx="12" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="702" y="120" font-size="18" fill="#172B40" font-weight="700">AI 질문     /     내장 · 로컬 모델</text>
-<text xml:space="preserve" x="704" y="169" font-size="16" fill="#52687B" font-weight="700">공유 내용</text>
-<text xml:space="preserve" x="1076" y="169" font-size="16" fill="#006B63" font-weight="700">펼치기</text>
-<rect x="702" y="189" width="143" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="715" y="213" font-size="15" fill="#172B40" font-weight="700">손실 식   ×</text>
-<rect x="853" y="189" width="136" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="866" y="213" font-size="15" fill="#172B40" font-weight="700">A와 B   ×</text>
-<rect x="997" y="189" width="155" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="1010" y="213" font-size="15" fill="#172B40" font-weight="700">0 → 1회   ×</text>
-<rect x="703" y="259" width="448" height="67" rx="10" fill="#F4F7FA" stroke="none"/>
-<text xml:space="preserve" x="719" y="301" font-size="17" fill="#172B40" font-weight="700">왜 B는 원점을 지나 손실이 더 커졌나요?</text>
-<text xml:space="preserve" x="704" y="372" font-size="16" fill="#006B63" font-weight="700">AI 설명</text>
-<text xml:space="preserve" x="704" y="414" font-size="17" fill="#172B40">B는 기울기 2에 학습률 2.5를 곱한 만큼,</text>
-<text xml:space="preserve" x="704" y="447" font-size="17" fill="#172B40">즉 5를 뺍니다. 2에서 −3으로 이동하면서</text>
-<text xml:space="preserve" x="704" y="480" font-size="17" fill="#172B40">원점까지의 거리가 2에서 3으로 늘어납니다.</text>
-<rect x="704" y="509" width="197" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="717" y="533" font-size="15" fill="#172B40" font-weight="700">근거   B의 갱신식</text>
-<rect x="916" y="509" width="232" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
-<text xml:space="preserve" x="929" y="533" font-size="15" fill="#172B40" font-weight="700">새 실험   학습률 1</text>
-<text xml:space="preserve" x="705" y="604" font-size="16" fill="#006B63" font-weight="700">쉽게 설명      반례 요청      선수 개념</text>
-<rect x="702" y="626" width="448" height="68" rx="10" fill="#F4F7FA" stroke="none"/>
-<text xml:space="preserve" x="720" y="667" font-size="16" fill="#52687B">이어서 질문하기</text>
-<rect x="1050" y="642" width="84" height="36" rx="7" fill="#006B63" stroke="none"/>
-<text xml:space="preserve" x="1063" y="666" font-size="15" fill="#fff" font-weight="700">전송</text>
+<text xml:space="preserve" x="1053" y="36" font-size="15" fill="#172B40" font-weight="700">공유 중</text>
+<rect x="24" y="82" width="716" height="640" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="46" y="120" font-size="18" fill="#172B40" font-weight="700">회전 후 x는 어떻게 정해질까?</text>
+<text xml:space="preserve" x="50" y="180" font-size="23" fill="#172B40">x  =  0 × 2  +</text>
+<rect x="218" y="146" width="159" height="49" rx="10" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="235" y="179" font-size="23" fill="#006B63" font-weight="700">(−1) × 1</text>
+<text xml:space="preserve" x="399" y="180" font-size="23" fill="#172B40">=  −1</text>
+<path d="M198 525 L198 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M257 525 L257 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M316 525 L316 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M375 525 L375 230" stroke="#52687B" stroke-width="1.6"/>
+<path d="M434 525 L434 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M493 525 L493 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M552 525 L552 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 525 L552 525" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 466 L552 466" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 407 L552 407" stroke="#52687B" stroke-width="1.6"/>
+<path d="M198 348 L552 348" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 289 L552 289" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 230 L552 230" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="562" y="412" font-size="16" fill="#172B40">x</text>
+<text xml:space="preserve" x="385" y="230" font-size="16" fill="#172B40">y</text>
+<text xml:space="preserve" x="357" y="428" font-size="14" fill="#52687B">0</text>
+<text xml:space="preserve" x="251" y="428" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="383" y="520" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="294" y="428" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="383" y="461" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="428" y="428" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="383" y="343" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="487" y="428" font-size="14" fill="#52687B">2</text>
+<text xml:space="preserve" x="383" y="284" font-size="14" fill="#52687B">2</text>
+<path d="M493 348 L493 407" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M434 348 L493 348" stroke="#006B63" stroke-width="3"/>
+<circle cx="493" cy="348" r="7" fill="#006B63"/>
+<path d="M316 525 L316 230" stroke="#006B63" stroke-width="3" stroke-dasharray="7 5"/>
+<text xml:space="preserve" x="220" y="289" font-size="21" fill="#006B63" font-weight="700">x = −1</text>
+<text xml:space="preserve" x="503" y="380" font-size="15" fill="#006B63" font-weight="700">Sp (2, 1)</text>
+<circle cx="434" cy="348" r="7" fill="#172B40"/>
+<text xml:space="preserve" x="446" y="333" font-size="16" fill="#172B40" font-weight="700">p (1, 1)</text>
+<rect x="44" y="550" width="676" height="76" rx="10" fill="#F4F7FA" stroke="none"/>
+<text xml:space="preserve" x="60" y="581" font-size="16" fill="#006B63" font-weight="700">연출 2/3     ·     직전 합 0 옆에 이번 곱 −1을 놓습니다.</text>
+<text xml:space="preserve" x="60" y="609" font-size="16" fill="#52687B">실행 A     /     계산 6/8     /     기록된 새 합 −1</text>
+<rect x="48" y="651" width="104" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="61" y="675" font-size="15" fill="#172B40" font-weight="700">이전</text>
+<rect x="163" y="651" width="106" height="36" rx="7" fill="#006B63" stroke="none"/>
+<text xml:space="preserve" x="176" y="675" font-size="15" fill="#fff" font-weight="700">재생</text>
+<rect x="281" y="651" width="108" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="294" y="675" font-size="15" fill="#172B40" font-weight="700">다음</text>
+<rect x="403" y="651" width="147" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="416" y="675" font-size="15" fill="#172B40" font-weight="700">단위   연출</text>
+<rect x="562" y="651" width="154" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="575" y="675" font-size="15" fill="#172B40" font-weight="700">이 항 반복</text>
+<rect x="755" y="82" width="421" height="640" rx="12" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="777" y="120" font-size="18" fill="#172B40" font-weight="700">외부 연결     /     로컬 MCP</text>
+<text xml:space="preserve" x="777" y="165" font-size="16" fill="#006B63" font-weight="700">연결됨     ·     학습 조회와 단계 이동</text>
+<text xml:space="preserve" x="777" y="218" font-size="18" fill="#172B40" font-weight="700">공유하는 내용</text>
+<rect x="1049" y="192" width="102" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="1062" y="216" font-size="15" fill="#172B40" font-weight="700">범위 수정</text>
+<text xml:space="preserve" x="777" y="263" font-size="16" fill="#52687B">변환 합성 v1     /     실행 A     /     6단계</text>
+<text xml:space="preserve" x="777" y="294" font-size="16" fill="#52687B">선택한 항    (−1) × 1     ·     중간 y = 1</text>
+<text xml:space="preserve" x="777" y="325" font-size="16" fill="#52687B">실행 줄 12     ·     부분합 0 → −1</text>
+<rect x="776" y="350" width="378" height="122" rx="10" fill="#F4F7FA" stroke="none"/>
+<g transform="translate(855 410) scale(.3) translate(-375 -407)">
+<path d="M198 525 L198 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M257 525 L257 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M316 525 L316 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M375 525 L375 230" stroke="#52687B" stroke-width="1.6"/>
+<path d="M434 525 L434 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M493 525 L493 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M552 525 L552 230" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 525 L552 525" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 466 L552 466" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 407 L552 407" stroke="#52687B" stroke-width="1.6"/>
+<path d="M198 348 L552 348" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 289 L552 289" stroke="#D6E1E8" stroke-width="1"/>
+<path d="M198 230 L552 230" stroke="#D6E1E8" stroke-width="1"/>
+<text xml:space="preserve" x="562" y="412" font-size="16" fill="#172B40">x</text>
+<text xml:space="preserve" x="385" y="230" font-size="16" fill="#172B40">y</text>
+<text xml:space="preserve" x="357" y="428" font-size="14" fill="#52687B">0</text>
+<text xml:space="preserve" x="251" y="428" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="383" y="520" font-size="14" fill="#52687B">-2</text>
+<text xml:space="preserve" x="294" y="428" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="383" y="461" font-size="14" fill="#52687B">-1</text>
+<text xml:space="preserve" x="428" y="428" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="383" y="343" font-size="14" fill="#52687B">1</text>
+<text xml:space="preserve" x="487" y="428" font-size="14" fill="#52687B">2</text>
+<text xml:space="preserve" x="383" y="284" font-size="14" fill="#52687B">2</text>
+<path d="M493 348 L493 407" stroke="#006B63" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M434 348 L493 348" stroke="#006B63" stroke-width="3"/>
+<circle cx="493" cy="348" r="7" fill="#006B63"/>
+<path d="M316 525 L316 230" stroke="#006B63" stroke-width="3" stroke-dasharray="7 5"/>
+<text xml:space="preserve" x="220" y="289" font-size="21" fill="#006B63" font-weight="700">x = −1</text>
+<text xml:space="preserve" x="503" y="380" font-size="15" fill="#006B63" font-weight="700">Sp (2, 1)</text>
+<circle cx="434" cy="348" r="7" fill="#172B40"/>
+<text xml:space="preserve" x="446" y="333" font-size="16" fill="#172B40" font-weight="700">p (1, 1)</text>
+</g>
+<text xml:space="preserve" x="930" y="396" font-size="16" fill="#006B63" font-weight="700">장면 이미지 제외</text>
+<rect x="930" y="415" width="199" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="943" y="439" font-size="15" fill="#172B40" font-weight="700">선택 영역 포함</text>
+<text xml:space="preserve" x="778" y="507" font-size="16" fill="#52687B">메모와 다른 실험은 공유하지 않습니다.</text>
+<rect x="776" y="537" width="378" height="92" rx="10" fill="#DEF4EE" stroke="none"/>
+<text xml:space="preserve" x="795" y="573" font-size="16" fill="#006B63" font-weight="700">외부 요청 적용    ·    상세 전개</text>
+<text xml:space="preserve" x="795" y="607" font-size="16" fill="#172B40">계산 6 유지     /     연출 2로 이동</text>
+<rect x="778" y="651" width="166" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="791" y="675" font-size="15" fill="#172B40" font-weight="700">돌아가기</text>
+<rect x="960" y="651" width="194" height="36" rx="7" fill="#fff" stroke="#D6E1E8"/>
+<text xml:space="preserve" x="973" y="675" font-size="15" fill="#172B40" font-weight="700">공유 종료</text>
 </svg>
