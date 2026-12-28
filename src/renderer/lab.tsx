@@ -1,13 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { Activity } from "../core/content";
 import { column, type Inputs, type Matrix, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
-import { advance } from "../core/playback";
+import { matrixTimeline, targets } from "../core/matrixScene";
+import { advance, interval, type Loop, type Timeline } from "../core/playback";
 import type { Experiment, inspect } from "../core/session";
 import { Calculation, fmt, homeCamera, Plane, pair } from "./scene";
 import { MathText } from "./text";
 
 type Props = {
+  line?: Timeline;
   view: ReturnType<typeof inspect>;
   lab: Activity;
   state: Experiment;
@@ -152,6 +154,7 @@ function Summary({ run, label }: { run: Run; label: string }) {
   );
 }
 export function Lab({
+  line,
   view,
   lab,
   state,
@@ -164,20 +167,27 @@ export function Lab({
   choose,
   clear,
 }: Props) {
-  const { line, initial, cases } = lab;
-  const { duration, starts, steps } = line;
+  const { initial, cases } = lab;
+  const duration = line?.duration ?? 0;
   const { run, a, independent, selected, split } = state;
-  const time = Math.min(state.time, duration);
+
   const [camera, setCamera] = useState(homeCamera);
   const [speed, setSpeed] = useState(1);
-  const [loop, setLoop] = useState<number[]>();
+  const [loop, setLoop] = useState<Loop>();
   const [from, setFrom] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [panel, setPanel] = useState(mode === "자유 실험");
   const [code, setCode] = useState(false);
   const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  const [input, setInput] = useState(run?.input ?? initial);
+  const expected = useMemo(() => {
+    if (!run) return;
+    const values = JSON.stringify(run.input);
+    return Object.values(cases).find(
+      (c) => c.expect && JSON.stringify({ ...initial, ...c.set }) === values,
+    )?.expect;
+  }, [cases, initial, run]);
+  const input = state.request?.input ?? run?.input ?? initial;
+  const pending = !!state.request && !error;
   const undo = useRef<Experiment[]>([]);
   const worker = useRef<Worker | null>(null);
   const latest = useRef("");
@@ -195,27 +205,36 @@ export function Lab({
   useEffect(() => {
     if (mode === "자유 실험") setPanel(true);
   }, [mode]);
-  function execute(next: Inputs, remember = true) {
-    if (remember && run) undo.current.push(state);
-    setInput(next);
-    setPending(true);
+  function execute(next: Inputs, remember = true, id: string = crypto.randomUUID()) {
+    if (remember && run && !state.request) undo.current.push(state);
+    update({ request: { id, input: next } });
     setError("");
-    const id = crypto.randomUUID();
+
     latest.current = id;
     if (!worker.current) {
       const w = new Worker(new URL("../worker/plane.ts", import.meta.url), { type: "module" });
       worker.current = w;
       w.onmessage = ({ data }) => {
         if (data.id !== latest.current) return;
-        setPending(false);
         if (data.error) {
           setError(data.error);
           return;
         }
-        current.current.update({ run: data.run });
+        const { state, update } = current.current;
+        if (state.run) update({ run: data.run, request: undefined });
+        else {
+          const line = matrixTimeline(data.run, lab.cues);
+          if (state.event !== undefined && line.starts[state.event] === undefined)
+            setError(`계산 ${state.event + 1}에 해당하는 사건이 없습니다`);
+          update({
+            run: data.run,
+            request: undefined,
+            time: state.event === undefined ? line.duration : (line.starts[state.event] ?? 0),
+            event: undefined,
+          });
+        }
       };
       w.onerror = (e) => {
-        setPending(false);
         setError(e.message || "계산 워커 실행 실패");
         worker.current = null;
         w.terminate();
@@ -224,11 +243,15 @@ export function Lab({
     worker.current.postMessage({ id, input: next });
     play(false);
   }
-  const load = useEffectEvent((input: Inputs, remember: boolean) => execute(input, remember));
+  const load = useEffectEvent((input: Inputs, remember: boolean, id?: string) =>
+    execute(input, remember, id),
+  );
   const consume = useEffectEvent(clear);
   useEffect(() => {
-    if (!current.current.state.run) load(initial, false);
+    const exp = current.current.state;
+    if (exp.request || !exp.run) load(exp.request?.input ?? initial, false, exp.request?.id);
     return () => {
+      latest.current = "";
       worker.current?.terminate();
       worker.current = null;
     };
@@ -240,19 +263,20 @@ export function Lab({
     }
   }, [choose, initial, cases]);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !line) return;
+    const starts = line.starts;
     let last = performance.now(),
       handle = 0;
     function frame(now: number) {
       const { state, update, play } = current.current;
-      const next = advance(state.time, Math.max(0, now - last), speed, duration, loop);
+      const next = advance(state, Math.max(0, now - last), speed, duration, loop);
       last = now;
       update({
-        time: next,
+        ...next,
         selected:
-          next >= (line.starts.find((s) => s > state.time) ?? duration) ? "" : state.selected,
+          next.time >= (starts.find((s) => s > state.time) ?? duration) ? "" : state.selected,
       });
-      if (next === duration) play(false);
+      if (!loop && next.time === duration) play(false);
       else handle = requestAnimationFrame(frame);
     }
     handle = requestAnimationFrame(frame);
@@ -261,13 +285,13 @@ export function Lab({
   function seek(t: number, name = "") {
     play(false);
     setLoop(undefined);
-    update({ time: t, selected: name });
+    update({ time: t, ending: false, selected: name });
   }
   function select(name: string, i: number) {
     seek(starts[i], name);
   }
   const drag = useRef<Experiment | null>(null);
-  if (!run || !view)
+  if (!run || !view || !line)
     return error ? (
       <p role="alert">
         {error}
@@ -278,7 +302,9 @@ export function Lab({
     ) : (
       <p>계산 중…</p>
     );
-  const { f, other, codeLine } = view;
+  const { f, other, codeLine, time } = view;
+  const { starts, steps } = line;
+  const points = targets(run);
   const { index, event: e, phase, cue } = f;
   const operation = e.pass === 0 ? "합성 행렬" : e.pass === 1 ? "첫 변환" : "둘째 변환";
   function selectOther(name: string, i: number) {
@@ -286,35 +312,37 @@ export function Lab({
     else update({ independent: starts[i] });
   }
   const bindings = { lab, camera, setCamera, selected, select, selectOther };
-  const stepEnd = starts[index + 1] ?? duration;
+
   const rowStart = index - e.k;
-  function repeat(range: number[]) {
+  function repeat(range: Loop) {
     setLoop(range);
-    update({ time: range[0] });
+    update({ time: range.start, ending: false, selected: "" });
     play(true);
   }
   function swap() {
     execute({ ...input, sequence: input.sequence === "RS" ? "SR" : "RS" });
   }
   function goBack() {
-    const old = undo.current.pop();
+    const old = undo.current.pop() ?? (state.request ? state : undefined);
     if (old?.run) {
       latest.current = "";
-      setPending(false);
       setError("");
-      setInput(old.run.input);
+      setLoop(undefined);
       play(false);
-      update({ a: undefined, split: false, independent: undefined, ...old });
+      update({
+        a: undefined,
+        split: false,
+        independent: undefined,
+        ending: false,
+        ...old,
+        request: undefined,
+      });
     }
   }
-  const expected = Object.values(cases).find((c) => {
-    const values = { ...initial, ...c.set };
-    return c.expect && JSON.stringify(values) === JSON.stringify(run.input);
-  })?.expect;
   const result = (
     <div className="row results">
       {(["p", "middle", "final"] as const).map((key, i) => (
-        <button type="button" key={key} onClick={() => select(["P", "Q", "Z"][i], [8, 11, 15][i])}>
+        <button type="button" key={key} onClick={() => select(["P", "Q", "Z"][i], points[key])}>
           {["P 출발", "Q 중간", "Z 도착"][i]} {pair(key === "p" ? run.input.p : run[key])}
         </button>
       ))}
@@ -471,7 +499,8 @@ export function Lab({
               type="button"
               className="primary"
               onClick={() => {
-                if (!playing && time === duration) update({ time: 0, selected: "" });
+                if (!playing && !loop && time === duration)
+                  update({ time: 0, ending: false, selected: "" });
                 play(!playing);
               }}
             >
@@ -483,31 +512,27 @@ export function Lab({
             <button
               type="button"
               aria-label="이전 계산"
-              onClick={() => seek(starts[index - 1] ?? 0)}
+              onClick={() => seek(f.neighbor("event", -1))}
             >
               ‹
             </button>
-            계산 {index + 1}/16
+            계산 {index + 1}/{starts.length}
             <button
               type="button"
               aria-label="다음 계산"
-              onClick={() => seek(starts[index + 1] ?? duration)}
+              onClick={() => seek(f.neighbor("event", 1))}
             >
               ›
             </button>
             <button
               type="button"
               aria-label="이전 연출"
-              onClick={() => seek(steps[phase - 1]?.start ?? 0)}
+              onClick={() => seek(f.neighbor("cue", -1))}
             >
               ‹
             </button>
             연출 {phase + 1}/{steps.length} · {Math.round(f.progress * 100)}%
-            <button
-              type="button"
-              aria-label="다음 연출"
-              onClick={() => seek(steps[phase + 1]?.start ?? duration)}
-            >
+            <button type="button" aria-label="다음 연출" onClick={() => seek(f.neighbor("cue", 1))}>
               ›
             </button>
             <select
@@ -523,24 +548,19 @@ export function Lab({
             </select>
           </div>
           <div className="row">
-            <button type="button" onClick={() => seek(starts[8])}>
+            <button type="button" onClick={() => seek(starts[points.p])}>
               점 변환부터
             </button>
-            <button type="button" onClick={() => repeat([starts[index], stepEnd])}>
+            <button type="button" onClick={() => repeat(f.eventRange)}>
               계산 반복
             </button>
-            <button type="button" onClick={() => repeat([cue.start, cue.end])}>
+            <button type="button" onClick={() => repeat(interval(line, phase))}>
               연출 반복
             </button>
             <button type="button" onClick={() => setFrom(phase)}>
               시작 지정 ({from + 1})
             </button>
-            <button
-              type="button"
-              onClick={() =>
-                repeat([steps[Math.min(phase, from)].start, steps[Math.max(phase, from)].end])
-              }
-            >
+            <button type="button" onClick={() => repeat(interval(line, from, phase))}>
               여기까지 반복
             </button>
             {loop && (
@@ -557,7 +577,11 @@ export function Lab({
                 <h3>변환 입력</h3>
                 <Editor input={input} change={execute} />
                 <div className="row">
-                  <button type="button" disabled={!undo.current.length} onClick={goBack}>
+                  <button
+                    type="button"
+                    disabled={!undo.current.length && !state.request}
+                    onClick={goBack}
+                  >
                     실행 취소
                   </button>
                   <button type="button" onClick={() => execute(initial)}>
@@ -654,13 +678,14 @@ export function Lab({
               type="button"
               onClick={() => {
                 play(false);
-                setInput(a.input);
+                setLoop(undefined);
                 latest.current = "";
-                setPending(false);
                 setError("");
                 undo.current = [];
                 update({
                   run: a,
+                  request: undefined,
+                  ending: false,
                   a: undefined,
                   time: state.pinTime ?? time,
                   independent: undefined,

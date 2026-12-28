@@ -1,7 +1,7 @@
 import { parse } from "yaml";
 import { z } from "zod";
 import { moduleId } from "./matrix.ts";
-import { schedule } from "./playback.ts";
+import { matrixCues } from "./matrixScene.ts";
 
 z.config({ jitless: true });
 const str = z.string().min(1);
@@ -43,7 +43,7 @@ const block = z.object({
       z.object({
         latex: str,
         text: str.optional(),
-        event: z.number().int().min(1).max(16).optional(),
+        event: z.number().int().min(1).optional(),
       }),
     )
     .default([]),
@@ -102,6 +102,7 @@ const scene = z.object({
         z.object({
           id: str,
           text: str,
+          durationMs: z.number().positive().optional(),
           focus: z.array(target),
           effects: z
             .array(
@@ -145,7 +146,7 @@ function activity(raw: z.infer<typeof unit>, sceneId: string, errors: string[]) 
     initial,
     sceneId,
     objects: definition.objects,
-    line: schedule(definition.trace.cues),
+    cues: matrixCues(definition.trace.cues),
   };
 }
 export type Activity = ReturnType<typeof activity>;

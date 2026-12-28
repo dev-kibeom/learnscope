@@ -1,7 +1,7 @@
 import { Fragment, type PointerEvent, useId, useRef } from "react";
 import type { Activity } from "../core/content";
 import { apply, column, type Point, type Run } from "../core/matrix";
-import type { Frame } from "../core/playback";
+import { type Frame, targets } from "../core/matrixScene";
 
 export const fmt = (n: number) => String(Number(n.toPrecision(6)));
 export const pair = (p: Point) => `(${p.map(fmt).join(", ")})`;
@@ -28,9 +28,8 @@ export function Calculation({ run, f, select, selected }: Scene & Selection) {
   const [a, b] = input.sequence;
   const left = pass === 1 ? first : second;
   const right = pass === 1 ? input.p : middle;
-  const origin = [0, 8, 12][pass];
-  const cols = vector ? 1 : 2;
-  const start = (r: number, c: number) => origin + 2 * (r * cols + c);
+  const start = (r: number, c: number) =>
+    run.events.findIndex((e) => e.pass === pass && e.row === r && e.column === c);
   const x = (m: number, c: number) => [94, 300, 506][m] + (m && vector ? 0 : c * 68 - 34);
   const y = (r: number) => 47 + r * 39;
   function cell(m: number, r: number, c: number) {
@@ -337,7 +336,7 @@ export function Plane({
             if (obj.kind !== "point") return null;
             const initial = obj.bind === "p";
             const p = initial ? r.input.p : r[obj.bind as "middle" | "final"];
-            const idx = initial ? 8 : obj.bind === "middle" ? 11 : 15;
+            const idx = targets(r)[obj.bind];
             const offset = initial ? -14 : obj.bind === "middle" ? 28 : -28;
             return (
               <g
@@ -379,7 +378,7 @@ export function Plane({
       }}
       onPointerUp={(e) => {
         const d = drag.current;
-        if (d?.point && local(e).every((v, i) => v === d.p[i])) select("P", 8);
+        if (d?.point && local(e).every((v, i) => v === d.p[i])) select("P", targets(run).p);
         else update(e, true);
         drag.current = null;
       }}

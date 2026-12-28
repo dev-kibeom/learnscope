@@ -1,6 +1,7 @@
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { app, BrowserWindow, ipcMain } from "electron";
+import type { Change } from "../core/records";
+import { openRecords } from "./records";
 
 app.on("window-all-closed", () => app.quit());
 
@@ -22,34 +23,35 @@ async function openWorkspace() {
   window.webContents.on("will-navigate", (event) => {
     if (event.url !== window.webContents.getURL()) event.preventDefault();
   });
-  let db: DatabaseSync | undefined;
-  function database() {
-    if (!db) {
-      const store = new DatabaseSync(join(app.getPath("userData"), "learning.sqlite"));
-      store.exec(
-        "CREATE TABLE IF NOT EXISTS notebook (id INTEGER PRIMARY KEY, body TEXT NOT NULL)",
-      );
-      db = store;
-    }
-    return db;
+  let db: ReturnType<typeof openRecords> | undefined;
+  function check(event: Electron.IpcMainInvokeEvent) {
+    if (event.senderFrame !== window.webContents.mainFrame) throw Error("잘못된 기록 요청");
   }
-  for (const op of ["read", "save"]) {
-    ipcMain.on(`records:${op}`, (event, body) => {
-      try {
-        if (event.senderFrame !== window.webContents.mainFrame) throw Error("잘못된 기록 요청");
-        if (op === "read") {
-          event.returnValue =
-            database().prepare("SELECT body FROM notebook WHERE id=1").get() ?? {};
-        } else {
-          if (typeof body !== "string") throw Error("잘못된 기록 형식");
-          database().prepare("INSERT OR REPLACE INTO notebook VALUES(1,?)").run(body);
-          event.returnValue = {};
-        }
-      } catch (error) {
-        event.returnValue = { error: String(error) };
-      }
-    });
-  }
+  ipcMain.handle("records:read", (event) => {
+    check(event);
+    db ??= openRecords(join(app.getPath("userData"), "learning.sqlite"));
+    return db.read();
+  });
+  ipcMain.handle("records:save", (event, batch: Change[], overwrite: boolean) => {
+    check(event);
+    if (!db) throw Error("학습 기록을 열지 못했습니다");
+    db.save(batch, overwrite);
+  });
+  let ready = false;
+  ipcMain.on("records:ready", (event) => {
+    if (event.senderFrame === window.webContents.mainFrame) ready = true;
+  });
+  window.webContents.on("did-start-navigation", () => {
+    ready = false;
+  });
+  window.on("close", (event) => {
+    if (!ready || window.webContents.isCrashed()) return;
+    event.preventDefault();
+    window.webContents.send("records:closing");
+  });
+  ipcMain.on("records:closed", (event) => {
+    if (event.senderFrame === window.webContents.mainFrame) window.destroy();
+  });
   app.on("will-quit", () => db?.close());
   const server = process.env.ELECTRON_RENDERER_URL;
   if (import.meta.env.DEV && server) await window.loadURL(server);

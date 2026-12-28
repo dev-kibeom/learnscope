@@ -44,7 +44,7 @@ flowchart LR
 - objects에서 grid는 두 기저의 상, point는 p·middle·final 중 bind한 좌표, polygon은 고정 좌표 또는 p로 만든 꼭짓점, axisProjection은 accumulate.sum에 연결된다. P는 입력, Q와 Z는 실제 중간점과 도착점의 안내 표식이다. 이동하는 v와 투영은 현재 표시 위치다.
 - trace.terms의 두 LaTeX 조각에서 {a}와 {b}에 계수와 성분을 채운다. 선택은 같은 번호의 사건을 가리킨다. steps의 고정 유도는 기본값 설명이다. 연결된 event를 누르면 현재 조건의 계산을 연다.
 - [여섯 컷](../prd/workspace.md)의 별도 illustration 대신 실제 합성 계산을 1~8로 둔다. C₁₂를 선택하면 3·4의 두 항에서 행과 열을 고르고 원소를 복사해 곱과 합을 만든다. C의 둘째 열은 세로 기저의 도착점이다. p의 y만 3으로 변경해도 이 계수는 −1이고 14번째 사건의 곱은 −3으로 바뀐다.
-- cues 순서와 text, focus, effects의 길이와 상대 시작은 [시간 평가](playback.md)를 따른다. highlight와 copyToTerm은 coefficient·component에, reveal은 product에, write는 sum에, transform은 grid에 쓴다. transform 전용 cue는 12·16에서 두 좌표가 모두 완성될 때 재생한다.
+- cues 순서와 text, focus, effects의 길이와 상대 시작은 [시간 평가](playback.md)를 따른다. highlight와 copyToTerm은 coefficient·component에, reveal은 product에, write는 sum에, transform은 grid에 쓴다. [행렬 장면](../../../src/core/matrixScene.ts)은 실제 기록에서 각 점 변환의 마지막 누적을 찾아 그 사건에만 공간 변환을 연결한다. 기본 순서에서는 12·16이다. 합성 계산을 제외한 기록에서는 4·8이 된다. 입력과 중간점, 기저, 표시 합과 축 투영은 이 장면에서 결정한다.
 
 ### 실행 A와 조작
 
@@ -57,7 +57,7 @@ accumulate는 한 항을 더한 사건이다. 내부 pass 0은 합성, 1과 2는
 | 1~8 | RS의 각 칸에 두 항을 더해 [[0,−1],[2,0]]을 얻는다 |
 | 9~12 | S의 두 행을 p에 적용한다. 부분합은 2, 2, 0, 1이다. 기저가 (2,0)과 (0,1)로 이동한다 |
 | 13~14 | R의 첫 행과 (2,1)에서 0×2 다음 (−1)×1이다. 두 번째 항을 선택하면 14의 인수와 실행 줄이 연결된다 |
-| 14 안에서 | combine 중에는 실제 합 −1과 표시 합 0을 구분한다. write가 끝나면 x 투영이 −1로 바뀐다 |
+| 14 안에서 | combine 중에는 실제 합 −1과 표시 합 0을 구분한다. write의 이동 효과가 끝나면 x 투영이 −1로 바뀐다. 기본 속도에서 520ms 중 320ms는 이동, 나머지는 완료 결과 표시다 |
 | 15~16 | y의 합은 2, 2다. 두 기저가 (0,2)와 (−1,0)으로 회전한다 |
 
 A를 고정하고 순서를 바꾸면 B는 (−1,1)을 거쳐 (−2,1)에 닿는다. A와 B를 같은 시각으로 보거나 A의 위치를 따로 정한다. 두 실행을 저장해 다시 열면 기록에서 장면을 읽는다. 재계산은 현재 입력에 새 ID를 부여한다. uniform과 uniformSwap은 모두 (−2,2)를 만든다.

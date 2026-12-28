@@ -1,6 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { library } from "../core/content";
+import { matrixTimeline } from "../core/matrixScene";
+import {
+  assemble,
+  type Book,
+  type Change,
+  changes,
+  type SaveStatus,
+  type Session,
+  writer,
+} from "../core/records";
 import { type Experiment, inspect, type Position } from "../core/session";
 import { Lab } from "./lab";
 import { Article, MathText } from "./text";
@@ -10,8 +21,10 @@ import "./style.css";
 declare global {
   interface Window {
     records: {
-      read: () => { body?: string; error?: string };
-      save: (body: string) => { error?: string };
+      read: () => Promise<Book>;
+      save: (batch: Change[], overwrite: boolean) => Promise<void>;
+      onClose: (fn: () => Promise<boolean>) => void;
+      discardAndClose: () => void;
     };
   }
 }
@@ -27,24 +40,22 @@ const { routes, concepts, errors } = library(
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
-type Session = Position & {
-  done: string[];
-  notes: Record<string, string>;
-  marks: Record<string, Position>;
-  answers: Record<string, number>;
-  saved?: Experiment;
-};
-type Book = { last?: string; sessions: Record<string, Session> };
-const record = window.records.read();
-let initial: Book = { sessions: {} };
-try {
-  if (record.body) initial = JSON.parse(record.body);
-} catch (e) {
-  record.error = String(e);
-}
-function App() {
+function App({ initial, readError }: { initial: Book; readError?: string }) {
   const [book, setBook] = useState(initial);
-  const [failure, setFailure] = useState(record.error);
+  const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
+  const [loadFailure, setLoadFailure] = useState(readError);
+  const [store, setStore] = useState(() => writer(initial, window.records.save, notify));
+  const latest = useRef(book);
+  async function retryRead() {
+    try {
+      const loaded = await window.records.read();
+      setStore(writer(loaded, window.records.save, notify));
+      setBook(assemble(changes(initial, latest.current), structuredClone(loaded)));
+      setLoadFailure(undefined);
+    } catch (e) {
+      setLoadFailure(String(e));
+    }
+  }
   const [route, setRoute] = useState<string>();
   const [playing, play] = useState(false);
   const [side, setSide] = useState(true);
@@ -54,17 +65,30 @@ function App() {
   const stack = useRef<(Position & { scroll: number })[]>([]);
   const readScroll = useRef(0);
   const active = routes.find((r) => r.id === route);
-  const latest = useRef(book);
-  latest.current = book;
+  const run = active && book.sessions[active.id]?.exp.run;
+  const cues = active?.lesson.lab?.cues;
+  const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
   useLayoutEffect(() => {
-    if (!playing && !record.error) setFailure(window.records.save(JSON.stringify(book)).error);
-  }, [book, playing]);
-  useEffect(() => {
-    function persist() {
-      if (!record.error) window.records.save(JSON.stringify(latest.current));
+    latest.current = book;
+    if (!loadFailure) store.stage(book, playing);
+  }, [store, book, playing, loadFailure]);
+  const [closeFailed, setCloseFailed] = useState(false);
+  const closing = useRef(async () => true);
+  useLayoutEffect(() => {
+    closing.current = async () => {
+      flushSync(() => play(false));
+      const ok = loadFailure ? latest.current === initial : !store.dirty || (await store.flush());
+      if (!ok) setCloseFailed(true);
+      return ok;
+    };
+  }, [store, loadFailure, initial]);
+  useLayoutEffect(() => {
+    window.records.onClose(() => closing.current());
+    function beforeUnload() {
+      void closing.current();
     }
-    window.addEventListener("beforeunload", persist);
-    return () => window.removeEventListener("beforeunload", persist);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
   }, []);
   function open(id: string) {
     const r = routes.find((x) => x.id === id);
@@ -79,7 +103,7 @@ function App() {
       : {
           block: block.id,
           mode: modes[0],
-          exp: { time: l.lab?.line.duration ?? 0, selected: "" },
+          exp: { time: 0, selected: "" },
           done: [],
           notes: {},
           marks: {},
@@ -91,10 +115,27 @@ function App() {
     setSide(session.mode === modes[0]);
     window.scrollTo(0, 0);
   }
-  const status = failure ? (
-    <mark>미저장 · {failure}</mark>
+  const discard = closeFailed && (
+    <button type="button" onClick={() => window.records.discardAndClose()}>
+      저장하지 않고 종료
+    </button>
+  );
+  const status = loadFailure ? (
+    <mark>
+      {discard}기록 읽기 실패 · {loadFailure}
+      <button type="button" onClick={retryRead}>
+        다시 읽기
+      </button>
+    </mark>
+  ) : statusInfo.error ? (
+    <mark>
+      {discard}미저장 · {statusInfo.error}
+      <button type="button" onClick={() => store.flush(true)}>
+        {statusInfo.error.includes("다른 창") ? "내 변경으로 다시 저장" : "저장 재시도"}
+      </button>
+    </mark>
   ) : (
-    <small>{playing ? "재생 중" : "로컬 자동 저장"}</small>
+    <small>{playing ? "재생 중" : statusInfo.pending ? "저장 중…" : "로컬 저장됨"}</small>
   );
   const brand = (
     <button
@@ -201,7 +242,17 @@ function App() {
       const prev = old.sessions[id];
       return {
         ...old,
-        sessions: { ...old.sessions, [id]: { ...prev, exp: { ...prev.exp, ...change } } },
+        sessions: {
+          ...old.sessions,
+          [id]: {
+            ...prev,
+            saved:
+              change.run && prev.saved?.request?.id === change.run.id
+                ? { ...prev.saved, run: change.run, request: undefined }
+                : prev.saved,
+            exp: { ...prev.exp, ...change },
+          },
+        },
       };
     });
   }
@@ -235,7 +286,8 @@ function App() {
       <Lab
         key={generation}
         lab={l.lab}
-        view={inspect(l.key, pos, l.lab.line)}
+        line={line}
+        view={line && inspect(l.key, pos, line)}
         state={s.exp}
         update={update}
         mode={s.mode}
@@ -408,12 +460,21 @@ function App() {
                       <MathText tex={step.latex} />
                     </div>
                     {step.text}
-                    {step.event && l.lab && (
+                    {step.event && line && step.event > line.starts.length && (
+                      <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
+                    )}
+                    {step.event && l.lab && (!line || step.event <= line.starts.length) && (
                       <button
                         type="button"
                         onClick={() => {
                           mode(modes[1]);
-                          update({ time: l.lab?.line.starts[(step.event ?? 1) - 1], selected: "" });
+                          const event = (step.event ?? 1) - 1;
+                          update({
+                            time: line?.starts[event] ?? 0,
+                            ending: false,
+                            event: line ? undefined : event,
+                            selected: "",
+                          });
                         }}
                       >
                         계산 {step.event} 관찰 →
@@ -453,4 +514,10 @@ function App() {
   );
 }
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) {
+  const app = createRoot(root);
+  window.records.read().then(
+    (initial) => app.render(<App initial={initial} />),
+    (e) => app.render(<App initial={{ sessions: {} }} readError={String(e)} />),
+  );
+}

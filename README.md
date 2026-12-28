@@ -18,9 +18,9 @@ npm run dev
 [홈](docs/designs/prd/screens/desktop-home.png)에서 **행과 열에서 변환 합성까지**를 시작한다. 이미지의 기하 경로는 같은 단원의 활용 사례부터 연다. 9개 절에서 벡터와 기저, 행·열과 내적, 변환 순서, 실제 사례를 읽고 두 질문으로 복습한다. 완료 표시는 직접 남긴다.
 
 1. [개념 학습](docs/designs/prd/screens/desktop-read.png)에서 점 P를 끈다. 빈 곳을 끌면 시점이 움직인다. 원리 관찰로 전환하고 처음부터 재생한다.
-2. 계산 1~8은 합성 행렬, 9~16은 점에 대한 두 번의 변환이다. 계산 4에서 [인수 복사](docs/designs/prd/screens/desktop-copy.png) → [곱 계산](docs/designs/prd/screens/desktop-product.png) → [합 기록](docs/designs/prd/screens/desktop-write.png)을 살펴본다. 세 장은 패키지에서 0.5배속으로 재생하며 찍었다. 실행 코드를 열어 같은 줄의 다른 회차로 이동한다.
+2. 계산 1~8은 합성 행렬, 9~16은 점에 대한 두 번의 변환이다. 계산 4에서 [인수 복사](docs/designs/prd/screens/desktop-copy.png) → [곱 계산](docs/designs/prd/screens/desktop-product.png) → [합 기록](docs/designs/prd/screens/desktop-write.png)을 살펴본다. 세 장은 패키지에서 0.5배속으로 재생하며 찍었다. 실행 코드를 열어 같은 줄의 다른 회차로 이동한다. [계산 14의 연출 반복](docs/designs/prd/screens/desktop-loop.png)에서는 실제 합이 −1일 때 표시값이 0에서 −1로 바뀌는 과정을 확인할 수 있다.
 3. 자유 실험에서 초기 조건과 끝을 선택하고 **A 고정 · 비교 시작** 후 순서를 교환한다. [나란히 보기](docs/designs/prd/screens/desktop-compare.png)에서 RS는 (2, 1)을 거쳐 (−1, 2), SR은 (−1, 1)을 거쳐 (−2, 1)에 닿는다. [균일 확대](docs/designs/prd/screens/desktop-review.png)도 비교해 본다.
-4. 실험 저장은 현재 경로의 저장본 한 개를 교체한다. 저장본 열기는 기록을 재생하며 재계산은 새 실행을 만든다. 메모·응답·북마크·비교와 현재 위치는 로컬에 자동 저장한다. 재시작하면 홈에서 이어본다.
+4. 실험 저장은 현재 경로의 저장본 한 개를 교체한다. 저장본 열기는 기록을 재생하며 재계산은 새 실행을 만든다. 메모·응답·북마크·비교와 현재 위치는 로컬에 자동 저장한다. 재시작하면 홈에서 이어본다. 저장 실패 시 원인을 확인하고 재시도할 수 있다. 다른 창에서 같은 항목을 바꿨을 때는 내 변경으로 다시 저장할지 결정한다. [기록 이전과 충돌 처리](docs/designs/hld/data.md)를 참고한다.
 
 [작성 방법](docs/designs/mld/content.md)과 [장면 연결](docs/designs/mld/activity.md)을 참고해 content 아래 파일을 수정한다. YAML과 Markdown은 앱에 함께 빌드한다. 별도 저작기와 외부 AI 연결은 후속 범위다.
 
@@ -30,7 +30,7 @@ npm run dev
 
 - Linux는 로그인한 그래픽 세션과 GTK 3, NSS, ALSA, GBM, 한글 글꼴이 필요하다. Ubuntu 22.04에서 빠진 경우 `sudo apt install libgtk-3-0 libnss3 libasound2 libgbm1 fonts-noto-cjk`로 설치한다. 전역 npm 도구는 필요 없다.
 - `npm run typecheck`는 TypeScript, `npm run check`는 Biome 검사, `npm run format`은 포맷을 적용한다.
-- `npm run test:unit`은 화면 없이 계산을 검사한다. `npm test`는 단위 검사 후 빌드하고 임시 프로필로 실제 창을 열어 오프라인 새로고침, 재생 중간 장면과 입력·비교, 늦은 응답 무시, 저장 후 재시작을 검사한다. `npm run test:desktop`은 기존 빌드를 사용한다.
+- `npm run test:unit`은 화면 없이 계산, 재생 경계, 기록 병합과 SQLite 이전을 검사한다. `npm test`는 단위 검사 후 빌드하고 임시 프로필로 실제 창을 열어 오프라인 새로고침, 재생 중간 장면과 입력·비교, 늦은 응답 무시, 저장 후 재시작을 검사한다. `npm run test:desktop`은 기존 빌드를 사용한다.
 - `npm run build` 후 `npm start`로 out의 프로덕션 빌드를 연다. 개발 모드 사용 후에는 다시 빌드한다.
 - `npm run package`는 다시 빌드하고 현재 플랫폼의 release 하위 실행 폴더를 교체한다. 최초 패키징에도 Electron 다운로드가 필요할 수 있다. Linux x64에서는 폴더 전체를 유지하고 `./release/LearnScope-linux-x64/LearnScope`를 실행한다. 개발 서버나 네트워크가 필요 없다. Windows x64에서는 같은 npm 명령으로 LearnScope-win32-x64 아래 LearnScope.exe를 만드는 구성이며 검증 전이다.
 

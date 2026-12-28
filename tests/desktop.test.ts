@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { _electron } from "playwright-core";
 
@@ -52,6 +53,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("A로 복귀");
           await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
           await click("저장본 열기");
+          assert.notEqual(await range.inputValue(), saved);
           await page.getByText(/도착 차이 B/).waitFor();
           await click("B 유지 · 비교 종료");
           await click("재계산");
@@ -129,6 +131,28 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("Ⅱ 정지");
           assert.ok(Number(await range.inputValue()) < 680);
           await click("반복 해제");
+          await click("14");
+          await click("다음 연출");
+          await click("다음 연출");
+          const reason = page.locator(".reason");
+          assert.match(await reason.innerText(), /실제 합 -1.*표시 0/);
+          await click("연출 반복");
+          const completed = reason.filter({ hasText: /실제 합 -1.*표시 -1/ });
+          await completed.waitFor();
+          await shot("-loop");
+          await reason.filter({ hasText: /실제 합 -1.*표시 0/ }).waitFor();
+          await completed.waitFor();
+          await click("Ⅱ 정지");
+          assert.match(await reason.innerText(), /표시 -1/);
+          await click("반복 해제");
+          await click("이전 연출");
+          assert.match(await reason.innerText(), /표시 0/);
+          await page.getByLabel("재생 속도").selectOption("2");
+          await click("계산 반복");
+          await completed.waitFor();
+          await click("Ⅱ 정지");
+          await click("반복 해제");
+          await page.getByLabel("재생 속도").selectOption("0.5");
           await click("끝");
           await click("이전 연출");
           await click("다음 연출");
@@ -154,6 +178,10 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("실행 취소");
           await page.locator('[aria-label*="도착 (1, 1)"]').waitFor();
           await page.getByLabel("S11").fill("7");
+          await click("실행 취소");
+          await page.waitForTimeout(350);
+          assert.match((await plane.getAttribute("aria-label")) ?? "", /도착 \(1, 1\)/);
+          await page.getByLabel("S11").fill("7");
           await page.getByLabel("S11").fill("3");
           await page.locator('[aria-label*="도착 (3, 1)"]').waitFor();
           await page.waitForTimeout(350);
@@ -169,7 +197,17 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await page.getByLabel("A 위치").press("Home");
           await click("단계 동기화");
           await click("메모");
-          await page.locator("textarea").fill("기저를 비교");
+          await page.getByText("로컬 저장됨").waitFor();
+          const lock = new DatabaseSync(join(profile, "learning.sqlite"));
+          try {
+            lock.exec("BEGIN IMMEDIATE");
+            await page.locator("textarea").fill("기저");
+            await page.getByText(/database is locked/).waitFor();
+          } finally {
+            lock.close();
+          }
+          await click("저장 재시도");
+          await page.getByText("로컬 저장됨").waitFor();
           await click("메모");
           await click("☆ 북마크");
           await click("이전 계산");
@@ -180,6 +218,14 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await page.locator("math").first().waitFor();
           await click("‹ 이전 위치");
           assert.equal(await range.inputValue(), saved);
+          await click("메모");
+          for (const note of ["기저를", "기저를 비", "기저를 비교"])
+            await page.locator("textarea").fill(note);
+          await range.press("Home");
+          await range.press("End");
+          await range.press("Home");
+          await click("다음 연출");
+          saved = await range.inputValue();
         }
         assert.deepEqual(errors, []);
       } catch (e) {
@@ -187,7 +233,8 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
         throw e;
       }
       const exited = new Promise((resolve) => app.process().once("exit", resolve));
-      await page.close();
+      if (restart) await page.close();
+      else await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
       assert.equal(await exited, 0);
     } finally {
       await app.close();

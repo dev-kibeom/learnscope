@@ -98,25 +98,29 @@ scenes:
       terms: ['({a})\cdot({b})', '+({a})\cdot({b})']
       cues:
         - id: factors
+          durationMs: 680
           focus: [coefficient, component]
           text: 같은 번호의 행 성분과 열 성분을 짝짓습니다.
           effects:
             - {id: mark, kind: highlight, target: coefficient, durationMs: 400}
             - {id: other, kind: highlight, target: component, durationMs: 400}
-            - {id: left, kind: copyToTerm, target: coefficient, at: {effect: mark, progress: 0.5}, durationMs: 480}
-            - {id: right, kind: copyToTerm, target: component, at: {effect: mark, progress: 0.5}, durationMs: 480}
+            - {id: left, kind: copyToTerm, target: coefficient, at: {effect: mark, progress: 0.5}, durationMs: 320}
+            - {id: right, kind: copyToTerm, target: component, at: {effect: mark, progress: 0.5}, durationMs: 320}
         - id: combine
+          durationMs: 550
           focus: [before, product]
           text: 두 성분의 곱이 이번 항의 기여분입니다. 직전 합에 더합니다.
           effects:
-            - {id: product, kind: reveal, target: product, durationMs: 550}
+            - {id: product, kind: reveal, target: product, durationMs: 390}
         - id: write
+          durationMs: 520
           focus: [sum, projection]
           text: 새 부분합을 기록합니다. 두 항을 모두 더하면 한 칸이 완성됩니다.
           effects:
-            - {id: record, kind: write, target: sum, durationMs: 520}
+            - {id: record, kind: write, target: sum, durationMs: 320}
         - id: space
+          durationMs: 1700
           focus: [sum]
           text: 두 좌표가 정해져 기저와 격자를 함께 옮깁니다. 회전은 각도로, 일반 행렬은 성분별로 보간합니다.
           effects:
-            - {id: move, kind: transform, target: grid, durationMs: 1700}
+            - {id: move, kind: transform, target: grid, durationMs: 1340}

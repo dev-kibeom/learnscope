@@ -1,9 +1,12 @@
-import type { Run } from "./matrix.ts";
-import { sample, type Timeline } from "./playback.ts";
+import type { Inputs, Run } from "./matrix.ts";
+import { sample } from "./matrixScene.ts";
+import type { Cursor, Timeline } from "./playback.ts";
 
-export type Experiment = {
+export type Experiment = Cursor & {
   run?: Run;
-  time: number;
+  request?: { id: string; input: Inputs };
+  event?: number;
+
   selected: string;
   a?: Run;
   pinTime?: number;
@@ -17,9 +20,15 @@ export function inspect(unit: string, position: Position, line: Timeline) {
   const { run, a, independent, selected } = exp;
   if (!run) return;
   const time = Math.min(line.duration, exp.time);
-  const f = sample(run, line, time);
+  const f = sample(run, line, { time, ending: exp.ending });
   const other = a
-    ? { run: a, f: sample(a, line, Math.min(independent ?? time, line.duration)) }
+    ? {
+        run: a,
+        f: sample(a, line, {
+          time: Math.min(independent ?? time, line.duration),
+          ending: independent === undefined && exp.ending,
+        }),
+      }
     : undefined;
   const kinds = f.cue.effects.map((effect) => effect.kind);
   const codeLine = kinds.includes("reveal")
