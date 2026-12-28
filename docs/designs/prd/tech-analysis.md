@@ -9,7 +9,7 @@ design:
 ---
 # 로컬 학습 환경과 외부 연결 기술 비교
 
-## 4단계 결정과 도입 시점
+## 5단계 결정과 도입 시점
 
 [오프라인 독립성과 추적성](capability.md)을 기준으로 아래와 같이 정했다. 뒤의 대안 비교는 선택 근거와 재검토 조건이다.
 
@@ -19,8 +19,8 @@ design:
 | 현재 | Node 24, npm 11, Vite 8·electron-vite 6, @electron/packager | 단일 앱의 개발 서버·호스트 감시와 번들, 현재 OS용 실행 폴더를 만든다. npm ci와 잠금 파일로 재현한다. pnpm workspace로 관리할 독립 패키지가 없다. Windows 네이티브 빌드·서명과 설치 프로그램은 별도 검증한다 |
 | 현재 | SVG, KaTeX와 로컬 수식 글꼴 | 작은 좌표계의 객체·텍스트를 직접 다룬다. 한글은 시스템 글꼴이다. MathJax 등은 [표현 한계와 대안](engine-tech.md)에 따라 재검토한다 |
 | 현재 | node:test, Playwright Core, Biome, @types/node·react·react-dom | 순수 함수와 실제 Electron UI를 분리해 검사한다. 브라우저 별도 설치 없이 프로세스 종료까지 확인한다. 타입 검사와 정적 분석·포맷을 나눈다 |
-| MVP | yaml의 parseDocument와 소스 토큰, unified·remark-parse·remark-math, React 블록 출력 | 참조와 위치를 유지하고 수정 범위를 좁힌다. 본문 안의 LaTeX는 KaTeX로 보낸다. 읽기 전용 코드 강조는 highlight.js의 대상 언어만 쓰고 실행 범위는 별도로 표시한다 |
-| MVP | TypeScript Web Worker, 자체 시간 평가, SQLite와 로컬 파일 | 짧은 실행 기록과 프레임을 독립적으로 탐색한다. Motion·GSAP에 계산 시계를 맡기지 않는다. 기록은 호스트의 node:sqlite를 먼저 적용해 별도 네이티브 빌드를 줄인다. Electron 내장 Node 24.24.0에서 DatabaseSync 제공을 확인했다. 실제 DB 이전·백업과 대량 저장 응답성은 도입 시 검증한다 |
+| 현재 | yaml, Zod, Marked | YAML 파싱과 형상·경로 진단을 분리한다. CSP에서 동적 코드를 만들지 않도록 Zod의 jitless를 사용한다. 읽기 전용 Markdown은 Marked 토큰에서 지원하는 문단·링크·강조만 React로 그리고 수식은 KaTeX로 보낸다. 원본 편집용 소스 토큰과 범용 코드 강조는 후속이다 |
+| 현재 | TypeScript Web Worker, 자체 시간 평가, SQLite와 로컬 파일 | 짧은 실행 기록과 프레임을 독립적으로 탐색한다. Motion·GSAP에 계산 시계를 맡기지 않는다. 기록은 호스트의 node:sqlite를 먼저 적용해 별도 네이티브 빌드를 줄인다. Electron 내장 Node 24.24.0에서 DatabaseSync 제공을 확인했다. 실제 DB 이전·백업과 대량 저장 응답성은 도입 시 검증한다 |
 | 후속 | MCP TypeScript SDK, Python 별도 프로세스, CodeMirror 6 검토 | 외부 세션 요청과 사용자 환경을 앱 시작에서 분리한다. 직접 편집이 필요할 때 원문 범위·한글 입력과 Monaco의 추가 자산 비용을 비교한다 |
 | 후속 | Canvas 2D, PixiJS·Three.js | 조밀한 픽셀, 반복 도형, 3D 순으로 필요한 표시기만 시험한다. 지금은 D3의 축척·배치나 GPU 선택 인덱스를 관리할 필요가 없다 |
 

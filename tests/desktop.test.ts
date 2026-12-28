@@ -5,35 +5,192 @@ import { join } from "node:path";
 import test from "node:test";
 import { _electron } from "playwright-core";
 
-test("오프라인에서 수식과 그림을 함께 갱신하고 마지막 창을 닫으면 종료한다", async (t) => {
+test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
   const profile = await mkdtemp(join(tmpdir(), "learnscope-"));
   t.after(() => rm(profile, { recursive: true, force: true }));
   const executablePath = process.env.LEARNSCOPE_BINARY;
-  const app = await _electron.launch({
-    executablePath,
-    chromiumSandbox: true,
-    args: [`--user-data-dir=${profile}`, ...(executablePath ? [] : ["."])],
-  });
-  try {
-    const page = await app.firstWindow();
-    page.on("console", (message) => {
-      if (message.type() === "error") console.error(message.text());
+  const errors: string[] = [];
+  let saved = "";
+  for (const restart of [false, true]) {
+    const app = await _electron.launch({
+      executablePath,
+      chromiumSandbox: true,
+      args: [`--user-data-dir=${profile}`, ...(executablePath ? [] : ["."])],
     });
-    await page.context().setOffline(true);
-    await page.reload();
-    await page.getByRole("heading", { name: /확대.*회전/ }).waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    await page.getByRole("img", { name: /도착 \(-1, 2\)/ }).waitFor();
-    const math = page.locator("math");
-    assert.match((await math.textContent()) ?? "", /RS/);
-    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
-    await page.getByRole("button", { name: /회전.*확대/ }).click();
-    await page.getByRole("img", { name: /도착 \(-2, 1\)/ }).waitFor();
-    assert.match((await math.textContent()) ?? "", /SR/);
-    const exited = new Promise((resolve) => app.process().once("exit", resolve));
-    await page.close();
-    assert.equal(await exited, 0);
-  } finally {
-    await app.close();
+    try {
+      const page = await app.firstWindow();
+      page.setDefaultTimeout(5000);
+      page.on("pageerror", (e) => {
+        errors.push(String(e));
+        console.error(e);
+      });
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      await page.context().setOffline(true);
+      await page.getByText("학습 경로").waitFor();
+      await page.reload();
+      const click = (name: string) =>
+        page.getByRole("button", { name, exact: true }).first().click();
+      const shot = async (name: string) => {
+        if (process.env.SHOT)
+          await page.screenshot({
+            path: process.env.SHOT.replace(".png", `${name}.png`),
+            fullPage: true,
+          });
+      };
+      const range = page.getByLabel("재생 위치");
+      const plane = page.locator("svg.plane").first();
+      try {
+        if (restart) {
+          await click("최근 학습 이어보기 →");
+          await plane.waitFor();
+          assert.equal(await range.inputValue(), saved);
+          assert.equal(await page.locator(".plane").count(), 2);
+          await click("메모");
+          assert.equal(await page.locator("textarea").inputValue(), "기저를 비교");
+          await click("A로 복귀");
+          await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
+          await click("저장본 열기");
+          await page.getByText(/도착 차이 B/).waitFor();
+          await click("B 유지 · 비교 종료");
+          await click("재계산");
+          await page.locator('[aria-label*="도착 (-2, 1)"]').waitFor();
+          await click("개념 학습");
+          await click("08　순서가 무관할 때");
+          await click("둘 다 (−2, 2)");
+          await page.getByText("맞습니다.").waitFor();
+          await click("균일 확대 후 회전");
+          await page.locator('[aria-label*="도착 (-2, 2)"]').waitFor();
+          await page.setViewportSize({ width: 760, height: 700 });
+          await page.emulateMedia({ colorScheme: "dark" });
+          assert.equal(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            true,
+          );
+          await shot("-review");
+          await click("학습 완료 표시");
+          await click("◈ LearnScope");
+          await page.getByText("1 / 9 절 완료").waitFor();
+        } else {
+          await page.getByText("학습 경로").waitFor();
+          await shot("-home");
+          if (process.env.CHECK_STATIC) {
+            await page
+              .locator(".cards section")
+              .filter({ hasText: "결제 구현" })
+              .getByRole("button")
+              .click();
+            await page.getByText(/주문 서비스가 카드/).waitFor();
+            assert.equal(await plane.count(), 0);
+            await click("◈ LearnScope");
+          }
+          await page.evaluate(() => {
+            const original = Worker.prototype.postMessage;
+            Worker.prototype.postMessage = function (this: Worker, msg) {
+              if (msg.input.S[0][0] === 7) setTimeout(() => original.call(this, msg), 250);
+              else original.call(this, msg);
+            } as Worker["postMessage"];
+          });
+          await click("학습 시작 →");
+          await plane.waitFor();
+          await page.evaluate(() => document.fonts.ready);
+          assert.match((await plane.getAttribute("aria-label")) ?? "", /도착 \(-1, 2\)/);
+          await shot("-read");
+          await click("원리 관찰");
+          await click("처음");
+          await click("결과 1행 2열");
+          await click("다음 계산");
+          await page.locator(".stage button:has(math)").first().click();
+          await page.getByText(/항 1 ·/).waitFor();
+          await click("다음 계산");
+          await click("실행 코드");
+          await page.locator(".source").nth(1).click();
+          await page.getByText(/곱이 이번 항/).waitFor();
+          await click("이전 연출");
+          await page.getByLabel("재생 속도").selectOption("0.5");
+          await click("▶ 재생");
+          await page.locator('[data-flight="coefficient"]').waitFor();
+          await page.waitForTimeout(360);
+          await shot("-copy");
+          await page.locator('[data-flight="product"]').waitFor();
+          await page.waitForTimeout(660);
+          await shot("-product");
+          await page.locator('[data-flight="sum"]').waitFor();
+          await page.waitForTimeout(400);
+          await shot("-write");
+          await click("Ⅱ 정지");
+          const stopped = await range.inputValue();
+          await page.waitForTimeout(100);
+          assert.equal(await range.inputValue(), stopped);
+          await click("처음");
+          await click("연출 반복");
+          await page.waitForTimeout(1550);
+          await click("Ⅱ 정지");
+          assert.ok(Number(await range.inputValue()) < 680);
+          await click("반복 해제");
+          await click("끝");
+          await click("이전 연출");
+          await click("다음 연출");
+          await click("▶ 재생");
+          await page.waitForTimeout(1450);
+          await click("Ⅱ 정지");
+          await shot("");
+          await click("실행 코드");
+          await click("자유 실험");
+          await click("끝");
+          const preset = page.getByLabel("변환 예제");
+          await preset.selectOption("identity");
+          await page.locator('[aria-label*="도착 (1, 1)"]').waitFor();
+          const handle = await page.locator("[data-start]").boundingBox();
+          assert.ok(handle);
+          const x = handle.x + handle.width / 2,
+            y = handle.y + handle.height / 2;
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(x + 36, y - 24, { steps: 8 });
+          await page.mouse.up();
+          assert.ok(Number(await page.getByLabel("x", { exact: true }).inputValue()) > 1);
+          await click("실행 취소");
+          await page.locator('[aria-label*="도착 (1, 1)"]').waitFor();
+          await page.getByLabel("S11").fill("7");
+          await page.getByLabel("S11").fill("3");
+          await page.locator('[aria-label*="도착 (3, 1)"]').waitFor();
+          await page.waitForTimeout(350);
+          assert.match((await plane.getAttribute("aria-label")) ?? "", /도착 \(3, 1\)/);
+          await click("초기 조건");
+          await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
+          await click("A 고정 · 비교 시작");
+          await click("순서 교환");
+          await page.locator('[aria-label*="도착 (-2, 1)"]').waitFor();
+          await click("나란히 보기");
+          await shot("-compare");
+          await click("A 독립 탐색");
+          await page.getByLabel("A 위치").press("Home");
+          await click("단계 동기화");
+          await click("메모");
+          await page.locator("textarea").fill("기저를 비교");
+          await click("메모");
+          await click("☆ 북마크");
+          await click("이전 계산");
+          await click("실험 저장");
+          saved = await range.inputValue();
+          await click("☰ 목차");
+          await click("선수　내적");
+          await page.locator("math").first().waitFor();
+          await click("‹ 이전 위치");
+          assert.equal(await range.inputValue(), saved);
+        }
+        assert.deepEqual(errors, []);
+      } catch (e) {
+        console.error((await page.locator("body").innerText()).slice(0, 1600));
+        throw e;
+      }
+      const exited = new Promise((resolve) => app.process().once("exit", resolve));
+      await page.close();
+      assert.equal(await exited, 0);
+    } finally {
+      await app.close();
+    }
   }
 });
