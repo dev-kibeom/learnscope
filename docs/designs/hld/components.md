@@ -5,7 +5,7 @@ design:
   view: Components
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.capability, mld.activity]
+  references: [prd.capability, mld.activity, mld.engine]
   defines:
     - {id: learnscope, name: LearnScope, kind: logical, primaryDiagram: context.learnscope}
     - {id: workspace, name: 학습 화면, kind: logical, parent: learnscope}

@@ -16,7 +16,15 @@ blocks:
     steps:
       - {id: stretch, latex: 'Sp=(2x,y)^\top'}
       - {id: turn, latex: 'R(Sp)=(-y,2x)^\top=(RS)p', uses: stretch}
-      - {id: c12, latex: '(RS)_{12}=0\cdot0+(-1)\cdot1=-1', uses: turn}
+      - id: c12
+        latex: '(RS)_{12}=0\cdot0+(-1)\cdot1=-1'
+        uses: turn
+        illustration:
+          preset: matrixEntry
+          case: base
+          factors: [R, S]
+          row: 1
+          column: 2
       - {id: reverse, latex: '(SR)_{12}=2\cdot(-1)+0\cdot0=-2'}
   - id: observe
     scene: plane

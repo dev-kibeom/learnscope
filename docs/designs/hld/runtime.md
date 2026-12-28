@@ -5,7 +5,7 @@ design:
   view: Runtime
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, prd.capability, prd.workspace, hld.ai, mld.activity]
+  references: [hld.components, hld.data, prd.capability, prd.workspace, hld.ai, mld.activity, mld.playback]
   describes: [workspace, session, execution, presentation, records]
 ---
 # 장면을 탐구하고 계산을 재현하는 방법

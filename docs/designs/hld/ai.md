@@ -5,7 +5,7 @@ design:
   view: Communication
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.authoring]
+  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.authoring, mld.engine, mld.playback]
   describes: [assistant, session, presentation, authoring]
   relations:
     - {from: assistant, type: communicatesWith, to: session, label: 맥락 조회와 학습 조작}
@@ -53,6 +53,33 @@ flowchart LR
 명시한 대상은 요청 당시의 근거로 해석한다. 사용자가 다른 실험으로 옮겼다면 기준 이름을 표시하고 원래 대상을 사용한다. 대상이 사라지면 오류를 돌려주며 현재 선택에 대신 적용하지 않는다. 외부 텍스트나 삽입된 코드를 그대로 실행하지 않는다. 학습 화면에는 요청 출처·대상과 결과만 표시한다. 대화 이력을 복제하거나 각 동작에 별도 승인 단계를 두지 않는다.
 
 저작 요청의 기능 탐색, 원본 범위와 기준 판본, 충돌·검증 결과는 [외부 작성 계약](../mld/authoring.md)을 따른다. 저장소에서 직접 편집한 파일은 저작의 외부 변경으로 다룬다.
+
+## 한 장면을 읽고 조작하는 순서
+
+```mermaid
+sequenceDiagram
+%% design: {id: ai.scene, kind: logicFlow, describes: [assistant, session, presentation]}
+    participant X as 외부 클라이언트
+    participant M as MCP 연동
+    participant S as 세션
+    participant V as 표시기
+    X->>M: 선택 영역과 근거 조회
+    M->>S: 공유 대상의 위치와 관측
+    S-->>M: 판본과 선택 및 표시 자료
+    opt 이미지 요청
+        M->>V: 같은 위치의 허용 영역과 시점
+        V-->>M: 그림 또는 위치 불일치
+    end
+    M-->>X: 범위별 자료와 출처
+    X->>M: 지정한 실행의 연출 이동 또는 조건 변경
+    M->>S: 대상이 명시된 세션 명령
+    S-->>M: 실제 적용 위치 또는 새 실행과 상태
+    M-->>X: 적용 결과와 후속 조회 대상
+```
+
+- 공유 장면은 객체 목록과 종류·표시 여부·연결, 사용자가 선택한 대상과 연출이 강조한 대상, 카메라 위치·방향·배율과 화면 범위·좌표계를 구분한다. 구조와 이미지는 같은 읽기 시점의 자료를 쓰고 이미지에는 요청 영역의 좌표와 크기를 붙인다.
+- [선택 근거](../mld/engine.md)는 입력과 관측, 실제 사건과 반복·모의 시각, 연출 키·진행률·재생 상태, 수식 항과 코드 구간을 잇는다. 실제 계산값과 현재 화면에 반영된 값, 후보 입력과 확정 입력, 보간과 계산점을 구별한다. [행렬 조회 예](../mld/activity.md)에서 실행 A의 계산 6/8, combine(2/3) 진행률 0.5를 조회하면 선택 항 row.second는 (−1)×1이고 직전 합은 0, 이번 곱과 계산한 합은 각각 −1이다. 연결된 plane의 projection은 x=0이다. [공유 미리보기](../prd/screens/ask.svg)와 요청한 선택 영역 이미지 모두 이 위치를 그린다.
+- 기능 조회는 현재 설치된 객체 종류·속성·조작, 연출 프리셋·효과·시간 옵션, 모듈별 입력·관측과 이동 가능 범위를 제공한다. 원본만 작성 가능한지, 등록된 기능을 조합할지, 새 계산·표시 코드가 필요한지 구별한다. 처리 중인 조건 변경은 반환한 실행 ID로 결과를 조회한다.
 
 ## 연결 수명
 
