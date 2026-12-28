@@ -12,4 +12,4 @@ LearnScope는 다양한 분야의 개념과 작동 원리를 눈으로 살펴보
 | 장면은 어떻게 바뀌고 무엇을 AI와 공유하는가? | [시각화와 실행](docs/designs/hld/runtime.md) · [AI 연동](docs/designs/hld/ai.md) |
 | 기술을 선택하려면 무엇을 확인해야 하는가? | [기술 비교](docs/designs/prd/tech-analysis.md) |
 
-일반 Markdown과 Mermaid로 읽거나 ArchScope에서 저장소를 열어 `hld.overview`부터 문서 참조를 따라간다. 예를 들어 `execution`의 정의에서 실행 흐름과 데이터 흐름을 찾아 같은 계산이 어디서 생성되고 저장되는지 대조할 수 있다. 운영 기준은 [AGENTS.md](AGENTS.md)에서 찾는다.
+일반 Markdown과 Mermaid로 읽거나 ArchScope에서 저장소를 열어 `hld.overview`부터 문서 참조를 따라간다. 예를 들어 `execution`의 정의에서 실행 흐름과 데이터 흐름을 찾아 같은 계산이 어디서 생성되고 저장되는지 대조할 수 있다. 운영 기준은 [운영 정책](docs/policies/governance.md)에서 찾는다.
