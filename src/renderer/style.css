@@ -1,0 +1,156 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(white, #192e44);
+  --ink: light-dark(#172b40, #eff5fa);
+  --accent: light-dark(#006b63, #58dfca);
+  --contrast: light-dark(#994600, #ffba77);
+  --muted: light-dark(#50657b, #b6cadd);
+  --line: light-dark(#dce5ed, #354c62);
+  background: light-dark(#f4f7fa, #102033);
+  font:
+    16px / 1.625 "Noto Sans CJK KR",
+    "Malgun Gothic",
+    sans-serif;
+  color: var(--ink);
+}
+body,
+h1,
+h2,
+p,
+dl {
+  margin: 0;
+}
+header,
+.orders {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header {
+  padding: 12px 4%;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+strong {
+  font: bold 20px sans-serif;
+  letter-spacing: -0.6px;
+}
+header span {
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 16px;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+main {
+  max-width: 1120px;
+  margin: 32px auto;
+  padding: 0 4%;
+}
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
+p {
+  margin: 8px 0 24px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.graph {
+  display: grid;
+  align-items: center;
+}
+.plane {
+  width: 100%;
+  font: bold 16px sans-serif;
+}
+.axis {
+  font: 14px sans-serif;
+  fill: var(--muted);
+}
+.middle {
+  color: var(--contrast);
+}
+.end,
+b {
+  color: var(--accent);
+}
+aside {
+  padding: 24px;
+  border-left: 1px solid var(--line);
+}
+h2 {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+button {
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--accent);
+}
+button:focus-visible {
+  outline: 3px solid var(--contrast);
+  outline-offset: 2px;
+}
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.formula {
+  text-align: center;
+  font-size: 20px;
+  padding: 24px 0;
+  margin: 24px 0;
+  background: light-dark(#eef8f6, #102033);
+  border-radius: 8px;
+  overflow: auto;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 16px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+footer {
+  padding: 20px 0;
+  word-break: keep-all;
+}
+b {
+  margin-right: 16px;
+}
+@media (max-width: 960px) {
+  section {
+    grid-template-columns: 100%;
+  }
+  aside {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 480px) {
+  header span {
+    display: none;
+  }
+}
+button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
