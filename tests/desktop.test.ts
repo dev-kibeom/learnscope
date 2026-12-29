@@ -384,10 +384,18 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           .getByRole("button")
           .click();
         const blocks = page.locator("nav button[aria-pressed]");
-        assert.equal(await blocks.count(), 18);
+        assert.equal(await blocks.count(), 21);
+        assert.equal(await page.locator("article p b").first().innerText(), "강화학습");
+        await blocks.nth(1).click();
+        assert.equal(await page.locator("article tbody tr").count(), 4);
+        await click("(5, 2)에서 2스텝, −0.2점");
+        await page.getByText("맞습니다.").waitFor();
         for (const section of await blocks.all()) {
           await section.click();
-          assert.equal(await page.locator(".body mark, .body > pre").count(), 0);
+          assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
+          assert.equal(await page.locator("article > blockquote").count(), 1);
+          assert.ok((await page.locator("article p:first-child b").count()) > 0);
+          assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
         }
         await click("원리 관찰");
         await click("수동 학습");
