@@ -98,7 +98,7 @@ scene도 있으면 전체 코드를 접어 두고 장면을 바로 보여 준다
 
 ## Grid World의 한 행동
 
-FR-13의 [단원](../../../content/grid/unit.yaml)은 scenes.world.module에 `tabular-q`를 지정한다. 종합 실습과 비교 실험에서 scene을 world로 둔다. 1부 종합 실습은 movementOnly로 결과를 먼저 보여 준다. cues는 아래 순서로 설명 text와 재생 시간 durationMs를 열 개 둔다. 누락되면 단원에 진단을 남기고 본문은 읽을 수 있다. 실험 질문과 예측, 해설은 블록의 text, focus, meaning에 둔다.
+FR-13의 [단원](../../../content/grid/unit.yaml)은 scenes.world.module에 `tabular-q`를 지정한다. 종합 실습과 비교 실험에서 scene을 world로 둔다. 1부 종합 실습은 movementOnly로 결과를 먼저 보여 준다. cues는 아래 순서로 설명 text와 재생 시간 durationMs를 열 개 둔다. 누락되면 단원에 진단을 남기고 본문은 읽을 수 있다. 실험 조건과 예측할 내용은 text에, 해설은 meaning에 둔다. 질문이 필요하면 본문 중간에 넣을 수 있다. 식 뒤에 둘 질문은 focus에 적는다.
 
 | 단계 | 계산과 화면 계약 |
 |---|---|

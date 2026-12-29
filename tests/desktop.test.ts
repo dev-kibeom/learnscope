@@ -4,7 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
-import { _electron } from "playwright-core";
+import { _electron, type Page } from "playwright-core";
+
+async function checkQuestions(page: Page) {
+  for (const question of await page.locator("article > blockquote").all()) {
+    assert.match(await question.innerText(), /^Q\s/);
+    assert.ok(await question.evaluate((q) => q.previousElementSibling !== null));
+  }
+}
 
 test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
   const profile = await mkdtemp(join(tmpdir(), "learnscope-"));
@@ -63,10 +70,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           assert.equal(await sections.count(), 50);
           for (const section of await sections.all()) {
             await section.click();
-            const question = page.locator("article > blockquote");
-            assert.equal(await question.count(), 1);
-            assert.match(await question.innerText(), /^Q\s/);
-            assert.equal(await question.evaluate((q) => q.previousElementSibling !== null), true);
+            await checkQuestions(page);
             assert.equal(await page.locator("article mark, .body > pre").count(), 0);
           }
           await click("7.8　비가환성과 교환 조건");
@@ -145,7 +149,6 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await history.getByText(/Miller\/mathword\/v/).waitFor();
           await click("힘과 전기장을 계산한 이야기");
           assert.equal(await history.getAttribute("open"), null);
-          await page.locator("article > section + blockquote").waitFor();
           await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
           await click("2.1　행렬의 정의");
           const goods = page.locator("article table");
@@ -442,7 +445,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
             if (i === 4) assert.equal(await page.locator(".python meter").count(), 4);
           }
           assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
-          assert.equal(await page.locator("article > blockquote").count(), 1);
+          await checkQuestions(page);
           assert.ok((await page.locator("article p:first-child b").count()) > 0);
           assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
         }
