@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import test from "node:test";
+import { calculate, identity, rotation } from "../src/core/matrix.ts";
+import { type Book, type Change, changes, writer } from "../src/core/records.ts";
+import { openRecords } from "../src/main/records.ts";
+
+const run = calculate({ p: [1, 1], S: identity, R: rotation(90), sequence: "RS" }, "baseline");
+const exp = { run, time: 750, selected: "항 1", a: run, independent: 510, split: true };
+const position = { mode: "자유 실험", block: "intro", exp };
+const session = {
+  ...position,
+  notes: { intro: "처음" },
+  marks: { intro: position },
+  answers: { q: 1 },
+  done: ["intro"],
+  saved: exp,
+};
+const book: Book = { last: "linear", sessions: { linear: session } };
+function edit(note: string, time: number): Book {
+  return {
+    ...book,
+    sessions: { linear: { ...session, notes: { intro: note }, exp: { ...exp, time } } },
+  };
+}
+
+test("연속 메모와 탐색을 합치고 저장 중 변경은 완료 순서대로 반영한다", async () => {
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const requests: Change[][] = [];
+  const q = writer(
+    book,
+    async (batch) => {
+      requests.push(batch);
+      await pending;
+    },
+    () => {},
+  );
+  q.stage(edit("가", 751), false);
+  q.stage(edit("가나", 752), false);
+  const first = q.flush();
+  q.stage(edit("가나다", 800), false);
+  q.stage(edit("최신", 900), false);
+  assert.equal(requests.length, 1);
+  assert.ok(q.dirty);
+  release();
+  assert.equal(await first, true);
+  assert.deepEqual(
+    requests.map((r) => r.map((c) => c.value)),
+    [
+      ["가나", 752],
+      ["최신", 900],
+    ],
+  );
+  assert.equal(q.dirty, false);
+  const moving = edit("최신", 901);
+  q.stage(moving, true);
+  assert.equal(requests.length, 2);
+  await q.flush();
+  assert.deepEqual(requests[2], [{ path: ["linear", "exp", "time"], value: 901 }]);
+});
+test("저장 오류를 알리고 수정된 최신 값으로 재시도한다", async () => {
+  const requests: Change[][] = [];
+  let error: string | undefined;
+  const q = writer(
+    book,
+    async (batch) => {
+      requests.push(batch);
+      if (requests.length === 1) throw Error("쓰기 실패");
+    },
+    (status) => {
+      error = status.error;
+    },
+  );
+  q.stage(edit("실패", 60), false);
+  assert.equal(await q.flush(), false);
+  assert.match(error ?? "", /쓰기 실패/);
+  assert.ok(q.dirty);
+  q.stage(edit("재시도", 90), false);
+  assert.equal(await q.flush(), true);
+  assert.deepEqual(
+    requests[1].map((c) => c.value),
+    ["재시도", 90],
+  );
+  assert.equal(error, undefined);
+});
+test("구형 notebook을 보존하고 두 연결의 독립 변경, 충돌 및 재시작을 처리한다", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "records-"));
+  const file = join(dir, "learning.sqlite");
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const original = new DatabaseSync(file);
+  original.exec("CREATE TABLE notebook (id INTEGER PRIMARY KEY,body TEXT NOT NULL)");
+  original.prepare("INSERT INTO notebook VALUES(1,?)").run(JSON.stringify(book));
+  original.close();
+  const a = openRecords(file),
+    b = openRecords(file);
+  assert.deepEqual(a.read().sessions.linear, JSON.parse(JSON.stringify(session)));
+  const previous = b.read();
+  a.save(changes(book, edit("메모 A", 750)));
+  const next = structuredClone(previous);
+  next.sessions.linear.notes.dot = "다른 절";
+  delete next.sessions.linear.marks.intro;
+  next.sessions.linear.done = [];
+  b.save(changes(previous, next));
+  const conflict: Change[] = [
+    { path: ["linear", "exp", "time"], value: 450 },
+    { path: ["linear", "notes", "intro"], value: "메모 B" },
+  ];
+  assert.throws(() => b.save(conflict), /다른 창/);
+  assert.equal(a.read().sessions.linear.exp.time, 750);
+  assert.equal(a.read().sessions.linear.notes.intro, "메모 A");
+  b.save(conflict, true);
+  a.close();
+  b.close();
+  const reopened = openRecords(file);
+  const current = reopened.read();
+  assert.equal(current.last, book.last);
+  const saved = current.sessions.linear;
+  assert.deepEqual(saved.notes, { intro: "메모 B", dot: "다른 절" });
+  assert.deepEqual(saved.done, []);
+  assert.deepEqual(saved.marks, {});
+  assert.equal(saved.exp.time, 450);
+  assert.equal(saved.saved?.time, 750);
+  assert.equal(saved.exp.independent, 510);
+  assert.equal(saved.exp.run?.events.length, run.events.length);
+  reopened.close();
+  const check = new DatabaseSync(file);
+  assert.equal(
+    check.prepare("SELECT body FROM notebook WHERE id=1").get()?.body,
+    JSON.stringify(book),
+  );
+  check.close();
+});

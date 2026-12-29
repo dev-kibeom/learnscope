@@ -1,0 +1,265 @@
+import { parse } from "yaml";
+import { z } from "zod";
+import { moduleId } from "./matrix.ts";
+import { matrixCues } from "./matrixScene.ts";
+
+z.config({ jitless: true });
+const str = z.string().min(1);
+const ids = z.array(str).default([]);
+const dict = <T extends z.ZodType>(schema: T) => z.record(str, schema);
+const entry = z.object({ id: str, goal: str, unit: str, start: str.optional() });
+const catalog = z.object({
+  fields: dict(str),
+  concepts: dict(z.object({ name: str, related: ids, fields: ids })),
+  courses: dict(
+    z.object({
+      field: str,
+      title: str,
+      paths: dict(z.object({ goal: str, entries: z.array(entry) })),
+    }),
+  ),
+});
+const unit = z.object({
+  id: str,
+  edition: z.number(),
+  title: str,
+  goal: str,
+  concepts: ids,
+  prerequisites: ids,
+  blocks: z.array(z.unknown()).min(1),
+  experiment: z.unknown().optional(),
+  scenes: dict(z.unknown()).default({}),
+});
+const block = z.object({
+  id: str,
+  title: str.optional(),
+  text: str.optional(),
+  markdown: str.optional(),
+  concept: str.optional(),
+  scene: str.optional(),
+  experiment: str.optional(),
+  steps: z
+    .array(
+      z.object({
+        latex: str,
+        text: str.optional(),
+        event: z.number().int().min(1).optional(),
+      }),
+    )
+    .default([]),
+  question: str.optional(),
+  choices: ids,
+  answer: z.number().int().optional(),
+  explanation: str.optional(),
+  cases: ids,
+});
+export type Block = z.infer<typeof block>;
+const point = z.tuple([z.number(), z.number()]);
+const matrix = z.tuple([point, point]);
+const inputs = z.object({ p: point, S: matrix, R: matrix, sequence: z.enum(["RS", "SR"]) });
+const example = z.object({
+  name: str,
+  set: inputs.partial().strict().optional(),
+  expect: z.object({ middle: point.optional(), final: point }).optional(),
+});
+const experiment = z.object({
+  id: str,
+  module: z.literal(moduleId),
+  inputs: dict(z.object({ initial: z.unknown() })),
+  cases: dict(z.unknown()),
+});
+const object = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("point"), bind: z.enum(["p", "middle", "final"]), label: str }),
+  z.object({ kind: z.literal("grid") }),
+  z.object({
+    kind: z.literal("polygon"),
+    vertices: z.array(z.union([point, z.literal("p")])).min(3),
+  }),
+  z.object({ kind: z.literal("axisProjection"), bind: z.literal("accumulate.sum") }),
+]);
+const target = z.enum([
+  "coefficient",
+  "component",
+  "before",
+  "product",
+  "sum",
+  "projection",
+  "grid",
+]);
+const targets = {
+  highlight: ["coefficient", "component"],
+  copyToTerm: ["coefficient", "component"],
+  reveal: ["product"],
+  write: ["sum"],
+  transform: ["grid"],
+};
+const scene = z.object({
+  objects: dict(object),
+  trace: z.object({
+    terms: z.tuple([str, str]),
+    cues: z
+      .array(
+        z.object({
+          id: str,
+          text: str,
+          durationMs: z.number().positive().optional(),
+          focus: z.array(target),
+          effects: z
+            .array(
+              z
+                .object({
+                  id: str,
+                  kind: z.enum(["highlight", "copyToTerm", "reveal", "write", "transform"]),
+                  target,
+                  durationMs: z.number().positive(),
+                  delayMs: z.number().nonnegative().default(0),
+                  at: z.object({ effect: str, progress: z.number().min(0).max(1) }).optional(),
+                })
+                .refine(
+                  (e) => targets[e.kind].includes(e.target),
+                  "효과 종류와 대상의 연결을 확인하세요",
+                ),
+            )
+            .min(1),
+        }),
+      )
+      .min(1),
+  }),
+});
+function activity(raw: z.infer<typeof unit>, sceneId: string, errors: string[]) {
+  const exp = experiment.parse(raw.experiment);
+  const initial = inputs.parse(
+    Object.fromEntries(Object.entries(exp.inputs).map(([k, v]) => [k, v.initial])),
+  );
+  const definition = scene.parse(raw.scenes[sceneId]);
+  const cases: Record<string, z.infer<typeof example>> = {};
+  for (const [key, value] of Object.entries(exp.cases)) {
+    const item = example.safeParse(value);
+    if (item.success) cases[key] = item.data;
+    else errors.push(`experiment.cases.${key} · ${item.error.message}`);
+  }
+
+  return {
+    ...exp,
+    cases,
+    terms: definition.trace.terms,
+    initial,
+    sceneId,
+    objects: definition.objects,
+    cues: matrixCues(definition.trace.cues),
+  };
+}
+export type Activity = ReturnType<typeof activity>;
+export function readUnit(files: Record<string, string>, file: string) {
+  const raw = unit.parse(parse(files[file]));
+  const errors: string[] = [];
+  const blocks: Block[] = [];
+  for (const [i, value] of raw.blocks.entries()) {
+    const result = block.safeParse(value);
+    if (!result.success) {
+      errors.push(`blocks[${i}] ${result.error.message}`);
+      continue;
+    }
+    const b = result.data;
+    if (blocks.some((other) => other.id === b.id)) errors.push(`${b.id} 중복 블록`);
+    if (b.markdown) {
+      const path = file.slice(0, file.lastIndexOf("/") + 1) + b.markdown;
+      if (files[path]) b.text = files[path];
+      else errors.push(`${b.id} · 파일 없음 ${path}`);
+    }
+    if (b.scene && !Object.hasOwn(raw.scenes, b.scene))
+      errors.push(`${b.id} · 장면 없음 ${b.scene}`);
+    if (b.answer !== undefined && !b.choices[b.answer]) errors.push(`${b.id} · 정답 번호 오류`);
+    blocks.push(b);
+  }
+  let lab: Activity | undefined;
+  const sceneId = blocks.find((b) => b.scene && Object.hasOwn(raw.scenes, b.scene))?.scene;
+  if (raw.experiment && sceneId) {
+    try {
+      lab = activity(raw, sceneId, errors);
+    } catch (e) {
+      errors.push(`experiment / scenes.${sceneId} · ${String(e)}`);
+    }
+  }
+  for (const b of blocks) {
+    if (b.experiment && b.experiment !== lab?.id)
+      errors.push(`${b.id} · 실험 없음 ${b.experiment}`);
+    for (const id of b.cases) if (!lab?.cases[id]) errors.push(`${b.id} · 예제 없음 ${id}`);
+    for (const match of b.text?.matchAll(/\]\(unit\.yaml#([^)]+)\)/g) ?? [])
+      if (!blocks.some((t) => t.id === match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
+  }
+  if (!blocks.length) throw Error(errors.join("\n"));
+  return { ...raw, blocks, lab, errors, file, key: `${raw.id}@${raw.edition}` };
+}
+export type Lesson = ReturnType<typeof readUnit>;
+export function library(files: Record<string, string>) {
+  const errors: string[] = [];
+  const lessons = new Map<string, Lesson>();
+  for (const file of Object.keys(files).filter((k) => k.endsWith("/unit.yaml"))) {
+    try {
+      const lesson = readUnit(files, file);
+      if (lessons.has(lesson.key)) throw Error(`${lesson.key} 중복 단원`);
+      lessons.set(lesson.key, lesson);
+    } catch (e) {
+      errors.push(`${file} · ${String(e)}`);
+    }
+  }
+  const routes = [];
+  let concepts: z.infer<typeof catalog>["concepts"] = {};
+  try {
+    const data = catalog.parse(parse(files["catalog.yaml"]));
+    concepts = data.concepts;
+    for (const [key, c] of Object.entries(concepts)) {
+      for (const other of c.related)
+        if (!concepts[other]) errors.push(`catalog.yaml · ${key} 관련 개념 없음 ${other}`);
+      for (const field of c.fields)
+        if (!data.fields[field]) errors.push(`catalog.yaml · ${key} 분야 없음 ${field}`);
+    }
+
+    for (const [cid, c] of Object.entries(data.courses)) {
+      for (const [pid, path] of Object.entries(c.paths)) {
+        for (const item of path.entries) {
+          const id = [cid, pid, item.id, item.unit].join("/");
+          const lesson = lessons.get(item.unit);
+          if (!lesson) {
+            errors.push(`${id} · 단원 없음 ${item.unit}`);
+            continue;
+          }
+          if (item.start && !lesson.blocks.some((b) => b.id === item.start))
+            errors.push(`${id} · 시작 위치 없음 ${item.start}`);
+          if (!data.fields[c.field]) errors.push(`${id} · 분야 없음 ${c.field}`);
+          routes.push({
+            ...item,
+            id,
+            field: data.fields[c.field],
+            title: c.title,
+            path: path.goal,
+            lesson,
+          });
+        }
+      }
+    }
+  } catch (e) {
+    errors.push(`catalog.yaml · ${String(e)}`);
+  }
+  for (const lesson of lessons.values()) {
+    for (const id of [
+      ...lesson.prerequisites,
+      ...lesson.concepts,
+      ...lesson.blocks.flatMap((b) => (b.concept ? [b.concept] : [])),
+    ]) {
+      if (!concepts[id]) lesson.errors.push(`개념 없음 ${id}`);
+    }
+    if (!routes.some((r) => r.lesson === lesson))
+      routes.push({
+        id: lesson.key,
+        lesson,
+        field: "단원",
+        title: lesson.title,
+        path: "",
+        goal: lesson.goal,
+        start: undefined,
+      });
+  }
+  return { routes, concepts, errors };
+}

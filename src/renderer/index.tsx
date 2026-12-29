@@ -1,148 +1,523 @@
-import katex from "katex";
-import { Fragment, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import intro from "../../content/transform.md?raw";
-import { type Order, type Point, transform } from "../transform";
+import { library } from "../core/content";
+import { matrixTimeline } from "../core/matrixScene";
+import {
+  assemble,
+  type Book,
+  type Change,
+  changes,
+  type SaveStatus,
+  type Session,
+  writer,
+} from "../core/records";
+import { type Experiment, inspect, type Position } from "../core/session";
+import { Lab } from "./lab";
+import { Article, MathText } from "./text";
 import "katex/dist/katex.min.css";
 import "./style.css";
 
-const start: Point = [1, 1];
-const ticks = [-3, -2, -1, 0, 1, 2, 3];
-const coordinates = ([x, y]: Point) => `(${x}, ${y})`;
-
-function Plane({ middle, end }: ReturnType<typeof transform>) {
-  return (
-    <svg
-      className="plane"
-      viewBox="-320 -212 640 424"
-      role="img"
-      aria-label={`출발 ${coordinates(start)}, 중간 ${coordinates(middle)}, 도착 ${coordinates(end)}`}
-    >
-      <title>원점 기준 변환 전후의 위치</title>
-      <defs>
-        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M0 40V0H40" fill="none" stroke="var(--line)" strokeWidth="1.5" />
-        </pattern>
-      </defs>
-      <rect x="-320" y="-212" width="640" height="424" fill="url(#grid)" />
-      <path
-        d="M-320 0H310m-7 -4 7 4 -7 4M0 212V-202m-4 7 4 -7 4 7"
-        stroke="var(--muted)"
-        fill="none"
-      />
-      <g className="axis">
-        {ticks.map((n) => (
-          <Fragment key={n}>
-            <text x={80 * n - 6} y="20">
-              {n}
-            </text>
-            {n !== 0 && Math.abs(n) < 3 && (
-              <text x="-23" y={-80 * n + 5}>
-                {n}
-              </text>
-            )}
-          </Fragment>
-        ))}
-        <text x="293" y="20">
-          x
-        </text>
-        <text x="10" y="-190">
-          y
-        </text>
-      </g>
-      {[start, middle, end].map(([x, y], i) => (
-        <g key={["P", "Q", "T"][i]} className={["start", "middle", "end"][i]}>
-          <line
-            x2={80 * x}
-            y2={-80 * y}
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeDasharray={i === 1 ? "7 5" : undefined}
-          />
-          <g transform={`translate(${80 * x} ${-80 * y})`} fill="currentColor">
-            {i === 1 ? (
-              <path d="M0 -9L9 0 0 9 -9 0Z" />
-            ) : (
-              <circle r={i === 2 ? 9 : 6} stroke="var(--paper)" strokeWidth="2" />
-            )}
-            <text textAnchor="middle" y="-19">
-              {["P", "Q", "T"][i]} {coordinates([x, y])}
-            </text>
-          </g>
-        </g>
-      ))}
-    </svg>
-  );
+declare global {
+  interface Window {
+    records: {
+      read: () => Promise<Book>;
+      save: (batch: Change[], overwrite: boolean) => Promise<void>;
+      onClose: (fn: () => Promise<boolean>) => void;
+      discardAndClose: () => void;
+    };
+  }
 }
+const files = import.meta.glob("../../content/**/*.{yaml,md}", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+}) as Record<string, string>;
+const { routes, concepts, errors } = library(
+  Object.fromEntries(
+    Object.entries(files).map(([path, text]) => [path.slice("../../content/".length), text]),
+  ),
+);
+const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
-const orders = { RS: "확대 → 회전", SR: "회전 → 확대" };
-function Workspace() {
-  const [order, setOrder] = useState<Order>("RS");
-  const { middle, end } = transform(start, order);
-  const formula = `${order}\\,p=\\begin{pmatrix}${end[0]}\\\\${end[1]}\\end{pmatrix}`;
+function App({ initial, readError }: { initial: Book; readError?: string }) {
+  const [book, setBook] = useState(initial);
+  const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
+  const [loadFailure, setLoadFailure] = useState(readError);
+  const [store, setStore] = useState(() => writer(initial, window.records.save, notify));
+  const latest = useRef(book);
+  async function retryRead() {
+    try {
+      const loaded = await window.records.read();
+      setStore(writer(loaded, window.records.save, notify));
+      setBook(assemble(changes(initial, latest.current), structuredClone(loaded)));
+      setLoadFailure(undefined);
+    } catch (e) {
+      setLoadFailure(String(e));
+    }
+  }
+  const [route, setRoute] = useState<string>();
+  const [playing, play] = useState(false);
+  const [side, setSide] = useState(true);
+  const [notes, setNotes] = useState(false);
+  const [choose, setChoose] = useState<string>();
+  const [generation, reload] = useState(0);
+  const stack = useRef<(Position & { scroll: number })[]>([]);
+  const readScroll = useRef(0);
+  const active = routes.find((r) => r.id === route);
+  const run = active && book.sessions[active.id]?.exp.run;
+  const cues = active?.lesson.lab?.cues;
+  const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
+  useLayoutEffect(() => {
+    latest.current = book;
+    if (!loadFailure) store.stage(book, playing);
+  }, [store, book, playing, loadFailure]);
+  const [closeFailed, setCloseFailed] = useState(false);
+  const closing = useRef(async () => true);
+  useLayoutEffect(() => {
+    closing.current = async () => {
+      flushSync(() => play(false));
+      const ok = loadFailure ? latest.current === initial : !store.dirty || (await store.flush());
+      if (!ok) setCloseFailed(true);
+      return ok;
+    };
+  }, [store, loadFailure, initial]);
+  useLayoutEffect(() => {
+    window.records.onClose(() => closing.current());
+    function beforeUnload() {
+      void closing.current();
+    }
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, []);
+  function open(id: string) {
+    const r = routes.find((x) => x.id === id);
+    if (!r) return;
+    stack.current = [];
+    readScroll.current = 0;
+    const l = r.lesson;
+    const saved = book.sessions[id];
+    const block = l.blocks.find((b) => b.id === (saved?.block ?? r.start)) ?? l.blocks[0];
+    const session: Session = saved
+      ? { ...saved, block: block.id }
+      : {
+          block: block.id,
+          mode: modes[0],
+          exp: { time: 0, selected: "" },
+          done: [],
+          notes: {},
+          marks: {},
+          answers: {},
+        };
+    setBook({ ...book, last: id, sessions: { ...book.sessions, [id]: session } });
+    setRoute(id);
+    setNotes(false);
+    setSide(session.mode === modes[0]);
+    window.scrollTo(0, 0);
+  }
+  const discard = closeFailed && (
+    <button type="button" onClick={() => window.records.discardAndClose()}>
+      저장하지 않고 종료
+    </button>
+  );
+  const status = loadFailure ? (
+    <mark>
+      {discard}기록 읽기 실패 · {loadFailure}
+      <button type="button" onClick={retryRead}>
+        다시 읽기
+      </button>
+    </mark>
+  ) : statusInfo.error ? (
+    <mark>
+      {discard}미저장 · {statusInfo.error}
+      <button type="button" onClick={() => store.flush(true)}>
+        {statusInfo.error.includes("다른 창") ? "내 변경으로 다시 저장" : "저장 재시도"}
+      </button>
+    </mark>
+  ) : (
+    <small>{playing ? "재생 중" : statusInfo.pending ? "저장 중…" : "로컬 저장됨"}</small>
+  );
+  const brand = (
+    <button
+      type="button"
+      className="brand"
+      onClick={() => {
+        play(false);
+        setRoute(undefined);
+      }}
+    >
+      ◈ LearnScope
+    </button>
+  );
+  const recent = routes.find((r) => r.id === book.last);
+  if (!active)
+    return (
+      <>
+        <header>
+          {brand}
+          <span className="push" />
+          {status}
+        </header>
+        <main className="home">
+          <section className="hero">
+            <div>
+              <small>LEARN SCOPE　 /　 학습 라이브러리</small>
+              <h1>{recent ? "이어서 탐구해 볼까요?" : "그림으로 이해하는 원리"}</h1>
+              <p>
+                {recent
+                  ? recent.title +
+                    "　·　" +
+                    recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
+                      ?.title
+                  : routes[0]?.lesson.title}
+              </p>
+              {recent && (
+                <button type="button" className="primary" onClick={() => open(recent.id)}>
+                  최근 학습 이어보기 →
+                </button>
+              )}
+            </div>
+            <svg viewBox="0 0 300 174" aria-hidden="true">
+              <title>한 점의 두 경로</title>
+              <path d="M10 120H290M145 6V168" stroke="currentColor" opacity=".35" />
+              <path d="M145 120H229L201 64Z" fill="#15ae9b33" stroke="currentColor" />
+              <path d="M145 120V8L89 36Z" fill="#15ae9b55" stroke="currentColor" />
+              <path
+                d="M201 64H257Q240 -12 89 36"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeDasharray="5 4"
+                fill="none"
+              />
+              <circle cx="201" cy="64" r="6" fill="currentColor" />
+              <circle cx="89" cy="36" r="6" fill="currentColor" />
+            </svg>
+          </section>
+          <h2>학습 경로</h2>
+          {errors.map((s) => (
+            <pre key={s}>{s}</pre>
+          ))}
+          <div className="cards">
+            {routes.map((r) => {
+              const s = book.sessions[r.id];
+              return (
+                <section key={r.id}>
+                  <small>
+                    {r.field}　 /　 {r.title}
+                  </small>
+                  <h2>{r.path}</h2>
+                  <p>{r.goal}</p>
+                  <hr />
+                  <b>{r.lesson.title}</b>
+                  <p>{r.lesson.goal}</p>
+                  <div className="row">
+                    <button type="button" className="primary" onClick={() => open(r.id)}>
+                      {s ? "이어보기" : "학습 시작"} →
+                    </button>
+                    <small>
+                      {s?.done.length ?? 0} / {r.lesson.blocks.length} 절 완료
+                    </small>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </main>
+      </>
+    );
+  const { lesson: l, id } = active;
+  const s = book.sessions[id];
+  const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
+  const i = l.blocks.indexOf(b);
+  const reading = s.mode === modes[0] || !l.lab;
+  const pos = { block: b.id, mode: s.mode, exp: s.exp };
+  function patch(change: Partial<Session>) {
+    setBook((old) => ({
+      ...old,
+      sessions: { ...old.sessions, [id]: { ...old.sessions[id], ...change } },
+    }));
+  }
+  function update(change: Partial<Experiment>) {
+    setBook((old) => {
+      const prev = old.sessions[id];
+      return {
+        ...old,
+        sessions: {
+          ...old.sessions,
+          [id]: {
+            ...prev,
+            saved:
+              change.run && prev.saved?.request?.id === change.run.id
+                ? { ...prev.saved, run: change.run, request: undefined }
+                : prev.saved,
+            exp: { ...prev.exp, ...change },
+          },
+        },
+      };
+    });
+  }
+  function restore(p: Position & { scroll?: number }) {
+    play(false);
+    patch({ block: p.block, mode: p.mode, exp: p.exp });
+    setSide(p.mode === modes[0]);
+    reload((n) => n + 1);
+    requestAnimationFrame(() => window.scrollTo(0, p.scroll ?? 0));
+  }
+  function go(block: string) {
+    if (!l.blocks.some((x) => x.id === block)) return;
+    stack.current.push({ ...pos, scroll: window.scrollY });
+    play(false);
+    patch({ block, mode: modes[0] });
+    setSide(true);
+    window.scrollTo(0, 0);
+  }
+  function mode(m: string) {
+    if (reading) readScroll.current = window.scrollY;
+    play(false);
+    patch({ mode: m });
+    setSide(m === modes[0]);
+    requestAnimationFrame(() => window.scrollTo(0, m === modes[0] ? readScroll.current : 0));
+  }
+  const marked = s.marks[b.id];
+  const answered = s.answers[b.id];
+  const done = s.done.includes(b.id);
+  const activity =
+    l.lab && (!reading || b.scene === l.lab.sceneId) ? (
+      <Lab
+        key={generation}
+        lab={l.lab}
+        line={line}
+        view={line && inspect(l.key, pos, line)}
+        state={s.exp}
+        update={update}
+        mode={s.mode}
+        playing={playing}
+        play={play}
+        choose={choose}
+        clear={() => setChoose(undefined)}
+        save={() => {
+          play(false);
+          patch({ saved: s.exp });
+        }}
+        restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
+      />
+    ) : null;
   return (
     <>
       <header>
-        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="var(--accent)" />
-          <path
-            d="M7 10v12l10 4V14Zm10 4 9-7v12l-9 7"
-            fill="none"
-            stroke="var(--paper)"
-            strokeWidth="2"
-          />
-        </svg>
-        <strong>LearnScope</strong>
-        <span>선형대수　 /　 행렬 변환</span>
+        {brand}
+        <button type="button" onClick={() => setSide(!side)}>
+          ☰ 목차
+        </button>
+        <small>
+          {active.title}　/　{i + 1}. {b.title ?? b.id}　v{l.edition}
+        </small>
+        {stack.current.length > 0 && (
+          <button type="button" onClick={() => restore(stack.current.pop() as Position)}>
+            ‹ 이전 위치
+          </button>
+        )}
+        <span className="push" />
+        {status}
+        <button
+          type="button"
+          aria-pressed={!!marked}
+          onClick={() => {
+            const marks = { ...s.marks };
+            if (marked) delete marks[b.id];
+            else marks[b.id] = pos;
+            patch({ marks });
+          }}
+        >
+          {marked ? "★" : "☆"} 북마크
+        </button>
+        <button type="button" aria-pressed={notes} onClick={() => setNotes(!notes)}>
+          메모
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            document.fullscreenElement
+              ? document.exitFullscreen()
+              : document.documentElement.requestFullscreen()
+          }
+        >
+          전체 화면
+        </button>
       </header>
-      <main>
-        <h1>확대와 회전의 순서를 바꾸면?</h1>
-        <p>{intro}</p>
-        <section aria-label="변환 순서 실험">
-          <div className="graph">
-            <Plane middle={middle} end={end} />
+      <main className="workspace">
+        {side && (
+          <nav>
+            <small>
+              {active.field}　/　{s.done.length}절 완료
+            </small>
+            <h3>{active.path}</h3>
+            {l.blocks.map((x, n) => (
+              <button type="button" key={x.id} aria-pressed={x === b} onClick={() => go(x.id)}>
+                {s.done.includes(x.id) ? "✓" : String(n + 1).padStart(2, "0")}　{x.title ?? x.id}
+              </button>
+            ))}
+            <hr />
+            <h3>선수 · 관련 개념</h3>
+            {[
+              ...new Set([
+                ...l.prerequisites,
+                ...l.concepts,
+                ...l.concepts.flatMap((k) => concepts[k]?.related ?? []),
+              ]),
+            ].map((k) => {
+              const target = l.blocks.find((x) => x.concept === k);
+              return (
+                target && (
+                  <button type="button" key={k} onClick={() => go(target.id)}>
+                    {l.prerequisites.includes(k) ? "선수" : "관련"}　{concepts[k]?.name ?? k}
+                  </button>
+                )
+              );
+            })}
+            {Object.entries(s.marks).map(([k, p]) => (
+              <button type="button" key={k} onClick={() => restore(p)}>
+                ★ {l.blocks.find((x) => x.id === k)?.title ?? k}
+              </button>
+            ))}
+          </nav>
+        )}
+        <div className="body">
+          {l.errors.map((err) => (
+            <pre key={err}>
+              {l.file} · {err}
+            </pre>
+          ))}
+          <div className="row heading">
+            <h1>{reading ? (b.title ?? l.title) : l.title}</h1>
+            {l.lab && (
+              <div className="row tabs">
+                {modes.map((m) => (
+                  <button type="button" key={m} aria-pressed={m === s.mode} onClick={() => mode(m)}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-          <aside>
-            <h2>변환 순서</h2>
-            <div className="orders">
-              {(["RS", "SR"] as const).map((key) => (
-                <button
-                  type="button"
-                  key={key}
-                  aria-pressed={key === order}
-                  onClick={() => setOrder(key)}
-                >
-                  {orders[key]}
+          {notes && (
+            <section>
+              <label>
+                {b.title} · 개인 메모
+                <textarea
+                  value={s.notes[b.id] ?? ""}
+                  onChange={(ev) => patch({ notes: { ...s.notes, [b.id]: ev.target.value } })}
+                />
+              </label>
+            </section>
+          )}
+          {reading && (
+            <article>
+              {b.text && <Article text={b.text} go={go} />}
+              {b.question && (
+                <>
+                  <h3>{b.question}</h3>
+                  <div className="row">
+                    {b.choices.map((choice, n) => (
+                      <button
+                        type="button"
+                        key={choice}
+                        aria-pressed={answered === n}
+                        onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
+                      >
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                  {b.choices.length ? (
+                    answered !== undefined && (
+                      <p>
+                        <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
+                        {b.explanation}
+                      </p>
+                    )
+                  ) : (
+                    <details>
+                      <summary>해설</summary>
+                      {b.explanation}
+                    </details>
+                  )}
+                  {b.cases.map(
+                    (k) =>
+                      l.lab?.cases[k] && (
+                        <button type="button" key={k} onClick={() => setChoose(k)}>
+                          {l.lab.cases[k].name}
+                        </button>
+                      ),
+                  )}
+                </>
+              )}
+              {(!b.question || answered !== undefined) &&
+                b.steps.map((step, n) => (
+                  <section key={step.latex}>
+                    <small>STEP {n + 1}</small>
+                    <div className="formula">
+                      <MathText tex={step.latex} />
+                    </div>
+                    {step.text}
+                    {step.event && line && step.event > line.starts.length && (
+                      <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
+                    )}
+                    {step.event && l.lab && (!line || step.event <= line.starts.length) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          mode(modes[1]);
+                          const event = (step.event ?? 1) - 1;
+                          update({
+                            time: line?.starts[event] ?? 0,
+                            ending: false,
+                            event: line ? undefined : event,
+                            selected: "",
+                          });
+                        }}
+                      >
+                        계산 {step.event} 관찰 →
+                      </button>
+                    )}
+                  </section>
+                ))}
+            </article>
+          )}
+          {activity}
+          {reading && (
+            <div className="row footer">
+              {i > 0 && (
+                <button type="button" onClick={() => go(l.blocks[i - 1].id)}>
+                  ‹ 이전 절
                 </button>
-              ))}
+              )}
+              <button
+                type="button"
+                aria-pressed={done}
+                onClick={() =>
+                  patch({ done: done ? s.done.filter((k) => k !== b.id) : [...s.done, b.id] })
+                }
+              >
+                {done ? "✓ 완료 표시 해제" : "학습 완료 표시"}
+              </button>
+              {l.blocks[i + 1] && (
+                <button type="button" className="primary" onClick={() => go(l.blocks[i + 1].id)}>
+                  다음 · {l.blocks[i + 1].title} →
+                </button>
+              )}
             </div>
-            <div aria-live="polite">
-              <div
-                className="formula"
-                ref={(node) => {
-                  if (node) katex.render(formula, node);
-                }}
-              />
-              <dl>
-                <dt>●　출발 P</dt>
-                <dd>{coordinates(start)}</dd>
-                <dt className="middle">◆　중간 Q</dt>
-                <dd>{coordinates(middle)}</dd>
-                <dt className="end">◉　도착 T</dt>
-                <dd>{coordinates(end)}</dd>
-              </dl>
-            </div>
-          </aside>
-        </section>
-        <footer>
-          <b>오른쪽부터 읽기</b>{" "}
-          {order === "RS"
-            ? "S로 늘린 x가 R로 회전하면서 도착점의 y가 됩니다."
-            : "R로 회전한 뒤 S로 늘리면 회전 직후의 x가 두 배가 됩니다."}
-        </footer>
+          )}
+        </div>
       </main>
     </>
   );
 }
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<Workspace />);
+if (root) {
+  const app = createRoot(root);
+  window.records.read().then(
+    (initial) => app.render(<App initial={initial} />),
+    (e) => app.render(<App initial={{ sessions: {} }} readError={String(e)} />),
+  );
+}
