@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { move, original, place } from "../src/core/grid.ts";
 import { advanceGrid, best, create, defaults, restart } from "../src/core/qLearning.ts";
+import { begin, contributions, pick, takeStep } from "../src/core/walk.ts";
 
 test("벽, 경계, 목표, 위험과 위치 편집", () => {
   for (const [s, a] of [
@@ -207,4 +208,28 @@ test("배열 생성 전 설정을 확인하고 범위 오류로 기존 실행을
   assert.throws(() => advanceGrid(large, "action", 1, 1), /계산 범위/);
   assert.equal(large.phase, 0);
   assert.equal(large.q[20][1], -1e308);
+});
+
+test("실제 이동의 할인 합은 늦은 목표, 위험과 충돌을 포함한다", () => {
+  const route = takeStep(takeStep(begin(2), 1, true), 1, true);
+  assert.deepEqual(contributions(route.history, 0.9), [-0.1, 9]);
+  assert.deepEqual(contributions(route.history, 0), [-0.1, 0]);
+  assert.deepEqual(contributions(route.history, 1), [-0.1, 10]);
+  assert.equal(takeStep(route, 2, true), route);
+  const danger = takeStep(takeStep(begin(11), 2, true), 1, true);
+  assert.deepEqual(contributions(danger.history, 0.5), [-0.1, -5]);
+});
+
+test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소비하지 않는다", () => {
+  const probabilities = [0, 0.25, 0.75, 0];
+  assert.equal(pick(probabilities, 0), 1);
+  assert.equal(pick(probabilities, 0.25), 2);
+  const start = begin(20);
+  const manual = takeStep(start, 3, true);
+  assert.equal(manual.rng, start.rng);
+  assert.equal(manual.last?.draw, undefined);
+  assert.equal(
+    takeStep(manual, probabilities, true).last?.draw,
+    takeStep(start, probabilities, true).last?.draw,
+  );
 });

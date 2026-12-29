@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Block } from "../core/content";
 import { arrows, move, tile, original as world } from "../core/grid";
 import { advanceGrid, best, choose, create, defaults, random } from "../core/qLearning";
+import { begin, contributions, pick, takeStep, type WalkState, type WalkStep } from "../core/walk";
 import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
 import { useGridKeys } from "./useGridKeys";
 import "./gridDemo.css";
@@ -31,8 +32,16 @@ const maxActions = (row: number[]) =>
     .join("");
 const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : fmt(n));
 
-export function GridDemo({ kind }: { kind: Kind }) {
+export type Routes = Map<Kind, WalkState>;
+const walking: Kind[] = ["interaction", "transition", "markov", "return", "policy"];
+export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
   const [version, reset] = useState(0);
+  if (walking.includes(kind))
+    return (
+      <section className="demo" data-demo={kind}>
+        <Walk kind={kind} routes={routes} />
+      </section>
+    );
   return (
     <section className="demo" data-demo={kind}>
       <div className="row heading">
@@ -45,14 +54,10 @@ export function GridDemo({ kind }: { kind: Kind }) {
         </button>
       </div>
       <div key={version}>
-        {kind === "interaction" || kind === "transition" || kind === "markov" ? (
-          <Walk kind={kind} />
-        ) : kind === "table" ? (
+        {kind === "table" ? (
           <TableDemo />
         ) : kind === "update" ? (
           <UpdateDemo />
-        ) : kind === "return" ? (
-          <Discount />
         ) : kind === "td" ? (
           <Difference />
         ) : kind === "convergence" ? (
@@ -149,54 +154,102 @@ function MapView({
     </div>
   );
 }
-type WalkStep = ReturnType<typeof move> & {
-  from: number;
-  action: number;
-  step: number;
-  total: number;
-};
-type WalkState = { position: number; last?: WalkStep; history: WalkStep[] };
-
-function Walk({ kind }: { kind: Kind }) {
+function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   const mdp = kind === "markov";
-  const detailed = kind === "transition";
+  const policy = kind === "policy";
+  const returns = kind === "return" || policy;
+  const detailed = kind === "transition" || returns;
   const panel = useRef<HTMLDivElement>(null);
-  const [{ position, last, history }, setWalk] = useState<WalkState>({
-    position: mdp ? 21 : world.start,
-    history: [],
-  });
+  const [state, setWalk] = useState(() => begin(mdp ? 21 : kind === "return" ? 2 : world.start));
+  const { position, last, history } = state;
+  const [prior] = useState(() =>
+    Array.from(routes)
+      .reverse()
+      .find(([k]) => walking.indexOf(k) < walking.indexOf(kind)),
+  );
+  const [attempt, setAttempt] = useState(0);
   const [action, setAction] = useState(0);
-  const ended = (step?: WalkStep) => step?.terminal || (detailed && step?.step === defaults.limit);
-  const finished = ended(last);
+  const [gamma, setGamma] = useState(0.9);
+  const [weights, setWeights] = useState([1, 1, 1, 1]);
+  const [local, setLocal] = useState<Record<number, number[]>>({});
+  const [running, play] = useState(false);
+  const row = local[position] ?? weights;
+  const total = row.reduce((a, b) => a + b, 0);
+  const probabilities = row.map((v) => v / (total || 1));
+  const finished = last?.terminal || (detailed && history.length === defaults.limit);
   const outcomes = mdp && !finished ? arrows.map((_, a) => move(world, position, a)) : undefined;
-
+  useEffect(() => {
+    if (policy) return;
+    routes.delete(kind);
+    if (history.length) routes.set(kind, state);
+  }, [kind, policy, routes, state, history]);
+  function start(next: WalkState) {
+    play(false);
+    setAction(0);
+    setAttempt((n) => n + 1);
+    setWalk(next);
+  }
   function walk(a: number) {
-    setWalk((prev) => {
-      if (ended(prev.last)) return prev;
-      const result = move(world, prev.position, a);
-      const step = {
-        ...result,
-        from: prev.position,
-        action: a,
-        step: (prev.last?.step ?? 0) + 1,
-        total: (prev.last?.total ?? 0) + result.reward,
-      };
-      return {
-        position: result.next,
-        last: step,
-        history: detailed ? [step, ...prev.history] : prev.history,
-      };
-    });
+    play(false);
+    setWalk((prev) => takeStep(prev, a, detailed));
     if (mdp) setAction(a);
   }
-  useGridKeys(!finished, (a) => {
+  const stepPolicy = useEffectEvent(() => setWalk((prev) => takeStep(prev, probabilities, true)));
+  useEffect(() => {
+    if (!running) return;
+    if (finished || !total) {
+      play(false);
+      return;
+    }
+    const timer = window.setInterval(stepPolicy, 650);
+    return () => window.clearInterval(timer);
+  }, [running, finished, total]);
+  function restart() {
+    start(begin(state.start));
+    panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
-    walk(a);
-  });
-
+  }
+  useGridKeys(
+    !finished,
+    (a) => {
+      panel.current?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: "nearest" });
+      walk(a);
+    },
+    restart,
+  );
+  const terms = contributions(history, gamma);
+  const result = terms.reduce((a, b) => a + b, 0);
   return (
     <>
-      <div ref={panel} className="walk">
+      <div className="row heading">
+        <div>
+          <small>직접 해 보기</small>
+          <h2>{titles[kind]}</h2>
+        </div>
+        <button type="button" onClick={restart} aria-keyshortcuts="Space">
+          다시 시작
+        </button>
+      </div>
+      {returns && prior && (
+        <div className="row">
+          <button
+            type="button"
+            onClick={() => {
+              const [, route] = prior;
+              const last = route.history.at(-1);
+              if (last) start({ ...route, last, position: last.next });
+            }}
+          >
+            앞 절 경로 가져오기
+          </button>
+          <small>
+            1.{walking.indexOf(prior[0]) + 1} · {point(prior[1].start)}부터{" "}
+            {prior[1].history.length}걸음
+          </small>
+        </div>
+      )}
+      <div ref={panel} tabIndex={-1} className="walk">
         <div className="scoreboard">
           <div>
             누적 점수 <b>{fmt(last?.total ?? 0)}점</b>
@@ -216,21 +269,51 @@ function Walk({ kind }: { kind: Kind }) {
               previous={last?.from}
               feedback={last}
               select={
-                mdp
+                mdp || returns
                   ? (i) => {
-                      setWalk({ position: i, history: [] });
-                      setAction(0);
+                      start(begin(i));
                     }
                   : undefined
               }
               landing={outcomes?.[action].next ?? last?.next}
             />
-            {mdp && (
+            {(mdp || returns) && (
               <small>지도에서 빈칸이나 출발 칸을 고르면 그곳에서 0점으로 새로 시작합니다.</small>
             )}
           </div>
           <div>
-            {!mdp && (
+            {policy && !finished && (
+              <>
+                <b>
+                  {point(position)} {local[position] ? "이 칸의 정책" : "기본 정책"}
+                </b>
+                {!!total && (
+                  <p>{probabilities.map((p, i) => `${arrows[i]} ${fmt(100 * p)}%`).join("　")}</p>
+                )}
+                <div className="row">
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={!total || running}
+                    onClick={() => setWalk((prev) => takeStep(prev, probabilities, true))}
+                  >
+                    정책 한 걸음
+                  </button>
+                  <button type="button" disabled={!total} onClick={() => play(!running)}>
+                    {running ? "일시정지" : "정책 자동 이동"}
+                  </button>
+                </div>
+              </>
+            )}
+            {returns && (
+              <>
+                <Slider name="할인율 γ" value={gamma} set={setGamma} />
+                <output>
+                  {last?.terminal ? "리턴 G₀" : "지금까지의 할인 합"} ≈ {fmt(result)}
+                </output>
+              </>
+            )}
+            {!mdp && !returns && (
               <div className="exchange">
                 <b>에이전트</b>
                 <div>
@@ -240,7 +323,7 @@ function Walk({ kind }: { kind: Kind }) {
                 <b>환경</b>
               </div>
             )}
-            <div className={mdp ? "row walk-directions" : "pad"}>
+            <div className={mdp || returns ? "row walk-directions" : "pad"}>
               {arrows.map((d, a) => (
                 <button
                   key={d}
@@ -256,11 +339,21 @@ function Walk({ kind }: { kind: Kind }) {
             <small>
               {finished
                 ? "다시 시작을 눌러 한 번 더 움직여 보세요."
-                : "키보드 방향키 또는 화면 버튼으로 이동하세요."}
+                : "방향키 또는 버튼으로 직접 이동하세요."}{" "}
+              · 스페이스바로 다시 시작
             </small>
             <output>
               {last ? (
                 <>
+                  {policy &&
+                    (last.draw === undefined ? (
+                      "직접 · "
+                    ) : (
+                      <>
+                        정책 · u = {last.draw} · {arrows[last.action]}{" "}
+                        {fmt(100 * (last.probabilities?.[last.action] ?? 0))}%<br />
+                      </>
+                    ))}
                   {detailed ? "s " : ""}
                   {point(last.from)} {arrows[last.action]} {detailed ? "s′ " : ""}
                   {point(position)} ·{" "}
@@ -276,6 +369,25 @@ function Walk({ kind }: { kind: Kind }) {
                 `현재 위치 ${point(position)}`
               )}
             </output>
+            {last?.probabilities && last.draw !== undefined && (
+              <>
+                <div className="policy-strip" aria-hidden="true">
+                  {last.probabilities.map((p, i) => (
+                    <span
+                      key={arrows[i]}
+                      data-picked={last.action === i}
+                      style={{ width: `${100 * p}%` }}
+                    >
+                      {p > 0 ? arrows[i] : ""}
+                    </span>
+                  ))}
+                  <i style={{ left: `${100 * last.draw}%` }} />
+                </div>
+                <small>
+                  직전 칸의 행동 확률을 0부터 1까지 이어 놓았습니다. 세로선은 추첨한 난수 u입니다.
+                </small>
+              </>
+            )}
             {outcomes && (
               <>
                 <small>다음 행동 미리보기 · 가지를 누르면 전이 확률을 확인합니다.</small>
@@ -311,6 +423,23 @@ function Walk({ kind }: { kind: Kind }) {
           </div>
         </div>
       </div>
+      {policy && (
+        <PolicyControls
+          key={attempt}
+          {...{ position, weights, local, history, probabilities, total, finished }}
+          change={(next, overrides) => {
+            play(false);
+            setWeights(next);
+            setLocal(overrides);
+          }}
+        />
+      )}
+      {kind === "return" && !last && (
+        <p>오른쪽으로 두 번 이동해 보세요. 누적 점수와 리턴이 얼마나 다를까요?</p>
+      )}
+      {returns && history.length > 0 && (
+        <Discount terms={history} gamma={gamma} discounted={terms} />
+      )}
       {detailed && history.length > 0 && (
         <div className="walk-log">
           <table className="article-table">
@@ -326,11 +455,14 @@ function Walk({ kind }: { kind: Kind }) {
               </tr>
             </thead>
             <tbody>
-              {history.map((e) => (
+              {history.toReversed().map((e) => (
                 <tr key={e.step}>
                   <td>{e.step}</td>
                   <td>{point(e.from)}</td>
-                  <td>{arrows[e.action]}</td>
+                  <td>
+                    {policy && (e.draw === undefined ? "직접 " : "정책 ")}
+                    {arrows[e.action]}
+                  </td>
                   <td>{signed(e.reward)}</td>
                   <td>
                     {point(e.next)} {e.blocked ? "충돌" : tile(world, e.next)}
@@ -431,31 +563,37 @@ function TableDemo() {
     </>
   );
 }
-function Discount() {
-  const [gamma, set] = useState(0.9);
-  const [steps, setSteps] = useState(2);
-  const terms = Array.from({ length: steps }, (_, i) => ({
-    step: i + 1,
-    reward: i === steps - 1 ? world.prize : world.cost,
-  }));
-  const discounted = terms.map(({ reward, step }) => reward * gamma ** (step - 1));
+function Discount({
+  terms,
+  gamma,
+  discounted,
+}: {
+  terms: WalkStep[];
+  gamma: number;
+  discounted: number[];
+}) {
+  const timeline = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = timeline.current;
+    if (el && terms.length) el.scrollLeft = el.scrollWidth;
+  }, [terms]);
+  const zero = terms.at(-1)?.success ? 120 : 0;
+  const scale = terms.at(-1)?.terminal ? 12 : 1200;
   return (
     <>
-      <div className="row">
-        <Slider name="할인율 γ" value={gamma} set={set} />
-        <Slider name="목표까지 걸음 수" value={steps} set={setSteps} min={1} max={8} step={1} />
-      </div>
-      <small>회색은 받은 보상, 초록색과 주황색은 할인 후 값입니다. 0 아래는 이동 비용입니다.</small>
-      <div className="timeline">
+      <small>
+        회색은 받은 보상, 초록색과 주황색은 할인 후 값입니다. 기준선 아래는 음의 보상입니다.
+      </small>
+      <div className="timeline" ref={timeline}>
         {terms.map(({ step, reward }, i) => (
           <div key={step}>
-            <div className="bars">
+            <div className="bars" style={{ backgroundPositionY: zero }}>
               {[reward, discounted[i]].map((n, j) => (
                 <span
                   key={j === 0 ? "raw" : "discount"}
                   style={{
-                    height: Math.abs(n) * 12,
-                    top: n < 0 ? 120 : 120 - n * 12,
+                    height: Math.abs(n) * scale,
+                    top: n < 0 ? zero : zero - n * scale,
                     background:
                       j === 0 ? "var(--muted)" : n < 0 ? "var(--contrast)" : "var(--accent)",
                   }}
@@ -471,7 +609,8 @@ function Discount() {
         ))}
       </div>
       <output>
-        G₀ ≈ {sumText(discounted)} ≈ {fmt(discounted.reduce((a, b) => a + b, 0))}
+        {terms.at(-1)?.terminal ? "G₀" : "부분합"} ≈ {sumText(discounted)} ≈{" "}
+        {fmt(discounted.reduce((a, b) => a + b, 0))}
       </output>
     </>
   );
@@ -492,7 +631,7 @@ function Actions({ kind }: { kind: Kind }) {
   const mean = terms.reduce((a, b) => a + b, 0);
   return (
     <>
-      {kind !== "policy" && <RowEdit row={q} set={setQ} name="Q" />}
+      <RowEdit row={q} set={setQ} name="Q" />
       {kind === "exploration" ? (
         <>
           <Slider name="탐험 확률 ε" value={epsilon} set={setEpsilon} />
@@ -572,12 +711,7 @@ function Samples({
         next.last = `u = ${draw} ${explore ? "<" : "≥"} ${epsilon} · ${explore ? "탐험" : "활용"} ${arrows[a]}`;
         next.counts[a]++;
       } else {
-        let u = random(next);
-        const index = probabilities.findIndex((p) => {
-          u -= p;
-          return u < 0;
-        });
-        const a = index < 0 ? probabilities.findLastIndex((p) => p > 0) : index;
+        const a = pick(probabilities, random(next));
         next.counts[a]++;
         next.last = `선택 ${arrows[a]}`;
       }
@@ -805,6 +939,90 @@ function Convergence() {
         한 행동의 고정된 목표에 대한 예입니다. 이 그래프만으로 전체 정책의 수렴을 판단할 수
         없습니다.
       </small>
+    </>
+  );
+}
+
+function PolicyControls({
+  position,
+  weights,
+  local,
+  history,
+  probabilities,
+  total,
+  finished,
+  change,
+}: {
+  position: number;
+  weights: number[];
+  local: Record<number, number[]>;
+  history: WalkStep[];
+  probabilities: number[];
+  total: number;
+  finished: boolean | undefined;
+  change: (next: number[], overrides: Record<number, number[]>) => void;
+}) {
+  const counts = arrows.map(
+    (_, a) => history.filter((e) => e.draw !== undefined && e.action === a).length,
+  );
+  const row = local[position] ?? weights;
+  return (
+    <>
+      <p>
+        이번 경로에서 정책이 고른 횟수 · {counts.map((n, i) => `${arrows[i]} ${n}회`).join("　")}{" "}
+        (직접 이동 제외)
+      </p>
+      {!finished && (
+        <>
+          <div className="row">
+            <b>전체 지도에 적용</b>
+            <button type="button" onClick={() => change([1, 1, 1, 1], {})}>
+              균등 무작위
+            </button>
+            <button type="button" onClick={() => change([1, 0, 0, 0], {})}>
+              위쪽만 이동
+            </button>
+            <button type="button" onClick={() => change([4, 4, 1, 1], {})}>
+              위·오른쪽 선호
+            </button>
+          </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!local[position]}
+              onChange={(e) => {
+                const next = { ...local };
+                if (e.target.checked) next[position] = weights;
+                else delete next[position];
+                change(weights, next);
+              }}
+            />{" "}
+            {point(position)}에서만 별도 비중 사용
+          </label>
+          <RowEdit
+            name="비중"
+            row={row}
+            set={(next) =>
+              local[position]
+                ? change(weights, { ...local, [position]: next })
+                : change(next, local)
+            }
+          />
+          {!total ? (
+            <p role="alert">
+              비중의 합이 0입니다. 정책 이동을 하려면 한 방향 이상의 비중을 올려 주세요.
+            </p>
+          ) : (
+            <>
+              <small>
+                각 비중을 합으로 나누면 행동 확률이 됩니다. 아래 추첨은 현재 칸에서 이동 없이 따로
+                집계합니다.
+              </small>
+              <Samples key={[position, ...row].join()} probabilities={probabilities} epsilon={0} />
+            </>
+          )}
+        </>
+      )}
     </>
   );
 }

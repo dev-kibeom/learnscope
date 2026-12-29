@@ -1,3 +1,24 @@
+.policy-strip {
+  display: flex;
+  position: relative;
+  margin: 12px 0;
+  background: var(--tint);
+  text-align: center;
+}
+.policy-strip span {
+  overflow: hidden;
+  box-shadow: inset -1px 0 var(--line);
+}
+.policy-strip [data-picked="true"] {
+  background: var(--accent);
+  color: var(--surface);
+}
+.policy-strip i {
+  position: absolute;
+  inset-block: -4px;
+  width: 3px;
+  background: var(--contrast);
+}
 .demo {
   container-type: inline-size;
   margin: 16px 0;
@@ -245,7 +266,7 @@
   text-align: center;
 }
 .timeline > div {
-  min-width: 74px;
+  min-width: 110px;
   flex: 1;
 }
 .bars {
@@ -254,7 +275,7 @@
   display: flex;
   gap: 5px;
   justify-content: center;
-  background: linear-gradient(transparent 120px, var(--line) 120px 121px, transparent 121px);
+  background: linear-gradient(var(--line) 1px, transparent 1px) no-repeat;
 }
 .timeline .bars span {
   position: relative;

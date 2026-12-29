@@ -1,9 +1,15 @@
 import { useEffect, useEffectEvent } from "react";
 
-export function useGridKeys(enabled: boolean, input: (action: number) => void) {
+export function useGridKeys(
+  enabled: boolean,
+  input: (action: number) => void,
+  restart?: () => void,
+) {
+  const reset = useEffectEvent(() => restart?.());
+  const canReset = !!restart;
   const keyInput = useEffectEvent(input);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled && !canReset) return;
     function keydown(ev: KeyboardEvent) {
       if (
         ev.defaultPrevented ||
@@ -16,9 +22,23 @@ export function useGridKeys(enabled: boolean, input: (action: number) => void) {
         return;
       if (
         ev.target instanceof HTMLElement &&
-        (ev.target.isContentEditable || ev.target.closest("input, textarea, select"))
+        (ev.target.isContentEditable ||
+          (ev.target.closest("input, textarea, select") &&
+            !(ev.key === " " && ev.target.matches(".demo input[type=range]"))))
       )
         return;
+      if (canReset && ev.key === " ") {
+        if (
+          ev.target instanceof HTMLElement &&
+          (ev.target.closest("summary, a") ||
+            (ev.target.closest("button") && !ev.target.closest(".demo")))
+        )
+          return;
+        ev.preventDefault();
+        if (!ev.repeat) reset();
+        return;
+      }
+      if (!enabled) return;
       const a = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(ev.key);
       if (a < 0) return;
       ev.preventDefault();
@@ -26,5 +46,5 @@ export function useGridKeys(enabled: boolean, input: (action: number) => void) {
     }
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [enabled]);
+  }, [enabled, canReset]);
 }
