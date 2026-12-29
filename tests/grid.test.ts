@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { move, original, place } from "../src/core/grid.ts";
 import { advanceGrid, best, create, defaults, restart } from "../src/core/qLearning.ts";
-import { begin, contributions, goalTiming, pick, takeStep } from "../src/core/walk.ts";
+import {
+  begin,
+  contributions,
+  evaluatePolicy,
+  goalTiming,
+  pick,
+  rewindPolicy,
+  takeStep,
+} from "../src/core/walk.ts";
 
 test("벽, 경계, 목표, 위험과 위치 편집", () => {
   for (const [s, a] of [
@@ -276,4 +284,39 @@ test("벽 파괴는 성공 시에만 지도를 바꾸고 열린 칸과 경계는
   assert.equal(takeStep(begin(21), 0, true).position, 21);
   const trial = takeStep(s, 0, false, 0.5);
   assert.equal(trial.position, (trial.last?.wall?.draw ?? 1) < 0.5 ? 16 : 21);
+});
+
+test("정책 되감기는 직전 위치와 난수, 기록을 복원한다", () => {
+  const start = begin(3);
+  const first = takeStep(start, [0.25, 0.25, 0.25, 0.25], true);
+  const rewind = rewindPolicy(first);
+  assert.equal(rewind.position, 3);
+  assert.equal(rewind.rng, start.rng);
+  assert.deepEqual(takeStep(rewind, [0.25, 0.25, 0.25, 0.25], true), first);
+  const end = takeStep(start, [0, 1, 0, 0], true);
+  assert.equal(end.last?.success, true);
+  assert.equal(rewindPolicy(end).last, undefined);
+  assert.equal(rewindPolicy(start), start);
+});
+test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 할인만 반영한다", () => {
+  const right = [0, 1, 0, 0];
+  const goal = evaluatePolicy(1, right, {}, 0.5);
+  assert.equal(goal.goals, 100);
+  assert.equal(goal.moves, 300);
+  assert.deepEqual(goal.counts, [0, 300, 0, 0]);
+  assert.ok(Math.abs((goal.score ?? 0) - 230) < 1e-8);
+  const risk = evaluatePolicy(10, right, {}, 0);
+  assert.equal(risk.risks, 100);
+  assert.ok(Math.abs((risk.score ?? 0) + 1010) < 1e-8);
+  const limit = evaluatePolicy(20, right, { 21: [1, 0, 0, 0] }, 0.9);
+  assert.deepEqual(limit.counts, [9900, 100, 0, 0]);
+  assert.equal(limit.moves, 100 * defaults.limit);
+  assert.equal(evaluatePolicy(20, right, { 21: [0, 0, 0, 0] }, 1).invalid, 21);
+  const uniform = [1, 1, 1, 1];
+  const batch = evaluatePolicy(20, uniform, {}, 0.9);
+  assert.deepEqual(batch, evaluatePolicy(20, uniform, {}, 0.9));
+  assert.equal(
+    batch.moves,
+    batch.counts?.reduce((a, b) => a + b, 0),
+  );
 });

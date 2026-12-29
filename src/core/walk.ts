@@ -7,6 +7,7 @@ export type WalkStep = ReturnType<typeof move> & {
   step: number;
   total: number;
   draw?: number;
+  rngBefore: number;
   probabilities?: number[];
   wall?: { cell: number; chance: number; draw: number };
 };
@@ -87,6 +88,7 @@ export function takeStep(
     ...result,
     wall,
     from: prev.position,
+    rngBefore: prev.rng,
     action,
     draw,
     probabilities,
@@ -129,4 +131,55 @@ export function goalTiming(state: WalkState, gamma: number) {
   if (arrival > defaults.limit) return;
   const value = (step: number) => original.prize * gamma ** (step - 1);
   return { earliest, arrival, direct: value(earliest), current: value(arrival) };
+}
+
+export function rewindPolicy(state: WalkState): WalkState {
+  if (!state.last) return state;
+  const history = state.history.slice(0, -1);
+  return {
+    ...state,
+    position: state.last.from,
+    rng: state.last.rngBefore,
+    history,
+    last: history.at(-1),
+  };
+}
+
+export function normalizeWeights(row: number[]) {
+  const sum = row.reduce((a, b) => a + b, 0);
+  return sum ? row.map((v) => v / sum) : undefined;
+}
+
+export function evaluatePolicy(
+  start: number,
+  weights: number[],
+  local: Record<number, number[]>,
+  gamma: number,
+  rng = defaults.seed,
+) {
+  const rows = Array.from({ length: original.size ** 2 }, (_, i) =>
+    normalizeWeights(local[i] ?? weights),
+  );
+  const counts = [0, 0, 0, 0];
+  let goals = 0,
+    risks = 0,
+    moves = 0,
+    score = 0;
+  const episodes = 100;
+  for (let i = 0; i < episodes; i++) {
+    let state = begin(start);
+    state.rng = rng;
+    while (!state.last?.terminal && state.history.length < defaults.limit) {
+      const row = rows[state.position];
+      if (!row) return { invalid: state.position };
+      state = takeStep(state, row, true);
+    }
+    rng = state.rng;
+    if (state.last?.success) goals++;
+    else if (state.last?.terminal) risks++;
+    moves += state.history.length;
+    for (const step of state.history) counts[step.action]++;
+    score += contributions(state.history, gamma, true).reduce((a, b) => a + b, 0);
+  }
+  return { rng, episodes, goals, risks, moves, score, counts };
 }

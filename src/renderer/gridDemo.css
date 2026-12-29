@@ -539,3 +539,21 @@
     opacity: 0;
   }
 }
+.policy-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.policy-results {
+  padding: 14px 18px;
+  background: var(--tint);
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.policy-results h3 {
+  margin: 0 0 8px;
+}
+.policy-results .row {
+  margin: 12px 0;
+}
