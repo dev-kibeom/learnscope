@@ -147,6 +147,24 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           assert.equal(await history.getAttribute("open"), null);
           await page.locator("article > section + blockquote").waitFor();
           await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
+          await click("2.2　행과 열");
+          assert.equal(await plane.count(), 0);
+          const table = page.getByRole("table", { name: "벡터의 행과 열" });
+          for (const [button, values, caption] of [
+            ["1행 · x", ["2", "3", "-1"], "가로 · x성분 = (2, 3, -1)"],
+            ["2행 · y", ["1", "4", "2"], "세로 · y성분 = (1, 4, 2)"],
+            ["1열 · a", ["2", "1"], "벡터 a = (2, 1)"],
+            ["2열 · b", ["3", "4"], "벡터 b = (3, 4)"],
+            ["3열 · c", ["-1", "2"], "벡터 c = (-1, 2)"],
+          ] as const) {
+            await click(button);
+            assert.deepEqual(await table.locator("td.highlight").allTextContents(), values);
+            await page.getByRole("img", { name: caption }).waitFor();
+            if (button === "1행 · x") await shot("-rows");
+            if (button === "2열 · b") await shot("-column");
+          }
+          await click("2행 3열");
+          await page.getByText("맞습니다.").waitFor();
           await click("3.2　선형과 비선형");
           await click("a = b = 1");
           await page.getByText("점선 N = (2, 1)").waitFor();

@@ -15,6 +15,7 @@ import {
 import { type Experiment, inspect, type Position } from "../core/session";
 import { Lab } from "./lab";
 import { Article, MathText } from "./text";
+import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
 import "./style.css";
 
@@ -444,6 +445,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {reading && (
             <article>
               {b.text && <Article text={b.text} go={go} />}
+              {b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />}
               {(b.text || !b.question || answered !== undefined) &&
                 b.steps.map((step, n) => (
                   <section key={step.latex}>

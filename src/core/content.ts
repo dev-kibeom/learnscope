@@ -50,6 +50,7 @@ const block = z.object({
   part: str.optional(),
   focus: str.optional(),
   vectorOnly: z.boolean().optional(),
+  vectorTable: dict(point).optional(),
   id: str,
   title: str.optional(),
   text: str.optional(),

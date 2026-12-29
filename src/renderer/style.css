@@ -186,6 +186,48 @@ article {
 .cards section {
   padding: 28px;
 }
+.vector-table {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vector-table table {
+  border-spacing: 4px;
+  text-align: center;
+}
+.vector-table th {
+  font-size: 14px;
+}
+.vector-table button {
+  padding: 7px;
+  white-space: nowrap;
+}
+.vector-table td {
+  background: var(--paper);
+  border-radius: 6px;
+}
+.vector-table .highlight {
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+}
+.vector-table p {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.vector-table svg {
+  width: min(100%, 320px);
+  font-size: 15px;
+}
+.vector-table text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
 .workspace {
   display: flex;
   align-items: flex-start;
