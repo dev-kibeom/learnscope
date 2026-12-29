@@ -225,7 +225,7 @@ export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps)
     </div>
   );
 }
-function heat(value: number, max: number) {
+export function heat(value: number, max: number) {
   return `color-mix(in srgb, var(${value < 0 ? "--contrast" : "--accent"}) ${max ? (Math.abs(value) / max) * 38 : 0}%, var(--paper))`;
 }
 function useFollow(i: number) {

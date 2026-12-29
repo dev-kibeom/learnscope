@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { move, original, place } from "../src/core/grid.ts";
 import { advanceGrid, best, create, defaults, restart } from "../src/core/qLearning.ts";
+import { origins, sampleValues } from "../src/core/valueExperiment.ts";
 import {
   begin,
   contributions,
@@ -319,4 +320,39 @@ test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 
     batch.moves,
     batch.counts?.reduce((a, b) => a + b, 0),
   );
+});
+
+test("가치 추정은 첫 행동만 고정하고 감점과 목표 모두 할인한다", () => {
+  const run = sampleValues({}, origins, [0, 1, 0, 0], {}, 0.5, 42);
+  assert.ok(run.cells);
+  assert.equal(Object.keys(run.cells).length, 19);
+  const state = run.cells[2];
+  assert.ok(state);
+  assert.equal(state.n, 100);
+  assert.ok(Math.abs(state.policy.sum / 100 - 4.9) < 1e-9);
+  assert.ok(Math.abs(state.actions[0].sum / 100 - 2.35) < 1e-9);
+  assert.equal(state.trend[99].direct, state.trend[99].weighted);
+  assert.equal(run.cells[11]?.actions[1].sum, -1000);
+  assert.equal(run.cells[3]?.actions[1].steps, 100);
+  assert.equal(run.cells[4], undefined);
+  const extra = sampleValues(run.cells, [2], [0, 1, 0, 0], {}, 0.5, run.rng);
+  assert.equal(extra.cells?.[2]?.n, 200);
+  assert.equal(extra.cells?.[3]?.n, 100);
+  assert.equal(state.n, 100);
+});
+test("정책 확률로 Q 평균을 결합하며 한도, 칸별 비중과 재현성을 유지한다", () => {
+  const w = [1, 1, 1, 1];
+  const local = { 3: [0, 1, 0, 0] };
+  const run = sampleValues({}, [2], w, local, 0.9, 42);
+  assert.deepEqual(run, sampleValues({}, [2], w, local, 0.9, 42));
+  const cell = run.cells?.[2];
+  assert.ok(cell);
+  assert.ok(Math.abs(cell.actions[1].sum / 100 - 8.9) < 1e-9);
+  assert.ok(
+    Math.abs(cell.trend[99].weighted - cell.actions.reduce((sum, a) => sum + a.sum / 400, 0)) <
+      1e-9,
+  );
+  const limit = sampleValues({}, [0], [1, 0, 0, 0], {}, 1, 42).cells?.[0];
+  assert.equal(limit?.policy.steps, 100 * defaults.limit);
+  assert.equal(sampleValues({}, [0], w, { 0: [0, 0, 0, 0] }, 1, 42).invalid, 0);
 });

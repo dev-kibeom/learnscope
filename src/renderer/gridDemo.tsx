@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Block } from "../core/content";
 import { arrows, move, tile, original as world } from "../core/grid";
 import { advanceGrid, best, choose, create, defaults } from "../core/qLearning";
+import { type Estimates, origins, sampleValues } from "../core/valueExperiment";
 import {
   begin,
   contributions,
@@ -16,8 +17,9 @@ import {
   type WalkStep,
   weightFor,
 } from "../core/walk";
-import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
+import { coord, type Focus, Formula, fmt, focusOf, heat, QTable } from "./gridView";
 import { useGridKeys } from "./useGridKeys";
+import { ValueResults } from "./valueResults";
 import "./gridDemo.css";
 
 type Kind = NonNullable<Block["gridDemo"]>;
@@ -45,7 +47,7 @@ const maxActions = (row: number[]) =>
 const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : fmt(n));
 
 export type Routes = Map<Kind, WalkState>;
-const walking: Kind[] = ["interaction", "return", "markov", "policy"];
+const walking: Kind[] = ["interaction", "return", "markov", "policy", "values"];
 export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
   const [version, reset] = useState(0);
   if (walking.includes(kind))
@@ -83,6 +85,7 @@ export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
 }
 
 function MapView({
+  estimates,
   map = world,
   position,
   previous,
@@ -91,6 +94,7 @@ function MapView({
   policy,
   feedback,
 }: {
+  estimates?: Estimates;
   map?: typeof world;
   feedback?: WalkStep;
   position: number;
@@ -103,6 +107,8 @@ function MapView({
     <div className="q-grid demo-map">
       {Array.from({ length: world.size ** 2 }, (_, i) => {
         const tag = tile(map, i);
+        const cell = estimates?.[i];
+        const value = cell && cell.policy.sum / cell.n;
         const closed = tag === "목표" || tag === "위험" || tag === "벽";
         const label = (
           <>
@@ -111,6 +117,9 @@ function MapView({
               {tag === "목표" ? " +10" : tag === "위험" ? " −10" : ""}
             </span>
             {!closed && policy?.[i]}
+            {value !== undefined && (!feedback || position !== i) && (
+              <strong>{Number(value.toFixed(2))}</strong>
+            )}
             {feedback?.wall?.cell === i && (
               <i
                 key={feedback.step}
@@ -122,10 +131,12 @@ function MapView({
         );
         const attrs = {
           "data-cell": i,
+          style: value === undefined ? undefined : { background: heat(value, 10) },
+          title: cell && value !== undefined ? `V ≈ ${fmt(value)} · ${cell.n}회` : undefined,
           "data-kind": tag,
           "data-source": i === previous,
           "data-next": i === landing,
-          "aria-label": `칸 ${point(i)} ${tag}`,
+          "aria-label": `칸 ${point(i)} ${tag}${value === undefined ? "" : ` V ${fmt(value)}`}`,
         };
         return select && !closed && !world.walls.includes(i) ? (
           <button
@@ -143,7 +154,7 @@ function MapView({
           </div>
         );
       })}
-      {!policy && (
+      {!policy && (feedback || !estimates?.[position]) && (
         <div
           className="robot"
           style={{
@@ -177,12 +188,18 @@ function MapView({
 }
 function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   const mdp = kind === "markov";
-  const policy = kind === "policy";
+  const values = kind === "values";
+  const policy = kind === "policy" || values;
+  const [first, setFirst] = useState<number>();
+  const [cells, setCells] = useState<Estimates>({});
+  const [invalid, setInvalid] = useState<number>();
   const returns = kind === "return" || policy;
   const detailed = !mdp;
   const [chance, setChance] = useState(50);
   const panel = useRef<HTMLDivElement>(null);
-  const [state, setWalk] = useState(() => begin(mdp ? 21 : kind === "return" ? 2 : world.start));
+  const [state, setWalk] = useState(() =>
+    begin(values ? 3 : mdp ? 21 : kind === "return" ? 2 : world.start),
+  );
   const { position, last, history } = state;
   const [prior] = useState(() =>
     Array.from(routes)
@@ -208,13 +225,20 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   }, [kind, policy, mdp, routes, state, history]);
   function clearBatch() {
     batchRng.current = defaults.seed;
+    if (values) {
+      setCells({});
+      setInvalid(undefined);
+    }
     setBatch(undefined);
   }
   function start(next: WalkState, restarting = false) {
     play(false);
     setAction(0);
     setAttempt((n) => n + 1);
-    if (restarting) setBatch(undefined);
+    if (values) {
+      setInvalid(undefined);
+      if (restarting) setCells({});
+    } else if (restarting) setBatch(undefined);
     else clearBatch();
     setWalk(mdp || restarting ? { ...next, rng: state.rng } : next);
   }
@@ -226,15 +250,39 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   function stepPolicy() {
     setWalk((prev) => {
       const row = normalizeWeights(local[prev.position] ?? weights);
-      return row ? takeStep(prev, row, true) : prev;
+      return row ? takeStep(prev, !prev.last && first !== undefined ? first : row, true) : prev;
     });
+  }
+  const valuePanel = useRef<HTMLDivElement>(null);
+  function estimate(all: boolean) {
+    play(false);
+    const next = sampleValues(
+      cells,
+      all ? origins : [state.start],
+      weights,
+      local,
+      gamma,
+      batchRng.current,
+    );
+    setInvalid(next.invalid);
+    if (next.cells) {
+      batchRng.current = next.rng;
+      setCells(next.cells);
+      if (!all)
+        requestAnimationFrame(() => valuePanel.current?.scrollIntoView({ block: "nearest" }));
+    }
+  }
+  function chooseFirst(action?: number) {
+    setFirst(action);
+    start(begin(state.start));
   }
   const canPlay = !finished && !!probabilities;
   function control(command: "toggle" | "step" | "batch" | "back") {
     play(command === "toggle" && !running && canPlay);
     if (command === "step") stepPolicy();
     if (command === "back") setWalk(rewindPolicy);
-    if (command === "batch") {
+    if (command === "batch" && values) estimate(false);
+    else if (command === "batch") {
       const result = evaluatePolicy(state.start, weights, local, gamma, batchRng.current);
       if (result.rng !== undefined) batchRng.current = result.rng;
       setBatch(result);
@@ -265,7 +313,8 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     },
     restart,
   );
-  const terms = returns ? contributions(history, gamma, true) : [];
+  const terms = returns ? contributions(history, gamma, !values) : [];
+  const selected = cells[state.start];
   const result = returns ? terms.reduce((a, b) => a + b, 0) : (last?.total ?? 0);
   const gain = last?.success ? (returns ? terms[terms.length - 1] : last.reward) : 0;
   return (
@@ -279,7 +328,47 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
           다시 시작
         </button>
       </div>
-      {returns && prior && (
+      {values && (
+        <>
+          <div className="row">
+            <button type="button" aria-pressed={first === undefined} onClick={() => chooseFirst()}>
+              상태 가치 V
+            </button>
+            <button
+              type="button"
+              aria-pressed={first !== undefined}
+              onClick={() => chooseFirst(first ?? 1)}
+            >
+              행동 가치 Q
+            </button>
+            <button type="button" onClick={() => estimate(true)}>
+              전체 지도 평가
+            </button>
+          </div>
+          {first !== undefined && (
+            <div className="row">
+              <b>첫 행동 고정</b>
+              {arrows.map((d, i) => (
+                <button
+                  type="button"
+                  aria-pressed={first === i}
+                  key={d}
+                  onClick={() => chooseFirst(i)}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          )}
+          <p>
+            {first === undefined
+              ? "첫 행동부터 정책이 선택합니다."
+              : `첫 행동만 ${arrows[first]}로 고정하고 두 번째부터 정책을 따릅니다.`}{" "}
+            지도에서 출발 칸을 고르고 ↓로 평가하세요.
+          </p>
+        </>
+      )}
+      {returns && !values && prior && (
         <div className="row">
           <button
             type="button"
@@ -316,6 +405,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
         <div className="demo-split">
           <div>
             <MapView
+              estimates={values ? cells : undefined}
               map={state.world}
               position={position}
               previous={last?.from}
@@ -331,7 +421,14 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                 outcomes?.[action].open?.next ?? outcomes?.[action].normal.next ?? last?.next
               }
             />
-            {(mdp || returns) && (
+            {values && (
+              <small>
+                {selected
+                  ? "숫자는 추정 V입니다. 초록은 양수, 주황은 음수입니다. 칸을 눌러 행동별 Q를 확인하세요."
+                  : "전체 지도 평가를 누르면 이동 가능한 칸마다 상태 가치가 표시됩니다."}
+              </small>
+            )}
+            {!values && (mdp || returns) && (
               <small>지도에서 빈칸이나 출발 칸을 고르면 그곳에서 0점으로 새로 시작합니다.</small>
             )}
           </div>
@@ -360,6 +457,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   <>
                     <b>
                       {point(position)} {local[position] ? "이 칸의 정책" : "기본 정책"}
+                      {first !== undefined && !last && " · 첫 행동은 고정"}
                     </b>
                     {probabilities ? (
                       <p>
@@ -455,7 +553,11 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   )}
                   {policy &&
                     (last.draw === undefined ? (
-                      "가져온 경로 · "
+                      values ? (
+                        "첫 행동 고정 · "
+                      ) : (
+                        "가져온 경로 · "
+                      )
                     ) : (
                       <>
                         정책 · u = {last.draw} · {arrows[last.action]}{" "}
@@ -544,9 +646,11 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             )}
             {!mdp && (
               <small>
-                {returns
-                  ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
-                  : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
+                {values
+                  ? "이 절에서는 감점과 득점을 모두 할인합니다."
+                  : returns
+                    ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
+                    : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
               </small>
             )}
           </div>
@@ -555,9 +659,27 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
       {mdp && <WallTrials key={`${attempt}-${chance}`} chance={chance} />}
       {policy && (
         <>
+          {values && (
+            <>
+              <small>
+                출발 칸마다 정책을 처음부터 따른 경로 100개와 첫 행동을 고정한 경로를 방향별로
+                100개씩 평가합니다. 목표, 위험 또는 100걸음에서 끝납니다. 정책은 바뀌지 않습니다.
+              </small>
+              {invalid !== undefined && (
+                <p role="alert">
+                  {point(invalid)}의 비중 합이 0입니다. 해당 칸을 선택해 조정하세요.
+                </p>
+              )}
+              {selected && (
+                <div ref={valuePanel}>
+                  <ValueResults estimate={selected} start={state.start} first={first} />
+                </div>
+              )}
+            </>
+          )}
           {batch && <PolicyResults batch={batch} start={state.start} />}
           <PolicyControls
-            {...{ position, weights, local, history, finished }}
+            {...{ position, weights, local, history, finished, values }}
             change={(next, overrides) => {
               play(false);
               clearBatch();
@@ -568,7 +690,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
         </>
       )}
       {returns && history.length > 0 && (
-        <Discount terms={history} gamma={gamma} discounted={terms} />
+        <Discount goalOnly={!values} terms={history} gamma={gamma} discounted={terms} />
       )}
       {detailed && history.length > 0 && (
         <div className="walk-log">
@@ -580,6 +702,12 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                 <th>상태 s</th>
                 <th>행동 a</th>
                 <th>보상 r</th>
+                {values && (
+                  <>
+                    <th>가중치</th>
+                    <th>할인 후</th>
+                  </>
+                )}
                 <th>다음 상태 s′</th>
                 <th>{returns ? "누적 점수(할인 전)" : "누적 점수"}</th>
               </tr>
@@ -590,10 +718,16 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   <td>{e.step}</td>
                   <td>{point(e.from)}</td>
                   <td>
-                    {policy && (e.draw === undefined ? "가져옴 " : "정책 ")}
+                    {policy && (e.draw === undefined ? (values ? "고정 " : "가져옴 ") : "정책 ")}
                     {arrows[e.action]}
                   </td>
                   <td>{signed(e.reward)}</td>
+                  {values && (
+                    <>
+                      <td>{fmt(weightFor(e, gamma, false))}</td>
+                      <td>{fmt(terms[e.step - 1])}</td>
+                    </>
+                  )}
                   <td>
                     {point(e.next)} {e.blocked ? "충돌" : tile(world, e.next)}
                   </td>
@@ -755,10 +889,12 @@ function GoalDelay({
 }
 
 function Discount({
+  goalOnly,
   terms,
   gamma,
   discounted,
 }: {
+  goalOnly: boolean;
   terms: WalkStep[];
   gamma: number;
   discounted: number[];
@@ -793,7 +929,7 @@ function Discount({
             </div>
             <small>{step}걸음</small>
             <small>
-              {reward} × {fmt(weightFor(terms[i], gamma, true))}
+              {reward} × {fmt(weightFor(terms[i], gamma, goalOnly))}
             </small>
             <b>{fmt(discounted[i])}</b>
           </div>
@@ -809,50 +945,22 @@ function Discount({
 
 function Actions({ kind }: { kind: Kind }) {
   const [q, setQ] = useState(kind === "exploration" ? [0, 4, 1, 0] : [4, 2, 0, -2]);
-  const [weights, setWeights] = useState([1, 1, 1, 1]);
   const [epsilon, setEpsilon] = useState(0.2);
-  const total = weights.reduce((a, b) => a + b, 0);
   const max = best(q);
-  const probabilities = weights.map((v, a) =>
-    kind === "exploration"
-      ? epsilon / 4 + (max.includes(a) ? (1 - epsilon) / max.length : 0)
-      : v / (total || 1),
+  const probabilities = q.map(
+    (_, a) => epsilon / 4 + (max.includes(a) ? (1 - epsilon) / max.length : 0),
   );
-  const terms = q.map((v, a) => v * probabilities[a]);
-  const mean = terms.reduce((a, b) => a + b, 0);
+  const mean = q.reduce((sum, v) => sum + v, 0) / q.length;
   return (
     <>
       <RowEdit row={q} set={setQ} name="Q" />
-      {kind === "exploration" ? (
+      {kind === "exploration" && (
         <>
           <Slider name="탐험 확률 ε" value={epsilon} set={setEpsilon} />
           <p>활용 후보 {maxActions(q)} · 탐험할 때는 네 방향 모두 같은 확률입니다.</p>
         </>
-      ) : (
-        kind !== "bellman" && (
-          <>
-            <small>각 방향의 비중을 전체 합으로 나누어 확률을 구합니다.</small>
-            <RowEdit row={weights} set={setWeights} name="비중" />
-          </>
-        )
       )}
-      {!total ? (
-        <p role="alert">비중의 합이 0입니다. 한 방향 이상의 비중을 올려 주세요.</p>
-      ) : kind === "values" ? (
-        <>
-          <div className="knobs">
-            {terms.map((v, i) => (
-              <div className="term" key={arrows[i]}>
-                {arrows[i]} {fmt(probabilities[i])} × {q[i]}
-                <strong>{fmt(v)}</strong>
-              </div>
-            ))}
-          </div>
-          <output>
-            V(s) ≈ {sumText(terms)} ≈ {fmt(mean)}
-          </output>
-        </>
-      ) : kind === "bellman" ? (
+      {kind === "bellman" ? (
         <div className="branches">
           <b>
             즉시 보상 −0.1
@@ -873,7 +981,7 @@ function Actions({ kind }: { kind: Kind }) {
         </div>
       ) : (
         <Samples
-          key={[...weights, ...q, epsilon].join()}
+          key={[...q, epsilon].join()}
           probabilities={probabilities}
           q={q}
           epsilon={epsilon}
@@ -1129,6 +1237,7 @@ function Convergence() {
 }
 
 function PolicyControls({
+  values,
   position,
   weights,
   local,
@@ -1141,6 +1250,7 @@ function PolicyControls({
   local: Record<number, number[]>;
   history: WalkStep[];
   finished: boolean | undefined;
+  values: boolean;
   change: (next: number[], overrides: Record<number, number[]>) => void;
 }) {
   const counts = arrows.map(
@@ -1151,7 +1261,7 @@ function PolicyControls({
     <>
       <p>
         이번 경로에서 정책이 고른 횟수 · {counts.map((n, i) => `${arrows[i]} ${n}회`).join("　")}{" "}
-        (가져온 이동 제외)
+        {values ? "(고정한 첫 행동 제외)" : "(가져온 이동 제외)"}
       </p>
       {!finished && (
         <>

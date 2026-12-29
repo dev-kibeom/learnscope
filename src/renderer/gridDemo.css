@@ -557,3 +557,35 @@
 .policy-results .row {
   margin: 12px 0;
 }
+.demo-map button strong {
+  display: block;
+  font-size: clamp(10px, 2cqw, 14px);
+  color: var(--ink);
+}
+.value-results {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.value-results h3 {
+  margin: 0 0 10px;
+}
+.value-results table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.value-results tr[data-selected="true"] {
+  background: var(--tint);
+  font-weight: bold;
+}
+.value-results .demo-split > div {
+  overflow: auto;
+}
+.value-results .plot text {
+  text-anchor: end;
+}
+.value-results .plot text:nth-last-child(2) {
+  text-anchor: start;
+}

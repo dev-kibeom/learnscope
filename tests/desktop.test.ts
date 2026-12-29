@@ -641,14 +641,57 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 assert.deepEqual(await scores(), ["3회", "-0.2점", "+10점", "9.8점"]);
                 break;
               }
-              case 4:
-                await slide("↑ Q", "8");
-                assert.match(await result(), /≈ 2$/);
+              case 4: {
+                const estimates = demo.locator(".value-results");
+                await page.keyboard.press("ArrowDown");
+                assert.match(await estimates.innerText(), /상태 가치 V · 100회/);
+                assert.equal(await estimates.locator("tbody tr").count(), 4);
+                assert.equal(
+                  await estimates.locator("tbody tr").nth(1).locator("td").nth(2).innerText(),
+                  "10",
+                );
+                await click("행동 가치 Q");
+                await page.keyboard.press("ArrowRight");
+                assert.deepEqual(await scores(), ["1회", "0점", "+10점", "10점"]);
+                assert.match(await result(), /첫 행동 고정/);
+                await page.keyboard.press("ArrowLeft");
+                await page.keyboard.press("ArrowDown");
+                assert.match(await estimates.innerText(), /첫 행동 → · 200회/);
+                assert.match(await estimates.innerText(), /평균 리턴 10점/);
+                await click("전체 지도 평가");
+                assert.equal(await demo.locator(".demo-map strong").count(), 19);
+                await demo.locator('.demo-map [data-cell="11"]').click();
+                assert.match(await estimates.innerText(), /3, 2.*100회/);
+                assert.match(await estimates.innerText(), /평균 리턴 -10점/);
+                await slide("할인율 γ", "0.5");
+                assert.equal(await estimates.count(), 0);
+                assert.equal(await demo.locator(".demo-map strong").count(), 0);
+                await click("위쪽만 이동");
+                await demo.locator('.demo-map [data-cell="2"]').click();
+                await click("→ 한 스텝");
+                await page.keyboard.press("ArrowRight");
+                assert.match(await result(), /정책 .*↑ 100%/);
+                assert.deepEqual(await scores(), ["2회", "-0.15점", "0점", "-0.15점"]);
+                assert.deepEqual(
+                  (
+                    await demo.locator(".walk-log tbody tr").first().locator("td").allInnerTexts()
+                  ).slice(3, 6),
+                  ["-0.1", "0.5", "-0.05"],
+                );
+                await page.keyboard.press("Space");
+                await click("상태 가치 V");
+                await page.keyboard.press("ArrowUp");
+                await demo.locator(".scoreboard").getByText("1회").waitFor();
+                await page.keyboard.press("ArrowUp");
+                assert.ok(await demo.getByRole("button", { name: "↑ 재생" }).isVisible());
                 for (const d of "↑→↓←") await slide(`${d} 비중`, "0");
                 assert.match(await demo.getByRole("alert").innerText(), /합이 0/);
                 await slide("→ 비중", "1");
-                assert.match(await result(), /≈ 2$/);
+                await click("↓ 100회 실행");
+                assert.match(await estimates.innerText(), /평균 리턴 4.9점/);
+                assert.match(await estimates.innerText(), /차이 ≈ 0/);
                 break;
+              }
               case 5:
                 await slide("↑ Q", "2");
                 assert.match(await result(), /최대 행동 →$/);
