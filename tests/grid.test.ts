@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { move, original, place } from "../src/core/grid.ts";
 import { advanceGrid, best, create, defaults, restart } from "../src/core/qLearning.ts";
-import { begin, contributions, pick, takeStep } from "../src/core/walk.ts";
+import { begin, contributions, goalTiming, pick, takeStep } from "../src/core/walk.ts";
 
 test("벽, 경계, 목표, 위험과 위치 편집", () => {
   for (const [s, a] of [
@@ -232,4 +232,22 @@ test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소�
     takeStep(manual, probabilities, true).last?.draw,
     takeStep(start, probabilities, true).last?.draw,
   );
+});
+
+test("목표 보상의 지연은 실제 걸음과 남은 안전 최단 거리로 계산한다", () => {
+  const start = begin(2);
+  const late = takeStep(start, 0, true);
+  const right = takeStep(start, 1, true);
+  assert.equal(goalTiming(right, 0.9)?.arrival, 2);
+  assert.equal(goalTiming(late, 0.9)?.arrival, 3);
+  assert.equal(goalTiming(late, 1)?.current, 10);
+  assert.equal(goalTiming(late, 0)?.current, 0);
+  assert.equal(goalTiming(begin(3), 0)?.current, 10);
+  assert.equal(goalTiming(begin(17), 1)?.earliest, 7);
+  assert.equal(goalTiming(takeStep(begin(11), 1, true), 1), undefined);
+  const end = takeStep(takeStep(late, 1, true), 1, true);
+  assert.equal(goalTiming(late, 0.9)?.current, contributions(end.history, 0.9).at(-1));
+  let stalled = start;
+  for (let i = 0; i < 99; i++) stalled = takeStep(stalled, 0, true);
+  assert.equal(goalTiming(stalled, 1), undefined);
 });

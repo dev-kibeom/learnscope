@@ -508,6 +508,17 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 assert.equal(await demo.locator(".branches").count(), 0);
                 break;
               case 3:
+                assert.deepEqual(await demo.locator(".goal-bar b").allInnerTexts(), ["9", "9"]);
+                await click("↑ 부딪혀 한 걸음 늦추기");
+                assert.deepEqual(await demo.locator(".goal-bar b").allInnerTexts(), ["9", "8.1"]);
+                assert.deepEqual(await scores(), ["-0.1점", "1회", "-0.1점"]);
+                await page.keyboard.press("ArrowRight");
+                await page.keyboard.press("ArrowRight");
+                assert.match(await result(), /7.91$/);
+                await slide("할인율 γ", "1");
+                assert.deepEqual(await demo.locator(".goal-bar b").allInnerTexts(), ["10", "10"]);
+                await slide("할인율 γ", "0.9");
+                await demo.getByLabel("할인율 γ").press("Space");
                 await page.keyboard.press("ArrowRight");
                 await page.keyboard.press("ArrowRight");
                 assert.deepEqual(await scores(), ["9.9점", "2회", "+10점"]);

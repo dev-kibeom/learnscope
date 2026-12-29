@@ -446,3 +446,36 @@
     margin: 0;
   }
 }
+.goal-delay {
+  margin: 12px 0;
+  font-size: 14px;
+  text-align: center;
+}
+.goal-bar {
+  display: grid;
+  grid-template-columns: auto 1fr 5em;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.goal-bar > div {
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.goal-delay .goal-bar i {
+  display: block;
+  height: 14px;
+  background: var(--muted);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: width 0.35s ease-out;
+  }
+}
+.goal-bar + .goal-bar i {
+  background: var(--accent);
+}
+.walk .goal-delay button {
+  margin-top: 8px;
+}

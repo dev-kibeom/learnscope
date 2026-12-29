@@ -2,7 +2,15 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Block } from "../core/content";
 import { arrows, move, tile, original as world } from "../core/grid";
 import { advanceGrid, best, choose, create, defaults, random } from "../core/qLearning";
-import { begin, contributions, pick, takeStep, type WalkState, type WalkStep } from "../core/walk";
+import {
+  begin,
+  contributions,
+  goalTiming,
+  pick,
+  takeStep,
+  type WalkState,
+  type WalkStep,
+} from "../core/walk";
 import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
 import { useGridKeys } from "./useGridKeys";
 import "./gridDemo.css";
@@ -308,6 +316,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             {returns && (
               <>
                 <Slider name="할인율 γ" value={gamma} set={setGamma} />
+                {kind === "return" && <GoalDelay state={state} gamma={gamma} walk={walk} />}
                 <output>
                   {last?.terminal ? "리턴 G₀" : "지금까지의 할인 합"} ≈ {fmt(result)}
                 </output>
@@ -433,9 +442,6 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             setLocal(overrides);
           }}
         />
-      )}
-      {kind === "return" && !last && (
-        <p>오른쪽으로 두 번 이동해 보세요. 누적 점수와 리턴이 얼마나 다를까요?</p>
       )}
       {returns && history.length > 0 && (
         <Discount terms={history} gamma={gamma} discounted={terms} />
@@ -563,6 +569,67 @@ function TableDemo() {
     </>
   );
 }
+function GoalDelay({
+  state,
+  gamma,
+  walk,
+}: {
+  state: WalkState;
+  gamma: number;
+  walk: (a: number) => void;
+}) {
+  const timing = goalTiming(state, gamma);
+  if (!timing)
+    return (
+      <p>
+        {state.last?.terminal
+          ? "위험에 도착해 목표 보상을 받지 못했습니다."
+          : "남은 걸음으로는 목표에 닿을 수 없습니다."}
+      </p>
+    );
+  const { earliest, arrival, direct, current } = timing;
+  const delay = arrival - earliest;
+  const done = state.last?.success;
+  const blocked = arrows.findIndex((_, a) => move(world, state.position, a).blocked);
+  return (
+    <div className="goal-delay">
+      <b>목표 +{world.prize}점이 출발 시점의 리턴에 더해지는 값</b>
+      {[
+        [earliest, direct],
+        [arrival, current],
+      ].map(([step, value], i) => (
+        <div className="goal-bar" key={i === 0 ? "direct" : "current"}>
+          <span>
+            {i === 0 ? "최단" : done ? "실제" : "예상"} · {step}걸음
+          </span>
+          <div>
+            <i style={{ width: `${(100 * value) / world.prize}%` }} />
+          </div>
+          <b>{fmt(value)}</b>
+        </div>
+      ))}
+      <small>
+        {!done && "지금부터 최단 경로로 가면 "}
+        {world.prize} × {gamma}
+        <sup>{arrival - 1}</sup> ≈ {fmt(current)}
+        {delay > 0 && (
+          <>
+            {" "}
+            · {delay}걸음 지연 ·{" "}
+            {direct === current ? "변화 없음" : `${fmt(direct - current)} 감소`}
+          </>
+        )}
+      </small>
+      {!done && blocked >= 0 && arrival < defaults.limit && (
+        <button type="button" onClick={() => walk(blocked)}>
+          {arrows[blocked]} 부딪혀 한 걸음 늦추기
+        </button>
+      )}
+      {done && <small>이동 비용까지 합하면 아래 리턴이 됩니다.</small>}
+    </div>
+  );
+}
+
 function Discount({
   terms,
   gamma,

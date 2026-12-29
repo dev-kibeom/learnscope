@@ -59,3 +59,28 @@ export function takeStep(prev: WalkState, choice: number | number[], limited: bo
 export function contributions(history: WalkStep[], gamma: number) {
   return history.map(({ reward, step }) => reward * gamma ** (step - 1));
 }
+
+// The fixed map has reversible moves between safe cells. Count backwards from the goal.
+function distancesToGoal() {
+  const distances = Array(original.size ** 2).fill(Infinity) as number[];
+  const queue = [original.goal];
+  distances[original.goal] = 0;
+  for (const cell of queue) {
+    for (const action of [0, 1, 2, 3]) {
+      const { next, terminal } = move(original, cell, action);
+      if (terminal || Number.isFinite(distances[next])) continue;
+      distances[next] = distances[cell] + 1;
+      queue.push(next);
+    }
+  }
+  return distances;
+}
+const distances = distancesToGoal();
+
+export function goalTiming(state: WalkState, gamma: number) {
+  const earliest = distances[state.start];
+  const arrival = state.history.length + distances[state.position];
+  if (arrival > defaults.limit) return;
+  const value = (step: number) => original.prize * gamma ** (step - 1);
+  return { earliest, arrival, direct: value(earliest), current: value(arrival) };
+}
