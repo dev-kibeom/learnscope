@@ -13,6 +13,7 @@ import {
   writer,
 } from "../core/records";
 import { type Experiment, inspect, type Position } from "../core/session";
+import { GridDemo } from "./gridDemo";
 import { GridLab } from "./gridLab";
 import { Lab } from "./lab";
 import { PythonLab } from "./pythonLab";
@@ -300,6 +301,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const practice = reading && b.python && (
     <PythonLab
       key={b.id}
+      title={b.scene ? "전체 학습 반복문" : b.title}
       example={b.python}
       source={s.drafts?.[b.id] ?? b.python.source}
       edit={(code) => {
@@ -568,6 +570,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                   )}
                 </>
               )}
+              {practice}
               {b.meaning && (
                 <p className="meaning">
                   <b>핵심 의미</b>　{b.meaning}
@@ -575,14 +578,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               )}
             </article>
           )}
-          {b.scene && practice ? (
-            <details key={b.id} className="combined">
-              <summary>전체 코드 · Python으로 학습 반복하기</summary>
-              {practice}
-            </details>
-          ) : (
-            practice
-          )}
+          {reading && b.gridDemo && <GridDemo key={b.id} kind={b.gridDemo} />}
           {activity}
           {reading && (
             <div className="row footer">

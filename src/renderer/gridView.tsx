@@ -14,7 +14,7 @@ const policy = (row: number[]) =>
   best(row)
     .map((i) => arrows[i])
     .join("");
-export function coord(r: Run, i: number) {
+export function coord(r: Pick<Run, "w">, i: number) {
   return `(${1 + Math.floor(i / r.w.size)}, ${1 + (i % r.w.size)})`;
 }
 export function actionEpsilon(r: Run) {

@@ -53,14 +53,14 @@ export function best(row: number[]) {
   return row.flatMap((q, a) => (q === max ? [a] : []));
 }
 // Mulberry32의 상태 하나만 기록하면 중간 저장 뒤에도 같은 추첨을 이어 간다.
-function random(run: Run) {
+export function random(run: Pick<Run, "rng">) {
   run.rng = (run.rng + 0x6d2b79f5) >>> 0;
   let x = run.rng;
   x = Math.imul(x ^ (x >>> 15), x | 1);
   x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
   return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
 }
-function choose(run: Run, before: number[], action?: number) {
+export function choose(run: Pick<Run, "rng" | "epsilon">, before: number[], action?: number) {
   if (action !== undefined) return { a: action, manual: true, draw: undefined, explore: undefined };
   const draw = random(run);
   const explore = draw < run.epsilon;

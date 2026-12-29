@@ -1,0 +1,714 @@
+import { useState } from "react";
+import type { Block } from "../core/content";
+import { arrows, move, tile, original as world } from "../core/grid";
+import { advanceGrid, best, choose, create, defaults, random } from "../core/qLearning";
+import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
+import "./gridDemo.css";
+
+type Kind = NonNullable<Block["gridDemo"]>;
+const titles: Record<Kind, string> = {
+  interaction: "에이전트와 환경이 주고받는 것",
+  transition: "한 걸음 전과 후",
+  markov: "한 칸에서 갈 수 있는 네 갈래",
+  return: "보상이 한 걸음 늦어지면",
+  policy: "행동 확률과 실제 선택 횟수",
+  values: "행동 가치에서 상태 가치로",
+  table: "지도의 한 칸과 표의 한 행",
+  bellman: "같은 다음 칸, 두 가지 선택 규칙",
+  td: "예측에서 목표까지",
+  exploration: "탐험과 활용으로 나뉘는 확률",
+  update: "한 번의 경험으로 바뀌는 항",
+  convergence: "같은 목표를 반복해서 학습하면",
+};
+const directions = ["위로", "오른쪽으로", "아래로", "왼쪽으로"];
+const point = (i: number) => coord({ w: world }, i);
+const sumText = (values: number[]) =>
+  values.map((v, i) => (i === 0 ? fmt(v) : v < 0 ? ` − ${fmt(-v)}` : ` + ${fmt(v)}`)).join("");
+const maxActions = (row: number[]) =>
+  best(row)
+    .map((a) => arrows[a])
+    .join("");
+const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : fmt(n));
+
+export function GridDemo({ kind }: { kind: Kind }) {
+  const [version, reset] = useState(0);
+  return (
+    <section className="demo" data-demo={kind}>
+      <div className="row heading">
+        <div>
+          <small>직접 해 보기</small>
+          <h2>{titles[kind]}</h2>
+        </div>
+        <button type="button" onClick={() => reset(version + 1)}>
+          다시 시작
+        </button>
+      </div>
+      <div key={version}>
+        {kind === "interaction" || kind === "transition" || kind === "markov" ? (
+          <Walk kind={kind} />
+        ) : kind === "table" ? (
+          <TableDemo />
+        ) : kind === "update" ? (
+          <UpdateDemo />
+        ) : kind === "return" ? (
+          <Discount />
+        ) : kind === "td" ? (
+          <Difference />
+        ) : kind === "convergence" ? (
+          <Convergence />
+        ) : (
+          <Actions kind={kind} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+function MapView({
+  position,
+  previous,
+  select,
+  landing,
+  policy,
+}: {
+  position: number;
+  previous?: number;
+  select?: (i: number) => void;
+  landing?: number;
+  policy?: string[];
+}) {
+  return (
+    <div className="q-grid demo-map">
+      {Array.from({ length: world.size ** 2 }, (_, i) => {
+        const tag = tile(world, i);
+        const closed = tag === "목표" || tag === "위험" || tag === "벽";
+        const label = (
+          <>
+            <span>
+              {tag}
+              {tag === "목표" ? " +10" : tag === "위험" ? " −10" : ""}
+            </span>
+            {!closed && policy?.[i]}
+          </>
+        );
+        const attrs = {
+          "data-cell": i,
+          "data-kind": tag,
+          "data-source": i === previous,
+          "data-next": i === landing,
+          "aria-label": `칸 ${point(i)} ${tag}`,
+        };
+        return select && !closed ? (
+          <button
+            key={point(i)}
+            type="button"
+            {...attrs}
+            aria-pressed={position === i}
+            onClick={() => select(i)}
+          >
+            {label}
+          </button>
+        ) : (
+          <div className="fixed" aria-current={policy && position === i} key={point(i)} {...attrs}>
+            {label}
+          </div>
+        );
+      })}
+      {!policy && (
+        <svg
+          className="robot"
+          viewBox="0 0 36 36"
+          role="img"
+          aria-label={`에이전트 ${point(position)}`}
+          style={{
+            left: `${(position % 5) * 20 + 10}%`,
+            top: `${Math.floor(position / 5) * 20 + 12}%`,
+          }}
+        >
+          <title>에이전트</title>
+          <path d="M18 4V12M10 30v4M26 30v4" stroke="currentColor" strokeWidth="4" />
+          <circle cx="18" cy="4" r="3" fill="currentColor" />
+          <rect x="2" y="9" width="32" height="22" rx="8" fill="currentColor" />
+          <rect x="7" y="14" width="22" height="11" rx="5" fill="var(--paper)" />
+          <circle cx="13" cy="19" r="2.5" fill="currentColor" />
+          <circle cx="23" cy="19" r="2.5" fill="currentColor" />
+        </svg>
+      )}
+    </div>
+  );
+}
+function Walk({ kind }: { kind: Kind }) {
+  const [position, setPosition] = useState(kind === "markov" ? 21 : world.start);
+  const [action, setAction] = useState(0);
+  const [last, setLast] = useState<{ from: number; action: number; step: number; total: number }>();
+  const outcomes = arrows.map((_, a) => move(world, position, a));
+  const result = last && move(world, last.from, last.action);
+  const limited = kind === "transition" && last?.step === defaults.limit;
+  function walk(a: number) {
+    const event = outcomes[a];
+    setLast({
+      from: position,
+      action: a,
+      step: (last?.step ?? 0) + 1,
+      total: (last?.total ?? 0) + event.reward,
+    });
+    setPosition(event.next);
+  }
+  return (
+    <div className="demo-split">
+      <MapView
+        position={position}
+        previous={last?.from}
+        select={kind === "markov" ? setPosition : undefined}
+        landing={kind === "markov" ? outcomes[action].next : result?.next}
+      />
+      {kind === "markov" ? (
+        <div>
+          <p>
+            지도에서 현재 칸을 고르고, 아래에서 행동을 선택하세요. 같은 행동에는 항상 같은 결과가
+            나옵니다.
+          </p>
+          <div className="branches">
+            <b>s {point(position)}</b>
+            <div>
+              {outcomes.map((v, a) => (
+                <button
+                  type="button"
+                  key={arrows[a]}
+                  aria-pressed={a === action}
+                  onClick={() => setAction(a)}
+                >
+                  {arrows[a]}　{point(v.next)}　{signed(v.reward)}{" "}
+                  {v.blocked ? "· 충돌" : tile(world, v.next)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <output>
+            P({point(outcomes[action].next)}, {signed(outcomes[action].reward)} | {point(position)},{" "}
+            {arrows[action]}) = 1
+          </output>
+        </div>
+      ) : (
+        <div>
+          <div className="exchange">
+            <b>에이전트</b>
+            <div>
+              <span>행동 {last ? arrows[last.action] : "선택"} ⟶</span>
+              <span>⟵ 보상 {result ? signed(result.reward) : "?"}</span>
+            </div>
+            <b>환경</b>
+          </div>
+          <div className="pad">
+            {arrows.map((d, a) => (
+              <button
+                type="button"
+                key={d}
+                aria-label={`${directions[a]} 이동`}
+                disabled={result?.terminal || limited}
+                onClick={() => walk(a)}
+                onKeyDown={(e) => {
+                  const dir = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(e.key);
+                  if (dir < 0 || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                  e.preventDefault();
+                  if (!e.repeat) walk(dir);
+                }}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+          <output>
+            {last && result ? (
+              <>
+                {kind === "transition" ? "s " : ""}
+                {point(last.from)} {arrows[last.action]} {kind === "transition" ? "s′ " : ""}
+                {point(position)} ·{" "}
+                {result.terminal
+                  ? `${tile(world, position)} 도착 · 종료`
+                  : limited
+                    ? "이동 한도 도달"
+                    : result.blocked
+                      ? "막혀서 제자리"
+                      : "이동 성공"}
+              </>
+            ) : (
+              "방향 버튼으로 로봇을 움직여 보세요."
+            )}
+          </output>
+          {kind === "transition" ? (
+            <p>
+              스텝 {last?.step ?? 0} / {defaults.limit}　누적 보상 {fmt(last?.total ?? 0)} · 벽에
+              막혀도 한 스텝입니다.
+            </p>
+          ) : (
+            <small>목표 +10 · 위험 −10 · 그 밖의 이동 −0.1</small>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Slider({
+  name,
+  value,
+  set,
+  min = 0,
+  max = 1,
+  step = 0.01,
+}: {
+  name: string;
+  value: number;
+  set: (v: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+}) {
+  return (
+    <label>
+      {name} <strong>{value}</strong>
+      <input
+        type="range"
+        aria-label={name}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => set(e.target.valueAsNumber)}
+      />
+    </label>
+  );
+}
+function RowEdit({ row, set, name }: { row: number[]; set: (r: number[]) => void; name: string }) {
+  return (
+    <div className="knobs">
+      {row.map((v, a) => (
+        <Slider
+          key={arrows[a]}
+          name={`${arrows[a]} ${name}`}
+          value={v}
+          min={name === "비중" ? 0 : -10}
+          max={10}
+          step={1}
+          set={(n) => set(row.with(a, n))}
+        />
+      ))}
+    </div>
+  );
+}
+function TableDemo() {
+  const [run, setRun] = useState(() => {
+    const r = create();
+    r.q[r.s] = [3, 3, 0, -2];
+    return r;
+  });
+  const [focus, pick] = useState<Focus>({ i: run.s });
+  const row = run.q[focus.i];
+  const kind = tile(world, focus.i);
+  const closed = kind && kind !== "출발";
+  return (
+    <>
+      <p>칸이나 표의 행을 고른 뒤 행동 가치를 조절하세요. 지도에는 최대 행동을 모두 표시합니다.</p>
+      <div className="demo-split">
+        <MapView position={focus.i} policy={run.q.map(maxActions)} select={(i) => pick({ i })} />
+        <div className="demo-table">
+          <QTable r={run} focus={focus} pick={pick} />
+        </div>
+      </div>
+      {closed ? (
+        <output>
+          {point(focus.i)} · {kind} 칸에서는 행동을 고르지 않습니다. 다른 칸을 선택하세요.
+        </output>
+      ) : (
+        <>
+          <RowEdit
+            row={row}
+            set={(next) => setRun({ ...run, q: run.q.with(focus.i, next) })}
+            name="Q"
+          />
+          <output>
+            {point(focus.i)}　최댓값 {Math.max(...row)}　최대 행동 {maxActions(row)}
+          </output>
+        </>
+      )}
+    </>
+  );
+}
+function Discount() {
+  const [gamma, set] = useState(0.9);
+  const [steps, setSteps] = useState(2);
+  const terms = Array.from({ length: steps }, (_, i) => ({
+    step: i + 1,
+    reward: i === steps - 1 ? world.prize : world.cost,
+  }));
+  const discounted = terms.map(({ reward, step }) => reward * gamma ** (step - 1));
+  return (
+    <>
+      <div className="row">
+        <Slider name="할인율 γ" value={gamma} set={set} />
+        <Slider name="목표까지 걸음 수" value={steps} set={setSteps} min={1} max={8} step={1} />
+      </div>
+      <small>회색은 받은 보상, 초록색과 주황색은 할인 후 값입니다. 0 아래는 이동 비용입니다.</small>
+      <div className="timeline">
+        {terms.map(({ step, reward }, i) => (
+          <div key={step}>
+            <div className="bars">
+              {[reward, discounted[i]].map((n, j) => (
+                <span
+                  key={j === 0 ? "raw" : "discount"}
+                  style={{
+                    height: Math.abs(n) * 12,
+                    top: n < 0 ? 120 : 120 - n * 12,
+                    background:
+                      j === 0 ? "var(--muted)" : n < 0 ? "var(--contrast)" : "var(--accent)",
+                  }}
+                />
+              ))}
+            </div>
+            <small>{step}걸음</small>
+            <small>
+              {reward} × {fmt(gamma ** i)}
+            </small>
+            <b>{fmt(discounted[i])}</b>
+          </div>
+        ))}
+      </div>
+      <output>
+        G₀ ≈ {sumText(discounted)} ≈ {fmt(discounted.reduce((a, b) => a + b, 0))}
+      </output>
+    </>
+  );
+}
+
+function Actions({ kind }: { kind: Kind }) {
+  const [q, setQ] = useState(kind === "exploration" ? [0, 4, 1, 0] : [4, 2, 0, -2]);
+  const [weights, setWeights] = useState([1, 1, 1, 1]);
+  const [epsilon, setEpsilon] = useState(0.2);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const max = best(q);
+  const probabilities = weights.map((v, a) =>
+    kind === "exploration"
+      ? epsilon / 4 + (max.includes(a) ? (1 - epsilon) / max.length : 0)
+      : v / (total || 1),
+  );
+  const terms = q.map((v, a) => v * probabilities[a]);
+  const mean = terms.reduce((a, b) => a + b, 0);
+  return (
+    <>
+      {kind !== "policy" && <RowEdit row={q} set={setQ} name="Q" />}
+      {kind === "exploration" ? (
+        <>
+          <Slider name="탐험 확률 ε" value={epsilon} set={setEpsilon} />
+          <p>활용 후보 {maxActions(q)} · 탐험할 때는 네 방향 모두 같은 확률입니다.</p>
+        </>
+      ) : (
+        kind !== "bellman" && (
+          <>
+            <small>각 방향의 비중을 전체 합으로 나누어 확률을 구합니다.</small>
+            <RowEdit row={weights} set={setWeights} name="비중" />
+          </>
+        )
+      )}
+      {!total ? (
+        <p role="alert">비중의 합이 0입니다. 한 방향 이상의 비중을 올려 주세요.</p>
+      ) : kind === "values" ? (
+        <>
+          <div className="knobs">
+            {terms.map((v, i) => (
+              <div className="term" key={arrows[i]}>
+                {arrows[i]} {fmt(probabilities[i])} × {q[i]}
+                <strong>{fmt(v)}</strong>
+              </div>
+            ))}
+          </div>
+          <output>
+            V(s) ≈ {sumText(terms)} ≈ {fmt(mean)}
+          </output>
+        </>
+      ) : kind === "bellman" ? (
+        <div className="branches">
+          <b>
+            즉시 보상 −0.1
+            <br />γ = 0.9
+          </b>
+          <div>
+            <output>
+              균등 선택 · 평균 {fmt(mean)}
+              <br />
+              −0.1 + 0.9 × ({fmt(mean)}) ≈ {fmt(-0.1 + 0.9 * mean)}
+            </output>
+            <output>
+              최대 선택 {maxActions(q)} · 최댓값 {Math.max(...q)}
+              <br />
+              −0.1 + 0.9 × ({Math.max(...q)}) ≈ {fmt(-0.1 + 0.9 * Math.max(...q))}
+            </output>
+          </div>
+        </div>
+      ) : (
+        <Samples
+          key={[...weights, ...q, epsilon].join()}
+          probabilities={probabilities}
+          q={kind === "exploration" ? q : undefined}
+          epsilon={epsilon}
+        />
+      )}
+    </>
+  );
+}
+
+function Samples({
+  probabilities,
+  q,
+  epsilon,
+}: {
+  probabilities: number[];
+  q?: number[];
+  epsilon: number;
+}) {
+  const [sample, set] = useState({ rng: defaults.seed, counts: [0, 0, 0, 0], last: "" });
+  const n = sample.counts.reduce((a, b) => a + b, 0);
+  function draw(count: number) {
+    const next = { ...sample, counts: sample.counts.slice(), epsilon };
+    for (let i = 0; i < count; i++) {
+      if (q) {
+        const { a, draw, explore } = choose(next, q);
+        next.last = `u = ${draw} ${explore ? "<" : "≥"} ${epsilon} · ${explore ? "탐험" : "활용"} ${arrows[a]}`;
+        next.counts[a]++;
+      } else {
+        let u = random(next);
+        const index = probabilities.findIndex((p) => {
+          u -= p;
+          return u < 0;
+        });
+        const a = index < 0 ? probabilities.findLastIndex((p) => p > 0) : index;
+        next.counts[a]++;
+        next.last = `선택 ${arrows[a]}`;
+      }
+    }
+    set(next);
+  }
+  return (
+    <>
+      <div className="row">
+        <button className="primary" type="button" onClick={() => draw(1)}>
+          한 번 뽑기
+        </button>
+        <button type="button" onClick={() => draw(100)}>
+          100번 뽑기
+        </button>
+        <b>총 {n}회</b>
+      </div>
+      <small>
+        초록 막대는 정책 확률, 주황 막대는 실제 비율입니다. 조건을 바꾸면 집계를 다시 시작합니다.
+      </small>
+      {probabilities.map((p, i) => (
+        <div className="frequency" key={arrows[i]}>
+          <b>
+            {arrows[i]} {fmt(p * 100)}%
+          </b>
+          <div>
+            <i style={{ width: `${p * 100}%` }} />
+            <i style={{ width: n ? `${(sample.counts[i] / n) * 100}%` : 0 }} />
+          </div>
+          <span>
+            {sample.counts[i]}회 {n ? `· ${fmt((sample.counts[i] / n) * 100)}%` : ""}
+          </span>
+        </div>
+      ))}
+      {n > 0 && <output>마지막 추첨 · {sample.last}</output>}
+    </>
+  );
+}
+function Difference() {
+  const [alpha, set] = useState(0.2);
+  const [target, setTarget] = useState(3.5);
+  const delta = target - 2;
+  const value = 2 + alpha * delta;
+  return (
+    <>
+      <div className="row">
+        <Slider name="학습률 α" value={alpha} set={set} />
+        <Slider name="TD 목표 y" value={target} set={setTarget} max={4} step={0.1} />
+      </div>
+      <small>회색 점은 이전 예측 2, 빈 원은 목표, 초록 점은 새 예측입니다.</small>
+      <svg
+        className="plot"
+        viewBox="0 0 500 108"
+        role="img"
+        aria-label={`예측 2에서 목표 ${target} 쪽으로 이동한 새 예측 ${fmt(value)}`}
+      >
+        <title>TD 오차의 일부 반영</title>
+        <path d="M50 55H450" stroke="var(--line)" strokeWidth="3" />
+        {[0, 1, 2, 3, 4].map((t) => (
+          <text key={t} x={50 + t * 100} y={78}>
+            {t}
+          </text>
+        ))}
+        <path
+          d={`M250 55H${50 + target * 100}`}
+          stroke="var(--contrast)"
+          strokeDasharray="4 3"
+          strokeWidth="3"
+        />
+        <path d={`M250 55H${50 + value * 100}`} stroke="var(--accent)" strokeWidth="5" />
+        <circle cx="250" cy="55" r="6" fill="var(--muted)" />
+        <circle
+          cx={50 + target * 100}
+          cy="55"
+          r="9"
+          stroke="var(--contrast)"
+          fill="none"
+          strokeWidth="2"
+        />
+        <circle cx={50 + value * 100} cy="55" r="6" fill="var(--accent)" />
+        <text x={50 + value * 100} y={30}>
+          새 값 {fmt(value)}
+        </text>
+        <text x={50 + target * 100} y={101}>
+          목표 {target}
+        </text>
+      </svg>
+      <output>
+        오차 δ ≈ {fmt(delta)}　·　새 예측 2 + {alpha} × ({fmt(delta)}) ≈ {fmt(value)}
+      </output>
+    </>
+  );
+}
+
+function UpdateDemo() {
+  const scenarios = [
+    { name: "목표", s: 3, a: 1 },
+    { name: "위험", s: 17, a: 0 },
+    { name: "일반 이동", s: 20, a: 1 },
+  ];
+  const [scenario, select] = useState(scenarios[0]);
+  function begin(s: number) {
+    const r = create({ ...world, start: s });
+    r.manual = true;
+    r.q[21] = [4, 2, 0, -2];
+    return r;
+  }
+  const [run, set] = useState(() => begin(scenario.s));
+  const [selection, pick] = useState<Focus>();
+  const focus = selection ?? focusOf(run);
+  const step = (unit: "phase" | "action") => {
+    pick(undefined);
+    set(
+      advanceGrid(
+        run,
+        unit,
+        1,
+        run.phase === 2 || (unit === "action" && run.phase < 2) ? scenario.a : undefined,
+      ),
+    );
+  };
+  return (
+    <>
+      <div className="row">
+        {scenarios.map((v) => (
+          <button
+            type="button"
+            key={v.name}
+            aria-pressed={v.name === scenario.name}
+            onClick={() => {
+              select(v);
+              pick(undefined);
+              set(begin(v.s));
+            }}
+          >
+            {v.name} {arrows[v.a]}
+          </button>
+        ))}
+      </div>
+      <p>
+        {point(scenario.s)}에서 {arrows[scenario.a]}를 선택하는 예입니다.{" "}
+        {scenario.s === 20
+          ? "다음 칸의 행동 가치는 [4, 2, 0, −2]로 가정합니다."
+          : "종료 칸으로 이동합니다."}
+      </p>
+      <div className="row">
+        <button
+          type="button"
+          className="primary"
+          disabled={run.phase === 10}
+          onClick={() => step("phase")}
+        >
+          다음 계산
+        </button>
+        <button type="button" disabled={run.phase === 10} onClick={() => step("action")}>
+          끝까지 계산
+        </button>
+      </div>
+      <div className="demo-split" data-phase={run.phase}>
+        <Formula r={run} focus={focus} pick={pick} />
+        <div className="demo-table">
+          <QTable r={run} focus={focus} pick={pick} />
+        </div>
+      </div>
+    </>
+  );
+}
+function Convergence() {
+  const [alpha, set] = useState(0.3);
+  const [n, steps] = useState(5);
+  function series(rate: number) {
+    let value = 0;
+    return Array.from({ length: n + 1 }, (_, i) => {
+      if (i) value += rate * (10 - value);
+      return value;
+    });
+  }
+  const selected = series(alpha),
+    reference = series(0.1);
+  const points = (values: number[]) =>
+    values.map((v, i) => `${40 + (420 * i) / n},${160 - 13 * v}`).join(" ");
+  return (
+    <>
+      <div className="row">
+        <Slider name="학습률 α" value={alpha} set={set} />
+        <Slider name="갱신 횟수" value={n} set={steps} min={1} max={50} step={1} />
+      </div>
+      <p>같은 행동으로 매번 목표에 도착해 +10을 받는 경우입니다. 시작값은 0입니다.</p>
+      <svg
+        className="plot"
+        viewBox="0 0 500 200"
+        role="img"
+        aria-label="반복 횟수에 따른 행동 가치"
+      >
+        <title>학습률 비교</title>
+        <path d="M40 30V160H460M40 95H460M40 30H460" stroke="var(--line)" fill="none" />
+        <text x="20" y="35">
+          10
+        </text>
+        <text x="20" y="100">
+          5
+        </text>
+        <text x="20" y="165">
+          0
+        </text>
+        <text x="40" y="182">
+          0회
+        </text>
+        <text x="460" y="182">
+          {n}회
+        </text>
+        <polyline fill="none" strokeWidth="3" stroke="var(--accent)" points={points(selected)} />
+        <polyline
+          fill="none"
+          strokeWidth="2"
+          strokeDasharray="6 4"
+          stroke="var(--contrast)"
+          points={points(reference)}
+        />
+      </svg>
+      <output>
+        {n}회 후　실선 α = {alpha} → {fmt(selected[n])}　·　점선 α = 0.1 → {fmt(reference[n])}
+      </output>
+      <small>
+        한 행동의 고정된 목표에 대한 예입니다. 이 그래프만으로 전체 정책의 수렴을 판단할 수
+        없습니다.
+      </small>
+    </>
+  );
+}

@@ -53,10 +53,27 @@ const block = z.object({
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
   focus: str.optional(),
+  gridDemo: z
+    .enum([
+      "interaction",
+      "transition",
+      "markov",
+      "return",
+      "policy",
+      "values",
+      "table",
+      "bellman",
+      "td",
+      "exploration",
+      "update",
+      "convergence",
+    ])
+    .optional(),
   python: z
     .object({
       source: str,
       task: str,
+      note: str.optional(),
       symbols: dict(str),
       bars: z.object({ variable: str, labels: z.array(str).min(1) }).optional(),
     })

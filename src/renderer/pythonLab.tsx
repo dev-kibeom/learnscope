@@ -13,15 +13,21 @@ type Result = {
 };
 const origin = "practice://local";
 
-export function PythonLab({
-  example,
-  source,
-  edit,
-}: {
+type Props = {
   example: NonNullable<Block["python"]>;
   source: string;
   edit: (code: string) => void;
-}) {
+};
+export function PythonLab({ title, ...props }: Props & { title?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="history code-reading" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>코드 읽기 · {title ?? "Python"}</summary>
+      {open && <Editor {...props} />}
+    </details>
+  );
+}
+function Editor({ example, source, edit }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const [start, setStart] = useState<{ step: boolean }>();
@@ -68,6 +74,7 @@ export function PythonLab({
   return (
     <section className="python">
       <small>PYTHON · 코드 실습</small>
+      {example.note && <p>{example.note}</p>}
       <h2>{example.task}</h2>
       <div className="row">
         <button type="button" className="primary" disabled={busy} onClick={() => run(false)}>

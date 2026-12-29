@@ -1,0 +1,333 @@
+.demo {
+  container-type: inline-size;
+  margin: 16px 0;
+  padding: 22px 28px;
+}
+.demo .heading {
+  align-items: center;
+}
+.demo h2 {
+  font-size: 19px;
+  margin: 2px 0;
+}
+.demo p {
+  margin: 8px 0 14px;
+}
+.demo .row {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.demo-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: 24px;
+}
+.demo-split > div {
+  min-width: 0;
+}
+.demo output,
+.demo .term {
+  display: block;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+  border-radius: 10px;
+  text-align: center;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.demo .demo-map {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 360px;
+  width: 100%;
+  gap: 3px;
+}
+.demo-map .fixed {
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: center;
+  position: relative;
+  font-size: 12px;
+  padding: 2px 0;
+}
+.demo-map .fixed[data-kind="벽"] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--muted) 0 6px,
+    color-mix(in srgb, var(--muted) 85%, var(--paper)) 6px 8px
+  );
+  color: var(--paper);
+}
+.demo-map .fixed[data-kind="위험"] {
+  background: color-mix(in srgb, var(--contrast) 14%, var(--paper));
+  color: var(--contrast);
+}
+.demo-map .fixed[data-kind="목표"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.demo .demo-map .fixed[aria-current="true"] {
+  outline: 2px solid var(--ink);
+}
+.demo-map .fixed[data-source="true"] {
+  border: 2px dashed var(--contrast);
+}
+.demo-map .fixed[data-next="true"] {
+  border: 2px solid var(--accent);
+}
+.demo-map .robot {
+  width: 10%;
+  height: 10%;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  transition:
+    top 0.22s,
+    left 0.22s;
+}
+.demo-map button {
+  font-size: clamp(11px, 2cqw, 15px);
+  white-space: nowrap;
+}
+.exchange {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.exchange b,
+.branches > b {
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 10px;
+  text-align: center;
+}
+.exchange span {
+  display: block;
+  color: var(--accent);
+  text-align: center;
+  font-weight: 600;
+}
+.exchange span + span {
+  color: var(--contrast);
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  justify-content: center;
+  gap: 5px;
+  margin: 18px 0;
+}
+.pad button {
+  font-size: 20px;
+  color: var(--accent);
+}
+.pad button:first-child {
+  grid-column: 2;
+}
+.pad button:nth-child(2) {
+  grid-column: 3;
+  grid-row: 2;
+}
+.pad button:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.pad button:last-child {
+  grid-column: 1;
+  grid-row: 2;
+}
+.demo label {
+  font-size: 14px;
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.demo strong {
+  color: var(--accent);
+  float: right;
+}
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+.term strong {
+  display: block;
+  float: none;
+  font-size: 20px;
+}
+.demo-table .q-scroll {
+  max-height: 340px;
+}
+.demo-table table {
+  margin: 0;
+  width: 100%;
+}
+.demo-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.demo-table tr {
+  scroll-margin-top: 42px;
+}
+.demo-table td {
+  padding: 3px;
+}
+.demo .demo-table button {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  white-space: nowrap;
+  width: 100%;
+}
+.demo-table tr[data-selected="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.demo [data-active="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.demo-table tr[data-selected="true"] td button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.demo .branches {
+  display: flex;
+  align-items: center;
+  margin: 16px 0;
+}
+.branches > div {
+  flex: 1;
+  min-width: 0;
+}
+.branches > div > * {
+  display: block;
+  width: calc(100% - 22px);
+  position: relative;
+  margin: 8px 0 8px 22px;
+}
+.branches > div > *:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 22px;
+  border-top: 2px solid var(--line);
+}
+.branches > div > *:after {
+  content: "";
+  position: absolute;
+  right: calc(100% + 21px);
+  top: -10px;
+  bottom: -10px;
+  border-right: 2px solid var(--line);
+}
+.branches > div > *:first-child:after {
+  top: 50%;
+}
+.branches > div > *:last-child:after {
+  bottom: 50%;
+}
+.timeline {
+  display: flex;
+  margin: 12px 0;
+  overflow: auto;
+  text-align: center;
+}
+.timeline > div {
+  min-width: 74px;
+  flex: 1;
+}
+.bars {
+  height: 138px;
+  position: relative;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  background: linear-gradient(transparent 120px, var(--line) 120px 121px, transparent 121px);
+}
+.timeline .bars span {
+  position: relative;
+  width: 22%;
+  border-radius: 3px;
+  transition:
+    height 0.18s,
+    top 0.18s;
+}
+.frequency {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.frequency > div {
+  background: var(--surface);
+}
+.frequency i {
+  display: block;
+  background: var(--accent);
+  height: 9px;
+  border-radius: 4px;
+  transition: width 0.2s;
+}
+.frequency i + i {
+  margin-top: 3px;
+  background: var(--contrast);
+}
+.plot {
+  display: block;
+  width: min(100%, 640px);
+  margin: 8px auto;
+}
+.plot text {
+  font: 14px sans-serif;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+@container (width < 690px) {
+  .demo-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .knobs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .exchange b {
+    padding: 6px;
+    font-size: 14px;
+  }
+  .exchange span {
+    font-size: 14px;
+  }
+  .frequency {
+    grid-template-columns: 68px 1fr 98px;
+    gap: 6px;
+  }
+}
+@keyframes q-write {
+  from {
+    box-shadow: 0 0 0 6px var(--contrast);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo [data-phase="9"] .demo-table button[data-active="true"] {
+    animation: q-write 650ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo * {
+    transition: none;
+  }
+}
