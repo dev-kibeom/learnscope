@@ -1,12 +1,40 @@
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, protocol } from "electron";
 import type { Change } from "../core/records";
 import { openRecords } from "./records";
 
+protocol.registerSchemesAsPrivileged([
+  { scheme: "practice", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
 app.on("window-all-closed", () => app.quit());
 
 async function openWorkspace() {
   await app.whenReady();
+  protocol.handle("practice", async (request) => {
+    const url = new URL(request.url);
+    const file = url.pathname.slice(1);
+    if (url.host !== "local" || !/^[a-z0-9_.-]+$/i.test(file) || file.startsWith("."))
+      return new Response(null, { status: 404 });
+    try {
+      const bytes = await readFile(join(import.meta.dirname, "../practice", file));
+      return new Response(bytes, {
+        headers: {
+          "Content-Type": file.endsWith(".mjs")
+            ? "text/javascript"
+            : file.endsWith(".html")
+              ? "text/html"
+              : file.endsWith(".wasm")
+                ? "application/wasm"
+                : "application/octet-stream",
+          "Content-Security-Policy":
+            "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'",
+        },
+      });
+    } catch {
+      return new Response(null, { status: 404 });
+    }
+  });
   const window = new BrowserWindow({
     title: "LearnScope",
     width: 1340,

@@ -369,7 +369,8 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
       await page.context().setOffline(true);
       const click = (name: string) =>
         page.getByRole("button", { name, exact: true }).first().click();
-      const context = async () => JSON.parse(await page.getByLabel("공유 미리보기").inputValue());
+      const context = async () =>
+        JSON.parse(await page.getByLabel("공유 미리보기", { exact: true }).inputValue());
       if (reopen) {
         await click("최근 학습 이어보기 →");
         await page.getByText("A · 300회 저장됨").waitFor();
@@ -377,6 +378,9 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         await click("A 열기");
         assert.equal((await context()).episode, 300);
         assert.equal((await context()).world.size, 5);
+        await click("개념 학습");
+        await page.locator("nav button[aria-pressed]").nth(3).click();
+        assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
       } else {
         await page
           .locator(".cards section")
@@ -384,19 +388,82 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           .getByRole("button")
           .click();
         const blocks = page.locator("nav button[aria-pressed]");
-        assert.equal(await blocks.count(), 21);
+        assert.equal(await blocks.count(), 23);
         assert.equal(await page.locator("article p b").first().innerText(), "강화학습");
         await blocks.nth(1).click();
         assert.equal(await page.locator("article tbody tr").count(), 4);
         await click("(5, 2)에서 2스텝, −0.2점");
         await page.getByText("맞습니다.").waitFor();
-        for (const section of await blocks.all()) {
+        const outputs = [
+          "오른쪽 (1, 5) 10",
+          "(5, 2) -0.1 -0.2",
+          "↑ (5, 2) -0.1",
+          "8.9",
+          "↑ → ↓ ←",
+          "← 1.0",
+          "3 ['↑', '→']",
+          null,
+          "최대 선택 3.5",
+          "3.5 1.5 2.3",
+          "활용 →",
+          "10.0 10.0 [0, 3.0, 0, 0]",
+          "1 10.0 0.297",
+        ];
+        const editor = page.getByLabel("Python 코드");
+        const pythonContext = async () =>
+          JSON.parse(await page.getByLabel("Python 공유 미리보기").inputValue());
+        const run = async () => {
+          await click("실행");
+          await page
+            .locator(".python [role=status]")
+            .filter({ hasText: /실행 완료|오류/ })
+            .waitFor({ timeout: 15000 });
+          return pythonContext();
+        };
+        for (const [i, section] of (await blocks.all()).entries()) {
           await section.click();
+          const expected = outputs[i];
+          assert.equal(await page.locator(".q-lab").count(), expected ? 0 : 1);
+          if (expected) {
+            const data = await run();
+            assert.ok(data.result.output?.includes(expected), JSON.stringify(data.result));
+            assert.equal(data.source, await editor.inputValue());
+            if (i === 4) assert.equal(await page.locator(".python meter").count(), 4);
+          }
           assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
           assert.equal(await page.locator("article > blockquote").count(), 1);
           assert.ok((await page.locator("article p:first-child b").count()) > 0);
           assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
         }
+        await blocks.nth(3).click();
+        const original = await editor.inputValue();
+        await click("한 줄 실행");
+        await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
+        assert.deepEqual((await pythonContext()).result.variables, { rewards: "[-0.1, 10]" });
+        await click("한 줄 실행");
+        await page.getByText(/일시정지 · 2행/).waitFor();
+        assert.equal((await pythonContext()).result.variables.gamma, "0.9");
+        assert.equal(await page.locator(".python [data-active=true]").count(), 1);
+        await click("끝까지 실행");
+        await page.getByText(/실행 완료/).waitFor();
+        assert.match((await pythonContext()).result.output, /8.9/);
+        assert.equal((await pythonContext()).result.line, null);
+        await editor.fill("print(missing)");
+        assert.equal((await pythonContext()).result, undefined);
+        assert.match((await run()).result.error, /변수 이름.*NameError/);
+        await editor.fill("i = 0\nwhile True:\n    i += 1");
+        await click("한 줄 실행");
+        await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
+        await click("끝까지 실행");
+        await click("중지");
+        await click("예제 초기화");
+        assert.equal(await editor.inputValue(), original);
+        await editor.fill(original.replace("gamma = 0.9", "gamma = 0"));
+        assert.match((await run()).result.output, /10 0 -0.1/);
+        await blocks.nth(13).click();
+        await page.getByText("전체 코드 · Python으로 학습 반복하기").click();
+        assert.match((await run()).result.output, /출발 행 ↑ → ↓ ←/);
+        assert.equal((await context()).episode, 1);
         await click("원리 관찰");
         await click("수동 학습");
         await click("행동 가치");

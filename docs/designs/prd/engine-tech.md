@@ -5,7 +5,7 @@ design:
   view: Technology Analysis
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [prd.tech, prd.capability, prd.definition, mld.engine, mld.playback, mld.activity]
+  references: [prd.tech, prd.capability, prd.definition, mld.engine, mld.playback, mld.activity, mld.desktop]
   describes: [execution, presentation, workspace, session]
 ---
 # 시각화와 계산 기술의 선택 근거
@@ -79,3 +79,7 @@ design:
 3. Node 24와 KaTeX 0.16.47, jsdom 26에서 row의 두 조각과 x+x의 두 출현을 원문 순서로 구분했다. 생성한 htmlClass 명령만 허용해 HTML 출력에서 네 대상이 각각 한 영역으로 조회됐다. 실험은 통제된 입력을 썼다. 외부 원문의 임의 HTML을 허용하는 근거가 아니다. 중첩·매크로·개행·폰트 변경과 실제 클릭·이동은 대상 셸에서 검증해야 한다.
 
 Ubuntu 데스크톱의 첫 검증 결과는 [기술 결정](tech-analysis.md)에 기록한다. 독립 프로세스 계산 성공만으로 화면 반응성이나 취소·복구·GPU 호환성을 판단할 수 없다.
+
+## 편집형 예제의 실행 환경
+
+FR-14에는 npm으로 고정한 [Pyodide](https://github.com/pyodide/pyodide) 314.0.8을 사용한다. 별도 OS Python 설치와 로컬 커널 관리 없이 오프라인에서 실제 Python 문법과 줄 추적을 지원한다. 실행마다 Wasm 초기화 비용이 들고 브라우저의 JS Promise Integration에 의존한다. 장면과 고속 실험은 기존 TypeScript 연산을 유지한다. [실행 경계](../mld/desktop.md#python-실행-경계)를 참조한다.

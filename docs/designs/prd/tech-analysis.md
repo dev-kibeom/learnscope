@@ -26,7 +26,7 @@ design:
 
 [ArchScope의 실제 구성](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/package.json)과 Node·npm, Electron/Vite, React, Biome, Playwright를 맞춰 빌드와 디버깅 경험을 공유한다. 해당 판본은 npm 실행과 별도 MCP 어댑터를 빌드하며 문서의 deb·NSIS 목표와 구분한다. [루트 내 파일 읽기와 판본 확인](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/src/main/files.ts), [인스턴스별 공유](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/src/main/bridge.ts)를 참고한다. LearnScope에는 그래프 편집·Mermaid 의존성을 옮기지 않고 계산 근거와 연출 위치를 별도로 공유한다.
 
-현재 React·KaTeX와 Electron은 MIT, Packager는 BSD-2-Clause다. Vite가 번들 의존성 고지를 renderer/licenses.md에 만들고 Electron은 Chromium 고지를 동봉한다. 외부 배포 전 글꼴·콘텐츠·전이 의존성의 실제 배포 조건을 다시 확인한다.
+현재 React·KaTeX와 Electron은 MIT, Packager는 BSD-2-Clause다. Vite가 번들 의존성 고지를 renderer/licenses.md에 만들고 Electron은 Chromium 고지를 동봉한다. 별도 복사하는 Pyodide는 MPL-2.0이며 out/practice/package.json에 판본과 원본 저장소가 있다. 외부 배포 전 Python 런타임·글꼴·콘텐츠·전이 의존성의 실제 배포 조건을 다시 확인한다.
 
 ### Ubuntu 22.04.5 x64 실측
 
@@ -50,7 +50,7 @@ design:
 
 - **기본 계산**은 TypeScript 워커에서 실제 연산 중 단계와 의미 키를 내보낸다. 표시 소스와 실행 모듈을 같은 판본에서 준비한다. 별도 Python 설치 없이 첫 단원을 제공할 수 있으나 기존 과학 계산 코드의 직접 재사용은 제한된다.
 - **Python 프로세스**는 실행별 초기 상태를 명확히 할 수 있다. 반면 시작 시간, 배열 전달, 패키지 배포가 부담이다. NumPy는 배열·행렬, SciPy는 수치 적분과 기준해 비교, SymPy는 기호 유도에 필요할 때 선택한다. 내부 단계가 보이지 않는 일괄 연산은 결과 검산에 쓰고 교육용 반복 과정과 구분한다.
-- **[Jupyter Kernel](https://docs.jupyter.org/en/latest/projects/architecture/content-architecture.html)**은 셀과 변수 탐색에 유용하나 이전 실행의 숨은 상태와 커널 수명 관리가 추가된다. 반복 대화형 코드 실습이 필요해지면 새 커널에서 처음부터 재실행한 결과와 비교한다. 프로세스 분리만으로 임의 코드의 파일·네트워크 접근이 격리되지는 않는다. 외부 코드의 신뢰 범위와 실행 환경 배포 방식은 미정이다.
+- **[Jupyter Kernel](https://docs.jupyter.org/en/latest/projects/architecture/content-architecture.html)**은 셀과 변수 탐색에 유용하나 이전 실행의 숨은 상태와 커널 수명 관리가 추가된다. 반복 대화형 코드 실습이 필요해지면 새 커널에서 처음부터 재실행한 결과와 비교한다. 프로세스 분리만으로 임의 코드의 파일·네트워크 접근이 격리되지는 않는다. 편집형 예제는 [Pyodide](engine-tech.md#편집형-예제의-실행-환경)를 동봉하고 실행마다 새 Worker를 사용한다.
 - **외부 연동**은 [MCP 서버](../hld/ai.md)로 한정한다. [ArchScope 로컬 검증](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/docs/designs/research/mcp.md)처럼 실행 중인 화면의 선택을 재사용한다. 별도 서버가 단원을 다시 읽으면 현재 연출과 실험을 동기화해야 한다. 로컬은 클라이언트가 시작한 표준 입출력 연결부를 실행 중 앱에 연결한다. 원격은 접근 가능한 MCP 전송 경로나 중계가 필요하므로 운영 비용과 인증 범위가 늘어난다.
 - [ArchScope 원격 운영 기록](https://github.com/dev-kibeom/archscope/blob/df1a1612821f19389af9eaef3d67bf03d38a3fff/docs/chatgpt.md)에서 로컬 프록시 확인과 실제 계정의 도구 발견·이미지 판독은 별개였다. LearnScope도 두 경로에서 같은 선택을 조회하고 외부 클라이언트가 실제로 받은 식·단계와 이미지, 공유 종료 후 접근 여부를 대조한다. 로컬 연결이어도 클라이언트가 자료를 장치 밖으로 전달할 수 있다. 특정 터널이나 서비스의 지원 여부는 미리 가정하지 않는다.
 
@@ -59,7 +59,7 @@ design:
 1. 배포 크기나 호환성이 문제가 되면 같은 단원을 두 셸로 설치해 오프라인 기동, 설치 용량, 유휴 메모리, 한글과 수식 배치, 드래그부터 다음 표시까지의 지연 분포를 비교한다. 현재 선택은 Electron이며 배포 비용과 호환성 결과로 재판단한다.
 2. 점·막대 수와 이미지 크기를 늘려 프레임 시간, 선택 오차, 이력 메모리와 되감기 지연을 측정한다. SVG에서 병목이 보이는 장면만 Canvas와 비교한다.
 3. 앱 재시작과 단원 교체 후 저장본을 열고 입력·중간값·결과 차이를 확인한다. Python은 같은 실험의 새 프로세스와 반복 커널에서 수치 차이와 시작 시간을 비교한다.
-4. 사용자 코드의 실행 범위와 원격 연결 서비스는 해당 기능을 도입할 때 결정한다.
+4. 편집형 Python 예제는 학습자가 실행할 때만 시작하며 오프라인 표준 라이브러리 범위에서 처리한다. 원격 연결 서비스는 도입 시 결정한다.
 
 ## 콘텐츠 원본을 고르는 기준
 

@@ -2,6 +2,7 @@ import type { Experiment, Position } from "./session.ts";
 
 export type Session = Position & {
   done: string[];
+  drafts?: Record<string, string>;
   notes: Record<string, string>;
   marks: Record<string, Position>;
   answers: Record<string, number>;
@@ -20,10 +21,10 @@ export function changes(before: Book, after: Book) {
     for (const key of ["block", "mode", "saved"] as const) {
       if (old?.[key] !== s[key]) result.push({ path: [id, key], value: s[key] });
     }
-    for (const key of ["notes", "answers", "marks", "exp"] as const) {
+    for (const key of ["drafts", "notes", "answers", "marks", "exp"] as const) {
       if (old?.[key] === s[key]) continue;
       const a: Record<string, unknown> = old?.[key] ?? {};
-      const b: Record<string, unknown> = s[key];
+      const b: Record<string, unknown> = s[key] ?? {};
       for (const item of new Set([...Object.keys(a), ...Object.keys(b)])) {
         if (a[item] !== b[item]) result.push({ path: [id, key, item], value: b[item] });
       }
@@ -62,6 +63,7 @@ export function assemble(rows: Change[], book: Book = { sessions: Object.create(
     if (field === "done") {
       if (!session.done.includes(key)) session.done.push(key);
     } else if (key !== undefined) {
+      if (field === "drafts") session.drafts ??= {};
       const group = session[field as "notes" | "marks" | "answers" | "exp"];
       Object.defineProperty(group, key, {
         value,

@@ -15,6 +15,7 @@ import {
 import { type Experiment, inspect, type Position } from "../core/session";
 import { GridLab } from "./gridLab";
 import { Lab } from "./lab";
+import { PythonLab } from "./pythonLab";
 import { Article, MathText } from "./text";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
@@ -296,6 +297,21 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const marked = s.marks[b.id];
   const answered = s.answers[b.id];
   const done = s.done.includes(b.id);
+  const practice = reading && b.python && (
+    <PythonLab
+      key={b.id}
+      unit={l.key}
+      block={b.id}
+      example={b.python}
+      source={s.drafts?.[b.id] ?? b.python.source}
+      edit={(code) => {
+        const drafts = { ...s.drafts };
+        if (code === b.python?.source) delete drafts[b.id];
+        else drafts[b.id] = code;
+        patch({ drafts });
+      }}
+    />
+  );
   const activity =
     l.grid && (!reading || b.scene) ? (
       <GridLab
@@ -562,6 +578,14 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                 </p>
               )}
             </article>
+          )}
+          {b.scene && practice ? (
+            <details key={b.id} className="combined">
+              <summary>전체 코드 · Python으로 학습 반복하기</summary>
+              {practice}
+            </details>
+          ) : (
+            practice
           )}
           {activity}
           {reading && (

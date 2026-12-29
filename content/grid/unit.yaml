@@ -23,12 +23,19 @@ blocks:
   - id: interaction
     part: 강화학습의 모형
     title: 강화학습의 정의
-    scene: world
-    movementOnly: true
+    python:
+      task: 행동을 '위'로 바꾸면 목표에 도착할까요? 실행 전에 다음 칸과 보상을 예상하세요.
+      symbols: {action: a, next_state: 's\prime', reward: r}
+      source: |-
+        # 목표 바로 왼쪽에서 출발합니다.
+        action = "오른쪽"
+        next_state = (1, 5) if action == "오른쪽" else (1, 4)
+        reward = 10 if next_state == (1, 5) else -0.1
+        print(action, next_state, reward)
     text: |
       **강화학습**(Reinforcement Learning)은 행동을 해 보고 그 결과로 받은 점수인 **보상**을 바탕으로, 앞으로 받을 보상의 합이 커지도록 행동하는 법을 배우는 방법입니다.
 
-      **에이전트**(Agent)는 행동을 선택하는 주체입니다. **환경**(Environment)은 그 행동에 따라 다음 상황과 보상을 돌려줍니다. 아래 **격자 세계**(Grid World)에서는 길을 찾는 로봇이 에이전트이고, 칸과 벽이 있는 지도와 이동·보상 규칙이 환경입니다.
+      **에이전트**(Agent)는 행동을 선택하는 주체입니다. **환경**(Environment)은 그 행동에 따라 다음 상황과 보상을 돌려줍니다. 이 단원의 **격자 세계**(Grid World)에서는 길을 찾는 로봇이 에이전트이고, 칸과 벽이 있는 지도와 이동·보상 규칙이 환경입니다.
 
       기본 지도에서 목표에 도착하면 +10점, 위험에 빠지면 −10점, 그 밖의 한 걸음에는 −0.1점을 받습니다.
 
@@ -36,12 +43,24 @@ blocks:
 
       그다음에 갈 수 있는 길이 다릅니다. 한쪽은 목표로 이어지고 다른 쪽은 위험으로 이어질 수도 있습니다. 로봇은 여러 번 길을 걸으면서 나중에 받은 점수도 앞선 선택을 판단하는 데 씁니다.
 
-      **실험**　아래에서 **한 행동**을 누르세요. 로봇이 고른 방향과 환경이 돌려준 점수를 각각 찾아보세요.
+      **코드 읽기**　아래 예제에서는 목표 바로 왼쪽에서 오른쪽 또는 위로 움직입니다. 위는 경계라 제자리에 머뭅니다. 등호 하나는 이름에 값을 저장하고 두 개는 두 값이 같은지 비교합니다. ‘A if 조건 else B’는 조건이 맞으면 A, 아니면 B를 고릅니다. print는 괄호 안의 값을 화면에 출력합니다.
     meaning: 에이전트는 행동을 선택하고 환경은 결과를 알려 줍니다. 강화학습의 목적은 지금의 선택이 나중에 가져올 보상까지 고려해 행동하는 법을 익히는 것입니다.
   - id: transition
     title: 상태, 행동과 보상
-    scene: world
-    movementOnly: true
+    python:
+      task: −1은 왼쪽, 1은 오른쪽입니다. 순서를 뒤집으면 마지막 위치와 점수가 어떻게 달라질까요?
+      symbols: {col: s, delta: a, reward: r}
+      source: |-
+        def move(col, delta):
+            return min(5, max(1, col + delta))
+
+        col = 1
+        total = 0
+        for delta in [-1, 1]:
+            col = move(col, delta)
+            reward = -0.1
+            total += reward
+            print((5, col), reward, total)
     text: |
       **상태**(State)는 다음 행동을 결정하는 데 필요한 현재 상황입니다. 이 격자에서는 로봇이 있는 칸이 상태입니다. 좌표 (5, 1)은 위에서 다섯 번째 행, 왼쪽에서 첫 번째 열을 뜻합니다.
 
@@ -58,7 +77,7 @@ blocks:
 
       > **Q** 출발점에서 왼쪽을 골라 경계에 막히면 스텝 수는 늘어날까요?
 
-      **실험**　기본 지도에서 **에피소드 재시작**을 누르고 **수동 학습 → 행동별**로 바꾸세요. ←와 →를 차례로 누르며 위치와 이동 횟수, 누적 점수를 살펴보세요. 화면 방향 버튼과 키보드 방향키 모두 사용할 수 있습니다.
+      **코드 읽기**　맨 아래 행에서 좌우로만 걷습니다. def로 정의한 함수에 현재 열과 이동량을 주면 return으로 새 열을 돌려줍니다. for는 목록에서 값을 하나씩 꺼내 들여쓴 줄을 반복합니다.
     question: 기본 출발점에서 ←와 →를 한 번씩 고른 뒤의 기록은 무엇일까요?
     choices: ["(5, 2)에서 1스텝, −0.1점", "(5, 2)에서 2스텝, −0.2점", "(5, 1)에서 2스텝, −0.2점"]
     answer: 1
@@ -67,8 +86,19 @@ blocks:
   - id: markov
     title: 마르코프 결정 과정
     concept: rl.mdp
-    scene: world
-    movementOnly: true
+    python:
+      task: 벽을 없애려면 walls를 빈 목록 []으로 바꾸세요. 어느 방향의 결과만 달라질까요?
+      symbols: {state: s, action: a, next_state: 's\prime', reward: r}
+      source: |-
+        state = (5, 2)
+        walls = [(4, 2)]
+        # 이 칸에서 네 방향으로 한 번씩 시도합니다.
+        moves = {"↑": (4, 2), "→": (5, 3), "↓": (6, 2), "←": (5, 1)}
+        for action, target in moves.items():
+            blocked = target in walls or target[0] > 5
+            next_state = state if blocked else target
+            reward = -0.1
+            print(state, action, next_state, reward)
     text: |
       **마르코프 결정 과정**(Markov Decision Process, MDP)은 상황에 따라 행동을 선택하고 그 결과로 보상을 받는 과정을 수학으로 나타낸 모형입니다.
 
@@ -87,8 +117,19 @@ blocks:
     meaning: 좋은 상태 표현은 다음 결과를 예측하는 데 필요한 정보를 담습니다. 이 격자에서는 지도가 고정되어 있으면 현재 칸만으로 충분합니다.
   - id: return
     title: 리턴과 할인율
-    scene: world
-    movementOnly: true
+    python:
+      task: gamma를 0과 1로 바꿔 보세요. 별표 두 개는 거듭제곱이고 +=는 기존 값에 더해 저장합니다.
+      symbols: {gamma: '\gamma', t: t, reward: 'R_{t+1}', weight: '\gamma^t', G: 'G_0'}
+      source: |-
+        rewards = [-0.1, 10]
+        gamma = 0.9
+        G = 0
+        # enumerate는 0부터 번호를 붙입니다.
+        print("순서  보상  가중치  누적 리턴")
+        for t, reward in enumerate(rewards):
+            weight = gamma ** t
+            G += weight * reward
+            print(t, reward, weight, round(G, 4))
     text: |
       **리턴**(Return)은 지금부터 받는 보상에 시간에 따른 가중치를 곱해 더한 값입니다. **할인율**(Discount Factor) γ는 보상이 한 걸음 늦어질 때마다 곱하는 0 이상 1 이하의 수입니다. γ는 ‘감마’라고 읽습니다.
 
@@ -99,14 +140,26 @@ blocks:
       - latex: 'G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2 R_{t+3}+\cdots'
         text: 첫 보상은 바로 받으므로 가중치가 1입니다. 세 번째 보상은 두 걸음 더 기다리므로 γ를 두 번 곱합니다.
       - latex: 'G_t=-0.1+0.9\times10=8.9'
-        text: 화면의 누적 보상은 할인 없이 더한 9.9입니다. γ가 0이면 첫 행동의 리턴에는 −0.1만 남습니다.
+        text: 두 점수의 누적 보상은 할인 없이 더한 9.9입니다. γ가 0이면 첫 행동의 리턴에는 −0.1만 남습니다.
       - latex: 'G_t=R_{t+1}+\gamma\underbrace{(R_{t+2}+\gamma R_{t+3}+\cdots)}_{G_{t+1}}'
         text: 두 번째 항부터 γ 하나를 묶어 내면 괄호 안은 다음 시점의 리턴입니다. 종료 직후에는 앞으로 받을 보상이 없어 남은 합이 0입니다.
     meaning: 한 번의 보상은 지금 받은 점수이고 리턴은 이후 보상까지 포함합니다. 리턴을 첫 보상과 나머지로 나누면 한 걸음씩 가치를 계산할 수 있습니다.
   - id: policy
     title: 정책과 행동 확률
-    scene: world
-    movementOnly: true
+    python:
+      task: 네 번 뽑은 뒤 trials를 400으로 바꿔 보세요. 각 방향의 비율이 ¼에 얼마나 가까워질까요?
+      symbols: {weights: '\pi', action: a}
+      bars: {variable: counts, labels: [↑, →, ↓, ←]}
+      source: |-
+        import random
+        random.seed(7)
+        trials = 4
+        weights = [1, 1, 1, 1]  # 상대적인 비중
+        counts = [0, 0, 0, 0]
+        for _ in range(trials):
+            action = random.choices(range(4), weights)[0]
+            counts[action] += 1
+        print("↑ → ↓ ←", counts)
     text: |
       **정책**(Policy)은 각 상태에서 어떤 행동을 얼마나 자주 선택할지 정하는 규칙입니다. 정책을 나타내는 그리스 문자 π는 ‘파이’라고 읽습니다.
 
@@ -121,8 +174,16 @@ blocks:
     meaning: 정책은 행동을 선택하는 규칙이고, 행동은 그 규칙을 한 번 적용해 실제로 고른 방향입니다.
   - id: values
     title: 상태 가치와 행동 가치
-    scene: world
-    movementOnly: true
+    python:
+      task: 확률을 [1, 0, 0, 0]으로 바꾸면 상태 가치는 어느 행동의 가치와 같아질까요?
+      symbols: {q: 'Q^\pi', policy: '\pi', value: 'V^\pi'}
+      source: |-
+        q = [4, 2, 0, -2]
+        policy = [0.25, 0.25, 0.25, 0.25]
+        value = 0
+        for a in range(4):
+            value += policy[a] * q[a]
+            print("↑→↓←"[a], value)
     text: |
       **가치**(Value)는 정해진 [정책](unit.yaml#policy)을 따를 때 예상하는 [리턴](unit.yaml#return)입니다. 경로마다 리턴이 다르면 가능한 값에 발생 확률을 곱해 더합니다. 이 평균을 **기댓값**(Expectation)이라고 하며 E로 씁니다.
 
@@ -139,8 +200,20 @@ blocks:
     meaning: 상태와 행동을 어디까지 정했느냐에 따라 평균을 내는 대상이 달라집니다. 같은 칸에서도 행동마다 가치가 다를 수 있습니다.
   - id: table
     title: Q-Table과 최대 행동 가치
-    scene: world
-    movementOnly: true
+    python:
+      task: 행의 첫 3을 2로 바꾸면 최댓값과 최대 행동 중 무엇이 바뀔까요?
+      symbols: {Q: Q, state: s, top: '\max Q', best: '\operatorname{argmax} Q'}
+      source: |-
+        state = (5, 1)
+        Q = {state: [3, 3, 0, -2]}
+        row = Q[state]
+        top = max(row)
+        best = []
+        for a in range(4):
+            if row[a] == top:
+                best.append("↑→↓←"[a])
+        print(state, row)
+        print(top, best)
     text: |
       **Q-Table**은 상태마다 각 행동의 예상 가치를 기록하는 표입니다. 한 행은 한 칸, 한 열은 한 방향입니다. 예를 들어 Q((5, 1), →)는 출발점에서 오른쪽으로 가는 행동의 값입니다. 이 실습은 처음에 모든 값을 0으로 둡니다. 0은 아직 경험이 없는 항의 초깃값이기도 합니다.
 
@@ -151,18 +224,41 @@ blocks:
       - latex: '\max_a Q(s,a)=3,\qquad\operatorname{argmax}_a Q(s,a)=\{\uparrow,\rightarrow\}'
         text: 최댓값은 하나여도 그 값을 가진 방향은 여럿일 수 있습니다. 가장 큰 값이 같은 경우를 동률이라고 합니다.
       - latex: 'Q((5,1),\rightarrow)=-0.03'
-        text: 기본값으로 초기화한 뒤 수동 학습과 행동별을 선택하고 →를 한 번 누르세요. 표의 (5, 1) 행에서 오른쪽 값만 이렇게 바뀝니다. 나머지 세 방향은 모두 0입니다. 이 수의 계산법은 2부에서 배웁니다.
+        text: 이번에는 0으로 시작한 표에서 오른쪽을 한 번 골랐다고 합시다. (5, 1) 행에서 오른쪽 값만 이렇게 바뀝니다. 나머지 세 방향은 모두 0입니다. 이 수의 계산법은 2부에서 배웁니다.
       - latex: 'Q((5,1),\uparrow)=-0.03'
-        text: 에피소드를 재시작하고 이번에는 ↑를 누르세요. 앞서 기록한 오른쪽 값은 그대로이고 같은 행의 위쪽 값이 바뀝니다.
+        text: 출발점에서 이번에는 ↑를 고릅니다. 앞서 기록한 오른쪽 값은 그대로이고 같은 행의 위쪽 값이 바뀝니다.
     question: 두 방향을 한 번씩 선택한 뒤 출발 칸의 정책 보기에 남는 방향은 무엇일까요?
     choices: ["→만", "↓, ←", "네 방향 모두"]
     answer: 1
     explanation: 0이 −0.03보다 큽니다. 처음 →를 고른 뒤에는 세 방향이 남았고, ↑까지 고른 뒤에는 최댓값 0을 가진 두 방향이 남습니다.
     meaning: 행동 가치 보기는 네 수를, 가치 보기는 그중 최댓값을, 정책 보기는 그 값을 가진 방향을 보여 줍니다. 가치 보기는 탐험을 섞은 정책의 평균과 다를 수 있습니다.
+  - id: world-practice
+    title: 종합 실습 · 환경과 정책
+    scene: world
+    movementOnly: true
+    text: |
+      **한 걸음의 기록**은 앞에서 코드로 만든 상태, 행동, 다음 상태와 보상을 한 화면에 모은 것입니다. 이 지도에서 직접 행동을 정하고 표를 읽어 봅시다.
+
+      > **Q** 출발점에서 ← →를 차례로 고르면 어디에 있고 얼마를 받게 될까요?
+
+      기본 지도에서 **에피소드 재시작**을 누르고 **수동 학습 → 행동별**을 선택하세요. 방향 버튼이나 키보드로 ← →를 누릅니다. 첫 걸음은 경계에 막혀도 −0.1입니다. 두 번째 걸음 뒤에는 (5, 2)에서 누적 −0.2가 됩니다. 이어서 ↑를 눌러 [벽이 있는 전이](unit.yaml#markov)를 확인하세요.
+
+      이제 **전체 학습 초기화** 후 →를 누르고, 에피소드만 재시작한 뒤 ↑를 누르세요. [Q-Table](unit.yaml#table)의 출발 행에서 두 값이 어떻게 바뀌었나요? 정책 보기의 동률 방향과 비교하세요. 여기서는 표를 읽는 데 집중하고 갱신 계산은 2부에서 살펴봅니다.
+    meaning: 코드는 각자 독립된 예제입니다. 여기서는 같은 규칙을 적용한 지도에서 실제 행동을 이어 갑니다. 자동 학습으로 전환하면 행동 선택을 에이전트에 맡길 수 있습니다.
   - id: bellman
     part: 한 걸음에서 배우는 원리
     title: 벨만 방정식과 최적성
-    scene: world
+    python:
+      task: 다음 칸의 가장 작은 값만 바꾸세요. 두 계산 중 어느 쪽이 달라질까요?
+      symbols: {reward: r, gamma: '\gamma', q: 'Q(s\prime,\cdot)', mean: 'V^\pi(s\prime)', top: '\max Q'}
+      source: |-
+        reward = -0.1
+        gamma = 0.9
+        q = [4, 2, 0, -2]
+        mean = sum(q) / len(q)
+        top = max(q)
+        print("균등 선택", reward + gamma * mean)
+        print("최대 선택", reward + gamma * top)
     text: |
       **벨만 방정식**(Bellman Equation)은 지금의 가치를 한 걸음에서 받는 보상과 다음 상태의 가치로 나타낸 식입니다. [리턴](unit.yaml#return)을 첫 보상과 나머지로 나눈 뒤, 가능한 결과에 대해 평균을 내면 얻을 수 있습니다.
 
@@ -183,7 +279,16 @@ blocks:
     meaning: 정해진 정책의 가치를 구할 때는 그 정책의 선택 확률을 따릅니다. 최적 가치를 구할 때는 다음 상태에서 가장 큰 행동 가치를 사용합니다.
   - id: td
     title: 시간차 학습과 학습률
-    scene: world
+    python:
+      task: alpha를 0, 0.2, 1로 바꿔 보세요. 목표와 오차도 바뀔까요?
+      symbols: {alpha: '\alpha', value: 'V(s)', target: y, error: '\delta'}
+      source: |-
+        alpha = 0.2
+        value = 2
+        target = -0.1 + 0.9 * 4
+        error = target - value
+        value += alpha * error
+        print(target, error, value)
     text: |
       **시간차 학습**(Temporal Difference Learning, TD)은 한 걸음을 관찰하고 나서 지금까지의 예측을 고치는 방법입니다. 다음 상태에 대한 현재의 추정치를 새 예측의 재료로 쓰는 방식을 **부트스트래핑**(Bootstrapping)이라고 합니다. 덕분에 에피소드가 끝나기 전에 배울 수 있습니다.
 
@@ -206,7 +311,19 @@ blocks:
     meaning: 오차의 부호는 어느 쪽으로 고칠지, 학습률은 얼마나 고칠지 정합니다. α가 0이면 이전 값을 유지하고 1이면 목표로 교체합니다.
   - id: exploration
     title: 탐험과 활용, ε-greedy
-    scene: world
+    python:
+      task: epsilon을 1로 바꾸면 오른쪽을 고르는 경우가 사라질까요? 시드도 바꿔 보세요.
+      symbols: {epsilon: '\epsilon', u: u, best: M, action: a}
+      source: |-
+        import random
+        random.seed(7)
+        epsilon = 0.2
+        q = [0, 4, 1, 0]
+        best = [a for a in range(4) if q[a] == max(q)]
+        u = random.random()
+        explore = u < epsilon
+        action = random.choice(range(4) if explore else best)
+        print(u, "탐험" if explore else "활용", "↑→↓←"[action])
     text: |
       **탐험**(Exploration)은 새로운 정보를 얻기 위해 행동을 시도하는 일입니다. **활용**(Exploitation)은 지금까지 알아낸 가치가 가장 큰 행동을 고르는 일입니다.
 
@@ -219,12 +336,25 @@ blocks:
       - latex: '\pi(a\mid s)=\epsilon/4+(1-\epsilon)\mathbf{1}[a\in M]/|M|'
         text: 첫 항은 탐험으로 a를 고를 확률입니다. 두 번째 항의 1[ ]은 a가 M에 들어 있으면 1, 아니면 0입니다. |M|은 동률인 최대 행동의 개수입니다.
       - latex: '0.2/4+0.8/1=0.05+0.8=0.85'
-        text: 오른쪽을 고를 확률은 85%입니다. 자동 학습의 계산 3에서 난수와 ε를 비교해 탐험인지 활용인지 확인하세요.
+        text: 오른쪽을 고를 확률은 85%입니다. 아래 코드에서 난수 u와 ε를 비교해 탐험인지 활용인지 확인하세요.
     meaning: 선택한 방향만 보고 탐험과 활용을 구별할 수 없습니다. 네 값이 모두 같으면 활용으로도 네 방향을 각각 ¼의 확률로 고릅니다. 수동 선택에는 ε를 쓰지 않습니다.
   - id: update
     title: 표 기반 Q-Learning
     concept: rl.q
-    scene: world
+    python:
+      task: 목표와 위험의 보상을 비교하세요. 일반 이동은 reward를 -0.1로, terminal을 False로 설정합니다.
+      symbols: {reward: r, gamma: '\gamma', alpha: '\alpha', future: '\max Q', target: y, error: '\delta', q: 'Q(s,\cdot)'}
+      source: |-
+        reward = 10
+        terminal = True
+        alpha, gamma = 0.3, 0.95
+        q = [0, 0, 0, 0]
+        action = 1  # 오른쪽
+        future = 0 if terminal else max([4, 2, 0, -2])
+        target = reward + gamma * future
+        error = target - q[action]
+        q[action] += alpha * error
+        print(target, error, q)
     text: |
       **Q-Learning**은 한 걸음의 경험으로 각 상태에서 각 행동을 했을 때의 최적 가치를 추정하는 방법입니다. **표 기반**(Tabular)이라는 말은 이 추정치를 [Q-Table](unit.yaml#table)의 칸마다 따로 저장한다는 뜻입니다.
 
@@ -243,11 +373,21 @@ blocks:
     question: 처음 위험 칸에 들어가 −10을 받으면 선택했던 행동의 새 값은 얼마일까요?
     choices: ["−10", "−3", "0"]
     answer: 1
-    explanation: 기본값으로 초기화한 뒤 수동 학습과 행동별에서 → → ↑까지 가세요. 계산별로 바꾸고 ↑를 누르세요. 계산 5에서 −10, 6에서 미래 가치 0, 9에서 새 값 −3을 확인할 수 있습니다.
+    explanation: 위험 칸은 종료 상태입니다. 아래 코드에서 reward를 −10으로 바꾸면 미래 가치가 0이므로 새 값은 0 + 0.3 × (−10 − 0) = −3입니다. 2부 종합 실습에서도 같은 경험을 만들 수 있습니다.
     meaning: 실제 행동 하나를 근거로 그 항만 고칩니다. 다음에 어떤 방향을 직접 선택하더라도 이번 목표에는 다음 칸의 최댓값이 들어갑니다.
   - id: convergence
     title: 학습률과 수렴 조건
-    scene: world
+    python:
+      task: 같은 경험을 다섯 번 되풀이합니다. 1 / n을 0.3으로 바꾸면 첫 보상에 얼마나 빨리 가까워질까요?
+      symbols: {n: n, alpha: '\alpha_n', q: 'Q(s,a)', epsilon: '\epsilon'}
+      source: |-
+        q = 0
+        epsilon = 0.3
+        for n in range(1, 6):
+            alpha = 1 / n
+            q += alpha * (10 - q)
+            epsilon = max(0.01, epsilon * 0.99)
+            print(n, round(q, 4), round(epsilon, 4))
     text: |
       **수렴**(Convergence)은 갱신을 반복할수록 추정치가 어떤 값에 한없이 가까워지는 성질입니다. **최적 가치로의 수렴**은 그 값이 각 상태와 행동의 최적 가치라는 뜻입니다.
 
@@ -255,7 +395,7 @@ blocks:
 
       > **Q** 한 길만 반복해 그 길에서 오차가 거의 사라졌다면, 다른 길의 가치까지 정확하다고 할 수 있을까요?
 
-      방문하지 않은 상태와 행동은 처음의 값 그대로일 수 있습니다. 방문 보기에서 빈 곳을 찾고, **정책 평가**로 탐험과 갱신을 끈 채 현재의 최대 행동을 따라가 보세요.
+      방문하지 않은 상태와 행동은 처음의 값 그대로일 수 있습니다. 2부 종합 실습에서 방문 보기로 빈 곳을 찾고, **정책 평가**로 탐험과 갱신을 끈 채 현재의 최대 행동을 따라가 보세요.
 
       상태와 행동의 수가 유한하고, 환경 규칙이 고정되어 있으며, 보상의 크기에 한계가 있고 γ가 1보다 작다고 합시다. 최댓값을 구하는 연산은 두 표의 가장 큰 차이를 키우지 않고, 할인은 그 차이를 γ배로 줄입니다. 그래서 모든 결과를 정확히 평균한 벨만 최적 갱신은 반복할수록 같은 해에 가까워집니다.
 
@@ -264,6 +404,66 @@ blocks:
       - latex: '\sum_{n=1}^{\infty}\alpha_n=\infty,\qquad\sum_{n=1}^{\infty}\alpha_n^2<\infty'
         text: 첫 조건은 계속 보정할 여지를 남기고 두 번째는 표본의 우연한 차이가 미치는 영향을 줄입니다. 예를 들어 1/n은 두 조건을 만족합니다. 이 실습의 고정된 양의 학습률은 두 번째 조건을 만족하지 않습니다.
     meaning: 관측한 경로의 작은 오차만으로 전체 표의 최적성을 보장할 수 없습니다. γ가 1이고 양의 보상을 계속 얻는 순환 경로가 있으면 리턴이 끝없이 커질 수도 있습니다.
+  - id: learning-practice
+    title: 종합 실습 · Q-Learning 한 걸음부터 평가까지
+    scene: world
+    python:
+      task: 기본 지도에서 30회를 학습합니다. 회차 수와 할인율을 바꾸고 출발 행을 비교해 보세요. Python의 난수 방식은 아래 시뮬레이션과 달라 경로가 다를 수 있습니다. 두 표는 서로 독립적입니다.
+      symbols: {state: s, action: a, reward: r, future: '\max Q', target: y, error: '\delta', alpha: '\alpha', gamma: '\gamma', epsilon: '\epsilon'}
+      source: |-
+        import random
+        random.seed(42)
+        alpha, gamma, epsilon = 0.3, 0.95, 0.3
+        moves = [(-1, 0), (0, 1), (1, 0), (0, -1)]
+        walls = [(2, 2), (2, 3), (4, 2)]
+        risks = [(3, 3), (4, 4)]
+        goal = (1, 5)
+        start = (5, 1)
+        cells = range(1, 6)
+        Q = {(r, c): [0.0] * 4 for r in cells for c in cells}
+
+        # 1부의 상태 전이와 보상
+        def move(state, action):
+            dr, dc = moves[action]
+            r, c = state[0] + dr, state[1] + dc
+            if r not in cells or c not in cells or (r, c) in walls:
+                return state, -0.1, False
+            if (r, c) == goal:
+                return goal, 10, True
+            if (r, c) in risks:
+                return (r, c), -10, True
+            return (r, c), -0.1, False
+
+        for episode in range(30):
+            state = start
+            for step in range(100):
+                # 탐험하거나 최대 행동 중 하나를 고릅니다.
+                row = Q[state]
+                best = [a for a in range(4) if row[a] == max(row)]
+                explore = random.random() < epsilon
+                action = random.choice(range(4) if explore else best)
+                next_state, reward, terminal = move(state, action)
+
+                # 종료한 경우에만 다음 가치를 0으로 둡니다.
+                future = 0 if terminal else max(Q[next_state])
+                target = reward + gamma * future
+                error = target - row[action]
+                row[action] += alpha * error
+                state = next_state
+                if terminal:
+                    break
+            epsilon = max(0.01, epsilon * 0.99)
+            print(episode + 1, "회", step + 1, "걸음", state)
+        print("출발 행 ↑ → ↓ ←", Q[start])
+    text: |
+      **학습 반복**은 행동을 고르고, 결과를 받은 뒤, 선택한 표의 항을 고치는 과정입니다. 앞에서 만든 코드를 열 단계로 나눠 살펴봅시다. 아래 **전체 코드**를 펼치면 각 예제를 하나로 연결한 실행 예시가 있습니다. row는 현재 칸의 Q 행을 가리키므로 row의 한 값을 바꾸면 표에도 반영됩니다.
+
+      > **Q** 직접 위험 칸에 들어가면 미래 가치와 갱신할 항은 무엇일까요?
+
+      기본 지도와 기본값에서 전체 학습을 초기화하세요. **수동 학습 → 행동별**로 → → ↑를 누르고 **계산별**로 바꿔 ↑를 선택하세요. **계산 단계**를 누르며 5단계의 −10, 6단계의 0, 7단계의 목표, 8단계의 오차를 [코드](unit.yaml#update)와 비교하세요. 9단계에서 위쪽 값이 −3이 되고 10단계에서 최대 행동 집합이 바뀝니다.
+
+      다음에는 **자동 학습**으로 전환해 고속 학습을 실행하세요. 방문 보기에서 경험하지 않은 칸을 찾아본 뒤 **정책 평가**에서 한 에피소드를 실행하세요. 학습 때와 달리 탐험과 표 갱신이 멈춥니다. 3부에서는 이 과정을 조건별로 비교합니다.
+    meaning: 수동과 자동은 행동을 고르는 주체가 다릅니다. 어느 쪽도 종료 상태 너머의 보상을 더하지 않으며, 일반 이동에서는 다음 칸의 최대 행동 가치를 사용합니다.
   - id: zero
     part: 비교 실험
     title: 할인율 0과 지연 보상

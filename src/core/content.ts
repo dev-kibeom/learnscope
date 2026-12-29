@@ -53,6 +53,14 @@ const block = z.object({
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
   focus: str.optional(),
+  python: z
+    .object({
+      source: str,
+      task: str,
+      symbols: dict(str),
+      bars: z.object({ variable: str, labels: z.array(str).min(1) }).optional(),
+    })
+    .optional(),
   movementOnly: z.boolean().optional(),
   vectorOnly: z.boolean().optional(),
   vectorTable: dict(point).optional(),
