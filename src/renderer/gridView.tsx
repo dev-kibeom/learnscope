@@ -2,7 +2,14 @@ import { useLayoutEffect, useRef } from "react";
 import { arrows, tile } from "../core/grid";
 import { best, type Run } from "../core/qLearning";
 import { MathText } from "./text";
-export const fmt = (n: number) => Number(n.toPrecision(4)).toString();
+export const fmt = (n: number) => {
+  const rounded = Number(n.toPrecision(4));
+  return String(Number.isFinite(rounded) ? rounded : n);
+};
+function rowText(row: number[], j: number) {
+  const value = fmt(row[j]);
+  return row.some((v) => v !== row[j] && fmt(v) === value) ? String(row[j]) : value;
+}
 const policy = (row: number[]) =>
   best(row)
     .map((i) => arrows[i])
@@ -10,40 +17,48 @@ const policy = (row: number[]) =>
 export function coord(r: Run, i: number) {
   return `(${1 + Math.floor(i / r.w.size)}, ${1 + (i % r.w.size)})`;
 }
+export function actionEpsilon(r: Run) {
+  return (r.event ? r.event.manual : r.manual) ? undefined : (r.event?.epsilon ?? r.epsilon);
+}
 export function explanation(r: Run) {
   const { phase: t, event: e, p } = r;
   const i = e?.s ?? r.s;
   const source = coord(r, i);
-  const values = (row: number[]) => row.map((q, a) => arrows[a] + fmt(q)).join("　");
-  if (!t) return ["관찰 준비", "계산 단계로 한 행동을 열거나 한 행동으로 결과까지 진행하세요."];
+  const values = (row: number[]) => row.map((q, a) => arrows[a] + q).join("　");
+  if (!t)
+    return [
+      "관찰 준비",
+      r.manual
+        ? "방향을 직접 고르거나 계산 단계로 현재 상태부터 확인하세요."
+        : "계산 단계로 한 행동을 열거나 한 행동으로 결과까지 진행하세요.",
+    ];
   if (t === 1) return ["현재 상태", `s = ${source}`];
   if (!e) return ["행동 가치", `Q(${source}, ·) = ${values(r.q[i])}`];
   const a = arrows[e.a],
-    old =
-      e.delta !== 0 && fmt(e.before[e.a]) === fmt(e.target)
-        ? String(e.before[e.a])
-        : fmt(e.before[e.a]),
-    y = e.delta !== 0 && fmt(e.before[e.a]) === fmt(e.target) ? String(e.target) : fmt(e.target),
-    d = fmt(e.delta);
+    old = e.before[e.a],
+    y = e.target,
+    d = e.delta;
   const after = r.q[i];
   const next = coord(r, e.next);
   switch (t) {
     case 3:
+      if (e.manual) return ["수동 선택", `직접 선택한 방향 ${a}`];
+      if (r.evaluating) return ["정책 평가", `최대 행동 ${policy(e.before)} 중 ${a}`];
       return [
         "행동 선택",
         `u = ${e.draw} ${e.explore ? "<" : "≥"} ε = ${e.epsilon} · ${e.explore ? "탐험 ↑→↓←" : `활용 ${policy(e.before)}`} 중 ${a}`,
       ];
     case 4:
-      return ["상태 전이", `s ${source} ${a} s′ ${next} ${e.blocked ? "· 충돌" : ""}`];
+      return ["상태 전이", `s ${source} ${a} s′ ${next}${e.blocked ? " · 충돌" : ""}`];
     case 5:
-      return ["즉시 보상", `r = ${e.reward} · 누적 ${fmt(r.total)}`];
+      return ["즉시 보상", `r = ${e.reward} · 누적 ${r.total}`];
     case 6:
       return [
         "다음 최대 가치",
-        e.terminal ? "종료 · 미래 가치 0" : `max [${values(e.future)}] = ${fmt(e.max)}`,
+        e.terminal ? "종료 · 미래 가치 0" : `max [${values(e.future)}] = ${e.max}`,
       ];
     case 7:
-      return ["TD 목표 y", `y = ${e.reward} + ${p.gamma} × (${fmt(e.max)}) ≈ ${y}`];
+      return ["TD 목표 y", `y = ${e.reward} + ${p.gamma} × (${e.max}) ≈ ${y}`];
     case 8:
       return ["TD 오차 δ", `δ = ${y} − (${old}) ≈ ${d}`];
     case 9:
@@ -51,12 +66,12 @@ export function explanation(r: Run) {
         "Q 갱신",
         r.evaluating
           ? `평가 · ${old} 유지`
-          : `${old} + ${p.alpha} × (${d}) ≈ ${fmt(after[e.a])}　Δ ${fmt(p.alpha * e.delta)}`,
+          : `${old} + ${p.alpha} × (${d}) ≈ ${after[e.a]}　αδ = ${p.alpha * e.delta}`,
       ];
     default:
       return [
         "최대 행동의 변화",
-        `${policy(e.before)} ⇒ ${policy(after)}　·　${a} ${old} → ${fmt(after[e.a])}`,
+        `${policy(e.before)} ⇒ ${policy(after)}　·　${a} ${old} → ${after[e.a]}`,
       ];
   }
 }
@@ -68,12 +83,43 @@ export function focusOf(r: Run): Focus {
   return { i: e.s, a: e.a };
 }
 type ViewProps = { r: Run; focus: Focus; pick: (f: Focus) => void };
-function highlighted(r: Run, i: number, a: number) {
-  const e = r.event;
+export function highlighted(r: Run, i: number, a: number) {
+  const { event: e, phase: t } = r;
+  if (t === 2) return i === r.s;
   if (!e) return false;
-  if (r.phase === 6 || r.phase === 7) return !e.terminal && i === e.next && e.future[a] === e.max;
-  if (r.phase === 10 && i === e.s) return best(r.q[i]).includes(a);
-  return i === e.s && a === e.a;
+  if (t === 6 || t === 7) return !e.terminal && i === e.next && e.future[a] === e.max;
+  if (t === 10) return i === e.s && best(r.q[i]).includes(a);
+  return (t === 3 || t === 8 || t === 9) && i === e.s && a === e.a;
+}
+const updateFormula = "Q(s,a)\\gets Q(s,a)+\\alpha[r+\\gamma\\max_b Q(s',b)-Q(s,a)]";
+function expression(r: Run) {
+  const mark = (tex: string) => `{\\color{#db7725}{${tex}}}`;
+  const next = r.event?.terminal ? "0" : "\\max_b Q(s',b)";
+  const q = "Q(s,a)";
+  switch (r.phase) {
+    case 1:
+      return mark("s");
+    case 2:
+      return mark("Q(s,\\cdot)");
+    case 3:
+      return mark(q);
+    case 4:
+      return `s\\xrightarrow{a}${mark("s'")}`;
+    case 5:
+      return mark("r");
+    case 6:
+      return mark(next);
+    case 7:
+      return `y=${mark(`r+\\gamma ${next}`)}`;
+    case 8:
+      return `\\delta=y-${mark(q)}`;
+    case 9:
+      return r.evaluating ? mark(q) : `${mark("Q_{new}(s,a)")}=Q_{old}(s,a)+\\alpha\\delta`;
+    case 10:
+      return mark("\\operatorname{argmax}_a Q(s,a)");
+    default:
+      return updateFormula;
+  }
 }
 export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps) {
   const { phase: t, event: e } = r;
@@ -81,18 +127,7 @@ export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps)
   const source = e?.s ?? r.s;
   const row = r.q[focus.i];
   const a = focus.a;
-  const term = (tex: string, active: boolean) => (active ? `{\\color{#db7725}{${tex}}}` : tex);
-  const current = term(
-    "Q(s,a)",
-    focus.i === source && (a === undefined || a === e?.a) && !(t >= 4 && t <= 7),
-  );
-  const future = term(
-    "\\max_b Q(s',b)",
-    !!e && t >= 4 && focus.i === e.next && (source !== e.next || t === 6 || t === 7),
-  );
-  const reward = term("r", t === 5 || t === 7);
-  const alpha = term("\\alpha", t === 9);
-  const gamma = term("\\gamma", t === 7);
+  const nextFocus = t >= 4 && t <= 7;
   return (
     <div className="q-math">
       <small>
@@ -101,17 +136,15 @@ export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps)
       <h3>{detail}</h3>
       <p>{hint}</p>
       <small>
-        α = {r.p.alpha}　γ = {r.p.gamma}　ε ≈ {fmt(e?.epsilon ?? r.epsilon)}
+        α = {r.p.alpha}　γ = {r.p.gamma}　ε {actionEpsilon(r) ?? "미사용"}
       </small>
       <div className="q-equation">
-        <MathText
-          tex={String.raw`${current}\gets ${current}+${alpha}\underbrace{[\underbrace{${reward}+${gamma}${future}}_{y}-${current}]}_{\delta}`}
-        />
+        <MathText tex={expression(r)} />
       </div>
       <div className="row">
         <button
           type="button"
-          aria-pressed={focus.i === source && t !== 6 && t !== 7}
+          aria-pressed={focus.i === source && (!nextFocus || source !== e?.next)}
           onClick={() => pick({ i: source, a: e?.a })}
         >
           s {coord(r, source)} {e && arrows[e.a]}
@@ -119,7 +152,7 @@ export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps)
         {e && t >= 4 && (
           <button
             type="button"
-            aria-pressed={focus.i === e.next && (t === 6 || t === 7 || source !== e.next)}
+            aria-pressed={focus.i === e.next && (nextFocus || source !== e.next)}
             onClick={() => pick({ i: e.next })}
           >
             s′ {coord(r, e.next)} {t >= 5 && `· r ${e.reward}`}
@@ -129,48 +162,65 @@ export function Formula({ r, focus, pick, hint }: { hint?: string } & ViewProps)
       <div className="row">
         {e && t >= 6 && (
           <button type="button" onClick={() => pick({ i: e.next })}>
-            max {fmt(e.max)}
+            {e.terminal ? "종료 후 가치" : "갱신 전 max"} {e.max}
           </button>
         )}
-        {e && t >= 7 && <b>y ≈ {fmt(e.target)}</b>}
-        {e && t >= 8 && <b>δ ≈ {fmt(e.delta)}</b>}
+        {e && t >= 7 && <b>y = {e.target}</b>}
+        {e && t >= 8 && <b>δ = {e.delta}</b>}
         {e && t >= 9 && (
           <button type="button" onClick={() => pick({ i: e.s, a: e.a })}>
-            Q {fmt(e.before[e.a])} → {fmt(r.q[e.s][e.a])}
+            {r.evaluating ? "평가 Q 유지" : "Q 이전 → 이후"} · {e.before[e.a]} → {r.q[e.s][e.a]}
           </button>
         )}
       </div>
       {e && t >= 9 && (
         <small>
-          이번 행동 · {e.reward} + {r.p.gamma} × ({fmt(e.max)}) ≈ {fmt(e.target)}　·　
-          {e.target} − ({e.before[e.a]}) ≈ {fmt(e.delta)}
+          이번 행동 · {e.reward} + {r.p.gamma} × ({e.max}) ≈ {e.target}　·　
+          {e.target} − ({e.before[e.a]}) ≈ {e.delta}
           {!r.evaluating && (
             <>
-              　·　{fmt(e.before[e.a])} + {r.p.alpha} × ({fmt(e.delta)}) ≈ {fmt(r.q[e.s][e.a])}
+              　·　{e.before[e.a]} + {r.p.alpha} × ({e.delta}) ≈ {r.q[e.s][e.a]}
             </>
           )}
         </small>
       )}
-      <hr />
-      <small>선택한 칸 {coord(r, focus.i)} · 현재 Q · 숫자는 유효 네 자리로 근사</small>
-      <div className="row">
-        {row.map((v, j) => (
-          <button
-            type="button"
-            key={arrows[j]}
-            title={String(v)}
-            aria-pressed={a === j}
-            data-active={highlighted(r, focus.i, j)}
-            onClick={() => pick({ i: focus.i, a: j })}
-          >
-            {arrows[j]} {fmt(v)}
-          </button>
-        ))}
-      </div>
-      {a !== undefined && (
+      {t === 10 && !r.evaluating && (
+        <div className="q-equation">
+          <MathText tex={updateFormula} />
+        </div>
+      )}
+      {e && t >= 9 && !r.evaluating && (
         <small>
-          Q({coord(r, focus.i)}, {arrows[a]}) = {row[a]} · 최대 행동 {policy(row)}
+          실제 변화량 {r.q[e.s][e.a] - e.before[e.a]} · 컴퓨터의 수 표현 한계로 아주 작은 보정은
+          반영되지 않을 수 있습니다.
         </small>
+      )}
+      {t >= 2 && (
+        <>
+          <hr />
+          <small>
+            선택한 칸 {coord(r, focus.i)} · 현재 Q · 표는 유효 네 자리 근사, 식은 계산값
+          </small>
+          <div className="row">
+            {row.map((v, j) => (
+              <button
+                type="button"
+                key={arrows[j]}
+                title={String(v)}
+                aria-pressed={a === j}
+                data-active={highlighted(r, focus.i, j)}
+                onClick={() => pick({ i: focus.i, a: j })}
+              >
+                {arrows[j]} {rowText(row, j)}
+              </button>
+            ))}
+          </div>
+          {a !== undefined && (
+            <small>
+              Q({coord(r, focus.i)}, {arrows[a]}) = {row[a]}
+            </small>
+          )}
+        </>
       )}
     </div>
   );
@@ -257,21 +307,22 @@ export function Board({
               </span>
               {layer === "행동 가치" && !closed ? (
                 <div className="q-four">
-                  {row.map((v, a) => (
+                  {row.map((_, a) => (
                     <b
                       key={arrows[a]}
                       data-active={highlighted(r, i, a)}
-                      style={{ background: heat(v, max) }}
+                      data-picked={i === focus.i && a === focus.a}
+                      style={{ background: heat(row[a], max) }}
                     >
                       {arrows[a]}
-                      {fmt(v)}
+                      {rowText(row, a)}
                     </b>
                   ))}
                 </div>
               ) : layer === "방문" || layer === "가치" ? (
                 fmt(val)
               ) : layer === "정책" && !closed ? (
-                policy(row)
+                policy(t === 9 && e?.s === i ? e.before : row)
               ) : null}
             </button>
           );
@@ -295,7 +346,11 @@ export function Board({
             left: `${(x(r.s) / n) * 100}%`,
             top: `${((y(r.s) + (layer === "경로" ? 0 : 0.34)) / n) * 100}%`,
             transitionDuration: `${speed ? Math.min(350, 550 / speed) : 0}ms`,
-            background: e?.explore ? "var(--contrast)" : "var(--accent)",
+            background: e?.manual
+              ? "var(--manual)"
+              : e?.explore
+                ? "var(--contrast)"
+                : "var(--accent)",
           }}
         />
       </div>
@@ -336,12 +391,10 @@ export function QTable({ r, focus, pick }: ViewProps) {
                     type="button"
                     title={String(v)}
                     data-active={highlighted(r, i, a)}
-                    aria-pressed={
-                      (i === focus.i && a === focus.a) || (i === r.event?.s && a === r.event.a)
-                    }
+                    aria-pressed={i === focus.i && a === focus.a}
                     onClick={() => pick({ i, a })}
                   >
-                    {fmt(v)}
+                    {rowText(row, a)}
                   </button>
                 </td>
               ))}

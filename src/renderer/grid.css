@@ -176,3 +176,25 @@
 .q-lab details summary {
   font-weight: 600;
 }
+.q-lab {
+  --manual: light-dark(#7145b5, #bb96ff);
+}
+.q-input {
+  background: var(--surface);
+  padding: 10px;
+  border-radius: 10px;
+}
+.q-lab .q-input button {
+  font-size: 20px;
+  color: var(--manual);
+  min-width: 44px;
+}
+.q-four [data-picked="true"] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+.q-math h3,
+.q-math small,
+.q-lab .q-math button,
+.q-four b {
+  overflow-wrap: anywhere;
+}

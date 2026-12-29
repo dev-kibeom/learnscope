@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Metric, Run } from "../core/qLearning";
 import { fmt } from "./gridView";
 
@@ -7,16 +7,16 @@ const labels = {
   steps: "이동 횟수",
   success: "성공률",
   error: "평균 |δ|",
-  epsilon: "탐험 확률",
+  epsilon: "자동 탐험 확률 ε",
 };
-const keys = Object.keys(labels) as (keyof Metric)[];
-function series(r: Run, k: keyof Metric) {
-  const raw = r.history.map((m) => m[k]);
-  let sum = 0;
-  const mean = raw.map((v, i) => {
-    sum += v - (raw[i - 20] ?? 0);
-    return sum / Math.min(i + 1, 20);
-  });
+const keys = Object.keys(labels) as (keyof typeof labels)[];
+function average(entries: Metric[], key: keyof typeof labels) {
+  const scale = entries.reduce((m, e) => Math.max(m, Math.abs(e[key])), 0);
+  return scale ? (entries.reduce((sum, e) => sum + e[key] / scale, 0) / entries.length) * scale : 0;
+}
+function series(history: Metric[], k: keyof typeof labels) {
+  const raw = history.map((m) => m[k]);
+  const mean = history.map((_, i) => average(history.slice(Math.max(0, i - 19), i + 1), k));
   return { raw, mean };
 }
 function describe(r: Run) {
@@ -39,10 +39,10 @@ function describe(r: Run) {
   );
 }
 export function Metrics({ r, baseline, restore }: { r: Run; baseline?: Run; restore: () => void }) {
-  const [key, setKey] = useState<keyof Metric>("reward");
+  const [key, setKey] = useState<keyof typeof labels>("reward");
   const [sample, setSample] = useState<number>();
-  const { raw, mean } = series(r, key);
-  const a = baseline ? series(baseline, key).mean : [];
+  const { raw, mean } = useMemo(() => series(r.history, key), [r.history, key]);
+  const a = useMemo(() => (baseline ? series(baseline.history, key).mean : []), [baseline, key]);
   const length = Math.max(raw.length, a.length);
   const index = Math.min(sample ?? length, length) - 1;
   let min = 0,
@@ -54,15 +54,13 @@ export function Metrics({ r, baseline, restore }: { r: Run; baseline?: Run; rest
     }
   const points = (data: number[]) => {
     const stride = Math.ceil(data.length / 600);
-    return data
-      .flatMap((v, i) =>
-        i % stride && i !== data.length - 1
-          ? []
-          : [
-              `${10 + (580 * i) / Math.max(1, length - 1)},${154 - (140 * (v - min)) / (max - min || 1)}`,
-            ],
-      )
-      .join(" ");
+    const scale = Math.max(Math.abs(max), Math.abs(min)) || 1;
+    const point = (i: number) =>
+      `${10 + (580 * i) / Math.max(1, length - 1)},${154 - 140 * ((data[i] / scale - min / scale) / (max / scale - min / scale || 1))}`;
+    const pts = [];
+    for (let i = 0; i < data.length - 1; i += stride) pts.push(point(i));
+    pts.push(point(data.length - 1));
+    return pts.join(" ");
   };
   return (
     <>
@@ -77,6 +75,7 @@ export function Metrics({ r, baseline, restore }: { r: Run; baseline?: Run; rest
           </div>
         )}
       </div>
+      <small>ε는 자동 선택에 적용하는 설정값입니다. 수동 선택에는 적용하지 않습니다.</small>
       <small>칸 번호는 왼쪽 위 0부터 행 순서 · 완료한 에피소드 기준 · 성공은 1, 실패는 0</small>
       <div className="row">
         {keys.map((k) => (
@@ -120,8 +119,14 @@ export function Metrics({ r, baseline, restore }: { r: Run; baseline?: Run; rest
             {fmt(min)}　·　에피소드 1 ~ {length} {length > 600 && "· 그래프는 일부 점만 표시"}
           </small>
           <label>
-            에피소드 {index + 1} · {labels[key]} {raw[index] === undefined ? "—" : fmt(raw[index])}{" "}
-            · 평균 {mean[index] === undefined ? "—" : fmt(mean[index])}{" "}
+            에피소드 {index + 1}{" "}
+            {r.history[index] && (
+              <>
+                · 수동 {r.history[index].manualSteps ?? 0} / 전체 {r.history[index].steps}걸음
+              </>
+            )}{" "}
+            · {labels[key]} {raw[index] === undefined ? "—" : fmt(raw[index])} · 평균{" "}
+            {mean[index] === undefined ? "—" : fmt(mean[index])}{" "}
             {baseline && <>· A 평균 {a[index] === undefined ? "—" : fmt(a[index])}</>}
             <input
               type="range"
@@ -150,9 +155,7 @@ export function Metrics({ r, baseline, restore }: { r: Run; baseline?: Run; rest
                     const entries = run.history.slice(-20);
                     return (
                       <td key={i ? "A" : "현재"}>
-                        {entries.length
-                          ? fmt(entries.reduce((s, m) => s + m[k], 0) / entries.length)
-                          : "—"}
+                        {entries.length ? fmt(average(entries, k)) : "—"}
                       </td>
                     );
                   })}

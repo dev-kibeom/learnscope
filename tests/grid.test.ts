@@ -116,3 +116,95 @@ test("장기 실행에서는 회차별 통계와 마지막 경로만 남긴다",
     r.history.reduce((s, m) => s + m.steps + 1, 0),
   );
 });
+
+test("수동 선택은 대기하고 난수를 쓰지 않으며 같은 행동의 TD 계산이 자동과 같다", () => {
+  const base = create();
+  const auto = advanceGrid(base, "action");
+  const start = { ...base, manual: true };
+  const waiting = advanceGrid(start, "action");
+  assert.equal(waiting.phase, 2);
+  assert.equal(advanceGrid(waiting, "phase"), waiting);
+  assert.equal(advanceGrid(waiting, "episode"), waiting);
+  const action = auto.event?.a;
+  const selected = advanceGrid(waiting, "phase", 1, action);
+  assert.equal(selected.phase, 3);
+  assert.equal(selected.event?.draw, undefined);
+  assert.equal(selected.event?.explore, undefined);
+  assert.equal(selected.event?.manual, true);
+  let r = selected;
+  while (r.phase < 10) {
+    assert.equal(advanceGrid(r, "action", 1, 3), r);
+    r = advanceGrid(r, "phase");
+  }
+  assert.equal(r.rng, base.rng);
+  assert.deepEqual(r, advanceGrid(start, "action", 1, action));
+  assert.deepEqual(r.q, auto.q);
+  assert.deepEqual(r.visits, auto.visits);
+  assert.deepEqual(r.path, auto.path);
+  for (const k of ["reward", "max", "target", "delta"] as const)
+    assert.equal(r.event?.[k], auto.event?.[k]);
+  assert.deepEqual(advanceGrid({ ...selected, manual: false }, "action"), { ...r, manual: false });
+  const autoSelected = advanceGrid(advanceGrid(advanceGrid(base, "phase"), "phase"), "phase");
+  assert.deepEqual(advanceGrid({ ...autoSelected, manual: true }, "action"), {
+    ...auto,
+    manual: true,
+  });
+});
+test("수동 경로에서 목표, 다음 최대와 음의 보상, 혼합 회차의 ε를 관찰한다", () => {
+  const walk = (run: ReturnType<typeof create>, path: number[]) =>
+    path.reduce((r, a) => advanceGrid(r, "action", 1, a), run);
+  const first = walk({ ...create(), manual: true }, [0, 0, 0, 0, 1, 1, 1, 1]);
+  assert.equal(first.q[3][1], 3);
+  assert.equal(first.q[2][1], -0.03);
+  assert.equal(first.epsilon, defaults.epsilon);
+  assert.equal(first.history[0].manualSteps, 8);
+  const second = walk(first, [0, 0, 0, 0, 1, 1, 1]);
+  assert.equal(second.event?.max, 3);
+  assert.ok(Math.abs((second.event?.target ?? 0) - 2.75) < 1e-12);
+  assert.equal(walk(second, [1]).q[3][1], 5.1);
+  const danger = walk({ ...create(), manual: true }, [1, 1, 0, 0]);
+  assert.equal(danger.event?.terminal, true);
+  assert.equal(danger.q[17][0], -3);
+  const mixed = advanceGrid(
+    {
+      ...walk({ ...create(original, { ...defaults, limit: 2 }), manual: true }, [1]),
+      manual: false,
+    },
+    "action",
+  );
+  assert.equal(mixed.history[0].manualSteps, 1);
+  assert.equal(mixed.epsilon, defaults.epsilon * defaults.decay);
+});
+test("배열 생성 전 설정을 확인하고 범위 오류로 기존 실행을 바꾸지 않는다", () => {
+  for (const size of [0, 1, 2.5, 21, 65536, Infinity, NaN])
+    assert.throws(() => create({ ...original, size }), /격자/);
+  for (const p of [
+    { seed: -1 },
+    { seed: 2 ** 32 },
+    { limit: 0 },
+    { limit: 100001 },
+    { limit: 1.5 },
+    { gamma: Infinity },
+    { alpha: NaN },
+    { decay: -1 },
+    { epsilon: 1.1 },
+    { floor: 0.4 },
+  ])
+    assert.throws(() => create(original, { ...defaults, ...p }));
+  assert.throws(() => create({ ...original, cost: 1e308 }), /보상/);
+  assert.equal(
+    create({ ...original, size: 20 }, { ...defaults, limit: 100000, seed: 0xffffffff }).q.length,
+    400,
+  );
+  const input = create();
+  for (const count of [0, -1, 0.5, NaN, Infinity, 100001])
+    assert.throws(() => advanceGrid(input, "episode", count), /횟수/);
+  const large = {
+    ...create({ ...original, cost: 1e308 }, { ...defaults, limit: 1 }),
+    manual: true,
+  };
+  large.q[20][1] = -1e308;
+  assert.throws(() => advanceGrid(large, "action", 1, 1), /계산 범위/);
+  assert.equal(large.phase, 0);
+  assert.equal(large.q[20][1], -1e308);
+});

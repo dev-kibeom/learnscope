@@ -5,7 +5,7 @@ design:
   view: Communication
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.authoring, mld.engine, mld.playback]
+  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.activity, mld.authoring, mld.engine, mld.playback]
   describes: [assistant, session, presentation, authoring]
   relations:
     - {from: assistant, type: communicatesWith, to: session, label: 맥락 조회와 학습 조작}
@@ -93,4 +93,4 @@ sequenceDiagram
 
 ## 격자 실습의 수동 공유
 
-현재 구현에서는 사용자가 미리보기를 읽고 복사를 선택한다. 복사 시 재생을 멈추며 단원 판본, 블록, 모드와 보기, 회차·걸음·단계, 지도와 파라미터, 선택 칸의 Q, 관찰한 행동과 단계까지 공개된 수치를 JSON으로 전달한다. 칸 번호와 방향 순서를 포함한다. 미완료 단계의 미래 결과, 전체 표, 개인 메모, 비교 저장본은 제외한다. 클립보드 쓰기 실패 시 미리보기에서 직접 복사할 수 있다. 네트워크 요청과 MCP 조작은 발생하지 않는다.
+현재 구현에서는 사용자가 미리보기를 읽고 복사를 선택한다. 복사 시 재생을 멈추며 단원 판본, 블록, 모드와 보기, 회차·걸음·단계, 지도와 파라미터, 선택 칸의 Q, 관찰한 행동과 단계까지 공개된 수치를 JSON으로 전달한다. 칸 번호와 방향 순서를 포함한다. 제어 방식과 선택 당시 주체, 사용자 선택과 계산 강조를 구별한다. 자동 학습에서만 탐험 여부와 분기 난수를 보낸다. [단계 계약](../mld/activity.md#grid-world의-한-행동)에 따라 선택 행은 2, 행동은 3, 전이는 4, 보상은 5, 쓰기 전 미래 가치는 6, 목표와 오차는 7과 8, 갱신 결과는 9, 최대 행동 집합 비교는 10부터 보낸다. 미완료 단계의 미래 결과, 전체 표, 개인 메모, 비교 저장본은 제외한다. 클립보드 쓰기 실패 시 미리보기에서 직접 복사할 수 있다. 네트워크 요청과 MCP 조작은 발생하지 않는다.
