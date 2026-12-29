@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { _electron, type Page } from "playwright-core";
+import { evaluatePolicy } from "../src/core/walk.ts";
 
 async function checkQuestions(page: Page) {
   for (const question of await page.locator("article > blockquote").all()) {
@@ -575,6 +576,26 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await page.keyboard.press("ArrowDown");
                 assert.match(await summary.innerText(), /100개 에피소드/);
                 assert.equal(await result(), first);
+                const draw = async () => (await result()).match(/정책 · u = ([0-9.]+)/)?.[1];
+                await page.keyboard.press("ArrowRight");
+                const secondDraw = await draw();
+                assert.ok(secondDraw);
+                await page.keyboard.press("ArrowLeft");
+                await page.keyboard.press("Space");
+                assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
+                assert.equal(await summary.count(), 0);
+                await page.keyboard.press("ArrowRight");
+                assert.equal(await draw(), secondDraw);
+                await page.keyboard.press("ArrowDown");
+                const uniform = [1, 1, 1, 1];
+                const previous = evaluatePolicy(20, uniform, {}, 0.9);
+                const next = evaluatePolicy(20, uniform, {}, 0.9, previous.rng);
+                assert.deepEqual(
+                  (await summary.locator(".frequency b").allInnerTexts()).map((t) =>
+                    Number(t.match(/\d+/)?.[0]),
+                  ),
+                  next.counts,
+                );
                 await slide("↑ 비중", "3");
                 assert.equal(await summary.count(), 0);
                 assert.match(await demo.innerText(), /↑ 50%/);

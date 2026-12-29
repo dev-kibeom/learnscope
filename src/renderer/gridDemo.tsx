@@ -195,6 +195,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   const [weights, setWeights] = useState([1, 1, 1, 1]);
   const [local, setLocal] = useState<Record<number, number[]>>({});
   const [running, play] = useState(false);
+  const batchRng = useRef(defaults.seed);
   const [batch, setBatch] = useState<ReturnType<typeof evaluatePolicy>>();
   const probabilities = normalizeWeights(local[position] ?? weights);
   const finished = last?.terminal || (detailed && history.length === defaults.limit);
@@ -205,12 +206,17 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     routes.delete(kind);
     if (history.length) routes.set(kind, state);
   }, [kind, policy, mdp, routes, state, history]);
-  function start(next: WalkState) {
+  function clearBatch() {
+    batchRng.current = defaults.seed;
+    setBatch(undefined);
+  }
+  function start(next: WalkState, restarting = false) {
     play(false);
     setAction(0);
     setAttempt((n) => n + 1);
-    setBatch(undefined);
-    setWalk(mdp ? { ...next, rng: state.rng } : next);
+    if (restarting) setBatch(undefined);
+    else clearBatch();
+    setWalk(mdp || restarting ? { ...next, rng: state.rng } : next);
   }
   function walk(a: number) {
     play(false);
@@ -228,8 +234,11 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     play(command === "toggle" && !running && canPlay);
     if (command === "step") stepPolicy();
     if (command === "back") setWalk(rewindPolicy);
-    if (command === "batch")
-      setBatch((prev) => evaluatePolicy(state.start, weights, local, gamma, prev?.rng));
+    if (command === "batch") {
+      const result = evaluatePolicy(state.start, weights, local, gamma, batchRng.current);
+      if (result.rng !== undefined) batchRng.current = result.rng;
+      setBatch(result);
+    }
   }
   const tick = useEffectEvent(stepPolicy);
   useEffect(() => {
@@ -242,7 +251,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     return () => window.clearInterval(timer);
   }, [running, canPlay]);
   function restart() {
-    start(begin(state.start));
+    start(begin(state.start), true);
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
   }
@@ -383,7 +392,8 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   </button>
                 </div>
                 <small>
-                  방향키로 정책 실행을 제어합니다. 스페이스바로 설정을 유지한 채 초기화합니다.
+                  ←로 되감으면 같은 난수를 다시 씁니다. 스페이스바로 다시 시작하면 다음 난수를
+                  뽑습니다.
                 </small>
               </>
             )}
@@ -394,7 +404,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   value={gamma}
                   set={(v) => {
                     setGamma(v);
-                    setBatch(undefined);
+                    clearBatch();
                   }}
                 />
                 {kind === "return" && <GoalDelay state={state} gamma={gamma} walk={walk} />}
@@ -550,7 +560,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             {...{ position, weights, local, history, finished }}
             change={(next, overrides) => {
               play(false);
-              setBatch(undefined);
+              clearBatch();
               setWeights(next);
               setLocal(overrides);
             }}
