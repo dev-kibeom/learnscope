@@ -209,9 +209,11 @@ export function Plane({
   camera,
   setCamera,
   vectorOnly,
+  second,
 }: Scene &
   Selection & {
     vectorOnly?: boolean;
+    second?: { from: Point; to: Point };
     other?: Scene;
     selectOther?: Selection["select"];
     lab: Activity;
@@ -441,6 +443,25 @@ export function Plane({
       {other && layer(other, true)}
       {vectorOnly ? (
         <g stroke="var(--accent)" fill="var(--accent)">
+          {second && (
+            <>
+              <text x={dx - 18} y={dy - 10}>
+                A
+              </text>
+              <g stroke="var(--contrast)" fill="var(--contrast)">
+                <circle cx={sx(second.from)} cy={sy(second.from)} r={4} />
+                <text x={sx(second.from) - 16} y={sy(second.from) - 10}>
+                  B
+                </text>
+                <path
+                  d={path([second.from, second.to])}
+                  fill="none"
+                  strokeWidth={3}
+                  markerEnd={`url(#${id}a)`}
+                />
+              </g>
+            </>
+          )}
           <path d={path([[0, 0], run.input.p])} strokeWidth={3} markerEnd={`url(#${id}b)`} />
           <g transform={`translate(${sx(run.input.p)},${sy(run.input.p)})`}>
             <circle data-start="true" r={10} fill="transparent" />

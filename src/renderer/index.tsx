@@ -215,7 +215,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                     {r.field}　 /　 {r.title}
                   </small>
                   <h2>
-                    {r.archived ? "이전 판본 · " : ""}
+                    {r.archived ? `이전 판본 v${r.lesson.edition} · ` : ""}
                     {r.path}
                   </h2>
                   <p>{r.goal}</p>
@@ -300,6 +300,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         key={generation}
         lab={l.lab}
         vectorOnly={reading && b.vectorOnly}
+        compareFrom={b.compareFrom}
         line={line}
         view={line && inspect(l.key, pos, line)}
         state={s.exp}
@@ -534,6 +535,11 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                     </details>
                   )}
                 </>
+              )}
+              {b.meaning && (
+                <p className="meaning">
+                  <b>핵심 의미</b>　{b.meaning}
+                </p>
               )}
             </article>
           )}

@@ -10,7 +10,7 @@ intro:
     **1844년 이후 · 화살표에서 계산법으로**
     헤르만 그라스만은 점과 선, 평면의 관계를 계산하는 방법을 《확장론》에 담았습니다. 19세기 후반에는 조시아 윌러드 기브스와 올리버 헤비사이드가 물리 문제를 다루며 벡터 계산을 발전시켰습니다. [힘과 전기장을 계산한 이야기](unit.yaml#arithmetic)로 이어집니다.
 
-    **다시 그림으로**　P가 (2, 1)일 때 화살표를 통째로 옮겨 꼬리를 (3, 1)에 놓는다고 상상해 보세요. 머리는 (5, 2)에 있지만 이동량은 여전히 (2, 1)입니다.
+    **다시 그림으로**　같은 이동에서 P를 (2, 1)에 놓고 (3, 1)에서 출발한 화살표를 보세요. 머리는 (5, 2)에 있지만 이동량은 여전히 (2, 1)입니다.
   sources:
     - &space {title: MacTutor · 추상 선형공간의 역사, url: https://mathshistory.st-andrews.ac.uk/HistTopics/Abstract_linear_spaces/}
     - &word {title: MacTutor · 벡터라는 용어의 역사와 해밀턴의 발표 기록, url: https://mathshistory.st-andrews.ac.uk/Miller/mathword/v/}

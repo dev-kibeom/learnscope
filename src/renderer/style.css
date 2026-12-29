@@ -481,3 +481,12 @@ article .focus {
   border-left: 3px solid currentColor;
   padding-left: 1em;
 }
+article .meaning {
+  background: var(--tint);
+  border-radius: 10px;
+  margin-top: 16px;
+  padding: 12px 18px;
+}
+.lab.inline > .row > fieldset {
+  width: 190px;
+}

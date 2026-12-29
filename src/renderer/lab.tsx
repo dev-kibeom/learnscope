@@ -13,6 +13,7 @@ type Props = {
   view: ReturnType<typeof inspect>;
   lab: Activity;
   vectorOnly?: boolean;
+  compareFrom?: Point;
   state: Experiment;
   update: (patch: Partial<Experiment>) => void;
   mode: string;
@@ -61,10 +62,18 @@ function Numeric({
     </label>
   );
 }
-function PointEditor({ input, change }: { input: Inputs; change: (i: Inputs) => void }) {
+function PointEditor({
+  input,
+  change,
+  label = "시작점 P",
+}: {
+  label?: string;
+  input: Inputs;
+  change: (i: Inputs) => void;
+}) {
   return (
     <fieldset>
-      <legend>시작점 P</legend>
+      <legend>{label}</legend>
       {input.p.map((n, i) => (
         <Numeric
           key={"xy"[i]}
@@ -162,6 +171,7 @@ function Summary({ run, label }: { run: Run; label: string }) {
 export function Lab({
   line,
   vectorOnly,
+  compareFrom,
   view,
   lab,
   state,
@@ -178,6 +188,7 @@ export function Lab({
   const duration = line?.duration ?? 0;
   const { run, a, independent, selected, split } = state;
 
+  const [sameTarget, setSameTarget] = useState(false);
   const [camera, setCamera] = useState(homeCamera);
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState<Loop>();
@@ -376,18 +387,54 @@ export function Lab({
       </button>
     </>
   );
-  if (vectorOnly)
+  if (vectorOnly) {
+    const p = run.input.p;
+    const second = compareFrom && {
+      from: compareFrom,
+      to: sameTarget ? p : ([compareFrom[0] + p[0], compareFrom[1] + p[1]] as Point),
+    };
     return (
       <section className="lab inline">
         <div className="row">
-          <PointEditor input={input} change={execute} />
-          <b>벡터의 길이 {fmt(Math.hypot(...run.input.p))}</b>
+          {second && (
+            <>
+              <button type="button" aria-pressed={!sameTarget} onClick={() => setSameTarget(false)}>
+                같은 이동
+              </button>
+              <button type="button" aria-pressed={sameTarget} onClick={() => setSameTarget(true)}>
+                같은 목적지
+              </button>
+            </>
+          )}
+          <PointEditor
+            input={input}
+            change={execute}
+            label={second ? "A의 도착점 P" : "도착점 P"}
+          />
+          <b>
+            {second && "A의 "}벡터의 길이 {fmt(Math.hypot(...p))}
+          </b>
           {cameraControls}
         </div>
         {error && <p role="alert">{error} · 이전 결과 유지</p>}
-        <Plane {...bindings} run={run} f={f} move={move} vectorOnly />
+        {second && (
+          <div className="row" aria-live="polite">
+            <b>
+              A　(0, 0) → {pair(p)} · 이동 {pair(p)}
+            </b>
+            <b>
+              B　{pair(second.from)} → {pair(second.to)} · 이동{" "}
+              {pair(sameTarget ? [p[0] - second.from[0], p[1] - second.from[1]] : p)}
+            </b>
+            <span>
+              {sameTarget ? "두 차가 한 점에 모입니다." : "두 차의 상대 위치가 유지됩니다."}
+            </span>
+          </div>
+        )}
+        <Plane {...bindings} run={run} f={f} move={move} vectorOnly second={second} />
       </section>
     );
+  }
   const result = (
     <div className="row results">
       {(["p", "middle", "final"] as const).map((key, i) => (

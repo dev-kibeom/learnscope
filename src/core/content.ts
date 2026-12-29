@@ -41,7 +41,10 @@ const historyNote = z.object({
   text: str,
   sources: z.array(z.object({ title: str, url: z.url() })).min(1),
 });
+const point = z.tuple([z.number(), z.number()]);
 const block = z.object({
+  meaning: str.optional(),
+  compareFrom: point.optional(),
   part: str.optional(),
   focus: str.optional(),
   vectorOnly: z.boolean().optional(),
@@ -68,7 +71,6 @@ const block = z.object({
   cases: ids,
 });
 export type Block = z.infer<typeof block>;
-const point = z.tuple([z.number(), z.number()]);
 const matrix = z.tuple([point, point]);
 const inputs = z.object({ p: point, S: matrix, R: matrix, sequence: z.enum(["RS", "SR"]) });
 const example = z.object({
