@@ -13,6 +13,7 @@ import {
   writer,
 } from "../core/records";
 import { type Experiment, inspect, type Position } from "../core/session";
+import { GridLab } from "./gridLab";
 import { Lab } from "./lab";
 import { Article, MathText } from "./text";
 import { VectorTable } from "./vectorTable";
@@ -243,7 +244,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
   const i = l.blocks.indexOf(b);
   const history = l.history[b.id];
-  const reading = s.mode === modes[0] || !l.lab;
+  const reading = s.mode === modes[0] || !(l.lab || l.grid);
   const pos = { block: b.id, mode: s.mode, exp: s.exp };
   function patch(change: Partial<Session>) {
     setBook((old) => ({
@@ -296,7 +297,20 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const answered = s.answers[b.id];
   const done = s.done.includes(b.id);
   const activity =
-    l.lab && (!reading || b.scene === l.lab.sceneId) ? (
+    l.grid && (!reading || b.scene) ? (
+      <GridLab
+        key={generation}
+        scene={l.grid}
+        movementOnly={reading && b.movementOnly}
+        unit={l.key}
+        block={b.id}
+        mode={s.mode}
+        state={s.exp}
+        update={update}
+        playing={playing}
+        play={play}
+      />
+    ) : l.lab && (!reading || b.scene === l.lab.sceneId) ? (
       <Lab
         key={generation}
         lab={l.lab}
@@ -421,7 +435,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           ))}
           <div className="row heading">
             <h1>{reading ? (b.title ?? l.title) : l.title}</h1>
-            {l.lab && (
+            {(l.lab || l.grid) && (
               <div className="row tabs">
                 {modes.map((m) => (
                   <button type="button" key={m} aria-pressed={m === s.mode} onClick={() => mode(m)}>

@@ -1,0 +1,178 @@
+.q-lab {
+  margin: 16px 0;
+  container-type: inline-size;
+}
+.q-lab .row {
+  margin: 8px 0;
+}
+.q-lab input[type="number"] {
+  display: block;
+  width: 104px;
+}
+.q-lab label {
+  font-size: 14px;
+}
+.q-lab details {
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.q-lab summary {
+  color: var(--accent);
+}
+.q-panels,
+.q-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.q-panels > div,
+.q-compare > div {
+  min-width: 0;
+}
+.q-scroll {
+  overflow: auto;
+  max-height: 550px;
+}
+.q-grid {
+  display: grid;
+  position: relative;
+  grid-auto-rows: 1fr;
+  aspect-ratio: 1;
+  max-width: 540px;
+  margin: auto;
+}
+.q-grid button {
+  padding: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  position: relative;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.q-grid button > span {
+  position: absolute;
+  top: 1px;
+  font-size: 12px;
+}
+.q-grid button[data-kind="벽"] {
+  background: var(--muted);
+  color: var(--paper);
+}
+.q-grid button[data-kind="목표"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.q-grid button[data-kind="위험"] {
+  background: color-mix(in srgb, var(--contrast) 16%, var(--paper));
+  color: var(--contrast);
+}
+.q-grid button[data-source="true"] {
+  border: 2px dashed var(--contrast);
+}
+.q-grid button[data-next="true"] {
+  border: 2px solid var(--accent);
+}
+.q-grid button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.q-grid svg,
+.q-agent {
+  position: absolute;
+  pointer-events: none;
+}
+.q-grid svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.q-agent {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--paper);
+  box-shadow: 0 1px 4px #0004;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition-property: top, left;
+}
+.q-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  font-size: 12px;
+}
+.q-four b {
+  padding: 3px 0;
+  border-radius: 6px;
+}
+.q-lab [data-active="true"] {
+  outline: 2px solid var(--contrast);
+  outline-offset: -2px;
+}
+.q-math {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.q-math h3 {
+  color: var(--accent);
+}
+.q-math hr {
+  margin: 10px 0;
+}
+.q-equation {
+  padding: 16px 0;
+  overflow: auto;
+  font-size: clamp(12px, 1.65cqw, 18px);
+}
+.q-lab tr[data-current="true"] {
+  background: var(--tint);
+}
+.q-lab tr[data-selected="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.q-lab table button {
+  font-size: 13px;
+  padding: 3px 6px;
+  white-space: nowrap;
+}
+.q-lab table td {
+  padding: 4px;
+}
+.q-lab details .q-scroll {
+  max-height: 305px;
+}
+.q-lab textarea {
+  width: 100%;
+  height: 180px;
+  font: 14px monospace;
+}
+@container (max-width: 740px) {
+  .q-panels,
+  .q-compare {
+    grid-template-columns: 100%;
+  }
+}
+.q-lab .q-scroll thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.q-lab .q-scroll tr {
+  scroll-margin-top: 48px;
+}
+.q-grid button[data-kind="위험"] > span {
+  color: var(--contrast);
+}
+.q-grid button[data-kind="목표"] > span {
+  color: var(--accent);
+}
+.q-lab details summary {
+  font-weight: 600;
+}

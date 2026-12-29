@@ -25,6 +25,10 @@ const catalog = z.object({
     }),
   ),
 });
+const gridScene = z.object({
+  module: z.literal("tabular-q"),
+  cues: z.array(z.object({ text: str, durationMs: z.number().positive() })).length(10),
+});
 const unit = z.object({
   id: str,
   edition: z.number(),
@@ -49,6 +53,7 @@ const block = z.object({
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
   focus: str.optional(),
+  movementOnly: z.boolean().optional(),
   vectorOnly: z.boolean().optional(),
   vectorTable: dict(point).optional(),
   id: str,
@@ -214,7 +219,17 @@ export function readUnit(files: Record<string, string>, file: string) {
     }
   }
   let lab: Activity | undefined;
+  let grid: z.infer<typeof gridScene> | undefined;
   const sceneId = blocks.find((b) => b.scene && Object.hasOwn(raw.scenes, b.scene))?.scene;
+  if (
+    sceneId &&
+    !raw.experiment &&
+    z.object({ module: str }).safeParse(raw.scenes[sceneId]).success
+  ) {
+    const scene = gridScene.safeParse(raw.scenes[sceneId]);
+    if (scene.success) grid = scene.data;
+    else errors.push(`scenes.${sceneId} · ${scene.error.message}`);
+  }
   if (raw.experiment && sceneId) {
     try {
       lab = activity(raw, sceneId, errors);
@@ -232,7 +247,7 @@ export function readUnit(files: Record<string, string>, file: string) {
       if (!blocks.some((t) => t.id === match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
   }
   if (!blocks.length) throw Error(errors.join("\n"));
-  return { ...raw, blocks, history, lab, errors, file, key: `${raw.id}@${raw.edition}` };
+  return { ...raw, blocks, history, lab, grid, errors, file, key: `${raw.id}@${raw.edition}` };
 }
 export type Lesson = ReturnType<typeof readUnit>;
 export function library(files: Record<string, string>) {

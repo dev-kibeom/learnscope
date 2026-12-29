@@ -347,3 +347,125 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
     }
   }
 });
+
+test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => {
+  const profile = await mkdtemp(join(tmpdir(), "learnscope-grid-"));
+  t.after(() => rm(profile, { recursive: true, force: true }));
+  const executablePath = process.env.LEARNSCOPE_BINARY;
+  for (const reopen of [false, true]) {
+    const app = await _electron.launch({
+      executablePath,
+      chromiumSandbox: true,
+      args: [`--user-data-dir=${profile}`, ...(executablePath ? [] : ["."])],
+    });
+    try {
+      const page = await app.firstWindow();
+      page.setDefaultTimeout(5000);
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      await page.context().setOffline(true);
+      const click = (name: string) =>
+        page.getByRole("button", { name, exact: true }).first().click();
+      const context = async () => JSON.parse(await page.getByLabel("공유 미리보기").inputValue());
+      if (reopen) {
+        await click("최근 학습 이어보기 →");
+        await page.getByText("A · 300회 저장됨").waitFor();
+        assert.equal((await context()).world.size, 4);
+        await click("A 열기");
+        assert.equal((await context()).episode, 300);
+        assert.equal((await context()).world.size, 5);
+      } else {
+        await page
+          .locator(".cards section")
+          .filter({ hasText: "Grid World" })
+          .getByRole("button")
+          .click();
+        const blocks = page.locator("nav button[aria-pressed]");
+        assert.equal(await blocks.count(), 18);
+        for (const section of await blocks.all()) {
+          await section.click();
+          assert.equal(await page.locator(".body mark, .body > pre").count(), 0);
+        }
+        await click("원리 관찰");
+        for (let i = 1; i <= 10; i++) {
+          await click("계산 단계");
+          const snapshot = await context();
+          assert.equal(snapshot.phase, i);
+          if (i === 9) {
+            const { s, a, after, before, delta } = snapshot.action;
+            assert.equal(after[a], before[a] + 0.3 * delta);
+            assert.equal(
+              await page
+                .locator(".q-lab tbody tr")
+                .nth(s)
+                .locator("td button")
+                .nth(a + 1)
+                .getAttribute("title"),
+              String(after[a]),
+            );
+          }
+        }
+        if (process.env.SHOT)
+          await page.screenshot({
+            path: process.env.SHOT.replace(".png", "-grid.png"),
+            fullPage: true,
+          });
+        await page.getByRole("button", { name: "칸 (1, 2)" }).click();
+        assert.equal((await context()).selected.i, 1);
+        await page.locator(".q-lab tbody tr").nth(3).locator("td button").nth(2).click();
+        assert.deepEqual((await context()).selected, { i: 3, a: 1 });
+        await click("자유 실험");
+        await click("고속 학습");
+        await page.getByText("학습 · 에피소드 300", { exact: true }).waitFor();
+        assert.equal(
+          await page.locator(".q-agent").evaluate((el) => getComputedStyle(el).transitionDuration),
+          "0s",
+        );
+        for (const layer of ["행동 가치", "정책", "가치", "방문", "경로"]) {
+          await click(layer);
+          assert.equal((await context()).layer, layer);
+        }
+        await click("성공률");
+        assert.equal(await page.locator(".q-lab input[type=range]").inputValue(), "300");
+        if (process.env.SHOT)
+          await page.screenshot({
+            path: process.env.SHOT.replace(".png", "-metrics.png"),
+            fullPage: true,
+          });
+        const trained = await context();
+        await click("A로 저장");
+        await click("정책 평가");
+        await click("한 행동");
+        assert.equal((await context()).epsilon, 0);
+        await click("재생");
+        await click("일시정지");
+        await click("학습 복귀");
+        assert.deepEqual(await context(), trained);
+        await page.getByLabel("초기 ε").fill("0");
+        await click("설정 적용 · 새로 시작");
+        await page.getByText("최소 ε를 초기 ε 이하로 설정하세요.").waitFor();
+        assert.deepEqual(await context(), trained);
+        await page.getByLabel("최소 ε").fill("0");
+        await page.getByLabel("이동 보상").fill("-1");
+        await page.getByLabel("할인율 γ").fill("0");
+        await page.getByLabel("한 변의 칸 수").fill("4");
+        await click("설정 적용 · 새로 시작");
+        assert.equal((await context()).params.gamma, 0);
+        assert.equal((await context()).world.cost, -1);
+        await click("한 에피소드");
+        await page.getByText(/다음 ε 0$/).waitFor();
+        assert.equal(await page.locator(".q-lab svg[role=img] polyline").count(), 3);
+        await page.getByLabel("격자 편집").selectOption("위험");
+        await page.getByRole("button", { name: "칸 (1, 2)" }).click();
+        assert.deepEqual((await context()).world.risks, [1]);
+        await page.getByText("로컬 저장됨").waitFor();
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await app.close();
+    }
+  }
+});
