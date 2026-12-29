@@ -15,6 +15,7 @@ import {
 import type { Experiment } from "../core/session";
 import { Metrics } from "./gridMetrics";
 import { actionEpsilon, Board, coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
+import { useGridKeys } from "./useGridKeys";
 import "./grid.css";
 
 type Props = {
@@ -184,32 +185,7 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
     stop();
     step(fine ? "phase" : "action", a);
   }
-  const keyInput = useEffectEvent(input);
-  useEffect(() => {
-    if (!r.manual || batch) return;
-    function keydown(ev: KeyboardEvent) {
-      if (
-        ev.defaultPrevented ||
-        ev.altKey ||
-        ev.metaKey ||
-        ev.ctrlKey ||
-        ev.shiftKey ||
-        ev.isComposing
-      )
-        return;
-      if (
-        ev.target instanceof HTMLElement &&
-        (ev.target.isContentEditable || ev.target.closest("input, textarea, select"))
-      )
-        return;
-      const a = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(ev.key);
-      if (a < 0) return;
-      ev.preventDefault();
-      if (!ev.repeat) keyInput(a);
-    }
-    window.addEventListener("keydown", keydown);
-    return () => window.removeEventListener("keydown", keydown);
-  }, [r.manual, batch]);
+  useGridKeys(!!r.manual && !batch, input);
   const tick = useEffectEvent((from: Run, byPhase: boolean) => {
     if (playing && r === from) step(byPhase ? "phase" : "action");
   });

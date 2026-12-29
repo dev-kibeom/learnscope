@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Block } from "../core/content";
 import { arrows, move, tile, original as world } from "../core/grid";
 import { advanceGrid, best, choose, create, defaults, random } from "../core/qLearning";
 import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
+import { useGridKeys } from "./useGridKeys";
 import "./gridDemo.css";
 
 type Kind = NonNullable<Block["gridDemo"]>;
@@ -70,7 +71,9 @@ function MapView({
   select,
   landing,
   policy,
+  feedback,
 }: {
+  feedback?: WalkStep;
   position: number;
   previous?: number;
   select?: (i: number) => void;
@@ -115,138 +118,231 @@ function MapView({
         );
       })}
       {!policy && (
-        <svg
+        <div
           className="robot"
-          viewBox="0 0 36 36"
-          role="img"
-          aria-label={`에이전트 ${point(position)}`}
           style={{
             left: `${(position % 5) * 20 + 10}%`,
             top: `${Math.floor(position / 5) * 20 + 12}%`,
           }}
         >
-          <title>에이전트</title>
-          <path d="M18 4V12M10 30v4M26 30v4" stroke="currentColor" strokeWidth="4" />
-          <circle cx="18" cy="4" r="3" fill="currentColor" />
-          <rect x="2" y="9" width="32" height="22" rx="8" fill="currentColor" />
-          <rect x="7" y="14" width="22" height="11" rx="5" fill="var(--paper)" />
-          <circle cx="13" cy="19" r="2.5" fill="currentColor" />
-          <circle cx="23" cy="19" r="2.5" fill="currentColor" />
-        </svg>
+          {feedback && (
+            <span
+              aria-hidden="true"
+              className="walk-reward"
+              key={feedback.step}
+              data-positive={feedback.reward > 0}
+            >
+              {signed(feedback.reward)}
+            </span>
+          )}
+          <svg viewBox="0 0 36 36" role="img" aria-label={`에이전트 ${point(position)}`}>
+            <title>에이전트</title>
+            <path d="M18 4V12M10 30v4M26 30v4" stroke="currentColor" strokeWidth="4" />
+            <circle cx="18" cy="4" r="3" fill="currentColor" />
+            <rect x="2" y="9" width="32" height="22" rx="8" fill="currentColor" />
+            <rect x="7" y="14" width="22" height="11" rx="5" fill="var(--paper)" />
+            <circle cx="13" cy="19" r="2.5" fill="currentColor" />
+            <circle cx="23" cy="19" r="2.5" fill="currentColor" />
+          </svg>
+        </div>
       )}
     </div>
   );
 }
+type WalkStep = ReturnType<typeof move> & {
+  from: number;
+  action: number;
+  step: number;
+  total: number;
+};
+type WalkState = { position: number; last?: WalkStep; history: WalkStep[] };
+
 function Walk({ kind }: { kind: Kind }) {
-  const [position, setPosition] = useState(kind === "markov" ? 21 : world.start);
+  const mdp = kind === "markov";
+  const detailed = kind === "transition";
+  const panel = useRef<HTMLDivElement>(null);
+  const [{ position, last, history }, setWalk] = useState<WalkState>({
+    position: mdp ? 21 : world.start,
+    history: [],
+  });
   const [action, setAction] = useState(0);
-  const [last, setLast] = useState<{ from: number; action: number; step: number; total: number }>();
-  const outcomes = arrows.map((_, a) => move(world, position, a));
-  const result = last && move(world, last.from, last.action);
-  const limited = kind === "transition" && last?.step === defaults.limit;
+  const ended = (step?: WalkStep) => step?.terminal || (detailed && step?.step === defaults.limit);
+  const finished = ended(last);
+  const outcomes = mdp && !finished ? arrows.map((_, a) => move(world, position, a)) : undefined;
+
   function walk(a: number) {
-    const event = outcomes[a];
-    setLast({
-      from: position,
-      action: a,
-      step: (last?.step ?? 0) + 1,
-      total: (last?.total ?? 0) + event.reward,
+    setWalk((prev) => {
+      if (ended(prev.last)) return prev;
+      const result = move(world, prev.position, a);
+      const step = {
+        ...result,
+        from: prev.position,
+        action: a,
+        step: (prev.last?.step ?? 0) + 1,
+        total: (prev.last?.total ?? 0) + result.reward,
+      };
+      return {
+        position: result.next,
+        last: step,
+        history: detailed ? [step, ...prev.history] : prev.history,
+      };
     });
-    setPosition(event.next);
+    if (mdp) setAction(a);
   }
+  useGridKeys(!finished, (a) => {
+    panel.current?.scrollIntoView({ block: "nearest" });
+    walk(a);
+  });
+
   return (
-    <div className="demo-split">
-      <MapView
-        position={position}
-        previous={last?.from}
-        select={kind === "markov" ? setPosition : undefined}
-        landing={kind === "markov" ? outcomes[action].next : result?.next}
-      />
-      {kind === "markov" ? (
-        <div>
-          <p>
-            지도에서 현재 칸을 고르고, 아래에서 행동을 선택하세요. 같은 행동에는 항상 같은 결과가
-            나옵니다.
-          </p>
-          <div className="branches">
-            <b>s {point(position)}</b>
-            <div>
-              {outcomes.map((v, a) => (
+    <>
+      <div ref={panel} className="walk">
+        <div className="scoreboard">
+          <div>
+            누적 점수 <b>{fmt(last?.total ?? 0)}점</b>
+          </div>
+          <div>
+            이동 <b>{last?.step ?? 0}회</b>
+            {detailed && <small>한도 {defaults.limit}회</small>}
+          </div>
+          <div>
+            이번 보상 <b>{last ? `${signed(last.reward)}점` : "—"}</b>
+          </div>
+        </div>
+        <div className="demo-split">
+          <div>
+            <MapView
+              position={position}
+              previous={last?.from}
+              feedback={last}
+              select={
+                mdp
+                  ? (i) => {
+                      setWalk({ position: i, history: [] });
+                      setAction(0);
+                    }
+                  : undefined
+              }
+              landing={outcomes?.[action].next ?? last?.next}
+            />
+            {mdp && (
+              <small>지도에서 빈칸이나 출발 칸을 고르면 그곳에서 0점으로 새로 시작합니다.</small>
+            )}
+          </div>
+          <div>
+            {!mdp && (
+              <div className="exchange">
+                <b>에이전트</b>
+                <div>
+                  <span>행동 {last ? arrows[last.action] : "선택"} ⟶</span>
+                  <span>⟵ 보상 {last ? signed(last.reward) : "?"}</span>
+                </div>
+                <b>환경</b>
+              </div>
+            )}
+            <div className={mdp ? "row walk-directions" : "pad"}>
+              {arrows.map((d, a) => (
                 <button
+                  key={d}
                   type="button"
-                  key={arrows[a]}
-                  aria-pressed={a === action}
-                  onClick={() => setAction(a)}
+                  aria-label={`${directions[a]} 이동`}
+                  disabled={finished}
+                  onClick={() => walk(a)}
                 >
-                  {arrows[a]}　{point(v.next)}　{signed(v.reward)}{" "}
-                  {v.blocked ? "· 충돌" : tile(world, v.next)}
+                  {d}
                 </button>
               ))}
             </div>
-          </div>
-          <output>
-            P({point(outcomes[action].next)}, {signed(outcomes[action].reward)} | {point(position)},{" "}
-            {arrows[action]}) = 1
-          </output>
-        </div>
-      ) : (
-        <div>
-          <div className="exchange">
-            <b>에이전트</b>
-            <div>
-              <span>행동 {last ? arrows[last.action] : "선택"} ⟶</span>
-              <span>⟵ 보상 {result ? signed(result.reward) : "?"}</span>
-            </div>
-            <b>환경</b>
-          </div>
-          <div className="pad">
-            {arrows.map((d, a) => (
-              <button
-                type="button"
-                key={d}
-                aria-label={`${directions[a]} 이동`}
-                disabled={result?.terminal || limited}
-                onClick={() => walk(a)}
-                onKeyDown={(e) => {
-                  const dir = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"].indexOf(e.key);
-                  if (dir < 0 || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
-                  e.preventDefault();
-                  if (!e.repeat) walk(dir);
-                }}
-              >
-                {d}
-              </button>
-            ))}
-          </div>
-          <output>
-            {last && result ? (
+            <small>
+              {finished
+                ? "다시 시작을 눌러 한 번 더 움직여 보세요."
+                : "키보드 방향키 또는 화면 버튼으로 이동하세요."}
+            </small>
+            <output>
+              {last ? (
+                <>
+                  {detailed ? "s " : ""}
+                  {point(last.from)} {arrows[last.action]} {detailed ? "s′ " : ""}
+                  {point(position)} ·{" "}
+                  {last.terminal
+                    ? `${tile(world, position)} 도착 · 종료`
+                    : finished
+                      ? "이동 한도 도달"
+                      : last.blocked
+                        ? "막혀서 제자리"
+                        : "이동 성공"}
+                </>
+              ) : (
+                `현재 위치 ${point(position)}`
+              )}
+            </output>
+            {outcomes && (
               <>
-                {kind === "transition" ? "s " : ""}
-                {point(last.from)} {arrows[last.action]} {kind === "transition" ? "s′ " : ""}
-                {point(position)} ·{" "}
-                {result.terminal
-                  ? `${tile(world, position)} 도착 · 종료`
-                  : limited
-                    ? "이동 한도 도달"
-                    : result.blocked
-                      ? "막혀서 제자리"
-                      : "이동 성공"}
+                <small>다음 행동 미리보기 · 가지를 누르면 전이 확률을 확인합니다.</small>
+                <div className="branches">
+                  <b>s {point(position)}</b>
+                  <div>
+                    {outcomes.map((v, a) => (
+                      <button
+                        type="button"
+                        key={arrows[a]}
+                        aria-pressed={a === action}
+                        onClick={() => setAction(a)}
+                      >
+                        {arrows[a]}　{point(v.next)}　{signed(v.reward)}{" "}
+                        {v.blocked ? "· 충돌" : tile(world, v.next)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <output>
+                  P({point(outcomes[action].next)}, {signed(outcomes[action].reward)} |{" "}
+                  {point(position)}, {arrows[action]}) = 1
+                </output>
               </>
-            ) : (
-              "방향 버튼으로 로봇을 움직여 보세요."
             )}
-          </output>
-          {kind === "transition" ? (
-            <p>
-              스텝 {last?.step ?? 0} / {defaults.limit}　누적 보상 {fmt(last?.total ?? 0)} · 벽에
-              막혀도 한 스텝입니다.
-            </p>
-          ) : (
-            <small>목표 +10 · 위험 −10 · 그 밖의 이동 −0.1</small>
-          )}
+            {!mdp && (
+              <small>
+                {detailed
+                  ? "막혀도 한 스텝입니다. 누적 점수는 받은 보상을 그대로 더합니다."
+                  : "목표 +10 · 위험 −10 · 그 밖의 이동 −0.1"}
+              </small>
+            )}
+          </div>
+        </div>
+      </div>
+      {detailed && history.length > 0 && (
+        <div className="walk-log">
+          <table className="article-table">
+            <caption>이동 기록 · 최근 스텝부터</caption>
+            <thead>
+              <tr>
+                <th>스텝</th>
+                <th>상태 s</th>
+                <th>행동 a</th>
+                <th>보상 r</th>
+                <th>다음 상태 s′</th>
+                <th>누적 점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((e) => (
+                <tr key={e.step}>
+                  <td>{e.step}</td>
+                  <td>{point(e.from)}</td>
+                  <td>{arrows[e.action]}</td>
+                  <td>{signed(e.reward)}</td>
+                  <td>
+                    {point(e.next)} {e.blocked ? "충돌" : tile(world, e.next)}
+                  </td>
+                  <td>{fmt(e.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

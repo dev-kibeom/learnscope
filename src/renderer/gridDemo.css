@@ -79,6 +79,8 @@
   border: 2px solid var(--accent);
 }
 .demo-map .robot {
+  position: absolute;
+  pointer-events: none;
   width: 10%;
   height: 10%;
   transform: translate(-50%, -50%);
@@ -329,5 +331,97 @@
 @media (prefers-reduced-motion: reduce) {
   .demo * {
     transition: none;
+  }
+}
+.walk-reward {
+  white-space: nowrap;
+  z-index: 1;
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  background: var(--contrast);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 8px;
+  opacity: 0;
+  animation: rise-reward 1.1s ease-out;
+}
+.walk-reward[data-positive="true"] {
+  background: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-reward {
+    animation: none;
+  }
+}
+@keyframes rise-reward {
+  0% {
+    transform: translate(-50%, 50%);
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -65%);
+  }
+}
+.scoreboard {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 12px;
+  text-align: center;
+  align-items: center;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.scoreboard b {
+  color: var(--accent);
+  font-size: 20px;
+  margin-left: 6px;
+}
+.scoreboard small {
+  display: inline;
+  margin-left: 6px;
+}
+.walk-directions {
+  justify-content: center;
+}
+.walk .walk-directions button {
+  font-size: 19px;
+  min-width: 48px;
+}
+.walk small {
+  text-align: center;
+}
+.walk-log {
+  max-height: 250px;
+  overflow: auto;
+  margin-top: 16px;
+}
+.walk-log table {
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+}
+.walk-log caption {
+  text-align: left;
+  font-weight: 600;
+}
+.walk-log thead {
+  position: sticky;
+  top: 0;
+}
+@container (width < 540px) {
+  .scoreboard b,
+  .scoreboard small {
+    display: block;
+    margin: 0;
   }
 }
