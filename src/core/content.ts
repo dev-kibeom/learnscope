@@ -45,6 +45,7 @@ const point = z.tuple([z.number(), z.number()]);
 const block = z.object({
   meaning: str.optional(),
   compareFrom: point.optional(),
+  routeFrom: point.optional(),
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
   focus: str.optional(),

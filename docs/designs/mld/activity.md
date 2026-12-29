@@ -40,6 +40,7 @@ flowchart LR
 
 [본문](../../../content/transform/intro.md)과 [단원](../../../content/transform/unit.yaml)은 plane을 공유한다. 블록의 scene으로 같은 그림을 다시 쓰고 experiment로 order를 인용한다. 5단계는 한 단원의 한 계산 장면을 지원한다. 다음의 공통 규격 중 이 장면에 필요한 부분을 구현했다.
 
+- 개념 학습의 routeFrom은 고정 출발점 A를 지정한다. 움직이는 점 P와 A의 좌표 차가 변위다. 실선은 변위의 크기와 같은 직선 경로를, 점선은 가로와 세로 성분의 절댓값을 더한 길이의 경로를 나타낸다. 두 경로의 길이는 마우스가 지나간 궤적과 무관하다.
 - 개념 학습의 combination은 기존 입력 p의 두 성분을 계수 a, b로 읽는다. sum은 (a, 0)과 (b, b), parallel은 (a, 0)과 (2b, 0)의 합을 실선으로, 두 이동을 점선으로 그린다. compare는 (a+b, b)와 (a²+b, b)를 비교한다. 이 보조 그림은 합성 행렬과 재생 사건을 변경하지 않는다.
 - inputs의 p, S, R, sequence는 모듈에서 형상과 순서를 검사한다. 초기값과 cases의 set으로 입력을 만든다. 잘못된 예제는 해당 키에 진단을 남기고 다른 예제를 유지한다.
 - objects에서 grid는 두 기저의 상, point는 p·middle·final 중 bind한 좌표, polygon은 고정 좌표 또는 p로 만든 꼭짓점, axisProjection은 accumulate.sum에 연결된다. P는 입력, Q와 Z는 실제 중간점과 도착점의 안내 표식이다. 이동하는 v와 투영은 현재 표시 위치다.

@@ -4,7 +4,7 @@ import test from "node:test";
 import { parse, stringify } from "yaml";
 import { library, readUnit } from "../src/core/content.ts";
 import { apply, calculate, interpolate, type Matrix, rotation } from "../src/core/matrix.ts";
-import { combinationView, matrixTimeline, sample } from "../src/core/matrixScene.ts";
+import { combinationView, matrixTimeline, routeView, sample } from "../src/core/matrixScene.ts";
 import { advance, type Cursor, evaluate, interval, schedule } from "../src/core/playback.ts";
 import { inspect } from "../src/core/session.ts";
 
@@ -29,6 +29,7 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.equal(current[0].lesson, current[1].lesson);
   assert.equal(current[1].start, "imaging");
   assert.equal(lesson.title, "선형대수");
+  assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@4"));
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@2"));
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@3"));
   assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
@@ -49,6 +50,20 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   ]);
   assert.deepEqual(run.middle, [2, 1]);
   assert.deepEqual(run.final, [-1, 2]);
+});
+test("변위는 부호 있는 성분으로, 두 경로의 이동 거리는 길이로 계산한다", () => {
+  const from = lesson.blocks.find((b) => b.id === "vector")?.routeFrom;
+  const to = cases.route.set?.p;
+  assert.ok(from && to);
+  const path = routeView(from, to);
+  assert.deepEqual(path.displacement, [-2, 3]);
+  assert.deepEqual(path.corner, [1, 1]);
+  assert.ok(Math.abs(path.direct - Math.sqrt(13)) < 1e-12);
+  assert.equal(path.viaCorner, 5);
+  const vertical = routeView(from, [3, -2]);
+  assert.equal(vertical.direct, 3);
+  assert.equal(vertical.viaCorner, 3);
+  assert.equal(routeView(from, from).direct, 0);
 });
 test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
   const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));

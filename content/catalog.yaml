@@ -15,7 +15,8 @@ courses:
       basics:
         goal: 선형대수
         entries:
-          - {id: order, unit: plane.compose@4, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@5, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@4, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
           - {id: order, unit: plane.compose@3, archived: true, goal: 벡터의 정의부터 변환의 설계까지 7개 Part로 학습한다}
           - {id: order, unit: plane.compose@2, archived: true, goal: 벡터의 정의부터 변환의 설계까지 7개 Part로 학습한다}
           - {id: order, unit: plane.compose@1, archived: true, goal: 행과 열에서 변환 합성까지}
@@ -26,7 +27,8 @@ courses:
       logo:
         goal: 로고 꼭짓점의 위치 예측
         entries:
-          - {id: vertex, unit: plane.compose@4, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@5, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@4, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@3, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@2, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@1, archived: true, goal: 로고 꼭짓점의 위치 예측, start: uses}

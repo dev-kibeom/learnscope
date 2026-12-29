@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { Activity, Block } from "../core/content";
 import { column, type Inputs, type Matrix, type Point, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
-import { combinationView, matrixTimeline, targets } from "../core/matrixScene";
+import { combinationView, matrixTimeline, routeView, targets } from "../core/matrixScene";
 import { advance, interval, type Loop, type Timeline } from "../core/playback";
 import type { Experiment, inspect } from "../core/session";
 import { Calculation, fmt, homeCamera, Plane, pair } from "./scene";
@@ -14,6 +14,7 @@ type Props = {
   lab: Activity;
   vectorOnly?: boolean;
   compareFrom?: Point;
+  routeFrom?: Point;
   combination?: Block["combination"];
   state: Experiment;
   update: (patch: Partial<Experiment>) => void;
@@ -175,6 +176,7 @@ export function Lab({
   line,
   vectorOnly,
   compareFrom,
+  routeFrom,
   combination,
   view,
   lab,
@@ -436,6 +438,7 @@ export function Lab({
   }
   if (vectorOnly) {
     const p = run.input.p;
+    const route = routeFrom && routeView(routeFrom, p);
     const second = compareFrom && {
       from: compareFrom,
       to: sameTarget ? p : ([compareFrom[0] + p[0], compareFrom[1] + p[1]] as Point),
@@ -446,7 +449,7 @@ export function Lab({
           {second && (
             <>
               <button type="button" aria-pressed={!sameTarget} onClick={() => setSameTarget(false)}>
-                같은 이동
+                같은 변위
               </button>
               <button type="button" aria-pressed={sameTarget} onClick={() => setSameTarget(true)}>
                 같은 목적지
@@ -458,19 +461,23 @@ export function Lab({
             change={execute}
             label={second ? "A의 도착점 P" : "도착점 P"}
           />
-          <b>
-            {second && "A의 "}벡터의 길이 {fmt(Math.hypot(...p))}
-          </b>
+          {route ? (
+            <b>출발점 A {pair(route.from)}</b>
+          ) : (
+            <b>
+              {second ? "A의 변위의 크기" : "벡터의 길이"} {fmt(Math.hypot(...p))}
+            </b>
+          )}
           {cameraControls}
         </div>
         {error && <p role="alert">{error} · 이전 결과 유지</p>}
         {second && (
           <div className="row" aria-live="polite">
             <b>
-              A　(0, 0) → {pair(p)} · 이동 {pair(p)}
+              A　(0, 0) → {pair(p)} · 변위 {pair(p)}
             </b>
             <b>
-              B　{pair(second.from)} → {pair(second.to)} · 이동{" "}
+              B　{pair(second.from)} → {pair(second.to)} · 변위{" "}
               {pair(sameTarget ? [p[0] - second.from[0], p[1] - second.from[1]] : p)}
             </b>
             <span>
@@ -478,7 +485,18 @@ export function Lab({
             </span>
           </div>
         )}
-        <Plane {...bindings} run={run} f={f} move={move} vectorOnly second={second} />
+        {route && (
+          <div aria-live="polite">
+            <b>
+              변위 {pair(route.displacement)} · 변위의 크기 {fmt(route.direct)}칸
+            </b>
+            <div className="row">
+              <span>실선 · 직선 이동 거리 {fmt(route.direct)}칸</span>
+              <span>점선 · 가로 후 세로 이동 거리 {fmt(route.viaCorner)}칸</span>
+            </div>
+          </div>
+        )}
+        <Plane {...bindings} run={run} f={f} move={move} vectorOnly second={second} route={route} />
       </section>
     );
   }

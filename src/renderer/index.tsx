@@ -301,6 +301,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         lab={l.lab}
         vectorOnly={reading && b.vectorOnly}
         compareFrom={b.compareFrom}
+        routeFrom={b.routeFrom}
         combination={reading ? b.combination : undefined}
         line={line}
         view={line && inspect(l.key, pos, line)}

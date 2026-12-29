@@ -1,7 +1,7 @@
 import { Fragment, type PointerEvent, useId, useRef } from "react";
 import type { Activity } from "../core/content";
 import { apply, column, type Point, type Run } from "../core/matrix";
-import { type combinationView, type Frame, targets } from "../core/matrixScene";
+import { type combinationView, type Frame, type routeView, targets } from "../core/matrixScene";
 
 export const fmt = (n: number) => String(Number(n.toPrecision(6)));
 export const pair = (p: Point) => `(${p.map(fmt).join(", ")})`;
@@ -210,10 +210,12 @@ export function Plane({
   setCamera,
   vectorOnly,
   diagram,
+  route,
   second,
 }: Scene &
   Selection & {
     diagram?: ReturnType<typeof combinationView>;
+    route?: ReturnType<typeof routeView>;
     vectorOnly?: boolean;
     second?: { from: Point; to: Point };
     other?: Scene;
@@ -225,7 +227,8 @@ export function Plane({
   }) {
   const id = useId();
   const drag = useRef<{ p: Point; start: Camera; point: boolean; original: Point } | null>(null);
-  const { zoom, dx, dy } = camera;
+  const { dx, dy } = camera;
+  const zoom = route ? camera.zoom * 0.75 : camera.zoom;
   function local(e: PointerEvent<SVGSVGElement>) {
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(
       e.currentTarget.getScreenCTM()?.inverse(),
@@ -238,7 +241,7 @@ export function Plane({
     const [x, y] = local(e);
     if (d.point)
       move?.([d.original[0] + (x - d.p[0]) / zoom, d.original[1] - (y - d.p[1]) / zoom], commit);
-    else setCamera({ zoom, dx: d.start.dx + x - d.p[0], dy: d.start.dy + y - d.p[1] });
+    else setCamera({ ...camera, dx: d.start.dx + x - d.p[0], dy: d.start.dy + y - d.p[1] });
   }
   const sx = (p: Point) => p[0] * zoom + dx,
     sy = (p: Point) => dy - p[1] * zoom;
@@ -373,11 +376,13 @@ export function Plane({
       className="plane"
       viewBox="-320 -165 640 330"
       aria-label={
-        diagram
-          ? `합 ${pair(diagram.sum)}${diagram.nonlinear ? `, 비선형 ${pair(diagram.nonlinear)}` : ""}`
-          : vectorOnly
-            ? `벡터 P ${pair(run.input.p)}`
-            : `출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`
+        route
+          ? `출발 A ${pair(route.from)} 도착 P ${pair(run.input.p)} 변위 ${pair(route.displacement)}`
+          : diagram
+            ? `합 ${pair(diagram.sum)}${diagram.nonlinear ? `, 비선형 ${pair(diagram.nonlinear)}` : ""}`
+            : vectorOnly
+              ? `벡터 P ${pair(run.input.p)}`
+              : `출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`
       }
       onPointerDown={(e) => {
         const point = (e.target as SVGElement).dataset.start === "true";
@@ -485,7 +490,25 @@ export function Plane({
               </g>
             </>
           )}
-          <path d={path([[0, 0], run.input.p])} strokeWidth={3} markerEnd={`url(#${id}b)`} />
+          <path
+            d={path([route?.from ?? [0, 0], run.input.p])}
+            strokeWidth={3}
+            markerEnd={`url(#${id}b)`}
+          />
+          {route && (
+            <g stroke="var(--contrast)" fill="var(--contrast)">
+              <path
+                d={path([route.from, route.corner, run.input.p])}
+                fill="none"
+                strokeDasharray="6 5"
+                strokeWidth={2.5}
+              />
+              <circle cx={sx(route.from)} cy={sy(route.from)} r={4} />
+              <text x={sx(route.from) + 8} y={sy(route.from) + 16}>
+                A
+              </text>
+            </g>
+          )}
           <g transform={`translate(${sx(run.input.p)},${sy(run.input.p)})`}>
             <circle data-start="true" r={10} fill="transparent" />
             <text x={12} y={-10}>
