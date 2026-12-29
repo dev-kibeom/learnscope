@@ -4,7 +4,7 @@ import test from "node:test";
 import { parse, stringify } from "yaml";
 import { library, readUnit } from "../src/core/content.ts";
 import { apply, calculate, interpolate, type Matrix, rotation } from "../src/core/matrix.ts";
-import { matrixTimeline, sample } from "../src/core/matrixScene.ts";
+import { combinationView, matrixTimeline, sample } from "../src/core/matrixScene.ts";
 import { advance, type Cursor, evaluate, interval, schedule } from "../src/core/playback.ts";
 import { inspect } from "../src/core/session.ts";
 
@@ -30,9 +30,10 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.equal(current[1].start, "imaging");
   assert.equal(lesson.title, "선형대수");
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@2"));
-  assert.equal(lesson.blocks.filter((b) => b.part).length, 7);
+  assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@3"));
+  assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
-  assert.equal(lesson.blocks.at(-1)?.number, "7.5");
+  assert.equal(lesson.blocks.at(-1)?.number, "8.5");
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@1"));
   for (const item of Object.values(cases)) {
     const result = calculate({ ...initial, ...item.set }, item.name);
@@ -48,6 +49,29 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   ]);
   assert.deepEqual(run.middle, [2, 1]);
   assert.deepEqual(run.final, [-1, 2]);
+});
+test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
+  const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));
+  assert.deepEqual(
+    [
+      "rows",
+      "orientation",
+      "linearity",
+      "nonlinear",
+      "combination",
+      "span",
+      "independence",
+      "basis",
+    ].map((id) => numbers[id]),
+    ["2.2", "2.4", "3.1", "3.2", "3.3", "3.5", "3.6", "5.1"],
+  );
+  const combination = lesson.blocks.find((b) => b.id === "combination");
+  assert.match(combination?.steps.at(-1)?.text ?? "", /\(a, b\)에 대한 선형 규칙은 아닙니다/);
+  const doubled = combinationView([2, 2], "compare");
+  assert.deepEqual(doubled.sum, [4, 2]);
+  assert.deepEqual(doubled.nonlinear, [6, 2]);
+  assert.deepEqual(combinationView([3, 2], "sum").sum, [5, 2]);
+  assert.deepEqual(combinationView([2, -1], "parallel").sum, [0, 0]);
 });
 test("수학사 보충 자료는 해당 절에 연결되고 잘못된 자료는 본문과 분리된다", () => {
   const file = "transform/history.yaml";

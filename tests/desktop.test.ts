@@ -60,7 +60,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await page.locator('[aria-label*="도착 (-2, 1)"]').waitFor();
           await click("개념 학습");
           const sections = page.locator("nav button[aria-pressed]");
-          assert.equal(await sections.count(), 43);
+          assert.equal(await sections.count(), 50);
           for (const section of await sections.all()) {
             await section.click();
             const question = page.locator("article > blockquote");
@@ -69,7 +69,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
             assert.equal(await question.evaluate((q) => q.previousElementSibling !== null), true);
             assert.equal(await page.locator("article mark, .body > pre").count(), 0);
           }
-          await click("6.8　비가환성과 교환 조건");
+          await click("7.8　비가환성과 교환 조건");
           await click("둘 다 (−2, 2)");
           await page.getByText("맞습니다.").waitFor();
           await click("균일 확대 후 회전");
@@ -83,7 +83,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await shot("-review");
           await click("학습 완료 표시");
           await click("◈ LearnScope");
-          await page.getByText("1 / 43 절 완료").waitFor();
+          await page.getByText("1 / 50 절 완료").waitFor();
         } else {
           await page.getByText("학습 경로").waitFor();
           await shot("-home");
@@ -136,10 +136,25 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("힘과 전기장을 계산한 이야기");
           assert.equal(await history.getAttribute("open"), null);
           await page.locator("article > section + blockquote").waitFor();
-          await page
-            .getByRole("heading", { name: "벡터의 덧셈과 스칼라배", exact: true })
-            .waitFor();
-          await click("3.4　행렬-벡터 곱의 정의");
+          await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
+          await click("3.2　선형과 비선형");
+          await click("a = b = 1");
+          await page.getByText("점선 N = (2, 1)").waitFor();
+          await click("입력 2배");
+          await page.getByText("실선 L = (4, 2)").waitFor();
+          await page.getByText("점선 N = (6, 2)").waitFor();
+          await shot("-linearity");
+          await click("3.3　선형결합의 정의");
+          await page.getByText("합 = (4, 2)", { exact: true }).waitFor();
+          await click("3.4　선형결합의 기하학적 의미");
+          await page.getByLabel("a", { exact: true }).fill("3");
+          await page.getByText("합 = (5, 2)", { exact: true }).waitFor();
+          await shot("-sum");
+          await click("3.6　선형독립과 선형종속");
+          await page.getByLabel("a", { exact: true }).fill("2");
+          await page.getByLabel("b", { exact: true }).fill("-1");
+          await page.getByText("합 = (0, 0)", { exact: true }).waitFor();
+          await click("4.4　행렬-벡터 곱의 정의");
           await click("상품 표");
           await page.locator('[aria-label*="도착 (8, 9)"]').waitFor();
           await page.getByLabel("변환 예제").selectOption("base");

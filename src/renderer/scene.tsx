@@ -1,7 +1,7 @@
 import { Fragment, type PointerEvent, useId, useRef } from "react";
 import type { Activity } from "../core/content";
 import { apply, column, type Point, type Run } from "../core/matrix";
-import { type Frame, targets } from "../core/matrixScene";
+import { type combinationView, type Frame, targets } from "../core/matrixScene";
 
 export const fmt = (n: number) => String(Number(n.toPrecision(6)));
 export const pair = (p: Point) => `(${p.map(fmt).join(", ")})`;
@@ -209,9 +209,11 @@ export function Plane({
   camera,
   setCamera,
   vectorOnly,
+  diagram,
   second,
 }: Scene &
   Selection & {
+    diagram?: ReturnType<typeof combinationView>;
     vectorOnly?: boolean;
     second?: { from: Point; to: Point };
     other?: Scene;
@@ -371,9 +373,11 @@ export function Plane({
       className="plane"
       viewBox="-320 -165 640 330"
       aria-label={
-        vectorOnly
-          ? `벡터 P ${pair(run.input.p)}`
-          : `출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`
+        diagram
+          ? `합 ${pair(diagram.sum)}${diagram.nonlinear ? `, 비선형 ${pair(diagram.nonlinear)}` : ""}`
+          : vectorOnly
+            ? `벡터 P ${pair(run.input.p)}`
+            : `출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`
       }
       onPointerDown={(e) => {
         const point = (e.target as SVGElement).dataset.start === "true";
@@ -395,7 +399,7 @@ export function Plane({
         drag.current = null;
       }}
     >
-      <title>P를 끌어 입력 변경 · 빈 곳을 끌어 시점 이동</title>
+      <title>{diagram ? "a, b로 결과 변경" : "P를 끌어 입력 변경"} · 빈 곳을 끌어 시점 이동</title>
       <defs>
         {["a", "b"].map((key) => (
           <marker
@@ -441,7 +445,26 @@ export function Plane({
         </text>
       </g>
       {other && layer(other, true)}
-      {vectorOnly ? (
+      {diagram ? (
+        <g fill="none" strokeWidth={3}>
+          <path d={path([[0, 0], diagram.sum])} stroke="var(--accent)" markerEnd={`url(#${id}b)`} />
+          <path
+            d={path(
+              diagram.nonlinear
+                ? [[0, 0], diagram.nonlinear]
+                : [[0, 0], diagram.first, diagram.sum],
+            )}
+            stroke="var(--contrast)"
+            strokeDasharray="6 5"
+            markerMid={`url(#${id}a)`}
+            markerEnd={diagram.nonlinear ? `url(#${id}a)` : undefined}
+          />
+          {!diagram.nonlinear && (
+            <circle cx={sx(diagram.first)} cy={sy(diagram.first)} r={4} fill="var(--contrast)" />
+          )}
+          <circle cx={sx(diagram.sum)} cy={sy(diagram.sum)} r={4} fill="var(--accent)" />
+        </g>
+      ) : vectorOnly ? (
         <g stroke="var(--accent)" fill="var(--accent)">
           {second && (
             <>

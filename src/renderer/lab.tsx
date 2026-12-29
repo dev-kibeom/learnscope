@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import type { Activity } from "../core/content";
+import type { Activity, Block } from "../core/content";
 import { column, type Inputs, type Matrix, type Point, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
-import { matrixTimeline, targets } from "../core/matrixScene";
+import { combinationView, matrixTimeline, targets } from "../core/matrixScene";
 import { advance, interval, type Loop, type Timeline } from "../core/playback";
 import type { Experiment, inspect } from "../core/session";
 import { Calculation, fmt, homeCamera, Plane, pair } from "./scene";
@@ -14,6 +14,7 @@ type Props = {
   lab: Activity;
   vectorOnly?: boolean;
   compareFrom?: Point;
+  combination?: Block["combination"];
   state: Experiment;
   update: (patch: Partial<Experiment>) => void;
   mode: string;
@@ -66,8 +67,10 @@ function PointEditor({
   input,
   change,
   label = "시작점 P",
+  axes = "xy",
 }: {
   label?: string;
+  axes?: string;
   input: Inputs;
   change: (i: Inputs) => void;
 }) {
@@ -76,8 +79,8 @@ function PointEditor({
       <legend>{label}</legend>
       {input.p.map((n, i) => (
         <Numeric
-          key={"xy"[i]}
-          label={"xy"[i]}
+          key={axes[i]}
+          label={axes[i]}
           value={n}
           change={(v) => change({ ...input, p: i ? [input.p[0], v] : [v, input.p[1]] })}
         />
@@ -172,6 +175,7 @@ export function Lab({
   line,
   vectorOnly,
   compareFrom,
+  combination,
   view,
   lab,
   state,
@@ -387,6 +391,49 @@ export function Lab({
       </button>
     </>
   );
+  if (combination) {
+    const diagram = combinationView(run.input.p, combination);
+    return (
+      <section className="lab inline">
+        <div className="row">
+          <PointEditor
+            input={input}
+            change={execute}
+            label={diagram.nonlinear ? "입력" : "계수"}
+            axes="ab"
+          />
+          <button type="button" onClick={() => execute({ ...input, p: [1, 1] })}>
+            a = b = 1
+          </button>
+          <button
+            type="button"
+            onClick={() => execute({ ...input, p: [2 * input.p[0], 2 * input.p[1]] })}
+          >
+            {diagram.nonlinear ? "입력 2배" : "두 계수 2배"}
+          </button>
+          {cameraControls}
+        </div>
+        {error && <p role="alert">{error} · 이전 결과 유지</p>}
+        <div className="row" aria-live="polite">
+          {diagram.nonlinear ? (
+            <>
+              <b>실선 L = {pair(diagram.sum)}</b>
+              <b>점선 N = {pair(diagram.nonlinear)}</b>
+            </>
+          ) : (
+            <>
+              <span>u = (1, 0)　v = {combination === "parallel" ? "(2, 0)" : "(1, 1)"}</span>
+              <span>
+                au = {pair(diagram.first)}　bv = {pair(diagram.second)}
+              </span>
+              <b>합 = {pair(diagram.sum)}</b>
+            </>
+          )}
+        </div>
+        <Plane {...bindings} run={run} f={f} diagram={diagram} />
+      </section>
+    );
+  }
   if (vectorOnly) {
     const p = run.input.p;
     const second = compareFrom && {
