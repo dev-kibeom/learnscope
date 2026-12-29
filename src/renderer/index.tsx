@@ -241,6 +241,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const s = book.sessions[id];
   const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
   const i = l.blocks.indexOf(b);
+  const history = l.history[b.id];
   const reading = s.mode === modes[0] || !l.lab;
   const pos = { block: b.id, mode: s.mode, exp: s.exp };
   function patch(change: Partial<Session>) {
@@ -475,6 +476,22 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                     )}
                   </section>
                 ))}
+              {history && (
+                <details className="history" key={b.id}>
+                  <summary>수학사 · {history.title}</summary>
+                  <Article text={history.text} go={go} />
+                  <details>
+                    <summary>참고 자료와 원문 주소</summary>
+                    {history.sources.map((source) => (
+                      <p key={source.url}>
+                        {source.title}
+                        <br />
+                        <small>{source.url}</small>
+                      </p>
+                    ))}
+                  </details>
+                </details>
+              )}
               {l.lab && b.cases.length > 0 && (
                 <div className="row">
                   <b>실험 조건</b>

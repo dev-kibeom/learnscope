@@ -111,6 +111,17 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await page.getByText("벡터의 길이 5", { exact: true }).waitFor();
           await page.getByRole("heading", { name: "벡터의 정의", exact: true }).waitFor();
           await shot("-read");
+          const history = page.locator(".history");
+          await history.locator("summary").first().click();
+          await history.getByText(/윌리엄 로언 해밀턴/).waitFor();
+          await shot("-history");
+          await history.locator("summary").last().click();
+          await history.getByText(/Miller\/mathword\/v/).waitFor();
+          await click("힘과 전기장을 계산한 이야기");
+          assert.equal(await history.getAttribute("open"), null);
+          await page
+            .getByRole("heading", { name: "벡터의 덧셈과 스칼라배", exact: true })
+            .waitFor();
           await click("3.4　행렬-벡터 곱의 정의");
           await click("상품 표");
           await page.locator('[aria-label*="도착 (8, 9)"]').waitFor();

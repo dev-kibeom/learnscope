@@ -48,6 +48,24 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.deepEqual(run.middle, [2, 1]);
   assert.deepEqual(run.final, [-1, 2]);
 });
+test("수학사 보충 자료는 해당 절에 연결되고 잘못된 자료는 본문과 분리된다", () => {
+  const file = "transform/history.yaml";
+  assert.equal(Object.keys(lesson.history).length, 8);
+  assert.match(lesson.history.intro.text, /벨라비티스/);
+  const altered = readUnit(
+    {
+      ...files,
+      [file]: files[file]
+        .replace("intro:", "missing:")
+        .replace("unit.yaml#angle", "unit.yaml#lost"),
+    },
+    path,
+  );
+  assert.match(altered.errors.join(), /블록 없음 missing/);
+  assert.match(altered.errors.join(), /블록 없음 lost/);
+  assert.deepEqual(altered.blocks, lesson.blocks);
+  assert.deepEqual(readUnit({ ...files, [file]: "[" }, path).blocks, lesson.blocks);
+});
 test("합성, 벡터 계산, 내적 누적의 각 피연산자와 순서", () => {
   assert.equal(run.events.length, 16);
   assert.deepEqual(run.events[3], {

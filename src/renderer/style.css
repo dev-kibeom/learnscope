@@ -231,6 +231,23 @@ article {
   line-height: 1.85;
   padding: 22px 32px;
 }
+.history {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.history summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.history p {
+  margin-top: 12px;
+}
+.history small {
+  user-select: all;
+}
 .body article p + p,
 .body article section,
 .body > section + article,
