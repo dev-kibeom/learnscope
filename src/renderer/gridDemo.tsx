@@ -7,7 +7,9 @@ import {
   contributions,
   goalTiming,
   pick,
+  previewMove,
   takeStep,
+  tryWall,
   type WalkState,
   type WalkStep,
   weightFor,
@@ -19,8 +21,7 @@ import "./gridDemo.css";
 type Kind = NonNullable<Block["gridDemo"]>;
 const titles: Record<Kind, string> = {
   interaction: "에이전트와 환경이 주고받는 것",
-  transition: "한 걸음 전과 후",
-  markov: "한 칸에서 갈 수 있는 네 갈래",
+  markov: "같은 행동, 두 가지 결과",
   return: "보상이 한 걸음 늦어지면",
   policy: "행동 확률과 실제 선택 횟수",
   values: "행동 가치에서 상태 가치로",
@@ -42,7 +43,7 @@ const maxActions = (row: number[]) =>
 const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : fmt(n));
 
 export type Routes = Map<Kind, WalkState>;
-const walking: Kind[] = ["interaction", "transition", "markov", "return", "policy"];
+const walking: Kind[] = ["interaction", "return", "markov", "policy"];
 export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
   const [version, reset] = useState(0);
   if (walking.includes(kind))
@@ -80,6 +81,7 @@ export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
 }
 
 function MapView({
+  map = world,
   position,
   previous,
   select,
@@ -87,6 +89,7 @@ function MapView({
   policy,
   feedback,
 }: {
+  map?: typeof world;
   feedback?: WalkStep;
   position: number;
   previous?: number;
@@ -97,7 +100,7 @@ function MapView({
   return (
     <div className="q-grid demo-map">
       {Array.from({ length: world.size ** 2 }, (_, i) => {
-        const tag = tile(world, i);
+        const tag = tile(map, i);
         const closed = tag === "목표" || tag === "위험" || tag === "벽";
         const label = (
           <>
@@ -106,6 +109,13 @@ function MapView({
               {tag === "목표" ? " +10" : tag === "위험" ? " −10" : ""}
             </span>
             {!closed && policy?.[i]}
+            {feedback?.wall?.cell === i && (
+              <i
+                key={feedback.step}
+                className={feedback.blocked ? "wall-hit" : "wall-break"}
+                aria-hidden="true"
+              />
+            )}
           </>
         );
         const attrs = {
@@ -115,7 +125,7 @@ function MapView({
           "data-next": i === landing,
           "aria-label": `칸 ${point(i)} ${tag}`,
         };
-        return select && !closed ? (
+        return select && !closed && !world.walls.includes(i) ? (
           <button
             key={point(i)}
             type="button"
@@ -167,7 +177,8 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   const mdp = kind === "markov";
   const policy = kind === "policy";
   const returns = kind === "return" || policy;
-  const detailed = kind === "transition" || returns;
+  const detailed = !mdp;
+  const [chance, setChance] = useState(50);
   const panel = useRef<HTMLDivElement>(null);
   const [state, setWalk] = useState(() => begin(mdp ? 21 : kind === "return" ? 2 : world.start));
   const { position, last, history } = state;
@@ -186,21 +197,22 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   const total = row.reduce((a, b) => a + b, 0);
   const probabilities = row.map((v) => v / (total || 1));
   const finished = last?.terminal || (detailed && history.length === defaults.limit);
-  const outcomes = mdp && !finished ? arrows.map((_, a) => move(world, position, a)) : undefined;
+  const outcomes =
+    mdp && !finished ? arrows.map((_, a) => previewMove(state.world, position, a)) : undefined;
   useEffect(() => {
-    if (policy) return;
+    if (policy || mdp) return;
     routes.delete(kind);
     if (history.length) routes.set(kind, state);
-  }, [kind, policy, routes, state, history]);
+  }, [kind, policy, mdp, routes, state, history]);
   function start(next: WalkState) {
     play(false);
     setAction(0);
     setAttempt((n) => n + 1);
-    setWalk(next);
+    setWalk(mdp ? { ...next, rng: state.rng } : next);
   }
   function walk(a: number) {
     play(false);
-    setWalk((prev) => takeStep(prev, a, detailed));
+    setWalk((prev) => takeStep(prev, a, detailed, mdp ? chance / 100 : undefined));
     if (mdp) setAction(a);
   }
   const stepPolicy = useEffectEvent(() => setWalk((prev) => takeStep(prev, probabilities, true)));
@@ -279,6 +291,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
         <div className="demo-split">
           <div>
             <MapView
+              map={state.world}
               position={position}
               previous={last?.from}
               feedback={last}
@@ -289,13 +302,33 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                     }
                   : undefined
               }
-              landing={outcomes?.[action].next ?? last?.next}
+              landing={
+                outcomes?.[action].open?.next ?? outcomes?.[action].normal.next ?? last?.next
+              }
             />
             {(mdp || returns) && (
               <small>지도에서 빈칸이나 출발 칸을 고르면 그곳에서 0점으로 새로 시작합니다.</small>
             )}
           </div>
           <div>
+            {mdp && (
+              <>
+                <Slider
+                  name="벽 파괴 확률 (%)"
+                  value={chance}
+                  max={100}
+                  step={1}
+                  set={(p) => {
+                    setChance(p);
+                    setWalk((prev) => ({ ...prev, attempts: 0, broken: 0 }));
+                  }}
+                />
+                <small>
+                  남은 벽 {state.world.walls.length}개 · {state.attempts}회 시도 · {state.broken}회
+                  성공 · 성공률 {rate(state.broken, state.attempts)}
+                </small>
+              </>
+            )}
             {policy && !finished && (
               <>
                 <b>
@@ -363,6 +396,13 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             <output>
               {last ? (
                 <>
+                  {last.wall && (
+                    <>
+                      {last.blocked ? "벽 파괴 실패" : "벽 파괴 성공"} · u = {last.wall.draw}{" "}
+                      {last.blocked ? "≥" : "<"} {last.wall.chance}
+                      <br />
+                    </>
+                  )}
                   {policy &&
                     (last.draw === undefined ? (
                       "직접 · "
@@ -407,43 +447,62 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                 </small>
               </>
             )}
+            {last?.wall && (
+              <small>0 이상 1 미만의 난수 u가 시도 당시의 파괴 확률보다 작으면 성공합니다.</small>
+            )}
             {outcomes && (
               <>
-                <small>다음 행동 미리보기 · 가지를 누르면 전이 확률을 확인합니다.</small>
+                <small>다음 행동 미리보기 · 방향을 선택하면 전이 확률이 보입니다.</small>
+                <div className="row preview-actions">
+                  {outcomes.map(({ normal, open }, a) => (
+                    <button
+                      type="button"
+                      key={arrows[a]}
+                      aria-pressed={action === a}
+                      onClick={() => setAction(a)}
+                    >
+                      {arrows[a]} {open ? "벽" : normal.blocked ? "경계" : point(normal.next)}
+                    </button>
+                  ))}
+                </div>
                 <div className="branches">
-                  <b>s {point(position)}</b>
+                  <b>
+                    s {point(position)}
+                    <br />
+                    {arrows[action]}
+                  </b>
                   <div>
-                    {outcomes.map((v, a) => (
-                      <button
-                        type="button"
-                        key={arrows[a]}
-                        aria-pressed={a === action}
-                        onClick={() => setAction(a)}
-                      >
-                        {arrows[a]}　{point(v.next)}　{signed(v.reward)}{" "}
-                        {v.blocked ? "· 충돌" : tile(world, v.next)}
-                      </button>
-                    ))}
+                    {outcomes[action].open && (
+                      <output>
+                        파괴 성공 · {chance}% → {point(outcomes[action].open.next)} ·{" "}
+                        {signed(outcomes[action].open.reward)}
+                      </output>
+                    )}
+                    <output>
+                      {outcomes[action].open
+                        ? "파괴 실패"
+                        : outcomes[action].normal.blocked
+                          ? "경계"
+                          : tile(state.world, outcomes[action].normal.next) || "이동"}{" "}
+                      · {outcomes[action].open ? 100 - chance : 100}% →{" "}
+                      {point(outcomes[action].normal.next)} ·{" "}
+                      {signed(outcomes[action].normal.reward)}
+                    </output>
                   </div>
                 </div>
-                <output>
-                  P({point(outcomes[action].next)}, {signed(outcomes[action].reward)} |{" "}
-                  {point(position)}, {arrows[action]}) = 1
-                </output>
               </>
             )}
             {!mdp && (
               <small>
                 {goalOnly
                   ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
-                  : detailed
-                    ? "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."
-                    : "목표 +10 · 위험 −10 · 그 밖의 이동 −0.1"}
+                  : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
               </small>
             )}
           </div>
         </div>
       </div>
+      {mdp && <WallTrials key={`${attempt}-${chance}`} chance={chance} />}
       {policy && (
         <PolicyControls
           key={attempt}
@@ -1105,5 +1164,47 @@ function PolicyControls({
         </>
       )}
     </>
+  );
+}
+
+function rate(successes: number, n: number) {
+  return n ? `${fmt((successes / n) * 100)}%` : "—";
+}
+
+function WallTrials({ chance }: { chance: number }) {
+  const [trial, set] = useState({ rng: defaults.seed, n: 0, success: 0 });
+  function repeat() {
+    set((prev) => {
+      const next = { ...prev };
+      for (let i = 0; i < 100; i++) {
+        if (tryWall(next, chance / 100).broken) next.success++;
+        next.n++;
+      }
+      return next;
+    });
+  }
+  return (
+    <div className="wall-trials">
+      <div className="row">
+        <button type="button" onClick={repeat}>
+          100회 반복 실험
+        </button>
+        <b>
+          시도 {trial.n}회 · 성공 {trial.success}회 · 실패 {trial.n - trial.success}회
+        </b>
+      </div>
+      <small>
+        매번 같은 벽을 복원해 실험합니다. 지도와 점수는 그대로입니다. 확률을 바꾸면 집계를 새로
+        시작합니다.
+      </small>
+      <div className="frequency">
+        <b>설정 {chance}%</b>
+        <div>
+          <i style={{ width: `${chance}%` }} />
+          <i style={{ width: trial.n ? `${(trial.success / trial.n) * 100}%` : 0 }} />
+        </div>
+        <span>실제 {rate(trial.success, trial.n)}</span>
+      </div>
+    </div>
   );
 }

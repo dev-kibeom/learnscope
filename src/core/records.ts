@@ -146,3 +146,38 @@ export function writer(
     },
   };
 }
+
+// The first two Grid World lessons now share the interaction block.
+export function mergeGridIntro(s: Session): Session {
+  const notes = { ...s.notes };
+  const drafts = { ...s.drafts };
+  const answers = { ...s.answers };
+  const marks = { ...s.marks };
+  if (notes.transition !== undefined) {
+    notes.interaction = [notes.interaction, notes.transition].filter(Boolean).join("\n\n");
+    delete notes.transition;
+  }
+  if (drafts.transition !== undefined) {
+    drafts.interaction = [drafts.interaction, drafts.transition]
+      .filter(Boolean)
+      .join("\n\n# 상태, 행동과 보상\n");
+    delete drafts.transition;
+  }
+  if (answers.transition !== undefined) {
+    answers.interaction = answers.transition;
+    delete answers.transition;
+  }
+  if (marks.transition) {
+    marks.interaction ??= { ...marks.transition, block: "interaction" };
+    delete marks.transition;
+  }
+  return {
+    ...s,
+    block: s.block === "transition" ? "interaction" : s.block,
+    done: [...new Set(s.done.map((k) => (k === "transition" ? "interaction" : k)))],
+    notes,
+    drafts,
+    marks,
+    answers,
+  };
+}

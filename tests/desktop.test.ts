@@ -393,7 +393,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         assert.match(await status.innerText(), /학습 · 에피소드 300/);
         assert.equal(await grid.locator("[data-cell]").count(), 25);
         await click("개념 학습");
-        await page.locator("nav button[aria-pressed]").nth(3).click();
+        await page.locator("nav button[aria-pressed]").nth(1).click();
         await code.click();
         assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
       } else {
@@ -403,17 +403,15 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           .getByRole("button")
           .click();
         const blocks = page.locator("nav button[aria-pressed]");
-        assert.equal(await blocks.count(), 23);
+        assert.equal(await blocks.count(), 22);
         assert.equal(await page.locator("article p b").first().innerText(), "강화학습");
-        await blocks.nth(1).click();
         assert.equal(await page.locator("article tbody tr").count(), 4);
         await click("(5, 2)에서 2스텝, −0.2점");
         await page.getByText("맞습니다.").waitFor();
         const outputs = [
           "오른쪽 (1, 5) 10",
-          "(5, 2) -0.1 -0.2",
-          "↑ (5, 2) -0.1",
           "8.9",
+          "시도 100 성공",
           "↑ → ↓ ←",
           "← 1.0",
           "3 ['↑', '→']",
@@ -477,8 +475,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 assert.match(await result(), /목표 도착/);
                 assert.deepEqual(await scores(), ["8회", "-0.7점", "+10점", "9.3점"]);
                 assert.equal(await demo.locator(".walk-reward").textContent(), "+10");
-                break;
-              case 1:
+                await page.keyboard.press("Space");
                 await page.keyboard.press("ArrowLeft");
                 await click("오른쪽으로 이동");
                 assert.deepEqual(await scores(), ["2회", "-0.2점", "0점", "-0.2점"]);
@@ -493,21 +490,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await click("다시 시작");
                 assert.equal(await demo.locator(".walk-log tbody tr").count(), 0);
                 break;
-              case 2:
-                assert.match(await result(), /5, 2.*5, 2.*↑/);
-                await page.keyboard.press("ArrowRight");
-                assert.match(await demo.locator(".branches b").innerText(), /5, 3/);
-                assert.match(await result(), /5, 4.*5, 3.*→/);
-                assert.deepEqual(await scores(), ["1회", "-0.1점", "0점", "-0.1점"]);
-                await demo.getByRole("button", { name: "칸 (1, 4)" }).click();
-                await demo.locator(".branches button").nth(1).click();
-                assert.match(await result(), /1, 5.*10/);
-                assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
-                await click("오른쪽으로 이동");
-                assert.deepEqual(await scores(), ["1회", "0점", "+10점", "10점"]);
-                assert.equal(await demo.locator(".branches").count(), 0);
-                break;
-              case 3:
+              case 1:
                 assert.deepEqual(await demo.locator(".goal-bar b").allInnerTexts(), ["9", "9"]);
                 await click("↑ 부딪혀 한 걸음 늦추기");
                 assert.deepEqual(await demo.locator(".goal-bar b").allInnerTexts(), ["9", "8.1"]);
@@ -529,7 +512,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await page.keyboard.press("Space");
                 assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
                 await click("앞 절 경로 가져오기");
-                assert.deepEqual(await scores(), ["1회", "0점", "+10점", "10점"]);
+                assert.deepEqual(await scores(), ["1회", "-0.1점", "0점", "-0.1점"]);
                 await demo.getByRole("button", { name: "칸 (1, 3)" }).click();
                 await click("오른쪽으로 이동");
                 await click("오른쪽으로 이동");
@@ -541,7 +524,45 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 assert.deepEqual(await scores(), ["2회", "-0.1점", "0점", "-0.1점"]);
                 assert.match(await result(), /-0.1$/);
                 break;
-              case 4:
+              case 2:
+                assert.match(await result(), /파괴 성공 · 50% → .4, 2.*파괴 실패 · 50% → .5, 2/);
+                await click("100회 반복 실험");
+                assert.match(await demo.locator(".wall-trials").innerText(), /시도 100회/);
+                assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
+                await slide("벽 파괴 확률 (%)", "0");
+                await click("위로 이동");
+                assert.match(await result(), /벽 파괴 실패/);
+                assert.deepEqual(await scores(), ["1회", "-0.1점", "0점", "-0.1점"]);
+                await slide("벽 파괴 확률 (%)", "100");
+                await click("100회 반복 실험");
+                assert.match(
+                  await demo.locator(".wall-trials").innerText(),
+                  /시도 100회 · 성공 100회/,
+                );
+                await click("위로 이동");
+                assert.match(await result(), /벽 파괴 성공/);
+                assert.equal(await demo.locator('[data-kind="벽"]').count(), 2);
+                await page.keyboard.press("ArrowDown");
+                await demo.locator(".preview-actions button").first().click();
+                assert.match(await result(), /이동 · 100% → .4, 2/);
+                await page.keyboard.press("ArrowUp");
+                assert.match(await result(), /이동 성공/);
+                assert.match(await demo.innerText(), /1회 시도 · 1회 성공/);
+                await page.keyboard.press("Space");
+                assert.equal(await demo.locator('[data-kind="벽"]').count(), 3);
+                assert.match(await demo.locator(".wall-trials").innerText(), /시도 0회/);
+                await page.keyboard.press("ArrowRight");
+                assert.match(await demo.locator(".branches b").innerText(), /5, 3/);
+                assert.match(await result(), /100% → .5, 4/);
+                await demo.getByRole("button", { name: "칸 (1, 4)" }).click();
+                await demo.locator(".preview-actions button").nth(1).click();
+                assert.match(await result(), /1, 5.*10/);
+                assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
+                await click("오른쪽으로 이동");
+                assert.deepEqual(await scores(), ["1회", "0점", "+10점", "10점"]);
+                assert.equal(await demo.locator(".branches").count(), 0);
+                break;
+              case 3:
                 await click("100번 뽑기");
                 assert.match(await demo.innerText(), /총 100회/);
                 await slide("↑ 비중", "3");
@@ -577,7 +598,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await slide("할인율 γ", "1");
                 assert.deepEqual(await scores(), ["3회", "-0.2점", "+10점", "9.8점"]);
                 break;
-              case 5:
+              case 4:
                 await slide("↑ Q", "8");
                 assert.match(await result(), /≈ 2$/);
                 for (const d of "↑→↓←") await slide(`${d} 비중`, "0");
@@ -585,7 +606,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await slide("→ 비중", "1");
                 assert.match(await result(), /≈ 2$/);
                 break;
-              case 6:
+              case 5:
                 await slide("↑ Q", "2");
                 assert.match(await result(), /최대 행동 →$/);
                 await demo.locator(".demo-map [data-cell='1']").click();
@@ -594,50 +615,51 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                   "1",
                 );
                 break;
-              case 8:
+              case 7:
                 await slide("← Q", "-6");
                 assert.match(await result(), /평균 0[\s\S]*3.5$/);
                 break;
-              case 9:
+              case 8:
                 await slide("학습률 α", "1");
                 assert.match(await result(), /3.5$/);
                 break;
-              case 10:
+              case 9:
                 assert.match(await demo.innerText(), /→ 85%/);
                 await slide("탐험 확률 ε", "1");
                 await click("한 번 뽑기");
                 assert.match(await result(), /탐험/);
                 break;
-              case 11:
+              case 10:
                 for (let k = 0; k < 9; k++) await click("다음 계산");
                 assert.match(await demo.innerText(), /0 → 3/);
                 await click("위험 ↑");
                 await click("끝까지 계산");
                 assert.match(await demo.innerText(), /0 → -3/);
                 break;
-              case 12:
+              case 11:
                 await slide("학습률 α", "1");
                 assert.match(await result(), /1 → 10/);
                 break;
             }
             await code.click();
-            if (i === 1) {
+            if (i === 0) {
               await editor.press("ArrowUp");
               await click("메모");
               await page.getByLabel(/개인 메모/).press("ArrowRight");
               await click("메모");
               assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
             }
-            if (i === 3) {
+            if (i === 1) {
               await editor.press("End");
               await editor.press("Space");
               await editor.press("Backspace");
               assert.deepEqual(await scores(), ["2회", "-0.1점", "0점", "-0.1점"]);
             }
+            if (i === 0) await click("오른쪽으로 이동");
             const text = await run();
             assert.ok(text.includes(expected), text);
-            if (i === 4) assert.equal(await page.locator(".python meter").count(), 4);
-            if (i === 3) {
+            if (i === 3) assert.equal(await page.locator(".python meter").count(), 4);
+            if (i === 1) {
               await code.click();
               await editor.waitFor({ state: "detached" });
               assert.match(await result(), /-0.1$/);
@@ -648,7 +670,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           assert.ok((await page.locator("article p:first-child b").count()) > 0);
           assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
         }
-        await blocks.nth(3).click();
+        await blocks.nth(1).click();
         await code.click();
         const original = await editor.inputValue();
         await click("한 줄 실행");
@@ -684,7 +706,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         assert.equal(await editor.inputValue(), original);
         await editor.fill(original.replace("gamma = 0.9", "gamma = 0"));
         assert.match(await run(), /10 0 -0.1/);
-        await blocks.nth(13).click();
+        await blocks.nth(12).click();
         await code.click();
         assert.match(await run(), /출발 행 ↑ → ↓ ←/);
         assert.match(await status.innerText(), /학습 · 에피소드 1/);

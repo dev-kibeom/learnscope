@@ -8,6 +8,7 @@ import {
   type Book,
   type Change,
   changes,
+  mergeGridIntro,
   type SaveStatus,
   type Session,
   writer,
@@ -44,9 +45,18 @@ const { routes, concepts, errors } = library(
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
+function mergeIntroRecords(book: Book): Book {
+  const sessions = { ...book.sessions };
+  for (const route of routes) {
+    const saved = sessions[route.id];
+    if (route.lesson.key === "rl.grid@1" && saved) sessions[route.id] = mergeGridIntro(saved);
+  }
+  return { ...book, sessions };
+}
+
 function App({ initial, readError }: { initial: Book; readError?: string }) {
   const [walks] = useState<Routes>(() => new Map());
-  const [book, setBook] = useState(initial);
+  const [book, setBook] = useState(() => (readError ? initial : mergeIntroRecords(initial)));
   const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
   const [loadFailure, setLoadFailure] = useState(readError);
   const [store, setStore] = useState(() => writer(initial, window.records.save, notify));
@@ -55,7 +65,9 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     try {
       const loaded = await window.records.read();
       setStore(writer(loaded, window.records.save, notify));
-      setBook(assemble(changes(initial, latest.current), structuredClone(loaded)));
+      setBook(
+        assemble(changes(initial, latest.current), mergeIntroRecords(structuredClone(loaded))),
+      );
       setLoadFailure(undefined);
     } catch (e) {
       setLoadFailure(String(e));

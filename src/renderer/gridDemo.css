@@ -493,3 +493,49 @@
 .walk .goal-delay button {
   margin-top: 8px;
 }
+.demo .preview-actions {
+  gap: 5px;
+  justify-content: center;
+}
+.demo .preview-actions button {
+  font-size: 13px;
+  padding: 6px;
+}
+.wall-trials {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wall-hit,
+  .wall-break {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: 6px;
+    background: repeating-linear-gradient(45deg, var(--muted) 0 6px, var(--paper) 6px 8px);
+    animation: wall-collapse 0.5s forwards;
+  }
+  .wall-hit {
+    background: var(--contrast);
+    animation: wall-shake 0.42s forwards;
+  }
+}
+@keyframes wall-collapse {
+  to {
+    transform: translateY(25%) rotate(15deg) scale(0.25);
+    opacity: 0;
+  }
+}
+@keyframes wall-shake {
+  30% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 0;
+  }
+}

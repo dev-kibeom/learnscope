@@ -1,4 +1,4 @@
-import { move, original } from "./grid.ts";
+import { move, original, type World } from "./grid.ts";
 import { defaults, random } from "./qLearning.ts";
 
 export type WalkStep = ReturnType<typeof move> & {
@@ -8,8 +8,12 @@ export type WalkStep = ReturnType<typeof move> & {
   total: number;
   draw?: number;
   probabilities?: number[];
+  wall?: { cell: number; chance: number; draw: number };
 };
 export type WalkState = {
+  world: World;
+  attempts: number;
+  broken: number;
   start: number;
   position: number;
   last?: WalkStep;
@@ -18,7 +22,15 @@ export type WalkState = {
 };
 
 export function begin(start: number): WalkState {
-  return { start, position: start, history: [], rng: defaults.seed };
+  return {
+    world: original,
+    attempts: 0,
+    broken: 0,
+    start,
+    position: start,
+    history: [],
+    rng: defaults.seed,
+  };
 }
 
 export function pick(probabilities: number[], draw: number) {
@@ -30,7 +42,24 @@ export function pick(probabilities: number[], draw: number) {
   return index < 0 ? probabilities.findLastIndex((p) => p > 0) : index;
 }
 
-export function takeStep(prev: WalkState, choice: number | number[], limited: boolean): WalkState {
+export function previewMove(world: World, from: number, action: number) {
+  const normal = move(world, from, action);
+  if (!normal.blocked) return { normal };
+  const open = move({ ...world, walls: [] }, from, action);
+  return { normal, open: open.blocked ? undefined : open };
+}
+
+export function tryWall(rng: { rng: number }, chance: number) {
+  const draw = random(rng);
+  return { draw, broken: draw < chance };
+}
+
+export function takeStep(
+  prev: WalkState,
+  choice: number | number[],
+  limited: boolean,
+  chance?: number,
+): WalkState {
   if (prev.last?.terminal || (limited && prev.history.length >= defaults.limit)) return prev;
   const next = { ...prev };
   const probabilities = typeof choice === "number" ? undefined : choice;
@@ -41,9 +70,22 @@ export function takeStep(prev: WalkState, choice: number | number[], limited: bo
     draw = random(next);
     action = pick(choice, draw);
   }
-  const result = move(original, prev.position, action);
+  const { normal, open } = previewMove(prev.world, prev.position, action);
+  let wall: WalkStep["wall"];
+  let result = normal;
+  if (open && chance !== undefined) {
+    const trial = tryWall(next, chance);
+    wall = { cell: open.next, chance, draw: trial.draw };
+    next.attempts++;
+    if (trial.broken) {
+      next.broken++;
+      result = open;
+      next.world = { ...prev.world, walls: prev.world.walls.filter((i) => i !== open.next) };
+    }
+  }
   const last = {
     ...result,
+    wall,
     from: prev.position,
     action,
     draw,

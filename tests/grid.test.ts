@@ -253,3 +253,27 @@ test("목표 보상의 지연은 실제 걸음과 남은 안전 최단 거리로
   for (let i = 0; i < 99; i++) stalled = takeStep(stalled, 0, true);
   assert.equal(goalTiming(stalled, 1), undefined);
 });
+
+test("벽 파괴는 성공 시에만 지도를 바꾸고 열린 칸과 경계는 추첨하지 않는다", () => {
+  const s = begin(21);
+  const fail = takeStep(s, 0, false, 0);
+  assert.equal(fail.last?.blocked, true);
+  assert.equal(fail.position, 21);
+  assert.equal(fail.world, original);
+  const success = takeStep(fail, 0, false, 1);
+  assert.equal(success.position, 16);
+  assert.equal(success.last?.reward, -0.1);
+  assert.deepEqual(success.world.walls, [6, 7]);
+  assert.deepEqual(original.walls, [6, 7, 16]);
+  const back = takeStep(success, 2, false, 0);
+  const boundary = takeStep(back, 2, false, 1);
+  assert.equal(boundary.position, 21);
+  const again = takeStep(boundary, 0, false, 0);
+  assert.equal(again.position, 16);
+  assert.equal(again.rng, success.rng);
+  assert.equal(again.attempts, 2);
+  assert.equal(again.broken, 1);
+  assert.equal(takeStep(begin(21), 0, true).position, 21);
+  const trial = takeStep(s, 0, false, 0.5);
+  assert.equal(trial.position, (trial.last?.wall?.draw ?? 1) < 0.5 ? 16 : 21);
+});

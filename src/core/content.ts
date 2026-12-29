@@ -56,7 +56,6 @@ const block = z.object({
   gridDemo: z
     .enum([
       "interaction",
-      "transition",
       "markov",
       "return",
       "policy",
