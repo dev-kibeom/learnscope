@@ -186,6 +186,24 @@ article {
 .cards section {
   padding: 28px;
 }
+.article-table {
+  width: 100%;
+  max-width: 540px;
+  margin: 16px auto;
+  text-align: center;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.article-table :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.article-table th {
+  background: var(--tint);
+}
+.article-table td:where(:first-child) {
+  background: var(--surface);
+}
 .vector-table {
   display: flex;
   align-items: center;

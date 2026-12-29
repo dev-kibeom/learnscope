@@ -147,6 +147,23 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           assert.equal(await history.getAttribute("open"), null);
           await page.locator("article > section + blockquote").waitFor();
           await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
+          await click("2.1　행렬의 정의");
+          const goods = page.locator("article table");
+          assert.deepEqual(
+            await goods
+              .locator("tr")
+              .evaluateAll((rows) =>
+                rows.map((row) => Array.from(row.children, (cell) => cell.textContent)),
+              ),
+            [
+              ["한 개 기준", "사과", "배"],
+              ["가격 (천 원)", "2", "1"],
+              ["무게 (100g)", "1", "3"],
+            ],
+          );
+          await shot("-matrix");
+          await click("3, 2");
+          await page.getByText("맞습니다.").waitFor();
           await click("2.2　행과 열");
           assert.equal(await plane.count(), 0);
           const table = page.getByRole("table", { name: "벡터의 행과 열" });
