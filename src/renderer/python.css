@@ -49,9 +49,6 @@
 .python meter {
   width: 60%;
 }
-.python details {
-  margin-top: 16px;
-}
 @container (width < 680px) {
   .python-panes {
     grid-template-columns: minmax(0, 1fr);

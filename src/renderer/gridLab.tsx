@@ -5,7 +5,6 @@ import { schedule } from "../core/playback";
 import {
   acceptingAction,
   advanceGrid,
-  best,
   capacity,
   create,
   type Params,
@@ -15,25 +14,12 @@ import {
 } from "../core/qLearning";
 import type { Experiment } from "../core/session";
 import { Metrics } from "./gridMetrics";
-import {
-  actionEpsilon,
-  Board,
-  coord,
-  explanation,
-  type Focus,
-  Formula,
-  fmt,
-  focusOf,
-  highlighted,
-  QTable,
-} from "./gridView";
+import { actionEpsilon, Board, coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
 import "./grid.css";
 
 type Props = {
   movementOnly?: boolean;
   scene: NonNullable<Lesson["grid"]>;
-  unit: string;
-  block: string;
   mode: string;
   state: Experiment;
   update: (p: Partial<Experiment>) => void;
@@ -130,17 +116,7 @@ function Settings({ run, apply, stop }: { run: Run; apply: (r: Run) => void; sto
     </form>
   );
 }
-export function GridLab({
-  movementOnly,
-  scene,
-  unit,
-  block,
-  mode,
-  state,
-  update,
-  playing,
-  play,
-}: Props) {
+export function GridLab({ movementOnly, scene, mode, state, update, playing, play }: Props) {
   const [initial] = useState(() => create());
   const train = state.grid ?? initial;
   const r = state.evaluation ?? train;
@@ -157,9 +133,7 @@ export function GridLab({
   const [version, setVersion] = useState(0);
   const [motion, setMotion] = useState(false);
   const [selection, setSelection] = useState<Focus>();
-  const operation = focusOf(r);
-  const focus = selection && selection.i < r.q.length ? selection : operation;
-  const [copied, setCopied] = useState("");
+  const focus = selection && selection.i < r.q.length ? selection : focusOf(r);
   const line = schedule([
     scene.cues.map((c, i) => ({ ...c, id: String(i), effects: [], focus: [] })),
   ]);
@@ -180,7 +154,6 @@ export function GridLab({
     setError("");
     setMotion(animate && !r.ended && next.path.length === r.path.length + 1);
     setSelection(undefined);
-    setCopied("");
     update(next.evaluating ? { evaluation: next } : { grid: next, evaluation: undefined });
   }
   function stop() {
@@ -271,58 +244,6 @@ export function GridLab({
     }
   }
   const episode = r.history.length + (r.ended ? 0 : 1);
-  const context = JSON.stringify(
-    {
-      unit,
-      block,
-      mode,
-      layer,
-      episode,
-      step: r.path.length - 1,
-      phase: t,
-      evaluating: r.evaluating,
-      control: r.evaluating ? "평가" : r.manual ? "수동" : "자동",
-      manualSteps: r.manualSteps ?? 0,
-      world: w,
-      params: p,
-      epsilon: actionEpsilon(r),
-      nextEpsilon: r.ended ? r.epsilon : undefined,
-      position: r.s,
-      selected: focus,
-      q: t >= 2 ? r.q[focus.i] : undefined,
-      calculation: explanation(r),
-      meaning: hint,
-      total: r.total,
-      ended: r.ended,
-      operationFocus: {
-        i: operation.i,
-        actions: [0, 1, 2, 3].filter((a) => highlighted(r, operation.i, a)),
-      },
-      action: e && {
-        source: reason,
-        s: e.s,
-        a: e.a,
-        explore: r.evaluating ? undefined : e.explore,
-        draw: r.evaluating ? undefined : e.draw,
-        before: e.before,
-        next: t >= 4 ? e.next : undefined,
-        blocked: t >= 4 ? e.blocked : undefined,
-        reward: t >= 5 ? e.reward : undefined,
-        future: t >= 6 && !e.terminal ? e.future : undefined,
-        terminal: t >= 5 ? e.terminal : undefined,
-        max: t >= 6 ? e.max : undefined,
-        target: t >= 7 ? e.target : undefined,
-        delta: t >= 8 ? e.delta : undefined,
-        after: t >= 9 ? r.q[e.s] : undefined,
-        updateApplied: t >= 9 ? !r.evaluating : undefined,
-        change: t >= 9 ? r.q[e.s][e.a] - e.before[e.a] : undefined,
-        policy: t === 10 ? { before: best(e.before), after: best(r.q[e.s]) } : undefined,
-      },
-      legend: "칸은 왼쪽 위 0부터 행 순서, 행동은 위·오른쪽·아래·왼쪽 순서",
-    },
-    null,
-    2,
-  );
   return (
     <section className="q-lab">
       <div className="row">
@@ -616,25 +537,6 @@ export function GridLab({
           재시작은 지금까지 반영한 Q와 방문, 난수를 유지하고 새 경로를 시작합니다. 전체 초기화는
           현재 설정과 A를 남깁니다. A는 현재 실행 한 개를 저장합니다.
         </p>
-      </details>
-      <details>
-        <summary>외부 AI에 질문할 학습 맥락</summary>
-        <textarea aria-label="공유 미리보기" readOnly value={context} />
-        <button
-          type="button"
-          onClick={async () => {
-            stop();
-            try {
-              await navigator.clipboard.writeText(context);
-              setCopied("복사됨");
-            } catch {
-              setCopied("미리보기를 직접 복사하세요");
-            }
-          }}
-        >
-          맥락 복사
-        </button>{" "}
-        {copied}
       </details>
     </section>
   );

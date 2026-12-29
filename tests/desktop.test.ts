@@ -369,15 +369,25 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
       await page.context().setOffline(true);
       const click = (name: string) =>
         page.getByRole("button", { name, exact: true }).first().click();
-      const context = async () =>
-        JSON.parse(await page.getByLabel("공유 미리보기", { exact: true }).inputValue());
+      const lab = page.locator(".q-lab");
+      const formula = lab.locator(".q-math");
+      const grid = lab.locator(".q-grid");
+      const status = lab.locator(":scope > .row").first();
+      const stepCount = async (step: number) =>
+        assert.ok((await status.innerText()).includes(`이동 ${step} /`));
+      const phaseIs = async (phase: number) =>
+        assert.ok((await formula.innerText()).includes(`계산 ${phase} / 10`));
+      const snapshot = async () =>
+        Promise.all(
+          [status, formula, grid, lab.locator(".q-scroll tbody")].map((el) => el.textContent()),
+        );
       if (reopen) {
         await click("최근 학습 이어보기 →");
         await page.getByText("A · 300회 저장됨").waitFor();
-        assert.equal((await context()).world.size, 4);
+        assert.equal(await grid.locator("[data-cell]").count(), 16);
         await click("A 열기");
-        assert.equal((await context()).episode, 300);
-        assert.equal((await context()).world.size, 5);
+        assert.match(await status.innerText(), /학습 · 에피소드 300/);
+        assert.equal(await grid.locator("[data-cell]").count(), 25);
         await click("개념 학습");
         await page.locator("nav button[aria-pressed]").nth(3).click();
         assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
@@ -410,24 +420,25 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           "1 10.0 0.297",
         ];
         const editor = page.getByLabel("Python 코드");
-        const pythonContext = async () =>
-          JSON.parse(await page.getByLabel("Python 공유 미리보기").inputValue());
+        const output = page.locator(".python pre");
+        const variables = page.locator(".python dl");
         const run = async () => {
           await click("실행");
           await page
             .locator(".python [role=status]")
             .filter({ hasText: /실행 완료|오류/ })
             .waitFor({ timeout: 15000 });
-          return pythonContext();
+          return output.innerText();
         };
         for (const [i, section] of (await blocks.all()).entries()) {
           await section.click();
+          assert.equal(await page.getByText("외부 AI에 질문할 학습 맥락").count(), 0);
+          assert.equal(await page.getByLabel(/공유 미리보기/).count(), 0);
           const expected = outputs[i];
           assert.equal(await page.locator(".q-lab").count(), expected ? 0 : 1);
           if (expected) {
-            const data = await run();
-            assert.ok(data.result.output?.includes(expected), JSON.stringify(data.result));
-            assert.equal(data.source, await editor.inputValue());
+            const text = await run();
+            assert.ok(text.includes(expected), text);
             if (i === 4) assert.equal(await page.locator(".python meter").count(), 4);
           }
           assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
@@ -439,18 +450,26 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         const original = await editor.inputValue();
         await click("한 줄 실행");
         await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
-        assert.deepEqual((await pythonContext()).result.variables, { rewards: "[-0.1, 10]" });
+        assert.deepEqual(await variables.locator("dd").allInnerTexts(), [
+          "—",
+          "—",
+          "—",
+          "—",
+          "—",
+          "[-0.1, 10]",
+        ]);
         await click("한 줄 실행");
         await page.getByText(/일시정지 · 2행/).waitFor();
-        assert.equal((await pythonContext()).result.variables.gamma, "0.9");
+        assert.equal(await variables.locator("[data-active=true] dd").innerText(), "0.9");
         assert.equal(await page.locator(".python [data-active=true]").count(), 1);
         await click("끝까지 실행");
         await page.getByText(/실행 완료/).waitFor();
-        assert.match((await pythonContext()).result.output, /8.9/);
-        assert.equal((await pythonContext()).result.line, null);
+        assert.match(await output.innerText(), /8.9/);
+        assert.equal(await variables.locator("[data-active=true]").count(), 0);
         await editor.fill("print(missing)");
-        assert.equal((await pythonContext()).result, undefined);
-        assert.match((await run()).result.error, /변수 이름.*NameError/);
+        assert.match(await output.innerText(), /실행하면/);
+        await run();
+        assert.match(await page.getByRole("alert").innerText(), /변수 이름.*NameError/);
         await editor.fill("i = 0\nwhile True:\n    i += 1");
         await click("한 줄 실행");
         await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
@@ -459,16 +478,14 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         await click("예제 초기화");
         assert.equal(await editor.inputValue(), original);
         await editor.fill(original.replace("gamma = 0.9", "gamma = 0"));
-        assert.match((await run()).result.output, /10 0 -0.1/);
+        assert.match(await run(), /10 0 -0.1/);
         await blocks.nth(13).click();
         await page.getByText("전체 코드 · Python으로 학습 반복하기").click();
-        assert.match((await run()).result.output, /출발 행 ↑ → ↓ ←/);
-        assert.equal((await context()).episode, 1);
+        assert.match(await run(), /출발 행 ↑ → ↓ ←/);
+        assert.match(await status.innerText(), /학습 · 에피소드 1/);
         await click("원리 관찰");
         await click("수동 학습");
         await click("행동 가치");
-        const lab = page.locator(".q-lab");
-        const formula = lab.locator(".q-math");
         const actionCells = lab.locator(".q-four [data-active=true]");
         const tableCells = lab.locator(".q-scroll table [data-active=true]");
         for (let phase = 1; phase <= 10; phase++) {
@@ -479,15 +496,48 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
             await page.keyboard.press("ArrowRight");
             await page.keyboard.press("ArrowLeft");
           } else await click("계산 단계");
-          const data = await context();
-          assert.equal(data.phase, phase);
-          assert.equal(data.position, phase < 4 ? 20 : 21);
-          assert.equal(data.total, phase < 5 ? 0 : -0.1);
-          assert.equal(!!data.q, phase >= 2);
-          assert.equal(!!data.action, phase >= 3);
-          assert.equal(data.selected.i, phase >= 4 && phase <= 7 ? 21 : 20);
+          await phaseIs(phase);
+          assert.equal(
+            await lab.locator("tr[data-current=true]").getAttribute("data-cell"),
+            phase < 4 ? "20" : "21",
+          );
+          assert.ok((await status.innerText()).includes(phase < 5 ? "누적 0" : "누적 -0.1"));
+          assert.equal(
+            await grid.locator("[aria-pressed=true]").getAttribute("data-cell"),
+            phase >= 4 && phase <= 7 ? "21" : "20",
+          );
           assert.equal(await formula.locator("mark").count(), 0);
-          assert.equal(await formula.locator("h3").innerText(), data.calculation[1]);
+          const detail = await formula.locator("h3").innerText();
+          assert.match(
+            detail,
+            [
+              /^$/,
+              /^s =/,
+              /^Q\(/,
+              /직접 선택한 방향 →/,
+              /→ s′/,
+              /r = -0.1/,
+              /^max /,
+              /^y =/,
+              /^δ =/,
+              /αδ =/,
+              /⇒/,
+            ][phase],
+          );
+          const display = await formula.innerText();
+          for (const [index, token] of [
+            "선택한 칸",
+            "(5, 1) →",
+            "s′ (5, 2)",
+            "r -0.1",
+            "갱신 전 max 0",
+            "y = -0.1",
+            "δ = -0.1",
+            "Q 이전 → 이후",
+            "⇒",
+          ].entries()) {
+            assert.equal(display.includes(token), phase >= index + 2, token);
+          }
           assert.equal(await lab.locator(".q-grid [data-next=true]").count(), Number(phase >= 4));
           assert.equal(
             await lab
@@ -497,7 +547,6 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
             phase >= 5,
           );
           const expected = [0, 0, 4, 1, 0, 0, 4, 4, 1, 1, 3][phase];
-          assert.equal(data.operationFocus.actions.length, expected);
           assert.equal(await actionCells.count(), expected);
           assert.equal(await tableCells.count(), expected);
           if (expected) {
@@ -511,47 +560,30 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
               expected,
             );
           }
-          if (phase >= 3) {
-            assert.equal(data.action.source, "수동");
-            assert.equal(data.action.a, 1);
-            assert.equal("draw" in data.action, false);
-            assert.equal("explore" in data.action, false);
-            for (const [field, min] of Object.entries({
-              next: 4,
-              reward: 5,
-              max: 6,
-              target: 7,
-              delta: 8,
-              after: 9,
-              policy: 10,
-            })) {
-              assert.equal(field in data.action, phase >= min);
-            }
-          }
           if (phase === 6 && process.env.SHOT)
             await page.screenshot({
               path: process.env.SHOT.replace(".png", "-manual.png"),
               fullPage: true,
             });
           if (phase === 6) {
+            const data = await snapshot();
             await click("자동 학습");
-            assert.equal((await context()).action.source, "수동");
+            assert.match(await lab.locator(".q-panels").innerText(), /수동/);
             await click("수동 학습");
             await click("정책 평가");
             await click("한 행동");
-            assert.equal((await context()).action.updateApplied, false);
+            assert.match(await formula.innerText(), /평가 Q 유지/);
             await click("학습 복귀");
-            assert.deepEqual(await context(), data);
+            assert.deepEqual(await snapshot(), data);
             await click("A로 저장");
             await click("에피소드 재시작");
-            assert.equal((await context()).phase, 0);
+            await phaseIs(0);
             await page.getByText("학습 지표 · A와 비교", { exact: true }).click();
             await click("A 열기");
-            assert.deepEqual(await context(), data);
+            assert.deepEqual(await snapshot(), data);
           }
           if (phase >= 9) {
-            assert.equal(data.action.before[1], 0);
-            assert.equal(data.action.after[1], -0.03);
+            assert.match(display, /Q 이전 → 이후 · 0 → -0.03/);
             await click("정책");
             const text = await lab.locator(".q-grid [data-cell='20']").innerText();
             assert.equal(text.includes("↑→↓←"), phase === 9);
@@ -560,45 +592,34 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         }
         await page.getByLabel("재생 단위").selectOption("action");
         await click("위로");
-        assert.equal((await context()).step, 2);
+        await stepCount(2);
         await page.keyboard.down("ArrowUp");
         await page.keyboard.down("ArrowUp");
         await page.keyboard.up("ArrowUp");
-        assert.equal((await context()).step, 3);
+        await stepCount(3);
         await page.getByLabel("재생 단위").selectOption("phase");
         await click("전체 학습 초기화");
         await click("재생");
         await formula.getByText(/계산 2 \/ 10/).waitFor();
-        assert.equal((await context()).phase, 2);
+        await phaseIs(2);
         await click("왼쪽으로");
         await click("재생");
         await click("일시정지");
-        assert.equal((await context()).phase, 3);
+        await phaseIs(3);
         await page.getByLabel("재생 단위").selectOption("action");
         await click("한 행동");
-        const collision = await context();
-        assert.equal(collision.action.blocked, true);
-        assert.deepEqual(collision.action.before, collision.action.future);
-        assert.notDeepEqual(collision.action.after, collision.action.future);
+        assert.equal(await grid.locator("[data-cell='20'][data-next=true]").count(), 1);
+        assert.match(await formula.innerText(), /갱신 전 max 0/);
+        assert.match(await formula.innerText(), /Q 이전 → 이후 · 0 → -0.03/);
         await click("자동 학습");
         await click("전체 학습 초기화");
         await click("경로");
         for (let i = 1; i <= 10; i++) {
           await click("계산 단계");
-          const snapshot = await context();
-          assert.equal(snapshot.phase, i);
+          await phaseIs(i);
           if (i === 9) {
-            const { s, a, after, before, delta } = snapshot.action;
-            assert.equal(after[a], before[a] + 0.3 * delta);
-            assert.equal(
-              await page
-                .locator(".q-lab tbody tr")
-                .nth(s)
-                .locator("td button")
-                .nth(a + 1)
-                .getAttribute("title"),
-              String(after[a]),
-            );
+            assert.match(await formula.innerText(), /0 \+ 0.3 × \(-0.1\) ≈ -0.03/);
+            assert.equal(await tableCells.getAttribute("title"), "-0.03");
           }
         }
         if (process.env.SHOT)
@@ -607,9 +628,10 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
             fullPage: true,
           });
         await page.getByRole("button", { name: "칸 (1, 2)" }).click();
-        assert.equal((await context()).selected.i, 1);
+        assert.equal(await lab.locator("tr[data-selected=true]").getAttribute("data-cell"), "1");
         await page.locator(".q-lab tbody tr").nth(3).locator("td button").nth(2).click();
-        assert.deepEqual((await context()).selected, { i: 3, a: 1 });
+        assert.equal(await grid.locator("[aria-pressed=true]").getAttribute("data-cell"), "3");
+        assert.match(await formula.locator("button[title][aria-pressed=true]").innerText(), /^→/);
         await click("자유 실험");
         await page.getByLabel("최대 이동").fill("100000");
         await click("설정 적용 · 새로 시작");
@@ -620,9 +642,9 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         await click("고속 학습");
         await click("수동 학습");
         await page.getByLabel("최대 이동").press("ArrowDown");
-        assert.equal((await context()).step, 0);
+        await stepCount(0);
         await click("위로");
-        assert.equal((await context()).step, 1);
+        await stepCount(1);
         await click("자동 학습");
         await click("기본값으로 초기화");
         await page.getByLabel("실행 횟수").fill("300");
@@ -634,7 +656,12 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         );
         for (const layer of ["행동 가치", "정책", "가치", "방문", "경로"]) {
           await click(layer);
-          assert.equal((await context()).layer, layer);
+          assert.equal(
+            await lab
+              .getByRole("button", { name: layer, exact: true })
+              .getAttribute("aria-pressed"),
+            "true",
+          );
         }
         await click("성공률");
         assert.equal(await page.locator(".q-lab input[type=range]").inputValue(), "300");
@@ -643,41 +670,42 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
             path: process.env.SHOT.replace(".png", "-metrics.png"),
             fullPage: true,
           });
-        const trained = await context();
+        const trained = await snapshot();
         await click("A 교체");
         await click("정책 평가");
         await click("한 행동");
-        assert.equal((await context()).epsilon, 0);
+        assert.match(await status.innerText(), /ε 0/);
         await click("재생");
         await click("일시정지");
         await click("학습 복귀");
-        assert.deepEqual(await context(), trained);
+        assert.deepEqual(await snapshot(), trained);
         await page.getByLabel("한 변의 칸 수").fill("65536");
         await click("설정 적용 · 새로 시작");
         await page.getByText(/격자 한 변은/).waitFor();
-        assert.deepEqual(await context(), trained);
+        assert.deepEqual(await snapshot(), trained);
         await page.getByLabel("한 변의 칸 수").fill("5");
         await page.getByLabel("실행 횟수").fill("100000");
         await click("고속 학습");
         await page.getByText(/남은 횟수/).waitFor();
-        assert.deepEqual(await context(), trained);
+        assert.deepEqual(await snapshot(), trained);
         await page.getByLabel("초기 ε").fill("0");
         await click("설정 적용 · 새로 시작");
         await page.getByText("최소 ε를 초기 ε 이하로 설정하세요.").waitFor();
-        assert.deepEqual(await context(), trained);
+        assert.deepEqual(await snapshot(), trained);
         await page.getByLabel("최소 ε").fill("0");
         await page.getByLabel("이동 보상").fill("-1");
         await page.getByLabel("할인율 γ").fill("0");
         await page.getByLabel("한 변의 칸 수").fill("4");
         await click("설정 적용 · 새로 시작");
-        assert.equal((await context()).params.gamma, 0);
-        assert.equal((await context()).world.cost, -1);
+        assert.match(await formula.innerText(), /γ = 0\s/);
+        await click("한 행동");
+        assert.match(await status.innerText(), /누적 -1/);
         await click("한 에피소드");
         await page.getByText(/다음 ε 0$/).waitFor();
         assert.equal(await page.locator(".q-lab svg[role=img] polyline").count(), 3);
         await page.getByLabel("격자 편집").selectOption("위험");
         await page.getByRole("button", { name: "칸 (1, 2)" }).click();
-        assert.deepEqual((await context()).world.risks, [1]);
+        assert.equal(await grid.locator("[data-cell='1']").getAttribute("data-kind"), "위험");
         await page.getByText("로컬 저장됨").waitFor();
       }
       assert.deepEqual(errors, []);

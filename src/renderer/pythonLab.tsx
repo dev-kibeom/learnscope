@@ -14,14 +14,10 @@ type Result = {
 const origin = "practice://local";
 
 export function PythonLab({
-  unit,
-  block,
   example,
   source,
   edit,
 }: {
-  unit: string;
-  block: string;
   example: NonNullable<Block["python"]>;
   source: string;
   edit: (code: string) => void;
@@ -31,24 +27,9 @@ export function PythonLab({
   const [start, setStart] = useState<{ step: boolean }>();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>();
-  const [copied, setCopied] = useState("");
   const line = result?.line;
   const lines = source.split("\n");
   const current = line ? lines[line - 1] : "";
-  const context = JSON.stringify(
-    {
-      unit,
-      block,
-      language: "Python",
-      task: example.task,
-      source,
-      symbols: example.symbols,
-      result,
-      bars: example.bars,
-    },
-    null,
-    2,
-  );
   useEffect(() => {
     function receive(event: MessageEvent<Result>) {
       if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== origin)
@@ -71,10 +52,8 @@ export function PythonLab({
     setStart(undefined);
     setBusy(false);
     setResult(undefined);
-    setCopied("");
   }
   function run(step: boolean) {
-    setCopied("");
     setBusy(true);
     if (start) frame.current?.contentWindow?.postMessage({ step }, origin);
     else {
@@ -192,24 +171,6 @@ export function PythonLab({
           {n}회
         </div>
       ))}
-      <details>
-        <summary>외부 AI에 질문할 학습 맥락</summary>
-        <textarea aria-label="Python 공유 미리보기" readOnly value={context} />
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(context);
-              setCopied("복사됨");
-            } catch {
-              setCopied("미리보기를 직접 복사하세요");
-            }
-          }}
-        >
-          Python 맥락 복사
-        </button>{" "}
-        {copied}
-      </details>
     </section>
   );
 }

@@ -300,8 +300,6 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const practice = reading && b.python && (
     <PythonLab
       key={b.id}
-      unit={l.key}
-      block={b.id}
       example={b.python}
       source={s.drafts?.[b.id] ?? b.python.source}
       edit={(code) => {
@@ -318,8 +316,6 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         key={generation}
         scene={l.grid}
         movementOnly={reading && b.movementOnly}
-        unit={l.key}
-        block={b.id}
         mode={s.mode}
         state={s.exp}
         update={update}

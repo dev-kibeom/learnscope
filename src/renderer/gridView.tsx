@@ -20,7 +20,7 @@ export function coord(r: Run, i: number) {
 export function actionEpsilon(r: Run) {
   return (r.event ? r.event.manual : r.manual) ? undefined : (r.event?.epsilon ?? r.epsilon);
 }
-export function explanation(r: Run) {
+function explanation(r: Run) {
   const { phase: t, event: e, p } = r;
   const i = e?.s ?? r.s;
   const source = coord(r, i);
@@ -83,7 +83,7 @@ export function focusOf(r: Run): Focus {
   return { i: e.s, a: e.a };
 }
 type ViewProps = { r: Run; focus: Focus; pick: (f: Focus) => void };
-export function highlighted(r: Run, i: number, a: number) {
+function highlighted(r: Run, i: number, a: number) {
   const { event: e, phase: t } = r;
   if (t === 2) return i === r.s;
   if (!e) return false;
