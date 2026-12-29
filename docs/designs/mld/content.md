@@ -55,7 +55,7 @@ flowchart LR
 
 1. [목록](../../../content/catalog.yaml)에 분야와 개념을 등록한다. 과정의 field와 paths를 정하고 entries에 id, unit, goal을 적는다. 같은 단원의 다른 경로는 unit에 같은 식별자와 판본을 쓰고 start로 시작 블록을 바꾼다.
 2. content 아래 단원 폴더의 unit.yaml에 id, edition, title, goal과 순서대로 읽을 blocks를 둔다. [행렬 단원](../../../content/transform/unit.yaml)을 참고한다. 경로에 없는 단원도 독립 항목으로 열린다. 본문만 있으면 experiment와 scenes를 생략한다.
-3. 각 Part의 첫 블록에 part로 개념이나 과정 이름을 적으면 목차에 Part와 절 번호가 붙는다. 목표 질문 focus에는 개념이 필요한 상황을 제시하고 meaning에는 그 개념으로 알 수 있는 것과 활용 방법을 적는다. 응답을 받는 문제는 question에 적는다. 수학은 정의와 용어에서 출발해 원리, 유도, 실험, 응용으로 전개한다. 각 블록은 id와 제목 title을 두고 text 또는 같은 폴더의 markdown 파일을 연결한다. 문단, 제목, 강조, `$...$` 안의 수식과 `[내적](unit.yaml#dot)` 형태의 이동을 지원한다. steps의 latex는 YAML 작은따옴표로 감싸고 계산으로 이동할 때만 1부터 세는 event를 붙인다. question의 choices 순서에 맞춰 0부터 세는 answer와 explanation을 적는다.
+3. 각 Part의 첫 블록에 part로 개념이나 과정 이름을 적으면 목차에 Part와 절 번호가 붙는다. 생각해 볼 질문은 사례를 소개한 뒤나 풀이 직전처럼 맥락이 생긴 위치에 별도 문단으로 `> **Q** 질문 내용`을 적는다. 본문과 steps를 모두 읽은 뒤 던질 질문은 focus에 적는다. meaning에는 그 개념으로 알 수 있는 것과 활용 방법을 적는다. 응답을 받는 문제는 question에 적는다. 수학은 정의와 용어에서 출발해 원리, 유도, 실험, 응용으로 전개한다. 각 블록은 id와 제목 title을 두고 text 또는 같은 폴더의 markdown 파일을 연결한다. 문단, 제목, 강조, `$...$` 안의 수식과 `[내적](unit.yaml#dot)` 형태의 이동을 지원한다. steps의 latex는 YAML 작은따옴표로 감싸고 계산으로 이동할 때만 1부터 세는 event를 붙인다. question의 choices 순서에 맞춰 0부터 세는 answer와 explanation을 적는다.
 4. 실험은 [활동 계약](activity.md)의 지원 범위를 따른다. 예컨대 cases 아래에 `half: {name: 가로 절반 후 회전, set: {S: [[0.5, 0], [0, 1]]}, expect: {final: [-1, 0.5]}}`를 넣으면 기본 점의 새 예제가 된다. plane 장면의 vectorOnly를 블록에 지정하면 개념 학습에서 P와 길이를 보여 준다. compareFrom에 두 번째 출발 좌표를 지정하면 같은 이동과 같은 목적지를 비교할 수 있다. 숫자는 계산에 사용하고 expect는 대조에만 쓴다.
 5. `npm run dev`에서 실제 화면을 보고 `npm run test:unit`으로 예제와 참조를 확인한다. 판본을 교체할 때 edition과 경로의 unit을 함께 바꾼다. 패키지 반영에는 재빌드가 필요하다. 새 객체 종류·계산 모듈·연출 동작은 플랫폼 구현과 테스트가 필요하다.
 

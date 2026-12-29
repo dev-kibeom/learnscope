@@ -477,9 +477,14 @@ nav h4 {
   line-height: 1.5;
   word-break: keep-all;
 }
-article .focus {
-  border-left: 3px solid currentColor;
-  padding-left: 1em;
+article blockquote {
+  margin: 18px 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+article blockquote b:first-child {
+  color: var(--accent);
+  margin-right: 0.4em;
 }
 article .meaning {
   background: var(--tint);

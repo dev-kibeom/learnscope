@@ -441,11 +441,6 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           )}
           {reading && (
             <article>
-              {b.focus && (
-                <p className="focus">
-                  <b>목표 질문</b>　{b.focus}
-                </p>
-              )}
               {b.text && <Article text={b.text} go={go} />}
               {(b.text || !b.question || answered !== undefined) &&
                 b.steps.map((step, n) => (
@@ -477,6 +472,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                     )}
                   </section>
                 ))}
+              {b.focus && (
+                <blockquote>
+                  <p>
+                    <b>Q</b> {b.focus}
+                  </p>
+                </blockquote>
+              )}
               {history && (
                 <details className="history" key={b.id}>
                   <summary>수학사 · {history.title}</summary>

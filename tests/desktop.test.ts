@@ -63,7 +63,10 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           assert.equal(await sections.count(), 43);
           for (const section of await sections.all()) {
             await section.click();
-            await page.locator("article .focus").waitFor();
+            const question = page.locator("article > blockquote");
+            assert.equal(await question.count(), 1);
+            assert.match(await question.innerText(), /^Q\s/);
+            assert.equal(await question.evaluate((q) => q.previousElementSibling !== null), true);
             assert.equal(await page.locator("article mark, .body > pre").count(), 0);
           }
           await click("6.8　비가환성과 교환 조건");
@@ -107,6 +110,8 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           assert.equal(await plane.getAttribute("aria-label"), "벡터 P (1, 1)");
           await page.getByLabel("x", { exact: true }).fill("2");
           await page.getByText("B　(3, 1) → (5, 2) · 이동 (2, 1)").waitFor();
+          const intro = await page.locator("article").innerText();
+          assert.match(intro, /지도 위에 자동차 두 대[\s\S]+Q 자동차 두 대[\s\S]+둘에게/);
           await shot("-move");
           await click("같은 목적지");
           await page.getByText("B　(3, 1) → (2, 1) · 이동 (-1, 0)").waitFor();
@@ -130,6 +135,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await history.getByText(/Miller\/mathword\/v/).waitFor();
           await click("힘과 전기장을 계산한 이야기");
           assert.equal(await history.getAttribute("open"), null);
+          await page.locator("article > section + blockquote").waitFor();
           await page
             .getByRole("heading", { name: "벡터의 덧셈과 스칼라배", exact: true })
             .waitFor();

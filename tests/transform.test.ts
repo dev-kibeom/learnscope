@@ -31,7 +31,7 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.equal(lesson.title, "선형대수");
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@2"));
   assert.equal(lesson.blocks.filter((b) => b.part).length, 7);
-  assert.ok(lesson.blocks.every((b) => b.focus && b.text && b.meaning));
+  assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "7.5");
   assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@1"));
   for (const item of Object.values(cases)) {

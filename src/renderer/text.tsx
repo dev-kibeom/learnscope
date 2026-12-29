@@ -16,6 +16,8 @@ export function Article({ text, go }: { text: string; go: (id: string) => void }
     return tokens.map((t, i) => {
       const key = t.raw + i;
       switch (t.type) {
+        case "blockquote":
+          return <blockquote key={key}>{render(t.tokens ?? [])}</blockquote>;
         case "paragraph":
           return <p key={key}>{render(t.tokens ?? [])}</p>;
         case "heading":
