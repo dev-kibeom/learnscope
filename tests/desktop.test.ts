@@ -59,7 +59,17 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("재계산");
           await page.locator('[aria-label*="도착 (-2, 1)"]').waitFor();
           await click("개념 학습");
-          await click("08　순서가 무관할 때");
+          const sections = page.locator("nav button[aria-pressed]");
+          assert.equal(await sections.count(), 50);
+          for (const section of await sections.all()) {
+            await section.click();
+            const question = page.locator("article > blockquote");
+            assert.equal(await question.count(), 1);
+            assert.match(await question.innerText(), /^Q\s/);
+            assert.equal(await question.evaluate((q) => q.previousElementSibling !== null), true);
+            assert.equal(await page.locator("article mark, .body > pre").count(), 0);
+          }
+          await click("7.8　비가환성과 교환 조건");
           await click("둘 다 (−2, 2)");
           await page.getByText("맞습니다.").waitFor();
           await click("균일 확대 후 회전");
@@ -73,7 +83,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await shot("-review");
           await click("학습 완료 표시");
           await click("◈ LearnScope");
-          await page.getByText("1 / 9 절 완료").waitFor();
+          await page.getByText("1 / 50 절 완료").waitFor();
         } else {
           await page.getByText("학습 경로").waitFor();
           await shot("-home");
@@ -97,8 +107,104 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("학습 시작 →");
           await plane.waitFor();
           await page.evaluate(() => document.fonts.ready);
-          assert.match((await plane.getAttribute("aria-label")) ?? "", /도착 \(-1, 2\)/);
+          assert.equal(await plane.getAttribute("aria-label"), "벡터 P (1, 1)");
+          await page.getByLabel("x", { exact: true }).fill("2");
+          await page.getByText("B　(3, 1) → (5, 2) · 변위 (2, 1)").waitFor();
+          const intro = await page.locator("article").innerText();
+          assert.match(intro, /지도 위에 자동차 두 대[\s\S]+Q 자동차 두 대[\s\S]+둘에게/);
+          await shot("-move");
+          await click("같은 목적지");
+          await page.getByText("B　(3, 1) → (2, 1) · 변위 (-1, 0)").waitFor();
+          await click("같은 변위");
+          await page.getByLabel("x", { exact: true }).fill("0");
+          await page.getByLabel("y", { exact: true }).fill("0");
+          await page.getByText("B　(3, 1) → (3, 1)").waitFor();
+          await click("1.2　좌표계와 벡터의 성분");
+          await click("예제 경로");
+          await page.getByText("변위 (-2, 3) · 변위의 크기 3.60555칸").waitFor();
+          await page.getByText("점선 · 가로 후 세로 이동 거리 5칸").waitFor();
+          await shot("-route");
+          await page.getByLabel("x", { exact: true }).fill("3");
+          await page.getByText("실선 · 직선 이동 거리 3칸").waitFor();
+          await page.getByText("점선 · 가로 후 세로 이동 거리 3칸").waitFor();
+          await click("변위 (0, 0), 이동 거리 4칸");
+          await page.getByText("맞습니다.").waitFor();
+          await click("1.3　벡터의 크기와 방향");
+          await click("축소");
+          await page.getByLabel("x", { exact: true }).fill("3");
+          await page.getByLabel("y", { exact: true }).fill("4");
+          await page.getByText("벡터의 길이 5", { exact: true }).waitFor();
+          await click("1.1　벡터의 정의");
+          await page.getByRole("heading", { name: "벡터의 정의", exact: true }).waitFor();
           await shot("-read");
+          const history = page.locator(".history");
+          await history.locator("summary").first().click();
+          await history.getByText(/윌리엄 로언 해밀턴/).waitFor();
+          await shot("-history");
+          await history.locator("summary").last().click();
+          await history.getByText(/Miller\/mathword\/v/).waitFor();
+          await click("힘과 전기장을 계산한 이야기");
+          assert.equal(await history.getAttribute("open"), null);
+          await page.locator("article > section + blockquote").waitFor();
+          await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
+          await click("2.1　행렬의 정의");
+          const goods = page.locator("article table");
+          assert.deepEqual(
+            await goods
+              .locator("tr")
+              .evaluateAll((rows) =>
+                rows.map((row) => Array.from(row.children, (cell) => cell.textContent)),
+              ),
+            [
+              ["한 개 기준", "사과", "배"],
+              ["가격 (천 원)", "2", "1"],
+              ["무게 (100g)", "1", "3"],
+            ],
+          );
+          await shot("-matrix");
+          await click("3, 2");
+          await page.getByText("맞습니다.").waitFor();
+          await click("2.2　행과 열");
+          assert.equal(await plane.count(), 0);
+          const table = page.getByRole("table", { name: "벡터의 행과 열" });
+          for (const [button, values, caption] of [
+            ["1행 · x", ["2", "3", "-1"], "가로 · x성분 = (2, 3, -1)"],
+            ["2행 · y", ["1", "4", "2"], "세로 · y성분 = (1, 4, 2)"],
+            ["1열 · a", ["2", "1"], "벡터 a = (2, 1)"],
+            ["2열 · b", ["3", "4"], "벡터 b = (3, 4)"],
+            ["3열 · c", ["-1", "2"], "벡터 c = (-1, 2)"],
+          ] as const) {
+            await click(button);
+            assert.deepEqual(await table.locator("td.highlight").allTextContents(), values);
+            await page.getByRole("img", { name: caption }).waitFor();
+            if (button === "1행 · x") await shot("-rows");
+            if (button === "2열 · b") await shot("-column");
+          }
+          await click("2행 3열");
+          await page.getByText("맞습니다.").waitFor();
+          await click("3.2　선형과 비선형");
+          await click("a = b = 1");
+          await page.getByText("점선 N = (2, 1)").waitFor();
+          await click("입력 2배");
+          await page.getByText("실선 L = (4, 2)").waitFor();
+          await page.getByText("점선 N = (6, 2)").waitFor();
+          await shot("-linearity");
+          await click("3.3　선형결합의 정의");
+          await page.getByText("합 = (4, 2)", { exact: true }).waitFor();
+          await click("3.4　선형결합의 기하학적 의미");
+          await page.getByLabel("a", { exact: true }).fill("3");
+          await page.getByText("합 = (5, 2)", { exact: true }).waitFor();
+          await shot("-sum");
+          await click("3.6　선형독립과 선형종속");
+          await page.getByLabel("a", { exact: true }).fill("2");
+          await page.getByLabel("b", { exact: true }).fill("-1");
+          await page.getByText("합 = (0, 0)", { exact: true }).waitFor();
+          await click("4.4　행렬-벡터 곱의 정의");
+          await click("상품 표");
+          await page.locator('[aria-label*="도착 (8, 9)"]').waitFor();
+          await page.getByLabel("변환 예제").selectOption("base");
+          await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
+          await click("1.1　벡터의 정의");
           await click("원리 관찰");
           await click("처음");
           await click("결과 1행 2열");
@@ -214,7 +320,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("실험 저장");
           saved = await range.inputValue();
           await click("☰ 목차");
-          await click("선수　내적");
+          await click("관련　내적");
           await page.locator("math").first().waitFor();
           await click("‹ 이전 위치");
           assert.equal(await range.inputValue(), saved);

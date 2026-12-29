@@ -7,7 +7,13 @@ z.config({ jitless: true });
 const str = z.string().min(1);
 const ids = z.array(str).default([]);
 const dict = <T extends z.ZodType>(schema: T) => z.record(str, schema);
-const entry = z.object({ id: str, goal: str, unit: str, start: str.optional() });
+const entry = z.object({
+  archived: z.boolean().optional(),
+  id: str,
+  goal: str,
+  unit: str,
+  start: str.optional(),
+});
 const catalog = z.object({
   fields: dict(str),
   concepts: dict(z.object({ name: str, related: ids, fields: ids })),
@@ -30,7 +36,21 @@ const unit = z.object({
   experiment: z.unknown().optional(),
   scenes: dict(z.unknown()).default({}),
 });
+const historyNote = z.object({
+  title: str,
+  text: str,
+  sources: z.array(z.object({ title: str, url: z.url() })).min(1),
+});
+const point = z.tuple([z.number(), z.number()]);
 const block = z.object({
+  meaning: str.optional(),
+  compareFrom: point.optional(),
+  routeFrom: point.optional(),
+  combination: z.enum(["compare", "sum", "parallel"]).optional(),
+  part: str.optional(),
+  focus: str.optional(),
+  vectorOnly: z.boolean().optional(),
+  vectorTable: dict(point).optional(),
   id: str,
   title: str.optional(),
   text: str.optional(),
@@ -54,7 +74,6 @@ const block = z.object({
   cases: ids,
 });
 export type Block = z.infer<typeof block>;
-const point = z.tuple([z.number(), z.number()]);
 const matrix = z.tuple([point, point]);
 const inputs = z.object({ p: point, S: matrix, R: matrix, sequence: z.enum(["RS", "SR"]) });
 const example = z.object({
@@ -153,7 +172,9 @@ export type Activity = ReturnType<typeof activity>;
 export function readUnit(files: Record<string, string>, file: string) {
   const raw = unit.parse(parse(files[file]));
   const errors: string[] = [];
-  const blocks: Block[] = [];
+  const blocks: (Block & { number: string })[] = [];
+  let part = 0;
+  let section = 0;
   for (const [i, value] of raw.blocks.entries()) {
     const result = block.safeParse(value);
     if (!result.success) {
@@ -170,7 +191,27 @@ export function readUnit(files: Record<string, string>, file: string) {
     if (b.scene && !Object.hasOwn(raw.scenes, b.scene))
       errors.push(`${b.id} · 장면 없음 ${b.scene}`);
     if (b.answer !== undefined && !b.choices[b.answer]) errors.push(`${b.id} · 정답 번호 오류`);
-    blocks.push(b);
+    if (b.part) {
+      part++;
+      section = 0;
+    }
+    section++;
+    blocks.push({ ...b, number: part ? `${part}.${section}` : String(section).padStart(2, "0") });
+  }
+  const historyFile = file.replace(/unit\.yaml$/, "history.yaml");
+  const history: Record<string, z.infer<typeof historyNote>> = Object.create(null);
+  if (files[historyFile]) {
+    try {
+      const notes = dict(z.unknown()).parse(parse(files[historyFile]));
+      for (const [id, note] of Object.entries(notes)) {
+        const result = historyNote.safeParse(note);
+        if (!blocks.some((b) => b.id === id)) errors.push(`${historyFile} · 블록 없음 ${id}`);
+        else if (!result.success) errors.push(`${historyFile} · ${id} · ${result.error.message}`);
+        else history[id] = result.data;
+      }
+    } catch (e) {
+      errors.push(`${historyFile} · ${String(e)}`);
+    }
   }
   let lab: Activity | undefined;
   const sceneId = blocks.find((b) => b.scene && Object.hasOwn(raw.scenes, b.scene))?.scene;
@@ -185,11 +226,13 @@ export function readUnit(files: Record<string, string>, file: string) {
     if (b.experiment && b.experiment !== lab?.id)
       errors.push(`${b.id} · 실험 없음 ${b.experiment}`);
     for (const id of b.cases) if (!lab?.cases[id]) errors.push(`${b.id} · 예제 없음 ${id}`);
-    for (const match of b.text?.matchAll(/\]\(unit\.yaml#([^)]+)\)/g) ?? [])
+    for (const match of [b.text, history[b.id]?.text]
+      .join("\n")
+      .matchAll(/\]\(unit\.yaml#([^)]+)\)/g))
       if (!blocks.some((t) => t.id === match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
   }
   if (!blocks.length) throw Error(errors.join("\n"));
-  return { ...raw, blocks, lab, errors, file, key: `${raw.id}@${raw.edition}` };
+  return { ...raw, blocks, history, lab, errors, file, key: `${raw.id}@${raw.edition}` };
 }
 export type Lesson = ReturnType<typeof readUnit>;
 export function library(files: Record<string, string>) {
@@ -258,6 +301,7 @@ export function library(files: Record<string, string>) {
         title: lesson.title,
         path: "",
         goal: lesson.goal,
+        archived: false,
         start: undefined,
       });
   }

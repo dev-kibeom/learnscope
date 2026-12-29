@@ -1,5 +1,33 @@
-import { apply, column, identity, interpolate, type Matrix, type Run } from "./matrix.ts";
+import {
+  apply,
+  column,
+  identity,
+  interpolate,
+  type Matrix,
+  type Point,
+  type Run,
+} from "./matrix.ts";
 import { type Cue, type Cursor, evaluate, schedule, type Timeline } from "./playback.ts";
+
+export function routeView(from: Point, to: Point) {
+  const displacement: Point = [to[0] - from[0], to[1] - from[1]];
+  const corner: Point = [to[0], from[1]];
+  return {
+    from,
+    corner,
+    displacement,
+    direct: Math.hypot(...displacement),
+    viaCorner: Math.abs(displacement[0]) + Math.abs(displacement[1]),
+  };
+}
+
+export function combinationView([a, b]: Point, mode: "compare" | "sum" | "parallel") {
+  const first: Point = [a, 0];
+  const second: Point = mode === "parallel" ? [2 * b, 0] : [b, b];
+  const sum: Point = [a + second[0], second[1]];
+  const nonlinear: Point | undefined = mode === "compare" ? [a * a + b, b] : undefined;
+  return { first, second, sum, nonlinear };
+}
 
 export function targets(run: Run) {
   return {

@@ -186,6 +186,66 @@ article {
 .cards section {
   padding: 28px;
 }
+.article-table {
+  width: 100%;
+  max-width: 540px;
+  margin: 16px auto;
+  text-align: center;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.article-table :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.article-table th {
+  background: var(--tint);
+}
+.article-table td:where(:first-child) {
+  background: var(--surface);
+}
+.vector-table {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vector-table table {
+  border-spacing: 4px;
+  text-align: center;
+}
+.vector-table th {
+  font-size: 14px;
+}
+.vector-table button {
+  padding: 7px;
+  white-space: nowrap;
+}
+.vector-table td {
+  background: var(--paper);
+  border-radius: 6px;
+}
+.vector-table .highlight {
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 700;
+}
+.vector-table p {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.vector-table svg {
+  width: min(100%, 320px);
+  font-size: 15px;
+}
+.vector-table text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
 .workspace {
   display: flex;
   align-items: flex-start;
@@ -230,6 +290,23 @@ article {
   font-size: 17px;
   line-height: 1.85;
   padding: 22px 32px;
+}
+.history {
+  margin: 16px 0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.history summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.history p {
+  margin-top: 12px;
+}
+.history small {
+  user-select: all;
 }
 .body article p + p,
 .body article section,
@@ -454,4 +531,27 @@ details {
   .plane {
     max-height: none;
   }
+}
+nav h4 {
+  margin: 1.2em 0 0.4em;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+article blockquote {
+  margin: 18px 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+article blockquote b:first-child {
+  color: var(--accent);
+  margin-right: 0.4em;
+}
+article .meaning {
+  background: var(--tint);
+  border-radius: 10px;
+  margin-top: 16px;
+  padding: 12px 18px;
+}
+.lab.inline > .row > fieldset {
+  width: 190px;
 }

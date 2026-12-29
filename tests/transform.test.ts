@@ -4,7 +4,7 @@ import test from "node:test";
 import { parse, stringify } from "yaml";
 import { library, readUnit } from "../src/core/content.ts";
 import { apply, calculate, interpolate, type Matrix, rotation } from "../src/core/matrix.ts";
-import { matrixTimeline, sample } from "../src/core/matrixScene.ts";
+import { combinationView, matrixTimeline, routeView, sample } from "../src/core/matrixScene.ts";
 import { advance, type Cursor, evaluate, interval, schedule } from "../src/core/playback.ts";
 import { inspect } from "../src/core/session.ts";
 
@@ -25,14 +25,25 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   const { routes, errors } = library(files);
   assert.deepEqual(errors, []);
   assert.deepEqual(lesson.errors, []);
-  assert.equal(routes[0].lesson, routes[1].lesson);
+  const current = routes.filter((r) => !r.archived);
+  assert.equal(current[0].lesson, current[1].lesson);
+  assert.equal(current[1].start, "imaging");
+  assert.equal(lesson.title, "선형대수");
+  for (let edition = 1; edition < lesson.edition; edition++) {
+    assert.ok(
+      routes.some((r) => r.archived && r.id === `linear/basics/order/plane.compose@${edition}`),
+    );
+  }
+  assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
+  assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
+  assert.equal(lesson.blocks.at(-1)?.number, "8.5");
   for (const item of Object.values(cases)) {
     const result = calculate({ ...initial, ...item.set }, item.name);
     if (item.expect) {
       assert.deepEqual(result.final, item.expect.final);
       if (item.expect.middle) assert.deepEqual(result.middle, item.expect.middle);
     }
-    assert.deepEqual(apply(result.composed, initial.p), result.final);
+    assert.deepEqual(apply(result.composed, result.input.p), result.final);
   }
   assert.deepEqual(run.composed, [
     [0, -1],
@@ -40,6 +51,61 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   ]);
   assert.deepEqual(run.middle, [2, 1]);
   assert.deepEqual(run.final, [-1, 2]);
+});
+test("변위는 부호 있는 성분으로, 두 경로의 이동 거리는 길이로 계산한다", () => {
+  const from = lesson.blocks.find((b) => b.id === "vector")?.routeFrom;
+  const to = cases.route.set?.p;
+  assert.ok(from && to);
+  const path = routeView(from, to);
+  assert.deepEqual(path.displacement, [-2, 3]);
+  assert.deepEqual(path.corner, [1, 1]);
+  assert.ok(Math.abs(path.direct - Math.sqrt(13)) < 1e-12);
+  assert.equal(path.viaCorner, 5);
+  const vertical = routeView(from, [3, -2]);
+  assert.equal(vertical.direct, 3);
+  assert.equal(vertical.viaCorner, 3);
+  assert.equal(routeView(from, from).direct, 0);
+});
+test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
+  const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));
+  assert.deepEqual(
+    [
+      "rows",
+      "orientation",
+      "linearity",
+      "nonlinear",
+      "combination",
+      "span",
+      "independence",
+      "basis",
+    ].map((id) => numbers[id]),
+    ["2.2", "2.4", "3.1", "3.2", "3.3", "3.5", "3.6", "5.1"],
+  );
+  const combination = lesson.blocks.find((b) => b.id === "combination");
+  assert.match(combination?.steps.at(-1)?.text ?? "", /\(a, b\)에 대한 선형 규칙은 아닙니다/);
+  const doubled = combinationView([2, 2], "compare");
+  assert.deepEqual(doubled.sum, [4, 2]);
+  assert.deepEqual(doubled.nonlinear, [6, 2]);
+  assert.deepEqual(combinationView([3, 2], "sum").sum, [5, 2]);
+  assert.deepEqual(combinationView([2, -1], "parallel").sum, [0, 0]);
+});
+test("수학사 보충 자료는 해당 절에 연결되고 잘못된 자료는 본문과 분리된다", () => {
+  const file = "transform/history.yaml";
+  assert.equal(Object.keys(lesson.history).length, 8);
+  assert.match(lesson.history.intro.text, /벨라비티스/);
+  const altered = readUnit(
+    {
+      ...files,
+      [file]: files[file]
+        .replace("intro:", "missing:")
+        .replace("unit.yaml#angle", "unit.yaml#lost"),
+    },
+    path,
+  );
+  assert.match(altered.errors.join(), /블록 없음 missing/);
+  assert.match(altered.errors.join(), /블록 없음 lost/);
+  assert.deepEqual(altered.blocks, lesson.blocks);
+  assert.deepEqual(readUnit({ ...files, [file]: "[" }, path).blocks, lesson.blocks);
 });
 test("합성, 벡터 계산, 내적 누적의 각 피연산자와 순서", () => {
   assert.equal(run.events.length, 16);
@@ -234,7 +300,7 @@ test("원본 편집으로 본문·경로·식·입력·예제·장면·연출을
     "catalog.yaml": stringify(catalog),
     "transform/intro.md": "새 문단",
   }).routes;
-  assert.equal(routes.length, 3);
+  assert.equal(routes.filter((r) => !r.archived).length, 3);
   const l = routes[0].lesson;
   assert.equal(l.blocks[0].text, "새 문단");
   assert.equal(l.blocks[2].steps[0].latex, "a+b");

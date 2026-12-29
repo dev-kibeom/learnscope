@@ -1,19 +1,27 @@
 format: 1
-fields: {algebra: 선형대수, vision: 컴퓨터 비전}
+fields: {algebra: 수학, vision: 컴퓨터 비전}
 concepts:
   math.vector: {name: 벡터와 좌표, fields: [algebra]}
+  math.linearity: {name: 선형성, fields: [algebra], related: [math.vector]}
+  math.combination: {name: 선형결합, fields: [algebra], related: [math.linearity]}
   math.dot: {name: 내적, fields: [algebra, vision], related: [math.vector]}
   math.matrix: {name: 행렬 곱셈, fields: [algebra, vision], related: [math.dot, math.basis]}
-  math.basis: {name: 기저, fields: [algebra], related: [math.vector]}
+  math.basis: {name: 기저, fields: [algebra], related: [math.vector, math.combination]}
 courses:
   linear:
-    title: 행렬로 보는 평면
+    title: 벡터, 행렬과 선형변환
     field: algebra
     paths:
       basics:
-        goal: 행과 열에서 변환 합성까지
+        goal: 선형대수
         entries:
-          - {id: order, unit: plane.compose@1, goal: 두 순서의 차이를 예측한다}
+          - {id: order, unit: plane.compose@7, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@6, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@5, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@4, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@3, archived: true, goal: 벡터의 정의부터 변환의 설계까지 7개 Part로 학습한다}
+          - {id: order, unit: plane.compose@2, archived: true, goal: 벡터의 정의부터 변환의 설계까지 7개 Part로 학습한다}
+          - {id: order, unit: plane.compose@1, archived: true, goal: 행과 열에서 변환 합성까지}
   imaging:
     title: 이미지의 기하
     field: vision
@@ -21,4 +29,10 @@ courses:
       logo:
         goal: 로고 꼭짓점의 위치 예측
         entries:
-          - {id: vertex, unit: plane.compose@1, goal: 축척을 보정할 순서를 선택한다, start: uses}
+          - {id: vertex, unit: plane.compose@7, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@6, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@5, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@4, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@3, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@2, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@1, archived: true, goal: 로고 꼭짓점의 위치 예측, start: uses}

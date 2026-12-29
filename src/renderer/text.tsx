@@ -1,5 +1,5 @@
 import katex from "katex";
-import { Lexer, type Token } from "marked";
+import { Lexer, type Token, type Tokens } from "marked";
 import { Fragment, memo } from "react";
 
 export const MathText = memo(function MathText({ tex }: { tex: string }) {
@@ -16,6 +16,33 @@ export function Article({ text, go }: { text: string; go: (id: string) => void }
     return tokens.map((t, i) => {
       const key = t.raw + i;
       switch (t.type) {
+        case "table": {
+          const table = t as Tokens.Table;
+          return (
+            <table key={key} className="article-table">
+              <thead>
+                <tr>
+                  {table.header.map((cell) => (
+                    <th scope="col" key={cell.text}>
+                      {render(cell.tokens)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row) => (
+                  <tr key={row[0].text}>
+                    {row.map((cell, j) => (
+                      <td key={table.header[j].text}>{render(cell.tokens)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          );
+        }
+        case "blockquote":
+          return <blockquote key={key}>{render(t.tokens ?? [])}</blockquote>;
         case "paragraph":
           return <p key={key}>{render(t.tokens ?? [])}</p>;
         case "heading":
