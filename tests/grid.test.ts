@@ -218,6 +218,7 @@ test("실제 이동의 할인 합은 늦은 목표, 위험과 충돌을 포함�
   assert.equal(takeStep(route, 2, true), route);
   const danger = takeStep(takeStep(begin(11), 2, true), 1, true);
   assert.deepEqual(contributions(danger.history, 0.5), [-0.1, -5]);
+  assert.deepEqual(contributions(danger.history, 0.5, true), [-0.1, -10]);
 });
 
 test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소비하지 않는다", () => {
@@ -246,6 +247,7 @@ test("목표 보상의 지연은 실제 걸음과 남은 안전 최단 거리로
   assert.equal(goalTiming(begin(17), 1)?.earliest, 7);
   assert.equal(goalTiming(takeStep(begin(11), 1, true), 1), undefined);
   const end = takeStep(takeStep(late, 1, true), 1, true);
+  assert.deepEqual(contributions(end.history, 0.5, true), [-0.1, -0.1, 2.5]);
   assert.equal(goalTiming(late, 0.9)?.current, contributions(end.history, 0.9).at(-1));
   let stalled = start;
   for (let i = 0; i < 99; i++) stalled = takeStep(stalled, 0, true);

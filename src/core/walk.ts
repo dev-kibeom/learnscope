@@ -56,8 +56,12 @@ export function takeStep(prev: WalkState, choice: number | number[], limited: bo
   return { ...next, position: result.next, last };
 }
 
-export function contributions(history: WalkStep[], gamma: number) {
-  return history.map(({ reward, step }) => reward * gamma ** (step - 1));
+export function weightFor(step: WalkStep, gamma: number, goalOnly: boolean) {
+  return goalOnly && !step.success ? 1 : gamma ** (step.step - 1);
+}
+
+export function contributions(history: WalkStep[], gamma: number, goalOnly = false) {
+  return history.map((step) => step.reward * weightFor(step, gamma, goalOnly));
 }
 
 // The fixed map has reversible moves between safe cells. Count backwards from the goal.

@@ -10,6 +10,7 @@ import {
   takeStep,
   type WalkState,
   type WalkStep,
+  weightFor,
 } from "../core/walk";
 import { coord, type Focus, Formula, fmt, focusOf, QTable } from "./gridView";
 import { useGridKeys } from "./useGridKeys";
@@ -226,8 +227,10 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     },
     restart,
   );
-  const terms = contributions(history, gamma);
-  const result = terms.reduce((a, b) => a + b, 0);
+  const goalOnly = kind === "return";
+  const terms = returns ? contributions(history, gamma, goalOnly) : [];
+  const result = returns ? terms.reduce((a, b) => a + b, 0) : (last?.total ?? 0);
+  const gain = last?.success ? (returns ? terms[terms.length - 1] : last.reward) : 0;
   return (
     <>
       <div className="row heading">
@@ -260,14 +263,17 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
       <div ref={panel} tabIndex={-1} className="walk">
         <div className="scoreboard">
           <div>
-            누적 점수 <b>{fmt(last?.total ?? 0)}점</b>
-          </div>
-          <div>
-            이동 <b>{last?.step ?? 0}회</b>
+            이동 횟수 <b>{last?.step ?? 0}회</b>
             {detailed && <small>한도 {defaults.limit}회</small>}
           </div>
           <div>
-            이번 보상 <b>{last ? `${signed(last.reward)}점` : "—"}</b>
+            감점 <b className="penalty">{fmt(result - gain)}점</b>
+          </div>
+          <div>
+            득점 <b className="gain">{signed(gain)}점</b>
+          </div>
+          <div>
+            결과 <b className="score">{fmt(result)}점</b>
           </div>
         </div>
         <div className="demo-split">
@@ -317,9 +323,12 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
               <>
                 <Slider name="할인율 γ" value={gamma} set={setGamma} />
                 {kind === "return" && <GoalDelay state={state} gamma={gamma} walk={walk} />}
-                <output>
-                  {last?.terminal ? "리턴 G₀" : "지금까지의 할인 합"} ≈ {fmt(result)}
-                </output>
+                {policy && (
+                  <small>
+                    감점과 득점 모두 할인합니다. 결과는{" "}
+                    {last?.terminal ? "리턴 G₀" : "지금까지의 할인 합"}입니다.
+                  </small>
+                )}
               </>
             )}
             {!mdp && !returns && (
@@ -372,7 +381,8 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                       ? "이동 한도 도달"
                       : last.blocked
                         ? "막혀서 제자리"
-                        : "이동 성공"}
+                        : "이동 성공"}{" "}
+                  · 보상 {signed(last.reward)}점
                 </>
               ) : (
                 `현재 위치 ${point(position)}`
@@ -424,9 +434,11 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             )}
             {!mdp && (
               <small>
-                {detailed
-                  ? "막혀도 한 스텝입니다. 누적 점수는 받은 보상을 그대로 더합니다."
-                  : "목표 +10 · 위험 −10 · 그 밖의 이동 −0.1"}
+                {goalOnly
+                  ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
+                  : detailed
+                    ? "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."
+                    : "목표 +10 · 위험 −10 · 그 밖의 이동 −0.1"}
               </small>
             )}
           </div>
@@ -444,7 +456,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
         />
       )}
       {returns && history.length > 0 && (
-        <Discount terms={history} gamma={gamma} discounted={terms} />
+        <Discount goalOnly={goalOnly} terms={history} gamma={gamma} discounted={terms} />
       )}
       {detailed && history.length > 0 && (
         <div className="walk-log">
@@ -457,7 +469,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                 <th>행동 a</th>
                 <th>보상 r</th>
                 <th>다음 상태 s′</th>
-                <th>누적 점수</th>
+                <th>{returns ? "누적 점수(할인 전)" : "누적 점수"}</th>
               </tr>
             </thead>
             <tbody>
@@ -593,7 +605,7 @@ function GoalDelay({
   const blocked = arrows.findIndex((_, a) => move(world, state.position, a).blocked);
   return (
     <div className="goal-delay">
-      <b>목표 +{world.prize}점이 출발 시점의 리턴에 더해지는 값</b>
+      <b>목표 +{world.prize}점이 출발 시점의 결과에 더해지는 값</b>
       {[
         [earliest, direct],
         [arrival, current],
@@ -625,16 +637,18 @@ function GoalDelay({
           {arrows[blocked]} 부딪혀 한 걸음 늦추기
         </button>
       )}
-      {done && <small>이동 비용까지 합하면 아래 리턴이 됩니다.</small>}
+      {done && <small>이동 비용까지 합한 값이 점수판의 결과입니다.</small>}
     </div>
   );
 }
 
 function Discount({
+  goalOnly,
   terms,
   gamma,
   discounted,
 }: {
+  goalOnly: boolean;
   terms: WalkStep[];
   gamma: number;
   discounted: number[];
@@ -649,7 +663,7 @@ function Discount({
   return (
     <>
       <small>
-        회색은 받은 보상, 초록색과 주황색은 할인 후 값입니다. 기준선 아래는 음의 보상입니다.
+        회색은 받은 보상, 초록색과 주황색은 계산에 반영한 값입니다. 기준선 아래는 음의 보상입니다.
       </small>
       <div className="timeline" ref={timeline}>
         {terms.map(({ step, reward }, i) => (
@@ -669,14 +683,14 @@ function Discount({
             </div>
             <small>{step}걸음</small>
             <small>
-              {reward} × {fmt(gamma ** i)}
+              {reward} × {fmt(weightFor(terms[i], gamma, goalOnly))}
             </small>
             <b>{fmt(discounted[i])}</b>
           </div>
         ))}
       </div>
       <output>
-        {terms.at(-1)?.terminal ? "G₀" : "부분합"} ≈ {sumText(discounted)} ≈{" "}
+        {terms.at(-1)?.terminal ? (goalOnly ? "결과" : "G₀") : "부분합"} ≈ {sumText(discounted)} ≈{" "}
         {fmt(discounted.reduce((a, b) => a + b, 0))}
       </output>
     </>

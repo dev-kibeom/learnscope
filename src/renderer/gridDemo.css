@@ -403,9 +403,19 @@
   margin-bottom: 20px;
 }
 .scoreboard b {
-  color: var(--accent);
+  display: inline-block;
   font-size: 20px;
   margin-left: 6px;
+}
+.scoreboard .gain {
+  color: var(--accent);
+}
+.scoreboard .score {
+  font-size: 22px;
+  font-weight: 800;
+}
+.scoreboard .penalty {
+  color: var(--contrast);
 }
 .scoreboard small {
   display: inline;
@@ -440,6 +450,10 @@
   top: 0;
 }
 @container (width < 540px) {
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
   .scoreboard b,
   .scoreboard small {
     display: block;
