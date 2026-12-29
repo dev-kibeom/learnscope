@@ -455,3 +455,12 @@ details {
     max-height: none;
   }
 }
+nav h4 {
+  margin: 1.2em 0 0.4em;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+article .focus {
+  border-left: 3px solid currentColor;
+  padding-left: 1em;
+}

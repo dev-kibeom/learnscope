@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { Activity } from "../core/content";
-import { column, type Inputs, type Matrix, type Run, rotation } from "../core/matrix";
+import { column, type Inputs, type Matrix, type Point, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
 import { matrixTimeline, targets } from "../core/matrixScene";
 import { advance, interval, type Loop, type Timeline } from "../core/playback";
@@ -12,6 +12,7 @@ type Props = {
   line?: Timeline;
   view: ReturnType<typeof inspect>;
   lab: Activity;
+  vectorOnly?: boolean;
   state: Experiment;
   update: (patch: Partial<Experiment>) => void;
   mode: string;
@@ -60,6 +61,21 @@ function Numeric({
     </label>
   );
 }
+function PointEditor({ input, change }: { input: Inputs; change: (i: Inputs) => void }) {
+  return (
+    <fieldset>
+      <legend>시작점 P</legend>
+      {input.p.map((n, i) => (
+        <Numeric
+          key={"xy"[i]}
+          label={"xy"[i]}
+          value={n}
+          change={(v) => change({ ...input, p: i ? [input.p[0], v] : [v, input.p[1]] })}
+        />
+      ))}
+    </fieldset>
+  );
+}
 function Editor({ input, change }: { input: Inputs; change: (i: Inputs) => void }) {
   function matrix(key: "S" | "R") {
     return (
@@ -84,17 +100,7 @@ function Editor({ input, change }: { input: Inputs; change: (i: Inputs) => void 
   }
   return (
     <>
-      <fieldset>
-        <legend>시작점 P</legend>
-        {input.p.map((n, i) => (
-          <Numeric
-            key={"xy"[i]}
-            label={"xy"[i]}
-            value={n}
-            change={(v) => change({ ...input, p: i ? [input.p[0], v] : [v, input.p[1]] })}
-          />
-        ))}
-      </fieldset>
+      <PointEditor input={input} change={change} />
       {matrix("S")}
       {matrix("R")}
       <details>
@@ -155,6 +161,7 @@ function Summary({ run, label }: { run: Run; label: string }) {
 }
 export function Lab({
   line,
+  vectorOnly,
   view,
   lab,
   state,
@@ -339,6 +346,48 @@ export function Lab({
       });
     }
   }
+  const move = (p: Point, commit: boolean) => {
+    if (!drag.current) drag.current = state;
+    if (commit) {
+      undo.current.push(drag.current);
+      drag.current = null;
+    }
+    execute({ ...input, p }, false);
+  };
+  const cameraControls = (
+    <>
+      {" "}
+      <button
+        type="button"
+        aria-label="확대"
+        onClick={() => setCamera({ ...camera, zoom: camera.zoom * 1.3 })}
+      >
+        ＋
+      </button>
+      <button
+        type="button"
+        aria-label="축소"
+        onClick={() => setCamera({ ...camera, zoom: camera.zoom / 1.3 })}
+      >
+        −
+      </button>
+      <button type="button" onClick={() => setCamera(homeCamera)}>
+        시점 초기화
+      </button>
+    </>
+  );
+  if (vectorOnly)
+    return (
+      <section className="lab inline">
+        <div className="row">
+          <PointEditor input={input} change={execute} />
+          <b>벡터의 길이 {fmt(Math.hypot(...run.input.p))}</b>
+          {cameraControls}
+        </div>
+        {error && <p role="alert">{error} · 이전 결과 유지</p>}
+        <Plane {...bindings} run={run} f={f} move={move} vectorOnly />
+      </section>
+    );
   const result = (
     <div className="row results">
       {(["p", "middle", "final"] as const).map((key, i) => (
@@ -422,20 +471,7 @@ export function Lab({
             )}
             <div>
               {other && split && <b>B · {index + 1}단계</b>}
-              <Plane
-                {...bindings}
-                run={run}
-                f={f}
-                other={split ? undefined : other}
-                move={(p, commit) => {
-                  if (!drag.current) drag.current = state;
-                  if (commit) {
-                    undo.current.push(drag.current);
-                    drag.current = null;
-                  }
-                  execute({ ...input, p }, false);
-                }}
-              />
+              <Plane {...bindings} run={run} f={f} other={split ? undefined : other} move={move} />
             </div>
           </div>
           <div className="row">
@@ -445,23 +481,7 @@ export function Lab({
                 : `v 표시 ${pair(f.point)}`}
               {" · "}점선은 원래 도형 · P 끌기
             </small>
-            <button
-              type="button"
-              aria-label="확대"
-              onClick={() => setCamera({ ...camera, zoom: camera.zoom * 1.3 })}
-            >
-              ＋
-            </button>
-            <button
-              type="button"
-              aria-label="축소"
-              onClick={() => setCamera({ ...camera, zoom: camera.zoom / 1.3 })}
-            >
-              −
-            </button>
-            <button type="button" onClick={() => setCamera(homeCamera)}>
-              시점 초기화
-            </button>
+            {cameraControls}
           </div>
           {result}
           {expected && (

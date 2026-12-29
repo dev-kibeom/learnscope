@@ -25,14 +25,21 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   const { routes, errors } = library(files);
   assert.deepEqual(errors, []);
   assert.deepEqual(lesson.errors, []);
-  assert.equal(routes[0].lesson, routes[1].lesson);
+  const current = routes.filter((r) => !r.archived);
+  assert.equal(current[0].lesson, current[1].lesson);
+  assert.equal(current[1].start, "imaging");
+  assert.equal(lesson.title, "선형대수");
+  assert.equal(lesson.blocks.filter((b) => b.part).length, 7);
+  assert.ok(lesson.blocks.every((b) => b.focus && b.text));
+  assert.equal(lesson.blocks.at(-1)?.number, "7.5");
+  assert.ok(routes.some((r) => r.archived && r.id === "linear/basics/order/plane.compose@1"));
   for (const item of Object.values(cases)) {
     const result = calculate({ ...initial, ...item.set }, item.name);
     if (item.expect) {
       assert.deepEqual(result.final, item.expect.final);
       if (item.expect.middle) assert.deepEqual(result.middle, item.expect.middle);
     }
-    assert.deepEqual(apply(result.composed, initial.p), result.final);
+    assert.deepEqual(apply(result.composed, result.input.p), result.final);
   }
   assert.deepEqual(run.composed, [
     [0, -1],
@@ -234,7 +241,7 @@ test("원본 편집으로 본문·경로·식·입력·예제·장면·연출을
     "catalog.yaml": stringify(catalog),
     "transform/intro.md": "새 문단",
   }).routes;
-  assert.equal(routes.length, 3);
+  assert.equal(routes.filter((r) => !r.archived).length, 3);
   const l = routes[0].lesson;
   assert.equal(l.blocks[0].text, "새 문단");
   assert.equal(l.blocks[2].steps[0].latex, "a+b");

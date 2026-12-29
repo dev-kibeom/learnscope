@@ -7,7 +7,13 @@ z.config({ jitless: true });
 const str = z.string().min(1);
 const ids = z.array(str).default([]);
 const dict = <T extends z.ZodType>(schema: T) => z.record(str, schema);
-const entry = z.object({ id: str, goal: str, unit: str, start: str.optional() });
+const entry = z.object({
+  archived: z.boolean().optional(),
+  id: str,
+  goal: str,
+  unit: str,
+  start: str.optional(),
+});
 const catalog = z.object({
   fields: dict(str),
   concepts: dict(z.object({ name: str, related: ids, fields: ids })),
@@ -31,6 +37,9 @@ const unit = z.object({
   scenes: dict(z.unknown()).default({}),
 });
 const block = z.object({
+  part: str.optional(),
+  focus: str.optional(),
+  vectorOnly: z.boolean().optional(),
   id: str,
   title: str.optional(),
   text: str.optional(),
@@ -153,7 +162,9 @@ export type Activity = ReturnType<typeof activity>;
 export function readUnit(files: Record<string, string>, file: string) {
   const raw = unit.parse(parse(files[file]));
   const errors: string[] = [];
-  const blocks: Block[] = [];
+  const blocks: (Block & { number: string })[] = [];
+  let part = 0;
+  let section = 0;
   for (const [i, value] of raw.blocks.entries()) {
     const result = block.safeParse(value);
     if (!result.success) {
@@ -170,7 +181,12 @@ export function readUnit(files: Record<string, string>, file: string) {
     if (b.scene && !Object.hasOwn(raw.scenes, b.scene))
       errors.push(`${b.id} · 장면 없음 ${b.scene}`);
     if (b.answer !== undefined && !b.choices[b.answer]) errors.push(`${b.id} · 정답 번호 오류`);
-    blocks.push(b);
+    if (b.part) {
+      part++;
+      section = 0;
+    }
+    section++;
+    blocks.push({ ...b, number: part ? `${part}.${section}` : String(section).padStart(2, "0") });
   }
   let lab: Activity | undefined;
   const sceneId = blocks.find((b) => b.scene && Object.hasOwn(raw.scenes, b.scene))?.scene;
@@ -258,6 +274,7 @@ export function library(files: Record<string, string>) {
         title: lesson.title,
         path: "",
         goal: lesson.goal,
+        archived: false,
         start: undefined,
       });
   }

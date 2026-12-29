@@ -208,8 +208,10 @@ export function Plane({
   move,
   camera,
   setCamera,
+  vectorOnly,
 }: Scene &
   Selection & {
+    vectorOnly?: boolean;
     other?: Scene;
     selectOther?: Selection["select"];
     lab: Activity;
@@ -366,7 +368,11 @@ export function Plane({
     <svg
       className="plane"
       viewBox="-320 -165 640 330"
-      aria-label={`출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`}
+      aria-label={
+        vectorOnly
+          ? `벡터 P ${pair(run.input.p)}`
+          : `출발 ${pair(run.input.p)} 중간 ${pair(run.middle)} 도착 ${pair(run.final)}`
+      }
       onPointerDown={(e) => {
         const point = (e.target as SVGElement).dataset.start === "true";
         if (!point && (e.target as Element).closest("[role=button]")) return;
@@ -433,7 +439,19 @@ export function Plane({
         </text>
       </g>
       {other && layer(other, true)}
-      {layer({ run, f }, false)}
+      {vectorOnly ? (
+        <g stroke="var(--accent)" fill="var(--accent)">
+          <path d={path([[0, 0], run.input.p])} strokeWidth={3} markerEnd={`url(#${id}b)`} />
+          <g transform={`translate(${sx(run.input.p)},${sy(run.input.p)})`}>
+            <circle data-start="true" r={10} fill="transparent" />
+            <text x={12} y={-10}>
+              P
+            </text>
+          </g>
+        </g>
+      ) : (
+        layer({ run, f }, false)
+      )}
     </svg>
   );
 }

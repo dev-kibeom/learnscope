@@ -59,7 +59,14 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("재계산");
           await page.locator('[aria-label*="도착 (-2, 1)"]').waitFor();
           await click("개념 학습");
-          await click("08　순서가 무관할 때");
+          const sections = page.locator("nav button[aria-pressed]");
+          assert.equal(await sections.count(), 43);
+          for (const section of await sections.all()) {
+            await section.click();
+            await page.locator("article .focus").waitFor();
+            assert.equal(await page.locator("article mark, .body > pre").count(), 0);
+          }
+          await click("6.8　비가환성과 교환 조건");
           await click("둘 다 (−2, 2)");
           await page.getByText("맞습니다.").waitFor();
           await click("균일 확대 후 회전");
@@ -73,7 +80,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await shot("-review");
           await click("학습 완료 표시");
           await click("◈ LearnScope");
-          await page.getByText("1 / 9 절 완료").waitFor();
+          await page.getByText("1 / 43 절 완료").waitFor();
         } else {
           await page.getByText("학습 경로").waitFor();
           await shot("-home");
@@ -97,8 +104,19 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("학습 시작 →");
           await plane.waitFor();
           await page.evaluate(() => document.fonts.ready);
-          assert.match((await plane.getAttribute("aria-label")) ?? "", /도착 \(-1, 2\)/);
+          assert.equal(await plane.getAttribute("aria-label"), "벡터 P (1, 1)");
+          await click("축소");
+          await page.getByLabel("x", { exact: true }).fill("3");
+          await page.getByLabel("y", { exact: true }).fill("4");
+          await page.getByText("벡터의 길이 5", { exact: true }).waitFor();
+          await page.getByRole("heading", { name: "벡터의 정의", exact: true }).waitFor();
           await shot("-read");
+          await click("3.4　행렬-벡터 곱의 정의");
+          await click("상품 표");
+          await page.locator('[aria-label*="도착 (8, 9)"]').waitFor();
+          await page.getByLabel("변환 예제").selectOption("base");
+          await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
+          await click("1.1　벡터의 정의");
           await click("원리 관찰");
           await click("처음");
           await click("결과 1행 2열");
@@ -214,7 +232,7 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await click("실험 저장");
           saved = await range.inputValue();
           await click("☰ 목차");
-          await click("선수　내적");
+          await click("관련　내적");
           await page.locator("math").first().waitFor();
           await click("‹ 이전 위치");
           assert.equal(await range.inputValue(), saved);

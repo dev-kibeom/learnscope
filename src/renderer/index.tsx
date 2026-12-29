@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { library } from "../core/content";
@@ -65,6 +65,14 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const stack = useRef<(Position & { scroll: number })[]>([]);
   const readScroll = useRef(0);
   const active = routes.find((r) => r.id === route);
+  const selectedSection = useRef<HTMLButtonElement>(null);
+  const currentBlock = active && book.sessions[active.id]?.block;
+  useLayoutEffect(() => {
+    if (side && currentBlock) {
+      const options = { block: "nearest", container: "nearest" } as const;
+      selectedSection.current?.scrollIntoView(options);
+    }
+  }, [side, currentBlock]);
   const run = active && book.sessions[active.id]?.exp.run;
   const cues = active?.lesson.lab?.cues;
   const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
@@ -200,15 +208,19 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           <div className="cards">
             {routes.map((r) => {
               const s = book.sessions[r.id];
+              if (r.archived && !s) return null;
               return (
                 <section key={r.id}>
                   <small>
                     {r.field}　 /　 {r.title}
                   </small>
-                  <h2>{r.path}</h2>
+                  <h2>
+                    {r.archived ? "이전 판본 · " : ""}
+                    {r.path}
+                  </h2>
                   <p>{r.goal}</p>
                   <hr />
-                  <b>{r.lesson.title}</b>
+                  {r.lesson.title !== r.path && <b>{r.lesson.title}</b>}
                   <p>{r.lesson.goal}</p>
                   <div className="row">
                     <button type="button" className="primary" onClick={() => open(r.id)}>
@@ -286,6 +298,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       <Lab
         key={generation}
         lab={l.lab}
+        vectorOnly={reading && b.vectorOnly}
         line={line}
         view={line && inspect(l.key, pos, line)}
         state={s.exp}
@@ -310,7 +323,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           ☰ 목차
         </button>
         <small>
-          {active.title}　/　{i + 1}. {b.title ?? b.id}　v{l.edition}
+          {active.title}　/　{b.number} {b.title ?? b.id}　v{l.edition}
         </small>
         {stack.current.length > 0 && (
           <button type="button" onClick={() => restore(stack.current.pop() as Position)}>
@@ -352,10 +365,23 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               {active.field}　/　{s.done.length}절 완료
             </small>
             <h3>{active.path}</h3>
-            {l.blocks.map((x, n) => (
-              <button type="button" key={x.id} aria-pressed={x === b} onClick={() => go(x.id)}>
-                {s.done.includes(x.id) ? "✓" : String(n + 1).padStart(2, "0")}　{x.title ?? x.id}
-              </button>
+            {l.blocks.map((x) => (
+              <Fragment key={x.id}>
+                {x.part && (
+                  <h4>
+                    Part {x.number.split(".")[0]} · {x.part}
+                  </h4>
+                )}
+                <button
+                  type="button"
+                  ref={x === b ? selectedSection : undefined}
+                  aria-pressed={x === b}
+                  onClick={() => go(x.id)}
+                >
+                  {s.done.includes(x.id) && "✓ "}
+                  {x.number}　{x.title ?? x.id}
+                </button>
+              </Fragment>
             ))}
             <hr />
             <h3>선수 · 관련 개념</h3>
@@ -413,46 +439,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           )}
           {reading && (
             <article>
-              {b.text && <Article text={b.text} go={go} />}
-              {b.question && (
-                <>
-                  <h3>{b.question}</h3>
-                  <div className="row">
-                    {b.choices.map((choice, n) => (
-                      <button
-                        type="button"
-                        key={choice}
-                        aria-pressed={answered === n}
-                        onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
-                      >
-                        {choice}
-                      </button>
-                    ))}
-                  </div>
-                  {b.choices.length ? (
-                    answered !== undefined && (
-                      <p>
-                        <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
-                        {b.explanation}
-                      </p>
-                    )
-                  ) : (
-                    <details>
-                      <summary>해설</summary>
-                      {b.explanation}
-                    </details>
-                  )}
-                  {b.cases.map(
-                    (k) =>
-                      l.lab?.cases[k] && (
-                        <button type="button" key={k} onClick={() => setChoose(k)}>
-                          {l.lab.cases[k].name}
-                        </button>
-                      ),
-                  )}
-                </>
+              {b.focus && (
+                <p className="focus">
+                  <b>목표 질문</b>　{b.focus}
+                </p>
               )}
-              {(!b.question || answered !== undefined) &&
+              {b.text && <Article text={b.text} go={go} />}
+              {(b.text || !b.question || answered !== undefined) &&
                 b.steps.map((step, n) => (
                   <section key={step.latex}>
                     <small>STEP {n + 1}</small>
@@ -482,6 +475,49 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                     )}
                   </section>
                 ))}
+              {l.lab && b.cases.length > 0 && (
+                <div className="row">
+                  <b>실험 조건</b>
+                  {b.cases.map(
+                    (k) =>
+                      l.lab?.cases[k] && (
+                        <button type="button" key={k} onClick={() => setChoose(k)}>
+                          {l.lab.cases[k].name}
+                        </button>
+                      ),
+                  )}
+                </div>
+              )}
+              {b.question && (
+                <>
+                  <h3>{b.question}</h3>
+                  <div className="row">
+                    {b.choices.map((choice, n) => (
+                      <button
+                        type="button"
+                        key={choice}
+                        aria-pressed={answered === n}
+                        onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
+                      >
+                        {choice}
+                      </button>
+                    ))}
+                  </div>
+                  {b.choices.length ? (
+                    answered !== undefined && (
+                      <p>
+                        <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
+                        {b.explanation}
+                      </p>
+                    )
+                  ) : (
+                    <details>
+                      <summary>해설</summary>
+                      {b.explanation}
+                    </details>
+                  )}
+                </>
+              )}
             </article>
           )}
           {activity}
