@@ -100,12 +100,12 @@ export function takeStep(
   return { ...next, position: result.next, last };
 }
 
-export function weightFor(step: WalkStep, gamma: number, goalOnly: boolean) {
-  return goalOnly && !step.success ? 1 : gamma ** (step.step - 1);
+export function weightFor(success: boolean, step: number, gamma: number) {
+  return success ? gamma ** (step - 1) : 1;
 }
 
-export function contributions(history: WalkStep[], gamma: number, goalOnly = false) {
-  return history.map((step) => step.reward * weightFor(step, gamma, goalOnly));
+export function contributions(history: WalkStep[], gamma: number) {
+  return history.map((step) => step.reward * weightFor(step.success, step.step, gamma));
 }
 
 // The fixed map has reversible moves between safe cells. Count backwards from the goal.
@@ -179,7 +179,7 @@ export function evaluatePolicy(
     else if (state.last?.terminal) risks++;
     moves += state.history.length;
     for (const step of state.history) counts[step.action]++;
-    score += contributions(state.history, gamma, true).reduce((a, b) => a + b, 0);
+    score += contributions(state.history, gamma).reduce((a, b) => a + b, 0);
   }
   return { rng, episodes, goals, risks, moves, score, counts };
 }

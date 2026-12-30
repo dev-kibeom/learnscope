@@ -313,7 +313,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
     },
     restart,
   );
-  const terms = returns ? contributions(history, gamma, !values) : [];
+  const terms = returns ? contributions(history, gamma) : [];
   const selected = cells[state.start];
   const result = returns ? terms.reduce((a, b) => a + b, 0) : (last?.total ?? 0);
   const gain = last?.success ? (returns ? terms[terms.length - 1] : last.reward) : 0;
@@ -646,11 +646,9 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
             )}
             {!mdp && (
               <small>
-                {values
-                  ? "이 절에서는 감점과 득점을 모두 할인합니다."
-                  : returns
-                    ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
-                    : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
+                {returns
+                  ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
+                  : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
               </small>
             )}
           </div>
@@ -690,7 +688,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
         </>
       )}
       {returns && history.length > 0 && (
-        <Discount goalOnly={!values} terms={history} gamma={gamma} discounted={terms} />
+        <Discount terms={history} gamma={gamma} discounted={terms} />
       )}
       {detailed && history.length > 0 && (
         <div className="walk-log">
@@ -705,7 +703,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                 {values && (
                   <>
                     <th>가중치</th>
-                    <th>할인 후</th>
+                    <th>반영 점수</th>
                   </>
                 )}
                 <th>다음 상태 s′</th>
@@ -724,7 +722,7 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
                   <td>{signed(e.reward)}</td>
                   {values && (
                     <>
-                      <td>{fmt(weightFor(e, gamma, false))}</td>
+                      <td>{fmt(weightFor(e.success, e.step, gamma))}</td>
                       <td>{fmt(terms[e.step - 1])}</td>
                     </>
                   )}
@@ -889,12 +887,10 @@ function GoalDelay({
 }
 
 function Discount({
-  goalOnly,
   terms,
   gamma,
   discounted,
 }: {
-  goalOnly: boolean;
   terms: WalkStep[];
   gamma: number;
   discounted: number[];
@@ -929,7 +925,7 @@ function Discount({
             </div>
             <small>{step}걸음</small>
             <small>
-              {reward} × {fmt(weightFor(terms[i], gamma, goalOnly))}
+              {reward} × {fmt(weightFor(terms[i].success, step, gamma))}
             </small>
             <b>{fmt(discounted[i])}</b>
           </div>

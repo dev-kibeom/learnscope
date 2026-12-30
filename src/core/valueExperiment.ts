@@ -1,6 +1,6 @@
 import { arrows, move, original as world } from "./grid.ts";
 import { defaults, random } from "./qLearning.ts";
-import { normalizeWeights, pick } from "./walk.ts";
+import { normalizeWeights, pick, weightFor } from "./walk.ts";
 
 // Only the fixed introductory map is evaluated. Cache transitions, never returns.
 const transitions = Array.from({ length: world.size ** 2 }, (_, s) =>
@@ -32,7 +32,6 @@ export function sampleValues(
   const rows = transitions.map((_, s) => normalizeWeights(local[s] ?? weights));
   const rng = { rng: seed };
   const cells = { ...previous };
-  const discounts = Array.from({ length: defaults.limit }, (_, i) => gamma ** i);
   // A fixed first action consumes one step of the same horizon as a policy draw.
   function episode(start: number, totals: Totals, first?: number) {
     let s = start;
@@ -43,7 +42,7 @@ export function sampleValues(
       const action = i === 0 && first !== undefined ? first : pick(row, random(rng));
       const event = transitions[s][action];
       totals.steps++;
-      score += discounts[i] * event.reward;
+      score += weightFor(event.success, i + 1, gamma) * event.reward;
       if (event.terminal) {
         if (event.success) totals.goals++;
         else totals.risks++;

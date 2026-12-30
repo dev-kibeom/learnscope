@@ -671,12 +671,12 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 await click("→ 한 스텝");
                 await page.keyboard.press("ArrowRight");
                 assert.match(await result(), /정책 .*↑ 100%/);
-                assert.deepEqual(await scores(), ["2회", "-0.15점", "0점", "-0.15점"]);
+                assert.deepEqual(await scores(), ["2회", "-0.2점", "0점", "-0.2점"]);
                 assert.deepEqual(
                   (
                     await demo.locator(".walk-log tbody tr").first().locator("td").allInnerTexts()
                   ).slice(3, 6),
-                  ["-0.1", "0.5", "-0.05"],
+                  ["-0.1", "1", "-0.1"],
                 );
                 await page.keyboard.press("Space");
                 await click("상태 가치 V");
