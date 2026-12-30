@@ -415,7 +415,7 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
           "시도 100 성공",
           "↑ → ↓ ←",
           "← 1.0",
-          "3 ['↑', '→']",
+          "4 ['↑']",
           null,
           "최대 선택 3.5",
           "3.5 1.5 2.3",
@@ -692,15 +692,36 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
                 assert.match(await estimates.innerText(), /차이 ≈ 0/);
                 break;
               }
-              case 5:
-                await slide("↑ Q", "2");
-                assert.match(await result(), /최대 행동 →$/);
+              case 5: {
+                assert.match(await result(), /정책 가중평균 ≈ 4.9\s*최댓값 4.9\s*최대 행동 →/);
+                const imported = demo.locator("tr[data-selected=true]");
+                assert.equal(await imported.getAttribute("data-cell"), "2");
+                assert.deepEqual((await imported.locator("td").allInnerTexts()).slice(1, 4), [
+                  "2.3",
+                  "4.9",
+                  "2.3",
+                ]);
+                await click("네 방향 동률 만들기");
+                assert.match(await result(), /최대 행동 ↑→↓←/);
+                await slide("↑ Q", "8");
+                assert.match(await result(), /정책 가중평균 ≈ 4.9\s*최댓값 8\s*최대 행동 ↑/);
+                await click("추정값 복원");
+                assert.match(await result(), /최대 행동 →/);
                 await demo.locator(".demo-map [data-cell='1']").click();
                 assert.equal(
                   await demo.locator("tr[data-selected=true]").getAttribute("data-cell"),
                   "1",
                 );
+                assert.equal(await imported.locator("td").nth(1).innerText(), "—");
+                await click("이 칸 100회 평가");
+                assert.match(await result(), /정책 가중평균 ≈ 2.3/);
+                await slide("→ Q", "9");
+                await blocks.nth(4).click();
+                assert.match(await page.locator(".value-results").innerText(), /평균 리턴 4.9점/);
+                await section.click();
+                assert.match(await result(), /최대 행동 →/);
                 break;
+              }
               case 7:
                 await slide("← Q", "-6");
                 assert.match(await result(), /평균 0[\s\S]*3.5$/);

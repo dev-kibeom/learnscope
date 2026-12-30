@@ -46,14 +46,22 @@ const maxActions = (row: number[]) =>
     .join("");
 const signed = (n: number) => (n > 0 ? `+${fmt(n)}` : fmt(n));
 
-export type Routes = Map<Kind, WalkState>;
+type ValueSession = {
+  start: number;
+  cells: Estimates;
+  weights: number[];
+  local: Record<number, number[]>;
+  gamma: number;
+  rng: number;
+};
+export type GridMemory = { routes: Map<Kind, WalkState>; values?: ValueSession };
 const walking: Kind[] = ["interaction", "return", "markov", "policy", "values"];
-export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
+export function GridDemo({ kind, memory }: { kind: Kind; memory: GridMemory }) {
   const [version, reset] = useState(0);
   if (walking.includes(kind))
     return (
       <section className="demo" data-demo={kind}>
-        <Walk kind={kind} routes={routes} />
+        <Walk kind={kind} memory={memory} />
       </section>
     );
   return (
@@ -69,7 +77,7 @@ export function GridDemo({ kind, routes }: { kind: Kind; routes: Routes }) {
       </div>
       <div key={version}>
         {kind === "table" ? (
-          <TableDemo />
+          <TableDemo session={memory.values} />
         ) : kind === "update" ? (
           <UpdateDemo />
         ) : kind === "td" ? (
@@ -186,19 +194,21 @@ function MapView({
     </div>
   );
 }
-function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
+function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
   const mdp = kind === "markov";
   const values = kind === "values";
   const policy = kind === "policy" || values;
+  const { routes } = memory;
+  const saved = values ? memory.values : undefined;
   const [first, setFirst] = useState<number>();
-  const [cells, setCells] = useState<Estimates>({});
+  const [cells, setCells] = useState<Estimates>(saved?.cells ?? {});
   const [invalid, setInvalid] = useState<number>();
   const returns = kind === "return" || policy;
   const detailed = !mdp;
   const [chance, setChance] = useState(50);
   const panel = useRef<HTMLDivElement>(null);
   const [state, setWalk] = useState(() =>
-    begin(values ? 3 : mdp ? 21 : kind === "return" ? 2 : world.start),
+    begin(values ? (saved?.start ?? 3) : mdp ? 21 : kind === "return" ? 2 : world.start),
   );
   const { position, last, history } = state;
   const [prior] = useState(() =>
@@ -208,11 +218,15 @@ function Walk({ kind, routes }: { kind: Kind; routes: Routes }) {
   );
   const [attempt, setAttempt] = useState(0);
   const [action, setAction] = useState(0);
-  const [gamma, setGamma] = useState(0.9);
-  const [weights, setWeights] = useState([1, 1, 1, 1]);
-  const [local, setLocal] = useState<Record<number, number[]>>({});
+  const [gamma, setGamma] = useState(saved?.gamma ?? 0.9);
+  const [weights, setWeights] = useState(saved?.weights ?? [1, 1, 1, 1]);
+  const [local, setLocal] = useState<Record<number, number[]>>(saved?.local ?? {});
   const [running, play] = useState(false);
-  const batchRng = useRef(defaults.seed);
+  const batchRng = useRef(saved?.rng ?? defaults.seed);
+  useEffect(() => {
+    if (values)
+      memory.values = { start: state.start, cells, weights, local, gamma, rng: batchRng.current };
+  }, [values, memory, state.start, cells, weights, local, gamma]);
   const [batch, setBatch] = useState<ReturnType<typeof evaluatePolicy>>();
   const probabilities = normalizeWeights(local[position] ?? weights);
   const finished = last?.terminal || (detailed && history.length === defaults.limit);
@@ -753,11 +767,11 @@ function Slider({
   set: (v: number) => void;
   min?: number;
   max?: number;
-  step?: number;
+  step?: number | "any";
 }) {
   return (
     <label>
-      {name} <strong>{value}</strong>
+      {name} <strong>{step === "any" ? fmt(value) : value}</strong>
       <input
         type="range"
         aria-label={name}
@@ -787,39 +801,115 @@ function RowEdit({ row, set, name }: { row: number[]; set: (r: number[]) => void
     </div>
   );
 }
-function TableDemo() {
-  const [run, setRun] = useState(() => {
-    const r = create();
-    r.q[r.s] = [3, 3, 0, -2];
-    return r;
+function TableDemo({ session }: { session?: ValueSession }) {
+  const {
+    start = 3,
+    cells = {},
+    weights = [1, 1, 1, 1],
+    local = {},
+    gamma = 0.9,
+    rng = defaults.seed,
+  } = session ?? {};
+  const [focus, pick] = useState<Focus>({
+    i: cells[start] ? start : (origins.find((i) => cells[i]) ?? start),
   });
-  const [focus, pick] = useState<Focus>({ i: run.s });
-  const row = run.q[focus.i];
-  const kind = tile(world, focus.i);
-  const closed = kind && kind !== "출발";
+  const [samples, setSamples] = useState<Estimates>(cells);
+  const [edits, edit] = useState<Partial<Record<number, number[]>>>({});
+  const [invalid, warn] = useState<number>();
+  const run = create();
+  const sources = run.q.map((_, i) => {
+    const sample = samples[i];
+    if (!sample) return undefined;
+    run.q[i] = edits[i] ?? sample.actions.map((t) => t.sum / sample.n);
+    return edits[i] ? "수정" : cells[i] ? "1.5" : "1.6";
+  });
+  const { i } = focus;
+  const row = run.q[i];
+  const sample = samples[i];
+  function evaluate() {
+    const next = sampleValues(samples, [i], weights, local, gamma, rng);
+    warn(next.invalid);
+    if (next.cells) setSamples(next.cells);
+  }
+  const select = (f: Focus) => {
+    pick(f);
+    warn(undefined);
+  };
   return (
     <>
-      <p>칸이나 표의 행을 고른 뒤 행동 가치를 조절하세요. 지도에는 최대 행동을 모두 표시합니다.</p>
+      <p>
+        1.5절에서 평가한 칸은 각 방향의 평균 리턴을 가져옵니다. —는 값이 없는 자리입니다. 지도
+        화살표는 현재 행에서 가장 큰 Q를 가진 방향입니다.
+      </p>
       <div className="demo-split">
-        <MapView position={focus.i} policy={run.q.map(maxActions)} select={(i) => pick({ i })} />
+        <MapView
+          position={i}
+          policy={run.q.map((r, j) => (sources[j] ? maxActions(r) : ""))}
+          select={(i) => select({ i })}
+        />
         <div className="demo-table">
-          <QTable r={run} focus={focus} pick={pick} />
+          <QTable r={run} focus={focus} pick={select} sources={sources} />
         </div>
       </div>
-      {closed ? (
+      {!origins.includes(i) ? (
         <output>
-          {point(focus.i)} · {kind} 칸에서는 행동을 고르지 않습니다. 다른 칸을 선택하세요.
+          {point(i)} · {tile(world, i)} 칸에서는 행동을 고르지 않습니다. 다른 칸을 선택하세요.
         </output>
+      ) : !sample ? (
+        <>
+          <p>
+            {point(i)} · 아직 평가하지 않았습니다. {session ? "1.5절의 정책" : "균등 정책"}과 할인율{" "}
+            {gamma}로 첫 방향별 평균 리턴을 구해 보세요.
+          </p>
+          <button type="button" onClick={evaluate}>
+            이 칸 100회 평가
+          </button>
+          {invalid !== undefined && (
+            <p role="alert">1.5절에서 {point(invalid)}의 비중 합을 0보다 크게 설정하세요.</p>
+          )}
+        </>
       ) : (
         <>
-          <RowEdit
-            row={row}
-            set={(next) => setRun({ ...run, q: run.q.with(focus.i, next) })}
-            name="Q"
-          />
-          <output>
-            {point(focus.i)}　최댓값 {Math.max(...row)}　최대 행동 {maxActions(row)}
+          <p>
+            {point(i)} · {cells[i] ? "1.5" : "1.6"}절에서 방향별 {sample.n}회 평가 · γ = {gamma}{" "}
+            {edits[i] && "· 직접 수정한 값으로 비교 중"}
+          </p>
+          <div className="knobs">
+            {row.map((v, a) => (
+              <div key={arrows[a]}>
+                <Slider
+                  name={`${arrows[a]} Q`}
+                  value={v}
+                  min={world.loss + (defaults.limit - 1) * world.cost}
+                  max={world.prize}
+                  step="any"
+                  set={(n) => edit({ ...edits, [i]: row.with(a, n) })}
+                />
+                <small>
+                  π {fmt(sample.probabilities[a] * 100)}% · 추정{" "}
+                  {fmt(sample.actions[a].sum / sample.n)}
+                </small>
+              </div>
+            ))}
+          </div>
+          <output className="row">
+            <b>
+              정책 가중평균 ≈ {fmt(row.reduce((sum, q, a) => sum + sample.probabilities[a] * q, 0))}
+            </b>
+            <b>최댓값 {fmt(Math.max(...row))}</b>
+            <b>최대 행동 {maxActions(row)}</b>
           </output>
+          <button
+            type="button"
+            onClick={() => edit({ ...edits, [i]: row.map(() => Math.max(...row)) })}
+          >
+            네 방향 동률 만들기
+          </button>{" "}
+          {edits[i] && (
+            <button type="button" onClick={() => edit({ ...edits, [i]: undefined })}>
+              추정값 복원
+            </button>
+          )}
         </>
       )}
     </>

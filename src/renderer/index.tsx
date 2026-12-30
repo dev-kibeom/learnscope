@@ -14,7 +14,7 @@ import {
   writer,
 } from "../core/records";
 import { type Experiment, inspect, type Position } from "../core/session";
-import { GridDemo, type Routes } from "./gridDemo";
+import { GridDemo, type GridMemory } from "./gridDemo";
 import { GridLab } from "./gridLab";
 import { Lab } from "./lab";
 import { PythonLab } from "./pythonLab";
@@ -55,7 +55,7 @@ function mergeIntroRecords(book: Book): Book {
 }
 
 function App({ initial, readError }: { initial: Book; readError?: string }) {
-  const [walks] = useState<Routes>(() => new Map());
+  const [gridMemory] = useState<GridMemory>(() => ({ routes: new Map() }));
   const [book, setBook] = useState(() => (readError ? initial : mergeIntroRecords(initial)));
   const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
   const [loadFailure, setLoadFailure] = useState(readError);
@@ -591,7 +591,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               )}
             </article>
           )}
-          {reading && b.gridDemo && <GridDemo routes={walks} key={b.id} kind={b.gridDemo} />}
+          {reading && b.gridDemo && <GridDemo memory={gridMemory} key={b.id} kind={b.gridDemo} />}
           {activity}
           {reading && (
             <div className="row footer">

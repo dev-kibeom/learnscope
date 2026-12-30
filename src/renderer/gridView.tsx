@@ -357,7 +357,12 @@ export function Board({
     </div>
   );
 }
-export function QTable({ r, focus, pick }: ViewProps) {
+export function QTable({
+  r,
+  focus,
+  pick,
+  sources,
+}: ViewProps & { sources?: (string | undefined)[] }) {
   const scroll = useFollow(focus.i);
   return (
     <div className="q-scroll" ref={scroll}>
@@ -368,7 +373,7 @@ export function QTable({ r, focus, pick }: ViewProps) {
             {arrows.map((a) => (
               <th key={a}>{a}</th>
             ))}
-            <th>방문</th>
+            <th>{sources ? "출처" : "방문"}</th>
           </tr>
         </thead>
         <tbody>
@@ -376,29 +381,29 @@ export function QTable({ r, focus, pick }: ViewProps) {
             <tr
               key={coord(r, i)}
               data-cell={i}
-              data-current={i === r.s}
+              data-current={!sources && i === r.s}
               data-selected={i === focus.i}
             >
               <td>
                 <button type="button" onClick={() => pick({ i })}>
                   {coord(r, i)} {tile(r.w, i)}
-                  {i === r.s && " ●"}
+                  {!sources && i === r.s && " ●"}
                 </button>
               </td>
               {row.map((v, a) => (
                 <td key={arrows[a]}>
                   <button
                     type="button"
-                    title={String(v)}
+                    title={sources && !sources[i] ? undefined : String(v)}
                     data-active={highlighted(r, i, a)}
                     aria-pressed={i === focus.i && a === focus.a}
                     onClick={() => pick({ i, a })}
                   >
-                    {rowText(row, a)}
+                    {sources && !sources[i] ? "—" : rowText(row, a)}
                   </button>
                 </td>
               ))}
-              <td>{r.visits[i]}</td>
+              <td>{sources ? (sources[i] ?? "—") : r.visits[i]}</td>
             </tr>
           ))}
         </tbody>

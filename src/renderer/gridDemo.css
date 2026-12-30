@@ -589,3 +589,9 @@
 .value-results .plot text:nth-last-child(2) {
   text-anchor: start;
 }
+
+.demo output.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+}
