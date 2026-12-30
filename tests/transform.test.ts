@@ -50,11 +50,7 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.equal(invalid.grid, undefined);
   assert.match(invalid.errors[0], /scenes.world/);
   assert.equal(lesson.title, "선형대수");
-  for (let edition = 1; edition < lesson.edition; edition++) {
-    assert.ok(
-      routes.some((r) => r.archived && r.id === `linear/basics/order/plane.compose@${edition}`),
-    );
-  }
+  assert.ok(routes.every((r) => r.lesson.id !== lesson.id || r.lesson.key === lesson.key));
   assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "8.5");

@@ -55,10 +55,10 @@ flowchart TD
 | 변경 | 기준 판본과 초안의 파일 버전, 대상 키, 동작, 원본 조각을 보낸다. 새 파일은 전체 내용을 보낸다. 결과로 적용 대상별 차이, 충돌·누락과 미리보기 가능 범위를 받는다 |
 | 검토 | 구조 진단과 예제별 입력·기대·실제·미실행 이유, 연결되지 않은 항목과 별도 검토할 가정을 받는다. 공유하지 않은 자료는 추측해서 채우지 않는다 |
 
-예를 들어 plane.compose@1의 observe를 선택하면 row.second, plane.trace의 accumulate, 모듈 구간과 연출을 찾아갈 수 있다. 현재 실행 6은 조회 근거다. “곱을 먼저 보여 줘”는 combine 앞에 product를 강조하는 연출을 삽입하는 원본 변경이다. 기존 실행값은 편집 대상에 포함하지 않는다. 다음은 반례 제안의 한 조각이다. 기준 파일 버전은 조회한 작업본을 함께 지정한다.
+예를 들어 plane.compose@7의 observe를 선택하면 row.second, plane.trace의 accumulate, 모듈 구간과 연출을 찾아갈 수 있다. 현재 실행 6은 조회 근거다. “곱을 먼저 보여 줘”는 combine 앞에 product를 강조하는 연출을 삽입하는 원본 변경이다. 기존 실행값은 편집 대상에 포함하지 않는다. 다음은 반례 제안의 한 조각이다. 기준 파일 버전은 조회한 작업본을 함께 지정한다.
 
 ```yaml
-unit: plane.compose@1
+unit: plane.compose@7
 target: [experiment, order, cases, vertical]
 operation: add
 value:
