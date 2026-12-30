@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import type { Page } from "playwright-core";
+import { desktop } from "./app.ts";
+import { outputs } from "./python.ts";
+
+async function checkQuestions(page: Page) {
+  for (const question of await page.locator("article > blockquote").all()) {
+    assert.match(await question.innerText(), /^Q\s/);
+    assert.ok(await question.evaluate((q) => q.previousElementSibling !== null));
+  }
+}
+
+desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot, section, open }) => {
+  const plane = page.locator("svg.plane").first();
+  await page.getByText("학습 경로").waitFor();
+  const math = page.locator(".cards section").filter({ hasText: "수학 / 선형대수" });
+  assert.equal(await math.locator("h2").innerText(), "01. 벡터, 행렬과 선형변환");
+  await shot("-home");
+  if (process.env.CHECK_STATIC) {
+    await page
+      .locator(".cards section")
+      .filter({ hasText: "결제 구현" })
+      .getByRole("button")
+      .click();
+    await page.getByText(/주문 서비스가 카드/).waitFor();
+    assert.equal(await plane.count(), 0);
+    await click("◈ LearnScope");
+  }
+  await open("수학 / 선형대수");
+  await plane.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.equal(await plane.getAttribute("aria-label"), "벡터 P (1, 1)");
+  await page.getByLabel("x", { exact: true }).fill("2");
+  await page.getByText("B　(3, 1) → (5, 2) · 변위 (2, 1)").waitFor();
+  const intro = await page.locator("article").innerText();
+  assert.match(intro, /지도 위에 자동차 두 대[\s\S]+Q 자동차 두 대[\s\S]+둘에게/);
+  await shot("-move");
+  await click("같은 목적지");
+  await page.getByText("B　(3, 1) → (2, 1) · 변위 (-1, 0)").waitFor();
+  await click("같은 변위");
+  await page.getByLabel("x", { exact: true }).fill("0");
+  await page.getByLabel("y", { exact: true }).fill("0");
+  await page.getByText("B　(3, 1) → (3, 1)").waitFor();
+  await section("vector");
+  await click("예제 경로");
+  await page.getByText("변위 (-2, 3) · 변위의 크기 3.60555칸").waitFor();
+  await page.getByText("점선 · 가로 후 세로 이동 거리 5칸").waitFor();
+  await shot("-route");
+  await page.getByLabel("x", { exact: true }).fill("3");
+  await page.getByText("실선 · 직선 이동 거리 3칸").waitFor();
+  await page.getByText("점선 · 가로 후 세로 이동 거리 3칸").waitFor();
+  await click("변위 (0, 0), 이동 거리 4칸");
+  await page.getByText("맞습니다.").waitFor();
+  await section("magnitude");
+  await click("축소");
+  await page.getByLabel("x", { exact: true }).fill("3");
+  await page.getByLabel("y", { exact: true }).fill("4");
+  await page.getByText("벡터의 길이 5", { exact: true }).waitFor();
+  await section("intro");
+  await page.getByRole("heading", { name: "벡터의 정의", exact: true }).waitFor();
+  await shot("-read");
+  const history = page.locator(".history");
+  await history.locator("summary").first().click();
+  await history.getByText(/윌리엄 로언 해밀턴/).waitFor();
+  await shot("-history");
+  await history.locator("summary").last().click();
+  await history.getByText(/Miller\/mathword\/v/).waitFor();
+  await click("힘과 전기장을 계산한 이야기");
+  assert.equal(await history.getAttribute("open"), null);
+  await page.getByRole("heading", { name: "벡터의 덧셈과 뺄셈", exact: true }).waitFor();
+  await section("matrix");
+  const goods = page.locator("article table");
+  assert.deepEqual(
+    await goods
+      .locator("tr")
+      .evaluateAll((rows) =>
+        rows.map((row) => Array.from(row.children, (cell) => cell.textContent)),
+      ),
+    [
+      ["한 개 기준", "사과", "배"],
+      ["가격 (천 원)", "2", "1"],
+      ["무게 (100g)", "1", "3"],
+    ],
+  );
+  await shot("-matrix");
+  await click("3, 2");
+  await page.getByText("맞습니다.").waitFor();
+  await section("rows");
+  assert.equal(await plane.count(), 0);
+  const table = page.getByRole("table", { name: "벡터의 행과 열" });
+  for (const [button, values, caption] of [
+    ["1행 · x", ["2", "3", "-1"], "가로 · x성분 = (2, 3, -1)"],
+    ["2행 · y", ["1", "4", "2"], "세로 · y성분 = (1, 4, 2)"],
+    ["1열 · a", ["2", "1"], "벡터 a = (2, 1)"],
+    ["2열 · b", ["3", "4"], "벡터 b = (3, 4)"],
+    ["3열 · c", ["-1", "2"], "벡터 c = (-1, 2)"],
+  ] as const) {
+    await click(button);
+    assert.deepEqual(await table.locator("td.highlight").allTextContents(), values);
+    await page.getByRole("img", { name: caption }).waitFor();
+    if (button === "1행 · x") await shot("-rows");
+    if (button === "2열 · b") await shot("-column");
+  }
+  await click("2행 3열");
+  await page.getByText("맞습니다.").waitFor();
+  await section("nonlinear");
+  await click("a = b = 1");
+  await page.getByText("점선 N = (2, 1)").waitFor();
+  await click("입력 2배");
+  await page.getByText("실선 L = (4, 2)").waitFor();
+  await page.getByText("점선 N = (6, 2)").waitFor();
+  await shot("-linearity");
+  await section("combination");
+  await page.getByText("합 = (4, 2)", { exact: true }).waitFor();
+  await section("combination-geometry");
+  await page.getByLabel("a", { exact: true }).fill("3");
+  await page.getByText("합 = (5, 2)", { exact: true }).waitFor();
+  await shot("-sum");
+  await section("independence");
+  await page.getByLabel("a", { exact: true }).fill("2");
+  await page.getByLabel("b", { exact: true }).fill("-1");
+  await page.getByText("합 = (0, 0)", { exact: true }).waitFor();
+  await section("product");
+  await click("상품 표");
+  await page.locator('[aria-label*="도착 (8, 9)"]').waitFor();
+  await page.getByLabel("변환 예제").selectOption("base");
+  await page.locator('[aria-label*="도착 (-1, 2)"]').waitFor();
+});
+desktop("선형대수 전체 절 표시와 진도", async ({ page, click, open, section, shot }) => {
+  await open("수학 / 선형대수");
+  const sections = page.locator("nav button[data-block]");
+  const count = await sections.count();
+  assert.ok(count > 0);
+  for (const section of await sections.all()) {
+    await section.click();
+    await checkQuestions(page);
+    assert.equal(await page.locator("article mark, .body > pre").count(), 0);
+  }
+  await section("predict");
+  await click("둘 다 (−2, 2)");
+  await page.getByText("맞습니다.").waitFor();
+  await click("균일 확대 후 회전");
+  await page.locator('[aria-label*="도착 (-2, 2)"]').waitFor();
+  await page.setViewportSize({ width: 760, height: 700 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await shot("-review");
+  await click("학습 완료 표시");
+  await click("◈ LearnScope");
+  await page.getByText(`1 / ${count} 절 완료`).waitFor();
+});
+desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click }) => {
+  const ai = page.locator(".cards section").filter({ hasText: "AI / 강화학습" });
+  assert.equal(await ai.locator("h2").innerText(), "01. 강화학습의 기초");
+  await ai.getByRole("button").click();
+  assert.equal(await page.locator("nav h3").first().innerText(), "01. 강화학습의 기초");
+  assert.match(await page.locator("nav small").first().innerText(), /AI \/ 강화학습/);
+  const blocks = page.locator("nav button[data-block]");
+  assert.equal(await page.locator("article p b").first().innerText(), "강화학습");
+  assert.equal(await page.locator("article tbody tr").count(), 4);
+  await click("(5, 2)에서 2스텝, −0.2점");
+  await page.getByText("맞습니다.").waitFor();
+  assert.ok(await blocks.count());
+  for (const block of await blocks.all()) {
+    await block.click();
+    assert.equal(await page.getByText("외부 AI에 질문할 학습 맥락").count(), 0);
+    assert.equal(await page.getByLabel(/공유 미리보기/).count(), 0);
+    const id = await block.getAttribute("data-block");
+    assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
+    assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
+    await checkQuestions(page);
+    assert.ok((await page.locator("article p:first-child b").count()) > 0);
+    assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
+  }
+});

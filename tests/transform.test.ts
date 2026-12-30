@@ -1,19 +1,12 @@
 import assert from "node:assert/strict";
-import { globSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { parse, stringify } from "yaml";
-import { library, readUnit } from "../src/core/content.ts";
+import { readUnit } from "../src/core/content.ts";
 import { apply, calculate, interpolate, type Matrix, rotation } from "../src/core/matrix.ts";
 import { combinationView, matrixTimeline, routeView, sample } from "../src/core/matrixScene.ts";
 import { advance, type Cursor, evaluate, interval, schedule } from "../src/core/playback.ts";
 import { inspect } from "../src/core/session.ts";
+import { files } from "./content.ts";
 
-const files = Object.fromEntries(
-  globSync("**/*.{yaml,md}", { cwd: "content" }).map((p) => [
-    p,
-    readFileSync(`content/${p}`, "utf8"),
-  ]),
-);
 const path = "transform/unit.yaml";
 const lesson = readUnit(files, path);
 const lab = lesson.lab;
@@ -21,39 +14,7 @@ assert.ok(lab);
 const { initial, cases } = lab;
 const run = calculate(initial, "A");
 const line = matrixTimeline(run, lab.cues);
-test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", () => {
-  const { routes, errors } = library(files);
-  assert.deepEqual(errors, []);
-  assert.deepEqual(lesson.errors, []);
-  const current = routes.filter((r) => !r.archived);
-  assert.deepEqual(
-    current.map((r) => [r.field, r.subject, r.chapter, r.id]),
-    [
-      ["수학", "선형대수", "01. 벡터, 행렬과 선형변환", "linear/basics/order/plane.compose@7"],
-      [
-        "컴퓨터 비전",
-        "이미지의 기하",
-        "01. 로고 꼭짓점의 위치 예측",
-        "imaging/logo/vertex/plane.compose@7",
-      ],
-      ["AI", "강화학습", "01. 강화학습의 기초", "learning/tabular/grid/rl.grid@1"],
-    ],
-  );
-  assert.equal(current[0].lesson, current[1].lesson);
-  assert.equal(current[1].start, "imaging");
-  const grid = current.find((route) => route.lesson.key === "rl.grid@1")?.lesson;
-  assert.ok(grid?.grid);
-  assert.deepEqual(grid.errors, []);
-  const data = parse(files[grid.file]);
-  data.scenes.world.cues.pop();
-  const invalid = readUnit({ ...files, [grid.file]: stringify(data) }, grid.file);
-  assert.equal(invalid.grid, undefined);
-  assert.match(invalid.errors[0], /scenes.world/);
-  assert.equal(lesson.title, "선형대수");
-  assert.ok(routes.every((r) => r.lesson.id !== lesson.id || r.lesson.key === lesson.key));
-  assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
-  assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
-  assert.equal(lesson.blocks.at(-1)?.number, "8.5");
+test("기본·교환·균일 사례를 검산한다", () => {
   for (const item of Object.values(cases)) {
     const result = calculate({ ...initial, ...item.set }, item.name);
     if (item.expect) {
@@ -83,46 +44,12 @@ test("변위는 부호 있는 성분으로, 두 경로의 이동 거리는 길�
   assert.equal(vertical.viaCorner, 3);
   assert.equal(routeView(from, from).direct, 0);
 });
-test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
-  const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));
-  assert.deepEqual(
-    [
-      "rows",
-      "orientation",
-      "linearity",
-      "nonlinear",
-      "combination",
-      "span",
-      "independence",
-      "basis",
-    ].map((id) => numbers[id]),
-    ["2.2", "2.4", "3.1", "3.2", "3.3", "3.5", "3.6", "5.1"],
-  );
-  const combination = lesson.blocks.find((b) => b.id === "combination");
-  assert.match(combination?.steps.at(-1)?.text ?? "", /\(a, b\)에 대한 선형 규칙은 아닙니다/);
+test("선형결합과 비선형 결과를 계산한다", () => {
   const doubled = combinationView([2, 2], "compare");
   assert.deepEqual(doubled.sum, [4, 2]);
   assert.deepEqual(doubled.nonlinear, [6, 2]);
   assert.deepEqual(combinationView([3, 2], "sum").sum, [5, 2]);
   assert.deepEqual(combinationView([2, -1], "parallel").sum, [0, 0]);
-});
-test("수학사 보충 자료는 해당 절에 연결되고 잘못된 자료는 본문과 분리된다", () => {
-  const file = "transform/history.yaml";
-  assert.equal(Object.keys(lesson.history).length, 8);
-  assert.match(lesson.history.intro.text, /벨라비티스/);
-  const altered = readUnit(
-    {
-      ...files,
-      [file]: files[file]
-        .replace("intro:", "missing:")
-        .replace("unit.yaml#angle", "unit.yaml#lost"),
-    },
-    path,
-  );
-  assert.match(altered.errors.join(), /블록 없음 missing/);
-  assert.match(altered.errors.join(), /블록 없음 lost/);
-  assert.deepEqual(altered.blocks, lesson.blocks);
-  assert.deepEqual(readUnit({ ...files, [file]: "[" }, path).blocks, lesson.blocks);
 });
 test("합성, 벡터 계산, 내적 누적의 각 피연산자와 순서", () => {
   assert.equal(run.events.length, 16);
@@ -298,66 +225,6 @@ test("행렬과 무관한 길이의 기록과 상대·병렬 효과, 별도 표�
     assert.equal(evaluate(timeline, advance(cursor, 20, 1, timeline.duration)).phase, 1);
   }
 });
-test("원본 편집으로 본문·경로·식·입력·예제·장면·연출을 바꾼다", () => {
-  const data = parse(files[path]);
-  data.blocks[2].steps[0].latex = "a+b";
-  data.experiment.inputs.p.initial = [2, 4];
-  data.experiment.cases.more = { name: "추가", set: { p: [3, 5] } };
-  data.scenes.plane.objects.extra = { kind: "point", bind: "final", label: "끝" };
-  const cues = data.scenes.plane.trace.cues;
-  cues[0].durationMs = 970;
-  cues[0].focus = ["component"];
-  cues[0].text = "열부터";
-  cues.splice(1, 0, { ...cues[0], id: "again" });
-  const catalog = parse(files["catalog.yaml"]);
-  catalog.courses.linear.paths.next = catalog.courses.linear.paths.basics;
-  const routes = library({
-    ...files,
-    [path]: stringify(data),
-    "catalog.yaml": stringify(catalog),
-    "transform/intro.md": "새 문단",
-  }).routes;
-  assert.equal(routes.filter((r) => !r.archived && r.lesson.lab).length, 3);
-  assert.equal(
-    routes.find((r) => r.id === "linear/next/order/plane.compose@7")?.chapter,
-    "02. 벡터, 행렬과 선형변환",
-  );
-  const l = routes[0].lesson;
-  assert.equal(l.blocks[0].text, "새 문단");
-  assert.equal(l.blocks[2].steps[0].latex, "a+b");
-  assert.deepEqual(l.lab?.initial.p, [2, 4]);
-  assert.deepEqual(l.lab?.cases.more.set?.p, [3, 5]);
-  assert.equal(l.lab?.objects.extra.kind, "point");
-  assert.ok(l.lab);
-  const changed = matrixTimeline(run, l.lab.cues);
-  assert.equal(changed.steps[1].start, 970);
-  assert.equal(changed.steps[1].text, "열부터");
-  assert.deepEqual(changed.steps[1].focus, ["component"]);
-});
-test("잘못된 장면과 참조는 위치를 알리고 독립 본문을 남긴다", () => {
-  const l = readUnit(
-    {
-      ...files,
-      [path]: files[path]
-        .replace("effect: mark", "effect: missing")
-        .replace("applications.md", "lost.md"),
-    },
-    path,
-  );
-  assert.match(l.errors.join(), /factors.*missing/);
-  assert.match(l.errors.join(), /uses.*lost.md/);
-  assert.ok(l.blocks[0].text);
-  assert.equal(l.lab, undefined);
-});
-test("의존성 역전 원본은 계산 모듈 없이 글과 질문을 제공한다", () => {
-  const file = "docs/designs/mld/examples/inversion/unit.yaml";
-  const l = readUnit({ [file]: readFileSync(file, "utf8") }, file);
-  assert.equal(l.lab, undefined);
-  assert.deepEqual(l.errors, []);
-  assert.match(l.blocks[0].text ?? "", /주문 서비스/);
-  assert.match(l.blocks[2].explanation ?? "", /영수증/);
-});
-
 test("선택과 실행 위치, 독립 비교의 실제 값과 표시 값을 같은 시점에서 읽는다", () => {
   const view = inspect(
     lesson.key,
@@ -383,16 +250,6 @@ test("선택과 실행 위치, 독립 비교의 실제 값과 표시 값을 같�
   assert.equal(view.other?.f.index, 0);
   assert.deepEqual(view.other?.run.final, [-2, 1]);
 });
-test("잘못된 예제만 빼고 다른 실험을 유지한다", () => {
-  const l = readUnit(
-    { ...files, [path]: files[path].replace("sequence: SR", "sequence: wrong") },
-    path,
-  );
-  assert.match(l.errors.join(), /cases.swapped/);
-  assert.ok(l.lab?.cases.uniform);
-  assert.equal(l.lab?.cases.swapped, undefined);
-});
-
 test("합성 계산을 제외한 기록에서도 마지막 좌표가 완성될 때만 공간을 바꾼다", () => {
   assert.ok(lab);
   const shorter = { ...run, events: run.events.filter((e) => e.pass !== 0) };

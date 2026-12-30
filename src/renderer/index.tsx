@@ -1,38 +1,18 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { library } from "../core/content";
 import { matrixTimeline } from "../core/matrixScene";
-import {
-  assemble,
-  type Book,
-  type Change,
-  changes,
-  mergeGridIntro,
-  type SaveStatus,
-  type Session,
-  writer,
-} from "../core/records";
-import { type Experiment, inspect, type Position } from "../core/session";
+import type { Book, Session } from "../core/records";
+import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
-import { GridLab } from "./gridLab";
-import { Lab } from "./lab";
+import { LessonActivity } from "./lessonActivity";
 import { PythonLab } from "./pythonLab";
 import { Article, MathText } from "./text";
+import { useBook } from "./useBook";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
 import "./style.css";
 
-declare global {
-  interface Window {
-    records: {
-      read: () => Promise<Book>;
-      save: (batch: Change[], overwrite: boolean) => Promise<void>;
-      onClose: (fn: () => Promise<boolean>) => void;
-      discardAndClose: () => void;
-    };
-  }
-}
 const files = import.meta.glob("../../content/**/*.{yaml,md}", {
   eager: true,
   query: "?raw",
@@ -45,36 +25,12 @@ const { routes, concepts, errors } = library(
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
-function mergeIntroRecords(book: Book): Book {
-  const sessions = { ...book.sessions };
-  for (const route of routes) {
-    const saved = sessions[route.id];
-    if (route.lesson.key === "rl.grid@1" && saved) sessions[route.id] = mergeGridIntro(saved);
-  }
-  return { ...book, sessions };
-}
-
 function App({ initial, readError }: { initial: Book; readError?: string }) {
   const [gridMemory] = useState<GridMemory>(() => ({ routes: new Map() }));
-  const [book, setBook] = useState(() => (readError ? initial : mergeIntroRecords(initial)));
-  const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
-  const [loadFailure, setLoadFailure] = useState(readError);
-  const [store, setStore] = useState(() => writer(initial, window.records.save, notify));
-  const latest = useRef(book);
-  async function retryRead() {
-    try {
-      const loaded = await window.records.read();
-      setStore(writer(loaded, window.records.save, notify));
-      setBook(
-        assemble(changes(initial, latest.current), mergeIntroRecords(structuredClone(loaded))),
-      );
-      setLoadFailure(undefined);
-    } catch (e) {
-      setLoadFailure(String(e));
-    }
-  }
   const [route, setRoute] = useState<string>();
   const [playing, play] = useState(false);
+
+  const { book, setBook, status } = useBook(initial, readError, routes, playing, play);
   const [side, setSide] = useState(true);
   const [notes, setNotes] = useState(false);
   const [choose, setChoose] = useState<string>();
@@ -93,28 +49,6 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const run = active && book.sessions[active.id]?.exp.run;
   const cues = active?.lesson.lab?.cues;
   const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
-  useLayoutEffect(() => {
-    latest.current = book;
-    if (!loadFailure) store.stage(book, playing);
-  }, [store, book, playing, loadFailure]);
-  const [closeFailed, setCloseFailed] = useState(false);
-  const closing = useRef(async () => true);
-  useLayoutEffect(() => {
-    closing.current = async () => {
-      flushSync(() => play(false));
-      const ok = loadFailure ? latest.current === initial : !store.dirty || (await store.flush());
-      if (!ok) setCloseFailed(true);
-      return ok;
-    };
-  }, [store, loadFailure, initial]);
-  useLayoutEffect(() => {
-    window.records.onClose(() => closing.current());
-    function beforeUnload() {
-      void closing.current();
-    }
-    window.addEventListener("beforeunload", beforeUnload);
-    return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, []);
   function open(id: string) {
     const r = routes.find((x) => x.id === id);
     if (!r) return;
@@ -140,28 +74,6 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     setSide(session.mode === modes[0]);
     window.scrollTo(0, 0);
   }
-  const discard = closeFailed && (
-    <button type="button" onClick={() => window.records.discardAndClose()}>
-      저장하지 않고 종료
-    </button>
-  );
-  const status = loadFailure ? (
-    <mark>
-      {discard}기록 읽기 실패 · {loadFailure}
-      <button type="button" onClick={retryRead}>
-        다시 읽기
-      </button>
-    </mark>
-  ) : statusInfo.error ? (
-    <mark>
-      {discard}미저장 · {statusInfo.error}
-      <button type="button" onClick={() => store.flush(true)}>
-        {statusInfo.error.includes("다른 창") ? "내 변경으로 다시 저장" : "저장 재시도"}
-      </button>
-    </mark>
-  ) : (
-    <small>{playing ? "재생 중" : statusInfo.pending ? "저장 중…" : "로컬 저장됨"}</small>
-  );
   const brand = (
     <button
       type="button"
@@ -331,42 +243,27 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       }}
     />
   );
-  const activity =
-    l.grid && (!reading || b.scene) ? (
-      <GridLab
-        key={generation}
-        scene={l.grid}
-        movementOnly={reading && b.movementOnly}
-        mode={s.mode}
-        state={s.exp}
-        update={update}
-        playing={playing}
-        play={play}
-      />
-    ) : l.lab && (!reading || b.scene === l.lab.sceneId) ? (
-      <Lab
-        key={generation}
-        lab={l.lab}
-        vectorOnly={reading && b.vectorOnly}
-        compareFrom={b.compareFrom}
-        routeFrom={b.routeFrom}
-        combination={reading ? b.combination : undefined}
-        line={line}
-        view={line && inspect(l.key, pos, line)}
-        state={s.exp}
-        update={update}
-        mode={s.mode}
-        playing={playing}
-        play={play}
-        choose={choose}
-        clear={() => setChoose(undefined)}
-        save={() => {
-          play(false);
-          patch({ saved: s.exp });
-        }}
-        restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
-      />
-    ) : null;
+
+  const activity = (
+    <LessonActivity
+      key={generation}
+      lesson={l}
+      block={b}
+      position={pos}
+      reading={reading}
+      line={line}
+      update={update}
+      playing={playing}
+      play={play}
+      choose={choose}
+      clear={() => setChoose(undefined)}
+      save={() => {
+        play(false);
+        patch({ saved: s.exp });
+      }}
+      restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
+    />
+  );
   return (
     <>
       <header>
@@ -426,6 +323,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                 )}
                 <button
                   type="button"
+                  data-block={x.id}
                   ref={x === b ? selectedSection : undefined}
                   aria-pressed={x === b}
                   onClick={() => go(x.id)}

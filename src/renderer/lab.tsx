@@ -2,11 +2,12 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { Activity, Block } from "../core/content";
 import { column, type Inputs, type Matrix, type Point, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
-import { combinationView, matrixTimeline, routeView, targets } from "../core/matrixScene";
+import { combinationView, routeView, targets } from "../core/matrixScene";
 import { advance, interval, type Loop, type Timeline } from "../core/playback";
 import type { Experiment, inspect } from "../core/session";
 import { Calculation, fmt, homeCamera, Plane, pair } from "./scene";
 import { MathText } from "./text";
+import { useMatrixWorker } from "./useMatrixWorker";
 
 type Props = {
   line?: Timeline;
@@ -202,7 +203,7 @@ export function Lab({
   const [expanded, setExpanded] = useState(false);
   const [panel, setPanel] = useState(mode === "자유 실험");
   const [code, setCode] = useState(false);
-  const [error, setError] = useState("");
+  const { execute, cancel, error, undo } = useMatrixWorker(lab, state, update, play);
   const expected = useMemo(() => {
     if (!run) return;
     const values = JSON.stringify(run.input);
@@ -212,9 +213,6 @@ export function Lab({
   }, [cases, initial, run]);
   const input = state.request?.input ?? run?.input ?? initial;
   const pending = !!state.request && !error;
-  const undo = useRef<Experiment[]>([]);
-  const worker = useRef<Worker | null>(null);
-  const latest = useRef("");
   const current = useRef({ state, update, play });
   current.current = { state, update, play };
   const inline = mode === "개념 학습";
@@ -229,61 +227,13 @@ export function Lab({
   useEffect(() => {
     if (mode === "자유 실험") setPanel(true);
   }, [mode]);
-  function execute(next: Inputs, remember = true, id: string = crypto.randomUUID()) {
-    if (remember && run && !state.request) undo.current.push(state);
-    update({ request: { id, input: next } });
-    setError("");
-
-    latest.current = id;
-    if (!worker.current) {
-      const w = new Worker(new URL("../worker/plane.ts", import.meta.url), { type: "module" });
-      worker.current = w;
-      w.onmessage = ({ data }) => {
-        if (data.id !== latest.current) return;
-        if (data.error) {
-          setError(data.error);
-          return;
-        }
-        const { state, update } = current.current;
-        if (state.run) update({ run: data.run, request: undefined });
-        else {
-          const line = matrixTimeline(data.run, lab.cues);
-          if (state.event !== undefined && line.starts[state.event] === undefined)
-            setError(`계산 ${state.event + 1}에 해당하는 사건이 없습니다`);
-          update({
-            run: data.run,
-            request: undefined,
-            time: state.event === undefined ? line.duration : (line.starts[state.event] ?? 0),
-            event: undefined,
-          });
-        }
-      };
-      w.onerror = (e) => {
-        setError(e.message || "계산 워커 실행 실패");
-        worker.current = null;
-        w.terminate();
-      };
-    }
-    worker.current.postMessage({ id, input: next });
-    play(false);
-  }
-  const load = useEffectEvent((input: Inputs, remember: boolean, id?: string) =>
-    execute(input, remember, id),
-  );
-  const consume = useEffectEvent(clear);
-  useEffect(() => {
-    const exp = current.current.state;
-    if (exp.request || !exp.run) load(exp.request?.input ?? initial, false, exp.request?.id);
-    return () => {
-      latest.current = "";
-      worker.current?.terminate();
-      worker.current = null;
-    };
-  }, [initial]);
+  const consume = useEffectEvent((input: Inputs) => {
+    execute(input);
+    clear();
+  });
   useEffect(() => {
     if (choose && cases[choose]) {
-      load({ ...initial, ...cases[choose].set }, true);
-      consume();
+      consume({ ...initial, ...cases[choose].set });
     }
   }, [choose, initial, cases]);
   useEffect(() => {
@@ -349,8 +299,7 @@ export function Lab({
   function goBack() {
     const old = undo.current.pop() ?? (state.request ? state : undefined);
     if (old?.run) {
-      latest.current = "";
-      setError("");
+      cancel();
       setLoop(undefined);
       play(false);
       update({
@@ -811,8 +760,7 @@ export function Lab({
               onClick={() => {
                 play(false);
                 setLoop(undefined);
-                latest.current = "";
-                setError("");
+                cancel();
                 undo.current = [];
                 update({
                   run: a,
