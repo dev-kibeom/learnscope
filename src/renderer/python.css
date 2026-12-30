@@ -1,0 +1,64 @@
+.python {
+  margin-top: 16px;
+  container-type: inline-size;
+}
+.python h2 {
+  font-size: 18px;
+}
+.python-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 18px;
+  margin: 16px 0;
+}
+.python-panes textarea {
+  font: 15px / 24px monospace;
+  background-color: var(--surface);
+  background-repeat: no-repeat;
+  background-size: 100% 24px;
+  background-attachment: local;
+  padding: 10px;
+  resize: vertical;
+}
+.python dl {
+  margin: 6px 0;
+}
+.python dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 4px 8px;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.python dd {
+  margin: 0;
+  font-family: monospace;
+}
+.python [data-active="true"] {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.python pre {
+  margin: 6px 0 12px;
+  background: var(--surface);
+  padding: 12px;
+  max-height: 260px;
+}
+.python meter {
+  width: 60%;
+}
+@container (width < 680px) {
+  .python-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.code-reading .python {
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--paper);
+}
+.code-reading .python h2 {
+  font-size: 16px;
+}

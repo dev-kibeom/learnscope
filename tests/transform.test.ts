@@ -26,8 +26,29 @@ test("두 경로의 단원과 기본·교환·균일 사례를 검산한다", ()
   assert.deepEqual(errors, []);
   assert.deepEqual(lesson.errors, []);
   const current = routes.filter((r) => !r.archived);
+  assert.deepEqual(
+    current.map((r) => [r.field, r.subject, r.chapter, r.id]),
+    [
+      ["수학", "선형대수", "01. 벡터, 행렬과 선형변환", "linear/basics/order/plane.compose@7"],
+      [
+        "컴퓨터 비전",
+        "이미지의 기하",
+        "01. 로고 꼭짓점의 위치 예측",
+        "imaging/logo/vertex/plane.compose@7",
+      ],
+      ["AI", "강화학습", "01. 강화학습의 기초", "learning/tabular/grid/rl.grid@1"],
+    ],
+  );
   assert.equal(current[0].lesson, current[1].lesson);
   assert.equal(current[1].start, "imaging");
+  const grid = current.find((route) => route.lesson.key === "rl.grid@1")?.lesson;
+  assert.ok(grid?.grid);
+  assert.deepEqual(grid.errors, []);
+  const data = parse(files[grid.file]);
+  data.scenes.world.cues.pop();
+  const invalid = readUnit({ ...files, [grid.file]: stringify(data) }, grid.file);
+  assert.equal(invalid.grid, undefined);
+  assert.match(invalid.errors[0], /scenes.world/);
   assert.equal(lesson.title, "선형대수");
   for (let edition = 1; edition < lesson.edition; edition++) {
     assert.ok(
@@ -300,7 +321,11 @@ test("원본 편집으로 본문·경로·식·입력·예제·장면·연출을
     "catalog.yaml": stringify(catalog),
     "transform/intro.md": "새 문단",
   }).routes;
-  assert.equal(routes.filter((r) => !r.archived).length, 3);
+  assert.equal(routes.filter((r) => !r.archived && r.lesson.lab).length, 3);
+  assert.equal(
+    routes.find((r) => r.id === "linear/next/order/plane.compose@7")?.chapter,
+    "02. 벡터, 행렬과 선형변환",
+  );
   const l = routes[0].lesson;
   assert.equal(l.blocks[0].text, "새 문단");
   assert.equal(l.blocks[2].steps[0].latex, "a+b");
@@ -332,6 +357,7 @@ test("의존성 역전 원본은 계산 모듈 없이 글과 질문을 제공한
   const file = "docs/designs/mld/examples/inversion/unit.yaml";
   const l = readUnit({ [file]: readFileSync(file, "utf8") }, file);
   assert.equal(l.lab, undefined);
+  assert.deepEqual(l.errors, []);
   assert.match(l.blocks[0].text ?? "", /주문 서비스/);
   assert.match(l.blocks[2].explanation ?? "", /영수증/);
 });

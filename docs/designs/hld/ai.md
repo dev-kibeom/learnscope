@@ -5,7 +5,7 @@ design:
   view: Communication
   status: draft
   owner: LearnScope 프로젝트 소유자
-  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.authoring, mld.engine, mld.playback]
+  references: [hld.components, hld.data, hld.runtime, prd.capability, prd.tech, mld.activity, mld.authoring, mld.engine, mld.playback]
   describes: [assistant, session, presentation, authoring]
   relations:
     - {from: assistant, type: communicatesWith, to: session, label: 맥락 조회와 학습 조작}

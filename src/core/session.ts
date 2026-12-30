@@ -1,8 +1,12 @@
 import type { Inputs, Run } from "./matrix.ts";
 import { sample } from "./matrixScene.ts";
 import type { Cursor, Timeline } from "./playback.ts";
+import type { Run as GridRun } from "./qLearning.ts";
 
 export type Experiment = Cursor & {
+  grid?: GridRun;
+  evaluation?: GridRun;
+  baseline?: GridRun;
   run?: Run;
   request?: { id: string; input: Inputs };
   event?: number;

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { calculate, identity, rotation } from "../src/core/matrix.ts";
-import { type Book, type Change, changes, writer } from "../src/core/records.ts";
+import { type Book, type Change, changes, mergeGridIntro, writer } from "../src/core/records.ts";
 import { openRecords } from "../src/main/records.ts";
 
 const run = calculate({ p: [1, 1], S: identity, R: rotation(90), sequence: "RS" }, "baseline");
@@ -135,4 +135,25 @@ test("구형 notebook을 보존하고 두 연결의 독립 변경, 충돌 및 �
     JSON.stringify(book),
   );
   check.close();
+});
+
+test("통합된 입문 절은 두 메모와 코드, 진도, 응답, 책갈피를 보존한다", () => {
+  const prior = {
+    ...session,
+    block: "transition",
+    notes: { interaction: "A", transition: "B" },
+    drafts: { interaction: "x=1", transition: "y=2" },
+    marks: { transition: { ...position, block: "transition" } },
+    done: ["transition", "interaction", "policy"],
+    answers: { transition: 1 },
+  };
+  const merged = mergeGridIntro(prior);
+  assert.equal(merged.block, "interaction");
+  assert.equal(merged.notes.interaction, "A\n\nB");
+  assert.match(merged.drafts?.interaction ?? "", /x=1[\s\S]*y=2/);
+  assert.deepEqual(merged.done, ["interaction", "policy"]);
+  assert.equal(merged.marks.interaction.block, "interaction");
+  assert.equal(merged.answers.interaction, 1);
+  assert.deepEqual(mergeGridIntro(merged), merged);
+  assert.equal(prior.notes.transition, "B");
 });

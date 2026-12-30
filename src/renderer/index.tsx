@@ -8,12 +8,16 @@ import {
   type Book,
   type Change,
   changes,
+  mergeGridIntro,
   type SaveStatus,
   type Session,
   writer,
 } from "../core/records";
 import { type Experiment, inspect, type Position } from "../core/session";
+import { GridDemo, type GridMemory } from "./gridDemo";
+import { GridLab } from "./gridLab";
 import { Lab } from "./lab";
+import { PythonLab } from "./pythonLab";
 import { Article, MathText } from "./text";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
@@ -41,8 +45,18 @@ const { routes, concepts, errors } = library(
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
+function mergeIntroRecords(book: Book): Book {
+  const sessions = { ...book.sessions };
+  for (const route of routes) {
+    const saved = sessions[route.id];
+    if (route.lesson.key === "rl.grid@1" && saved) sessions[route.id] = mergeGridIntro(saved);
+  }
+  return { ...book, sessions };
+}
+
 function App({ initial, readError }: { initial: Book; readError?: string }) {
-  const [book, setBook] = useState(initial);
+  const [gridMemory] = useState<GridMemory>(() => ({ routes: new Map() }));
+  const [book, setBook] = useState(() => (readError ? initial : mergeIntroRecords(initial)));
   const [statusInfo, notify] = useState<SaveStatus>({ pending: false });
   const [loadFailure, setLoadFailure] = useState(readError);
   const [store, setStore] = useState(() => writer(initial, window.records.save, notify));
@@ -51,7 +65,9 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     try {
       const loaded = await window.records.read();
       setStore(writer(loaded, window.records.save, notify));
-      setBook(assemble(changes(initial, latest.current), structuredClone(loaded)));
+      setBook(
+        assemble(changes(initial, latest.current), mergeIntroRecords(structuredClone(loaded))),
+      );
       setLoadFailure(undefined);
     } catch (e) {
       setLoadFailure(String(e));
@@ -158,6 +174,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       ◈ LearnScope
     </button>
   );
+  const category = (r: (typeof routes)[number]) => [r.field, r.subject].filter(Boolean).join(" / ");
   const recent = routes.find((r) => r.id === book.last);
   if (!active)
     return (
@@ -174,11 +191,15 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               <h1>{recent ? "이어서 탐구해 볼까요?" : "그림으로 이해하는 원리"}</h1>
               <p>
                 {recent
-                  ? recent.title +
-                    "　·　" +
-                    recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
-                      ?.title
-                  : routes[0]?.lesson.title}
+                  ? [
+                      category(recent),
+                      recent.chapter,
+                      recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
+                        ?.title,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "분야와 과목을 살펴보고 관심 있는 챕터를 골라 보세요."}
               </p>
               {recent && (
                 <button type="button" className="primary" onClick={() => open(recent.id)}>
@@ -212,17 +233,18 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               if (r.archived && !s) return null;
               return (
                 <section key={r.id}>
-                  <small>
-                    {r.field}　 /　 {r.title}
-                  </small>
+                  <small>{category(r)}</small>
                   <h2>
                     {r.archived ? `이전 판본 v${r.lesson.edition} · ` : ""}
-                    {r.path}
+                    {r.chapter}
                   </h2>
                   <p>{r.goal}</p>
-                  <hr />
-                  {r.lesson.title !== r.path && <b>{r.lesson.title}</b>}
-                  <p>{r.lesson.goal}</p>
+                  {r.goal !== r.lesson.goal && (
+                    <details>
+                      <summary>학습 목표</summary>
+                      <p>{r.lesson.goal}</p>
+                    </details>
+                  )}
                   <div className="row">
                     <button type="button" className="primary" onClick={() => open(r.id)}>
                       {s ? "이어보기" : "학습 시작"} →
@@ -243,7 +265,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
   const i = l.blocks.indexOf(b);
   const history = l.history[b.id];
-  const reading = s.mode === modes[0] || !l.lab;
+  const reading = s.mode === modes[0] || !(l.lab || l.grid);
   const pos = { block: b.id, mode: s.mode, exp: s.exp };
   function patch(change: Partial<Session>) {
     setBook((old) => ({
@@ -295,8 +317,33 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const marked = s.marks[b.id];
   const answered = s.answers[b.id];
   const done = s.done.includes(b.id);
+  const practice = reading && b.python && (
+    <PythonLab
+      key={b.id}
+      title={b.scene ? "전체 학습 반복문" : b.title}
+      example={b.python}
+      source={s.drafts?.[b.id] ?? b.python.source}
+      edit={(code) => {
+        const drafts = { ...s.drafts };
+        if (code === b.python?.source) delete drafts[b.id];
+        else drafts[b.id] = code;
+        patch({ drafts });
+      }}
+    />
+  );
   const activity =
-    l.lab && (!reading || b.scene === l.lab.sceneId) ? (
+    l.grid && (!reading || b.scene) ? (
+      <GridLab
+        key={generation}
+        scene={l.grid}
+        movementOnly={reading && b.movementOnly}
+        mode={s.mode}
+        state={s.exp}
+        update={update}
+        playing={playing}
+        play={play}
+      />
+    ) : l.lab && (!reading || b.scene === l.lab.sceneId) ? (
       <Lab
         key={generation}
         lab={l.lab}
@@ -328,7 +375,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           ☰ 목차
         </button>
         <small>
-          {active.title}　/　{b.number} {b.title ?? b.id}　v{l.edition}
+          {active.chapter}　/　{b.number} {b.title ?? b.id}　v{l.edition}
         </small>
         {stack.current.length > 0 && (
           <button type="button" onClick={() => restore(stack.current.pop() as Position)}>
@@ -367,9 +414,9 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         {side && (
           <nav>
             <small>
-              {active.field}　/　{s.done.length}절 완료
+              {category(active)} · {s.done.length}절 완료
             </small>
-            <h3>{active.path}</h3>
+            <h3>{active.chapter}</h3>
             {l.blocks.map((x) => (
               <Fragment key={x.id}>
                 {x.part && (
@@ -421,7 +468,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           ))}
           <div className="row heading">
             <h1>{reading ? (b.title ?? l.title) : l.title}</h1>
-            {l.lab && (
+            {(l.lab || l.grid) && (
               <div className="row tabs">
                 {modes.map((m) => (
                   <button type="button" key={m} aria-pressed={m === s.mode} onClick={() => mode(m)}>
@@ -542,6 +589,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                   )}
                 </>
               )}
+              {practice}
               {b.meaning && (
                 <p className="meaning">
                   <b>핵심 의미</b>　{b.meaning}
@@ -549,6 +597,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               )}
             </article>
           )}
+          {reading && b.gridDemo && <GridDemo memory={gridMemory} key={b.id} kind={b.gridDemo} />}
           {activity}
           {reading && (
             <div className="row footer">

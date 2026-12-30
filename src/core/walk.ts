@@ -1,0 +1,185 @@
+import { move, original, type World } from "./grid.ts";
+import { defaults, random } from "./qLearning.ts";
+
+export type WalkStep = ReturnType<typeof move> & {
+  from: number;
+  action: number;
+  step: number;
+  total: number;
+  draw?: number;
+  rngBefore: number;
+  probabilities?: number[];
+  wall?: { cell: number; chance: number; draw: number };
+};
+export type WalkState = {
+  world: World;
+  attempts: number;
+  broken: number;
+  start: number;
+  position: number;
+  last?: WalkStep;
+  history: WalkStep[];
+  rng: number;
+};
+
+export function begin(start: number): WalkState {
+  return {
+    world: original,
+    attempts: 0,
+    broken: 0,
+    start,
+    position: start,
+    history: [],
+    rng: defaults.seed,
+  };
+}
+
+export function pick(probabilities: number[], draw: number) {
+  let upper = 0;
+  const index = probabilities.findIndex((p) => {
+    upper += p;
+    return upper > draw;
+  });
+  return index < 0 ? probabilities.findLastIndex((p) => p > 0) : index;
+}
+
+export function previewMove(world: World, from: number, action: number) {
+  const normal = move(world, from, action);
+  if (!normal.blocked) return { normal };
+  const open = move({ ...world, walls: [] }, from, action);
+  return { normal, open: open.blocked ? undefined : open };
+}
+
+export function tryWall(rng: { rng: number }, chance: number) {
+  const draw = random(rng);
+  return { draw, broken: draw < chance };
+}
+
+export function takeStep(
+  prev: WalkState,
+  choice: number | number[],
+  limited: boolean,
+  chance?: number,
+): WalkState {
+  if (prev.last?.terminal || (limited && prev.history.length >= defaults.limit)) return prev;
+  const next = { ...prev };
+  const probabilities = typeof choice === "number" ? undefined : choice;
+  let draw: number | undefined;
+  let action: number;
+  if (typeof choice === "number") action = choice;
+  else {
+    draw = random(next);
+    action = pick(choice, draw);
+  }
+  const { normal, open } = previewMove(prev.world, prev.position, action);
+  let wall: WalkStep["wall"];
+  let result = normal;
+  if (open && chance !== undefined) {
+    const trial = tryWall(next, chance);
+    wall = { cell: open.next, chance, draw: trial.draw };
+    next.attempts++;
+    if (trial.broken) {
+      next.broken++;
+      result = open;
+      next.world = { ...prev.world, walls: prev.world.walls.filter((i) => i !== open.next) };
+    }
+  }
+  const last = {
+    ...result,
+    wall,
+    from: prev.position,
+    rngBefore: prev.rng,
+    action,
+    draw,
+    probabilities,
+    step: (prev.last?.step ?? 0) + 1,
+    total: (prev.last?.total ?? 0) + result.reward,
+  };
+  // Later lessons can replay the first episode up to the standard step limit.
+  if (last.step <= defaults.limit) next.history = [...prev.history, last];
+  return { ...next, position: result.next, last };
+}
+
+export function weightFor(success: boolean, step: number, gamma: number) {
+  return success ? gamma ** (step - 1) : 1;
+}
+
+export function contributions(history: WalkStep[], gamma: number) {
+  return history.map((step) => step.reward * weightFor(step.success, step.step, gamma));
+}
+
+// The fixed map has reversible moves between safe cells. Count backwards from the goal.
+function distancesToGoal() {
+  const distances = Array(original.size ** 2).fill(Infinity) as number[];
+  const queue = [original.goal];
+  distances[original.goal] = 0;
+  for (const cell of queue) {
+    for (const action of [0, 1, 2, 3]) {
+      const { next, terminal } = move(original, cell, action);
+      if (terminal || Number.isFinite(distances[next])) continue;
+      distances[next] = distances[cell] + 1;
+      queue.push(next);
+    }
+  }
+  return distances;
+}
+const distances = distancesToGoal();
+
+export function goalTiming(state: WalkState, gamma: number) {
+  const earliest = distances[state.start];
+  const arrival = state.history.length + distances[state.position];
+  if (arrival > defaults.limit) return;
+  const value = (step: number) => original.prize * gamma ** (step - 1);
+  return { earliest, arrival, direct: value(earliest), current: value(arrival) };
+}
+
+export function rewindPolicy(state: WalkState): WalkState {
+  if (!state.last) return state;
+  const history = state.history.slice(0, -1);
+  return {
+    ...state,
+    position: state.last.from,
+    rng: state.last.rngBefore,
+    history,
+    last: history.at(-1),
+  };
+}
+
+export function normalizeWeights(row: number[]) {
+  const sum = row.reduce((a, b) => a + b, 0);
+  return sum ? row.map((v) => v / sum) : undefined;
+}
+
+export function evaluatePolicy(
+  start: number,
+  weights: number[],
+  local: Record<number, number[]>,
+  gamma: number,
+  rng = defaults.seed,
+) {
+  const rows = Array.from({ length: original.size ** 2 }, (_, i) =>
+    normalizeWeights(local[i] ?? weights),
+  );
+  const counts = [0, 0, 0, 0];
+  let goals = 0,
+    risks = 0,
+    moves = 0,
+    score = 0;
+  const episodes = 100;
+  for (let i = 0; i < episodes; i++) {
+    let state = begin(start);
+    state.rng = rng;
+    while (!state.last?.terminal && state.history.length < defaults.limit) {
+      const row = rows[state.position];
+      if (!row) return { invalid: state.position };
+      state = takeStep(state, row, true);
+    }
+    rng = state.rng;
+    if (state.last?.success) goals++;
+    else if (state.last?.terminal) risks++;
+    moves += state.history.length;
+    for (const step of state.history) counts[step.action]++;
+    score += contributions(state.history, gamma).reduce((a, b) => a + b, 0);
+  }
+  return { rng, episodes, goals, risks, moves, score, counts };
+}
