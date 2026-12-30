@@ -91,6 +91,8 @@ test("오프라인 학습, 연출, 비교 및 재시작", async (t) => {
           await page.getByText("1 / 50 절 완료").waitFor();
         } else {
           await page.getByText("학습 경로").waitFor();
+          const math = page.locator(".cards section").filter({ hasText: "수학 / 선형대수" });
+          assert.equal(await math.locator("h2").innerText(), "01. 벡터, 행렬과 선형변환");
           await shot("-home");
           if (process.env.CHECK_STATIC) {
             await page
@@ -398,11 +400,11 @@ test("Grid World의 계산, 표, 실험, 평가와 저장 복원", async (t) => 
         await code.click();
         assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
       } else {
-        await page
-          .locator(".cards section")
-          .filter({ hasText: "Grid World" })
-          .getByRole("button")
-          .click();
+        const ai = page.locator(".cards section").filter({ hasText: "AI / 강화학습" });
+        assert.equal(await ai.locator("h2").innerText(), "01. 강화학습의 기초");
+        await ai.getByRole("button").click();
+        assert.equal(await page.locator("nav h3").first().innerText(), "01. 강화학습의 기초");
+        assert.match(await page.locator("nav small").first().innerText(), /AI \/ 강화학습/);
         const blocks = page.locator("nav button[aria-pressed]");
         assert.equal(await blocks.count(), 22);
         assert.equal(await page.locator("article p b").first().innerText(), "강화학습");

@@ -174,6 +174,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       ◈ LearnScope
     </button>
   );
+  const category = (r: (typeof routes)[number]) => [r.field, r.subject].filter(Boolean).join(" / ");
   const recent = routes.find((r) => r.id === book.last);
   if (!active)
     return (
@@ -190,11 +191,15 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               <h1>{recent ? "이어서 탐구해 볼까요?" : "그림으로 이해하는 원리"}</h1>
               <p>
                 {recent
-                  ? recent.title +
-                    "　·　" +
-                    recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
-                      ?.title
-                  : routes[0]?.lesson.title}
+                  ? [
+                      category(recent),
+                      recent.chapter,
+                      recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
+                        ?.title,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : "분야와 과목을 살펴보고 관심 있는 챕터를 골라 보세요."}
               </p>
               {recent && (
                 <button type="button" className="primary" onClick={() => open(recent.id)}>
@@ -228,17 +233,18 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               if (r.archived && !s) return null;
               return (
                 <section key={r.id}>
-                  <small>
-                    {r.field}　 /　 {r.title}
-                  </small>
+                  <small>{category(r)}</small>
                   <h2>
                     {r.archived ? `이전 판본 v${r.lesson.edition} · ` : ""}
-                    {r.path}
+                    {r.chapter}
                   </h2>
                   <p>{r.goal}</p>
-                  <hr />
-                  {r.lesson.title !== r.path && <b>{r.lesson.title}</b>}
-                  <p>{r.lesson.goal}</p>
+                  {r.goal !== r.lesson.goal && (
+                    <details>
+                      <summary>학습 목표</summary>
+                      <p>{r.lesson.goal}</p>
+                    </details>
+                  )}
                   <div className="row">
                     <button type="button" className="primary" onClick={() => open(r.id)}>
                       {s ? "이어보기" : "학습 시작"} →
@@ -369,7 +375,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           ☰ 목차
         </button>
         <small>
-          {active.title}　/　{b.number} {b.title ?? b.id}　v{l.edition}
+          {active.chapter}　/　{b.number} {b.title ?? b.id}　v{l.edition}
         </small>
         {stack.current.length > 0 && (
           <button type="button" onClick={() => restore(stack.current.pop() as Position)}>
@@ -408,9 +414,9 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         {side && (
           <nav>
             <small>
-              {active.field}　/　{s.done.length}절 완료
+              {category(active)} · {s.done.length}절 완료
             </small>
-            <h3>{active.path}</h3>
+            <h3>{active.chapter}</h3>
             {l.blocks.map((x) => (
               <Fragment key={x.id}>
                 {x.part && (

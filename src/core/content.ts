@@ -299,7 +299,8 @@ export function library(files: Record<string, string>) {
     }
 
     for (const [cid, c] of Object.entries(data.courses)) {
-      for (const [pid, path] of Object.entries(c.paths)) {
+      for (const [index, [pid, path]] of Object.entries(c.paths).entries()) {
+        const chapter = `${String(index + 1).padStart(2, "0")}. ${path.goal}`;
         for (const item of path.entries) {
           const id = [cid, pid, item.id, item.unit].join("/");
           const lesson = lessons.get(item.unit);
@@ -314,8 +315,8 @@ export function library(files: Record<string, string>) {
             ...item,
             id,
             field: data.fields[c.field],
-            title: c.title,
-            path: path.goal,
+            subject: c.title,
+            chapter,
             lesson,
           });
         }
@@ -337,8 +338,8 @@ export function library(files: Record<string, string>) {
         id: lesson.key,
         lesson,
         field: "단원",
-        title: lesson.title,
-        path: "",
+        subject: "",
+        chapter: lesson.title,
         goal: lesson.goal,
         archived: false,
         start: undefined,

@@ -1,8 +1,8 @@
 format: 1
 id: rl.grid
 edition: 1
-title: Grid World와 Q-Learning
-goal: 한 번의 경험에서 행동 가치가 바뀌는 이유를 계산하고 탐험과 학습의 효과를 구분해 설명한다.
+title: 강화학습의 기초
+goal: 정책과 가치의 관계를 설명하고 Grid World에서 Q-Learning으로 행동 가치가 바뀌는 과정을 계산한다.
 concepts: [rl.mdp, rl.q]
 sources: [{origin: LearnScope 자체 작성, version: 1}]
 scenes:
@@ -21,7 +21,7 @@ scenes:
       - {text: 갱신 전후 최대 행동 집합을 비교합니다. 동률도 정책의 일부입니다., durationMs: 1200}
 blocks:
   - id: interaction
-    part: 강화학습의 모형
+    part: 환경과 정책, 가치
     title: 강화학습의 기본 개념
     gridDemo: interaction
     python:
@@ -266,7 +266,7 @@ blocks:
       이제 **전체 학습 초기화** 후 →를 누르고, 에피소드만 재시작한 뒤 ↑를 누르세요. [Q-Table](unit.yaml#table)의 출발 행에서 두 값이 어떻게 바뀌었나요? 정책 보기의 동률 방향과 비교하세요. 여기서는 표를 읽는 데 집중하고 갱신 계산은 2부에서 살펴봅니다.
     meaning: 코드는 각자 독립된 예제입니다. 여기서는 같은 규칙을 적용한 지도에서 실제 행동을 이어 갑니다. 자동 학습으로 전환하면 행동 선택을 에이전트에 맡길 수 있습니다.
   - id: bellman
-    part: 한 걸음에서 배우는 원리
+    part: 경험을 통한 행동 가치 학습
     title: 벨만 방정식과 최적성
     gridDemo: bellman
     python:
@@ -505,7 +505,7 @@ blocks:
       다음에는 **자동 학습**으로 전환해 고속 학습을 실행하세요. 방문 보기에서 경험하지 않은 칸을 찾아본 뒤 **정책 평가**에서 한 에피소드를 실행하세요. 학습 때와 달리 탐험과 표 갱신이 멈춥니다. 3부에서는 이 과정을 조건별로 비교합니다.
     meaning: 수동과 자동은 행동을 고르는 주체가 다릅니다. 어느 쪽도 종료 상태 너머의 보상을 더하지 않으며, 일반 이동에서는 다음 칸의 최대 행동 가치를 사용합니다.
   - id: zero
-    part: 비교 실험
+    part: Grid World 실험실
     title: 할인율 0과 지연 보상
     scene: world
     text: |

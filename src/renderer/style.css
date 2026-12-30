@@ -185,6 +185,16 @@ article {
 }
 .cards section {
   padding: 28px;
+  display: flex;
+  flex-direction: column;
+}
+.cards section > .row {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.cards summary {
+  cursor: pointer;
+  color: var(--muted);
 }
 .article-table {
   width: 100%;

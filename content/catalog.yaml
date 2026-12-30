@@ -1,8 +1,8 @@
 format: 1
-fields: {algebra: 수학, vision: 컴퓨터 비전, rl: 강화학습}
+fields: {algebra: 수학, vision: 컴퓨터 비전, ai: AI}
 concepts:
-  rl.mdp: {name: 마르코프 결정 과정, fields: [rl]}
-  rl.q: {name: Q-Learning, fields: [rl], related: [rl.mdp]}
+  rl.mdp: {name: 마르코프 결정 과정, fields: [ai]}
+  rl.q: {name: Q-Learning, fields: [ai], related: [rl.mdp]}
   math.vector: {name: 벡터와 좌표, fields: [algebra]}
   math.linearity: {name: 선형성, fields: [algebra], related: [math.vector]}
   math.combination: {name: 선형결합, fields: [algebra], related: [math.linearity]}
@@ -11,13 +11,13 @@ concepts:
   math.basis: {name: 기저, fields: [algebra], related: [math.vector, math.combination]}
 courses:
   linear:
-    title: 벡터, 행렬과 선형변환
+    title: 선형대수
     field: algebra
     paths:
       basics:
-        goal: 선형대수
+        goal: 벡터, 행렬과 선형변환
         entries:
-          - {id: order, unit: plane.compose@7, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
+          - {id: order, unit: plane.compose@7, goal: 벡터와 행렬을 이용해 평면의 점을 옮기고 여러 선형변환을 합성하는 원리를 이해합니다.}
           - {id: order, unit: plane.compose@6, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
           - {id: order, unit: plane.compose@5, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
           - {id: order, unit: plane.compose@4, archived: true, goal: 벡터의 정의부터 변환의 설계까지 8개 Part로 학습한다}
@@ -31,7 +31,7 @@ courses:
       logo:
         goal: 로고 꼭짓점의 위치 예측
         entries:
-          - {id: vertex, unit: plane.compose@7, goal: 축척을 보정할 순서를 선택한다, start: imaging}
+          - {id: vertex, unit: plane.compose@7, goal: 로고의 꼭짓점이 어디로 이동하는지 예측하고 축척을 보정할 순서를 선택합니다., start: imaging}
           - {id: vertex, unit: plane.compose@6, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@5, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@4, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
@@ -39,10 +39,10 @@ courses:
           - {id: vertex, unit: plane.compose@2, archived: true, goal: 축척을 보정할 순서를 선택한다, start: imaging}
           - {id: vertex, unit: plane.compose@1, archived: true, goal: 로고 꼭짓점의 위치 예측, start: uses}
   learning:
-    title: 경험으로 배우는 행동 가치
-    field: rl
+    title: 강화학습
+    field: ai
     paths:
       tabular:
-        goal: Grid World와 Q-Learning
+        goal: 강화학습의 기초
         entries:
-          - {id: grid, unit: rl.grid@1, goal: 격자에서 한 걸음씩 보상을 추적하고 경로를 비교한다}
+          - {id: grid, unit: rl.grid@1, goal: 에이전트가 환경과 상호작용하며 경험을 통해 더 나은 행동을 학습하는 원리를 이해합니다.}
