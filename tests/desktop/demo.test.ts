@@ -245,6 +245,8 @@ demoTest("values", async ({ page, click, demo, slide, result, scores, section })
   assert.match(await estimates.innerText(), /상태 가치 V · 100회/);
   assert.equal(await estimates.locator("tbody tr").count(), 4);
   assert.equal(await estimates.locator("tbody tr").nth(1).locator("td").nth(2).innerText(), "10");
+  const rightGap = estimates.locator("tbody tr").nth(1).locator("td").last();
+  assert.ok(Number(await rightGap.innerText()) > 0);
   await click("행동 가치 Q");
   await page.keyboard.press("ArrowRight");
   assert.deepEqual(await scores(), ["1회", "0점", "+10점", "10점"]);
@@ -258,6 +260,7 @@ demoTest("values", async ({ page, click, demo, slide, result, scores, section })
   await demo.locator('.demo-map [data-cell="11"]').click();
   assert.match(await estimates.innerText(), /3, 2.*100회/);
   assert.match(await estimates.innerText(), /평균 리턴 -10점/);
+  assert.ok(Number(await rightGap.innerText()) < 0);
   await slide("할인율 γ", "0.5");
   assert.equal(await estimates.count(), 0);
   assert.equal(await demo.locator(".demo-map strong").count(), 0);
@@ -308,6 +311,19 @@ demoTest("values", async ({ page, click, demo, slide, result, scores, section })
   assert.match(await page.locator(".value-results").innerText(), /평균 리턴 4.9점/);
   await section("table");
   assert.match(await result(), /최대 행동 →/);
+});
+desktop("상태별 정책 변경 후 행동 가치와 다시 비교", async (app) => {
+  await app.open("AI / 강화학습");
+  await app.section("values");
+  const { demo, slide, click } = controls(app);
+  const estimates = demo.locator(".value-results");
+  await click("전체 지도 평가");
+  await demo.getByRole("checkbox").check();
+  for (const direction of "↑↓←") await slide(`${direction} 비중`, "0");
+  assert.equal(await estimates.count(), 0);
+  await click("↓ 100회 실행");
+  assert.match(await estimates.innerText(), /직접 추정 V ≈ 10/);
+  assert.equal(await estimates.locator("tbody tr").nth(1).locator("td").last().innerText(), "0");
 });
 demoTest("bellman", async ({ slide, result, click, demo }) => {
   const path = () => demo.locator(".value-path strong").allInnerTexts();

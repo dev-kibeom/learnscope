@@ -10,7 +10,7 @@ export const titles: Record<Kind, string> = {
   markov: "같은 행동, 두 가지 결과",
   return: "보상이 한 걸음 늦어지면",
   policy: "행동 확률과 실제 선택 횟수",
-  values: "행동 가치에서 상태 가치로",
+  values: "어느 칸에서 어떤 행동을 바꿀까요?",
   table: "지도의 한 칸과 표의 한 행",
   bellman: "목표에서 출발점까지 가치 계산하기",
   td: "예측에서 목표까지",

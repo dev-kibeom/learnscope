@@ -5,7 +5,7 @@ export const outputs: Record<string, string> = {
   return: "8.9",
   markov: "시도 100 성공",
   policy: "↑ → ↓ ←",
-  values: "← 1.0",
+  values: "↑ 평균과의 차이 3.0",
   table: "4 ['↑']",
   bellman: "최대 선택 3.5",
   td: "3.5 1.5 2.3",

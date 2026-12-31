@@ -185,7 +185,8 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
             {first === undefined
               ? "첫 행동부터 정책이 선택합니다."
               : `첫 행동만 ${arrows[first]}로 고정하고 두 번째부터 정책을 따릅니다.`}{" "}
-            지도에서 출발 칸을 고르고 ↓로 평가하세요.
+            전체 지도 평가로 (1, 4)와 (3, 2)의 V를 비교하고, 두 칸을 눌러 →의 Q가 어떻게 다른지
+            확인하세요.
           </p>
         </>
       )}
@@ -482,8 +483,8 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
           {values && (
             <>
               <small>
-                출발 칸마다 정책을 처음부터 따른 경로 100개와 첫 행동을 고정한 경로를 방향별로
-                100개씩 평가합니다. 목표, 위험 또는 100걸음에서 끝납니다. 정책은 바뀌지 않습니다.
+                ↓로 선택한 출발 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표, 위험 또는
+                100걸음에서 끝납니다. 정책은 자동으로 바뀌지 않습니다.
               </small>
               {invalid !== undefined && (
                 <p role="alert">
@@ -493,6 +494,12 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
               {selected && (
                 <div ref={valuePanel}>
                   <ValueResults estimate={selected} start={state.start} first={first} />
+                  {position === state.start && !finished && (
+                    <p>
+                      V를 기록한 뒤 아래에서 이 칸에만 별도 비중을 설정해 보세요. Q가 높은 방향의
+                      비중을 늘리면 이전 집계가 지워집니다. ↓로 다시 평가하면 V가 어떻게 달라졌나요?
+                    </p>
+                  )}
                 </div>
               )}
             </>
