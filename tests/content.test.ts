@@ -152,3 +152,66 @@ test("잘못된 예제만 빼고 다른 실험을 유지한다", () => {
   assert.ok(l.lab?.cases.uniform);
   assert.equal(l.lab?.cases.swapped, undefined);
 });
+
+test("Markdown 파일에 실습을 반복 배치하고 절 자료는 지정한 위치에 한 번만 둔다", () => {
+  const text = [
+    "첫 설명",
+    "![첫 경로](practice:return)",
+    "중간 설명",
+    "![확인 문제](part:question)",
+    "![둘째 경로](practice:return)",
+    "![실험](part:scene)",
+    "마지막 설명",
+  ].join("\n\n");
+  const unit = readUnit({ ...files, "transform/intro.md": text }, path);
+  assert.deepEqual(unit.errors, []);
+  const first = unit.blocks[0];
+  assert.ok(first.inlineScene);
+  assert.deepEqual(
+    first.parts.flatMap((p): string[] => {
+      if (p.type === "practice") return [`${p.title} ${p.repeated}`];
+      if (p.type === "slot")
+        return ["question", "scene", "meaning"].includes(p.name) ? [p.name] : [];
+      return p.tokens.map((t) => t.raw.trim()).filter(Boolean);
+    }),
+    [
+      "첫 설명",
+      "첫 경로 false",
+      "중간 설명",
+      "question",
+      "둘째 경로 true",
+      "scene",
+      "마지막 설명",
+      "meaning",
+    ],
+  );
+});
+
+test("본문 자료 오류는 절과 대상을 알리고 나머지 문단과 이전 gridDemo를 보존한다", () => {
+  const file = "grid/unit.yaml";
+  const data = parse(files[file]);
+  const first = data.blocks[0];
+  first.gridDemo = "interaction";
+  first.text = [
+    "앞 문단",
+    "![빠짐](practice:missing)",
+    "![없음](part:vectorTable)",
+    "![확인](part:question)",
+    "![한 번 더](part:question)",
+    "```md\n![예시](practice:return)\n```",
+    "뒤 문단",
+  ].join("\n\n");
+  const lesson = readUnit({ ...files, [file]: stringify(data) }, file);
+  assert.deepEqual(lesson.errors, [
+    "interaction · 실습 없음 practice:missing",
+    "interaction · 자료 없음 part:vectorTable",
+    "interaction · 중복 배치 part:question",
+  ]);
+  assert.equal(lesson.blocks[0].gridDemo, "interaction");
+  assert.ok(!lesson.blocks[0].parts.some((p) => p.type === "practice"));
+  assert.ok(
+    lesson.blocks[0].parts.some(
+      (p) => p.type === "markdown" && p.tokens.some((t) => t.raw.includes("뒤 문단")),
+    ),
+  );
+});

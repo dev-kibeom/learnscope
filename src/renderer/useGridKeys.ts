@@ -1,10 +1,11 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 export function useGridKeys(
   enabled: boolean,
   input: (action: number) => void,
   restart?: () => void,
 ) {
+  const area = useRef<HTMLElement>(null);
   const reset = useEffectEvent(() => restart?.());
   const canReset = !!restart;
   const keyInput = useEffectEvent(input);
@@ -27,6 +28,8 @@ export function useGridKeys(
             !(ev.key === " " && ev.target.matches(".demo input[type=range]"))))
       )
         return;
+      const focused = ev.target instanceof Element && ev.target.closest("[data-grid-keys]");
+      if ((focused || document.querySelector("[data-grid-keys]")) !== area.current) return;
       if (canReset && ev.key === " ") {
         if (
           ev.target instanceof HTMLElement &&
@@ -47,4 +50,5 @@ export function useGridKeys(
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
   }, [enabled, canReset]);
+  return area;
 }

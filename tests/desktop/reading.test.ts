@@ -44,6 +44,8 @@ desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot,
   await page.getByLabel("y", { exact: true }).fill("0");
   await page.getByText("B　(3, 1) → (3, 1)").waitFor();
   await section("vector");
+  assert.equal(await page.locator("article .lab").count(), 1);
+  assert.equal(await page.locator(".lab").count(), 1);
   await click("예제 경로");
   await page.getByText("변위 (-2, 3) · 변위의 크기 3.60555칸").waitFor();
   await page.getByText("점선 · 가로 후 세로 이동 거리 5칸").waitFor();
@@ -89,6 +91,7 @@ desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot,
   await page.getByText("맞습니다.").waitFor();
   await section("rows");
   assert.equal(await plane.count(), 0);
+  assert.equal(await page.locator("article > blockquote + .vector-table").count(), 1);
   const table = page.getByRole("table", { name: "벡터의 행과 열" });
   for (const [button, values, caption] of [
     ["1행 · x", ["2", "3", "-1"], "가로 · x성분 = (2, 3, -1)"],
@@ -187,6 +190,16 @@ desktop(
   async ({ page, open, section, click }) => {
     await open("AI / 강화학습");
     await section("values");
+    const compare = page.locator("article figure:has-text('두 정책 100회씩 비교')");
+    await click("두 정책 100회씩 비교");
+    const results = compare.locator("tbody tr");
+    assert.equal(await results.count(), 2);
+    const before = await results.allInnerTexts();
+    await click("두 정책 100회씩 비교");
+    assert.notDeepEqual(await results.allInnerTexts(), before);
+    const actions = page.locator("article figure:has-text('첫 방향을 정하면')");
+    assert.equal(await page.locator("article .code-reading").count(), 1);
+    assert.equal(await page.locator("article .demo + blockquote + .meaning").count(), 1);
     const diagram = page.locator("article blockquote:has-text('목표 바로 왼쪽') + figure");
     const cells = diagram.locator(".start-grid span");
     assert.equal(await cells.count(), 25);
@@ -202,8 +215,14 @@ desktop(
     assert.ok(Number.parseFloat(uniform[0]) > Number.parseFloat(uniform[1]));
     await click("항상 오른쪽");
     assert.deepEqual(await scores(), ["10점", "-10점"]);
+    assert.match(await actions.innerText(), /V ≈ 10점.*Q ≈ 10점/);
+    await actions.locator("select").selectOption("11");
+    assert.match(await actions.innerText(), /V ≈ -10점.*Q ≈ -10점/);
+    await click("첫 걸음 ↑");
+    assert.match(await actions.innerText(), /Q ≈ -9.1점/);
     await click("항상 위쪽");
     assert.deepEqual(await scores(), ["-1점", "-1점"]);
+    assert.match(await actions.innerText(), /V ≈ -1점.*Q ≈ -1점/);
     await click("네 방향 균등");
     assert.deepEqual(await scores(), uniform);
     const mean = page.locator("article figure:has(.choice-bars) output");

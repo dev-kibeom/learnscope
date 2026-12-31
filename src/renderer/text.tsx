@@ -14,7 +14,7 @@ export const MathText = memo(function MathText({ tex }: { tex: string }) {
     return <mark>{String(e)}</mark>;
   }
 });
-export function Article({ text, go }: { text: string; go: (id: string) => void }) {
+export function Article({ text, go }: { text: string | Token[]; go: (id: string) => void }) {
   function render(tokens: Token[]): React.ReactNode {
     return tokens.map((t, i) => {
       const key = t.raw + i;
@@ -91,5 +91,5 @@ export function Article({ text, go }: { text: string; go: (id: string) => void }
       }
     });
   }
-  return render(Lexer.lex(text));
+  return render(typeof text === "string" ? Lexer.lex(text) : text);
 }

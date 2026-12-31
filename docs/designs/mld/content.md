@@ -56,6 +56,30 @@ flowchart LR
 | 딥러닝 중급 | 내적 블록 | 배치의 행과 가중치 열, 출력 차원 및 편미분 |
 | 로보틱스 응용 | 곱의 순서와 격자 조작 | 기준 프레임, 동차좌표의 이동과 길이 단위 |
 
+## 본문에 실습과 자료 배치하기
+
+모든 과목의 `text`와 외부 `markdown`에서 빈 줄로 구분한 독립 문단에 자료를 놓는다. [단원 읽기](../../../src/core/content.ts)는 문단과 자료를 원본 순서대로 읽고 [본문 표시기](../../../src/renderer/practiceSequence.tsx)는 그 위치에 조작 화면을 연다. 다음 예시처럼 질문 바로 뒤에서 조작하고, 결과를 해석한 뒤 다음 실습으로 이어갈 수 있다.
+
+```markdown
+> **Q** 목표 옆과 위험 옆 중 어디서 출발하는 것이 유리할까요?
+
+![두 칸에서 같은 정책으로 출발하기](practice:starts)
+
+같은 칸에서 첫 방향만 바꾸면 평균 리턴이 어떻게 달라질까요?
+
+![첫 행동별 리턴 비교](practice:actions)
+```
+
+| 표기 | 용도 |
+|---|---|
+| `![제목](practice:활동명)` | [직접 해 보기](activity.md#강화학습-개념별-시각화)를 필요한 만큼 추가한다. 같은 실습을 다시 배치해 조건을 따로 바꿔 볼 수 있다. |
+| `![제목](grid:discount)` | 설명 애니메이션을 배치한다. 할인, 가치 추정, 벨만 계산에 각각 `discount`, `estimates`, `bellman`을 쓴다. 기존 그림 `grid:starts`와 `grid:first-choice`도 계속 지원한다. |
+| `![설명](part:자료명)` | 절에 정의한 자료의 위치를 옮긴다. 계산 `steps`, 질문 `focus`, 수학사 `history`, 벡터 표 `vectorTable`, 실험 조건 `cases`, 장면 `scene`, 확인 문제 `question`, 코드 읽기 `python`, 핵심 의미 `meaning`을 사용한다. |
+
+`part`는 같은 자료를 한 번만 표시한다. 지정하지 않으면 기존 기본 순서로 이어 붙인다. 핵심 의미는 기본적으로 설명과 실습을 마친 뒤에 오며 종합 실습은 별도로 유지한다. [선형대수](../../../content/transform/unit.yaml)에서는 거리 계산 다음에 조건과 평면 장면을, 행과 열을 묻는 질문 다음에 벡터 표를 배치했다. 확인 문제 답변과 Python 편집본, 메모, 완료 상태는 절 ID에 계속 연결한다. 본문 배치를 바꿔도 기록 키는 유지된다.
+
+코드 블록에 쓴 표기는 실행하지 않는다. 알 수 없는 실습이나 없는 절 자료, 같은 절 자료의 중복 참조는 해당 절과 대상을 알려 주며 나머지 문단은 표시한다.
+
 ## 수학 공용 형식
 
 수학 과정에 공통으로 적용하기로 확정한 작성 기준이다. 단원 이름은 학습 범위를 나타내고 Part와 절 제목은 핵심 개념이나 연산의 표준 용어로 쓴다. 학습 목표는 학습자가 무엇을 설명하거나 할 수 있게 되는지로 적는다.
@@ -89,7 +113,7 @@ flowchart LR
 
 1. [목록](../../../content/catalog.yaml)에 분야와 개념을 등록한다. 과정의 field와 paths를 정하고 entries에 id, unit, goal을 적는다. 같은 단원의 다른 경로는 unit에 같은 식별자와 판본을 쓰고 start로 시작 블록을 바꾼다.
 2. content 아래 단원 폴더의 unit.yaml에 id, edition, title, goal과 순서대로 읽을 blocks를 둔다. [행렬 단원](../../../content/transform/unit.yaml)을 참고한다. 경로에 없는 단원도 독립 항목으로 열린다. 본문만 있으면 experiment와 scenes를 생략한다.
-3. 각 Part의 첫 블록에 part를 적으면 목차에 Part와 절 번호가 붙는다. [수학 공용 형식](#수학-공용-형식)의 Q는 본문 중 별도 문단에 `> **Q** 질문 내용`으로 쓴다. 본문과 steps 뒤의 Q는 focus에 적는다. 핵심 의미는 meaning, 응답을 받는 문제는 question에 적는다. 각 블록은 id와 제목 title을 두고 text 또는 같은 폴더의 markdown 파일을 연결한다. 문단, 제목, 강조, Markdown 표, `$...$` 안의 수식과 `[내적](unit.yaml#dot)` 형태의 이동을 지원한다. 강화학습 본문에서 별도 문단에 `![설명](grid:starts)` 또는 `![설명](grid:first-choice)`를 쓰면 [출발 칸과 첫 행동 비교](activity.md#강화학습-개념별-시각화)를 해당 위치에서 조작할 수 있다. 같은 형식으로 `grid:discount`, `grid:estimates`, `grid:bellman`을 쓰면 각각 할인, 가치 추정, 벨만 계산 애니메이션을 배치한다. 설명은 그림 제목으로 표시한다. steps의 latex는 YAML 작은따옴표로 감싸고 계산으로 이동할 때만 1부터 세는 event를 붙인다. question의 choices 순서에 맞춰 0부터 세는 answer와 explanation을 적는다.
+3. 각 Part의 첫 블록에 part를 적으면 목차에 Part와 절 번호가 붙는다. [수학 공용 형식](#수학-공용-형식)의 Q는 본문 중 별도 문단에 `> **Q** 질문 내용`으로 쓴다. 본문과 steps 뒤의 Q는 focus에 적는다. 핵심 의미는 meaning, 응답을 받는 문제는 question에 적는다. 각 블록은 id와 제목 title을 두고 text 또는 같은 폴더의 markdown 파일을 연결한다. 문단, 제목, 강조, Markdown 표, `$...$` 안의 수식과 `[내적](unit.yaml#dot)` 형태의 이동을 지원한다. 실습과 자료의 위치는 [본문 배치](#본문에-실습과-자료-배치하기)를 따른다. steps의 latex는 YAML 작은따옴표로 감싸고 계산으로 이동할 때만 1부터 세는 event를 붙인다. question의 choices 순서에 맞춰 0부터 세는 answer와 explanation을 적는다.
 4. 평면 벡터의 행과 열을 비교할 때는 블록의 vectorTable에 벡터 이름과 두 성분을 순서대로 적는다. 예를 들어 `vectorTable: {a: [2, 1], b: [3, 4], c: [-1, 2]}`는 세 벡터를 각각 한 열로 표시한다. 실험은 [활동 계약](activity.md)의 지원 범위를 따른다. 예컨대 cases 아래에 `half: {name: 가로 절반 후 회전, set: {S: [[0.5, 0], [0, 1]]}, expect: {final: [-1, 0.5]}}`를 넣으면 기본 점의 새 예제가 된다. plane 장면의 vectorOnly를 블록에 지정하면 개념 학습에서 P와 길이를 보여 준다. compareFrom에 두 번째 출발 좌표를 지정하면 같은 변위와 같은 목적지를 비교할 수 있다. routeFrom에 출발 좌표를 지정하면 P까지의 변위와 두 경로의 이동 거리를 함께 표시한다. 숫자는 계산에 사용하고 expect는 대조에만 쓴다.
 5. `npm run dev`에서 실제 화면을 보고 `npm run test:unit`으로 예제와 참조를 확인한다. 판본을 교체할 때 edition과 경로의 unit을 함께 바꾼다. 패키지 반영에는 재빌드가 필요하다. 새 객체 종류·계산 모듈·연출 동작은 플랫폼 구현과 테스트가 필요하다.
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { arrows, tile, original as world } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import { sampleValues } from "../core/valueExperiment";
@@ -24,15 +24,29 @@ const policies = [
   },
 ];
 
-export function StartComparison({ caption }: { caption: string }) {
-  const [policy, choose] = useState(policies[0]);
-  const { cells } = useMemo(
-    () => sampleValues({}, starts, policy.weights, {}, 0.9, defaults.seed),
-    [policy],
-  );
+export function compareStarts(policy = policies[0]) {
+  const { cells } = sampleValues({}, starts, policy.weights, {}, 0.9, defaults.seed);
+  return { policy, cells };
+}
+type Study = ReturnType<typeof compareStarts>;
+
+export function StartComparison({
+  caption,
+  study,
+  onChange,
+}: {
+  caption: string;
+  study?: Study;
+  onChange?: (study: Study) => void;
+}) {
+  const [local, choose] = useState(() => study ?? compareStarts());
+  const { policy, cells } = study ?? local;
   return (
     <figure className="value-figure">
-      <figcaption>{caption}</figcaption>
+      <figcaption>
+        <small>직접 해 보기</small>
+        {caption}
+      </figcaption>
       <div className="start-comparison">
         <div
           className="start-grid"
@@ -55,7 +69,9 @@ export function StartComparison({ caption }: { caption: string }) {
                 key={p.label}
                 type="button"
                 aria-pressed={p === policy}
-                onClick={() => choose(p)}
+                onClick={() => {
+                  (onChange ?? choose)(compareStarts(p));
+                }}
               >
                 {p.label}
               </button>
@@ -98,7 +114,10 @@ export function FirstChoice({ caption }: { caption: string }) {
   const mean = q.reduce((sum, value, i) => sum + value * probabilities[i], 0) / 100;
   return (
     <figure className="value-figure">
-      <figcaption>{caption}</figcaption>
+      <figcaption>
+        <small>직접 해 보기</small>
+        {caption}
+      </figcaption>
       <div className="choice-bars">
         {q.map((value, i) => (
           <div key={arrows[i]}>
@@ -122,6 +141,48 @@ export function FirstChoice({ caption }: { caption: string }) {
         <output>기대 리턴 {mean}점</output>
       </div>
       <small>첫 행동의 확률만 바꿉니다. 두 번째 행동부터는 원래 정책을 따릅니다.</small>
+    </figure>
+  );
+}
+
+export function ActionComparison({
+  caption,
+  study: { policy, cells },
+}: {
+  caption: string;
+  study: Study;
+}) {
+  const [start, setStart] = useState(starts[0]);
+  const [first, setFirst] = useState(1);
+  const cell = cells?.[start];
+  if (!cell) return null;
+  const v = cell.policy.sum / cell.n;
+  const q = cell.actions[first].sum / cell.n;
+  return (
+    <figure className="value-figure">
+      <figcaption>
+        <small>직접 해 보기</small>
+        {caption}
+      </figcaption>
+      <div className="row">
+        <label>
+          출발 칸{" "}
+          <select value={start} onChange={(e) => setStart(Number(e.target.value))}>
+            <option value={starts[0]}>A (1, 4)</option>
+            <option value={starts[1]}>B (3, 2)</option>
+          </select>
+        </label>
+        {arrows.map((d, a) => (
+          <button type="button" key={d} aria-pressed={first === a} onClick={() => setFirst(a)}>
+            첫 걸음 {d}
+          </button>
+        ))}
+      </div>
+      <small>두 번째 행동부터 적용하는 정책 · {policy.label} · 각 100회 · γ = 0.9</small>
+      <output>
+        정책에 맡기면 V ≈ {Number(v.toFixed(2))}점　·　{arrows[first]}로 시작하면 Q ≈{" "}
+        {Number(q.toFixed(2))}점
+      </output>
     </figure>
   );
 }

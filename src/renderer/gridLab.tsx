@@ -185,7 +185,7 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
     stop();
     step(fine ? "phase" : "action", a);
   }
-  useGridKeys(!!r.manual && !batch, input);
+  const area = useGridKeys(!!r.manual && !batch, input);
   const tick = useEffectEvent((from: Run, byPhase: boolean) => {
     if (playing && r === from) step(byPhase ? "phase" : "action");
   });
@@ -221,7 +221,7 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
   }
   const episode = r.history.length + (r.ended ? 0 : 1);
   return (
-    <section className="q-lab">
+    <section ref={area} data-grid-keys="" className="q-lab">
       <div className="row">
         <b>
           {r.evaluating ? "평가" : "학습"} · 에피소드 {episode}

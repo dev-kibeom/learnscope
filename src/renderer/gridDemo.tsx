@@ -20,20 +20,24 @@ export type { GridMemory } from "./demoControls";
 
 import "./gridDemo.css";
 
-export function GridDemo({ kind, memory }: { kind: Kind; memory: GridMemory }) {
+export function GridDemo({
+  kind,
+  memory: shared,
+  title,
+}: {
+  kind: Kind;
+  memory?: GridMemory;
+  title?: string;
+}) {
+  const [memory] = useState<GridMemory>(() => shared ?? { routes: new Map() });
   const [version, reset] = useState(0);
-  if (walking.includes(kind))
-    return (
-      <section className="demo" data-demo={kind}>
-        <Walk kind={kind} memory={memory} />
-      </section>
-    );
+  if (walking.includes(kind)) return <Walk kind={kind} memory={memory} title={title} />;
   return (
     <section className="demo" data-demo={kind}>
       <div className="row heading">
         <div>
           <small>직접 해 보기</small>
-          <h2>{titles[kind]}</h2>
+          <h2>{title || titles[kind]}</h2>
         </div>
         <button type="button" onClick={() => reset(version + 1)}>
           다시 시작

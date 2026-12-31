@@ -1,12 +1,13 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { library } from "../core/content";
+import { library, type Slot } from "../core/content";
 import { matrixTimeline } from "../core/matrixScene";
 import type { Book, Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { LessonActivity } from "./lessonActivity";
 import logo from "./logo.svg";
+import { PracticeSequence } from "./practiceSequence";
 import { PythonLab } from "./pythonLab";
 import { Article, MathText } from "./text";
 import { useBook } from "./useBook";
@@ -291,6 +292,112 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
     />
   );
+  const materials: Record<Slot, React.ReactNode> = {
+    vectorTable: b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />,
+    steps:
+      (b.text || !b.question || answered !== undefined) &&
+      b.steps.map((step, n) => (
+        <section key={step.latex}>
+          <small>STEP {n + 1}</small>
+          <div className="formula">
+            <MathText tex={step.latex} />
+          </div>
+          {step.text}
+          {step.event && line && step.event > line.starts.length && (
+            <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
+          )}
+          {step.event && l.lab && (!line || step.event <= line.starts.length) && (
+            <button
+              type="button"
+              onClick={() => {
+                mode(modes[1]);
+                const event = (step.event ?? 1) - 1;
+                update({
+                  time: line?.starts[event] ?? 0,
+                  ending: false,
+                  event: line ? undefined : event,
+                  selected: "",
+                });
+              }}
+            >
+              계산 {step.event} 관찰 →
+            </button>
+          )}
+        </section>
+      )),
+    focus: b.focus && (
+      <blockquote>
+        <p>
+          <b>Q</b> {b.focus}
+        </p>
+      </blockquote>
+    ),
+    history: history && (
+      <details className="history" key={b.id}>
+        <summary>수학사 · {history.title}</summary>
+        <Article text={history.text} go={go} />
+        <details>
+          <summary>참고 자료와 원문 주소</summary>
+          {history.sources.map((source) => (
+            <p key={source.url}>
+              {source.title}
+              <br />
+              <small>{source.url}</small>
+            </p>
+          ))}
+        </details>
+      </details>
+    ),
+    cases: l.lab && b.cases.length > 0 && (
+      <div className="row">
+        <b>실험 조건</b>
+        {b.cases.map(
+          (k) =>
+            l.lab?.cases[k] && (
+              <button type="button" key={k} onClick={() => setChoose(k)}>
+                {l.lab.cases[k].name}
+              </button>
+            ),
+        )}
+      </div>
+    ),
+    question: b.question && (
+      <>
+        <h3>{b.question}</h3>
+        <div className="row">
+          {b.choices.map((choice, n) => (
+            <button
+              type="button"
+              key={choice}
+              aria-pressed={answered === n}
+              onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+        {b.choices.length ? (
+          answered !== undefined && (
+            <p>
+              <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b> {b.explanation}
+            </p>
+          )
+        ) : (
+          <details>
+            <summary>해설</summary>
+            {b.explanation}
+          </details>
+        )}
+      </>
+    ),
+    python: practice,
+    meaning: b.meaning && (
+      <p className="meaning">
+        <b>핵심 의미</b>　{b.meaning}
+      </p>
+    ),
+    scene: activity,
+  };
   return (
     <>
       <header>
@@ -416,115 +523,12 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
             </section>
           )}
           {reading && (
-            <article>
-              {b.text && <Article text={b.text} go={go} />}
-              {b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />}
-              {(b.text || !b.question || answered !== undefined) &&
-                b.steps.map((step, n) => (
-                  <section key={step.latex}>
-                    <small>STEP {n + 1}</small>
-                    <div className="formula">
-                      <MathText tex={step.latex} />
-                    </div>
-                    {step.text}
-                    {step.event && line && step.event > line.starts.length && (
-                      <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
-                    )}
-                    {step.event && l.lab && (!line || step.event <= line.starts.length) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          mode(modes[1]);
-                          const event = (step.event ?? 1) - 1;
-                          update({
-                            time: line?.starts[event] ?? 0,
-                            ending: false,
-                            event: line ? undefined : event,
-                            selected: "",
-                          });
-                        }}
-                      >
-                        계산 {step.event} 관찰 →
-                      </button>
-                    )}
-                  </section>
-                ))}
-              {b.focus && (
-                <blockquote>
-                  <p>
-                    <b>Q</b> {b.focus}
-                  </p>
-                </blockquote>
-              )}
-              {history && (
-                <details className="history" key={b.id}>
-                  <summary>수학사 · {history.title}</summary>
-                  <Article text={history.text} go={go} />
-                  <details>
-                    <summary>참고 자료와 원문 주소</summary>
-                    {history.sources.map((source) => (
-                      <p key={source.url}>
-                        {source.title}
-                        <br />
-                        <small>{source.url}</small>
-                      </p>
-                    ))}
-                  </details>
-                </details>
-              )}
-              {l.lab && b.cases.length > 0 && (
-                <div className="row">
-                  <b>실험 조건</b>
-                  {b.cases.map(
-                    (k) =>
-                      l.lab?.cases[k] && (
-                        <button type="button" key={k} onClick={() => setChoose(k)}>
-                          {l.lab.cases[k].name}
-                        </button>
-                      ),
-                  )}
-                </div>
-              )}
-              {b.question && (
-                <>
-                  <h3>{b.question}</h3>
-                  <div className="row">
-                    {b.choices.map((choice, n) => (
-                      <button
-                        type="button"
-                        key={choice}
-                        aria-pressed={answered === n}
-                        onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
-                      >
-                        {choice}
-                      </button>
-                    ))}
-                  </div>
-                  {b.choices.length ? (
-                    answered !== undefined && (
-                      <p>
-                        <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
-                        {b.explanation}
-                      </p>
-                    )
-                  ) : (
-                    <details>
-                      <summary>해설</summary>
-                      {b.explanation}
-                    </details>
-                  )}
-                </>
-              )}
-              {practice}
-              {b.meaning && (
-                <p className="meaning">
-                  <b>핵심 의미</b>　{b.meaning}
-                </p>
-              )}
+            <article key={b.id}>
+              <PracticeSequence parts={b.parts} materials={materials} go={go} memory={gridMemory} />
             </article>
           )}
           {reading && b.gridDemo && <GridDemo memory={gridMemory} key={b.id} kind={b.gridDemo} />}
-          {activity}
+          {(!reading || !b.inlineScene) && activity}
           {reading && (
             <div className="row footer">
               {i > 0 && (

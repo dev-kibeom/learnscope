@@ -30,7 +30,7 @@ import { PolicyControls, PolicyResults, rate, WallTrials } from "./policyControl
 import { useGridKeys } from "./useGridKeys";
 import { usePolicyBatch } from "./usePolicyBatch";
 import { ValueResults } from "./valueResults";
-export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
+export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; title?: string }) {
   const mdp = kind === "markov";
   const values = kind === "values";
   const policy = kind === "policy" || values;
@@ -118,7 +118,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
   }
-  useGridKeys(
+  const area = useGridKeys(
     policy || !finished,
     (a) => {
       panel.current?.focus({ preventScroll: true });
@@ -133,11 +133,11 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
   const result = returns ? terms.reduce((a, b) => a + b, 0) : (last?.total ?? 0);
   const gain = last?.success ? (returns ? terms[terms.length - 1] : last.reward) : 0;
   return (
-    <>
+    <section ref={area} data-grid-keys="" className="demo" data-demo={kind}>
       <div className="row heading">
         <div>
           <small>직접 해 보기</small>
-          <h2>{titles[kind]}</h2>
+          <h2>{title || titles[kind]}</h2>
         </div>
         <button type="button" onClick={restart} aria-keyshortcuts="Space">
           다시 시작
@@ -565,7 +565,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
           </table>
         </div>
       )}
-    </>
+    </section>
   );
 }
 
