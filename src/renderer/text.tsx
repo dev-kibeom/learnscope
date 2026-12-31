@@ -44,8 +44,19 @@ export function Article({ text, go }: { text: string | Token[]; go: (id: string)
             </table>
           );
         }
-        case "blockquote":
-          return <blockquote key={key}>{render(t.tokens ?? [])}</blockquote>;
+        case "blockquote": {
+          const body = t.tokens ?? [];
+          const first = body[0];
+          const label = first?.type === "paragraph" && first.tokens?.[0];
+          if (label && label.type === "strong" && ["정의", "수식", "핵심"].includes(label.text)) {
+            return (
+              <div key={key} className="lesson-note" data-note={label.text}>
+                {render(body)}
+              </div>
+            );
+          }
+          return <blockquote key={key}>{render(body)}</blockquote>;
+        }
         case "paragraph": {
           const [image] = t.tokens ?? [];
           if (t.tokens?.length === 1 && image.type === "image") {

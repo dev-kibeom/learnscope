@@ -161,7 +161,10 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
   assert.equal(await page.locator("nav h3").first().innerText(), "01. 강화학습의 기초");
   assert.match(await page.locator("nav small").first().innerText(), /AI \/ 강화학습/);
   const blocks = page.locator("nav button[data-block]");
-  assert.equal(await page.locator("article p b").first().innerText(), "강화학습");
+  assert.deepEqual(
+    await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
+    ["정의", "강화학습", "보상"],
+  );
   assert.equal(await page.locator("article tbody tr").count(), 4);
   await click("(5, 2)에서 2스텝, −0.2점");
   await page.getByText("맞습니다.").waitFor();
@@ -174,8 +177,23 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     await checkQuestions(page, id === "values" ? "Q 어떤 정책이 좋은 정책일까요?" : undefined);
-    assert.ok((await page.locator("article > p:first-of-type b").count()) > 0);
+    assert.ok(
+      (await page
+        .locator('article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2)')
+        .count()) > 0,
+    );
+    for (const formula of await page.locator('article [data-note="수식"]').all()) {
+      assert.equal(await formula.locator("p:nth-child(2) .katex").count(), 1);
+    }
     if (id === "values") {
+      assert.equal(await page.locator('article [data-note="정의"]').count(), 2);
+      assert.match(
+        await page.locator('article [data-note="핵심"]').first().innerText(),
+        /기대 리턴/,
+      );
+      const value = page.locator('article [data-note="수식"]').first();
+      assert.match(await value.innerText(), /상태 가치 함수/);
+      assert.match(await value.locator("p:last-child").innerText(), /기댓값/);
       assert.match(
         await page.locator("article").innerText(),
         /정책 평가.*그렇다면 정책을 어떻게 개선할 수 있을까요\?.*정책 개선.*상태 가치.*행동 가치/s,

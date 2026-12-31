@@ -577,6 +577,50 @@ article blockquote b:first-child {
   color: var(--accent);
   margin-right: 0.4em;
 }
+.lesson-note {
+  --label: var(--accent);
+  margin: 18px 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+}
+.lesson-note > p:first-child > b:first-child {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 0 7px;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: var(--label);
+  color: var(--paper);
+  vertical-align: 1px;
+}
+.lesson-note[data-note="정의"] {
+  --label: light-dark(#275d95, #9bcdff);
+  border-left: 4px solid var(--label);
+  background: light-dark(#eaf1f9, #203e5d);
+}
+.lesson-note[data-note="핵심"] {
+  --label: light-dark(#815305, #ffda80);
+  background: light-dark(#fff1c7, #453b25);
+}
+.lesson-note[data-note="수식"] {
+  border: 1px solid var(--line);
+}
+.lesson-note[data-note="수식"] > p:first-child {
+  font-weight: 600;
+}
+.lesson-note[data-note="수식"] > p:nth-child(2) {
+  overflow-x: auto;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 1.08em;
+}
+.lesson-note[data-note="수식"] > p:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
 article .meaning {
   background: var(--tint);
   border-radius: 10px;
