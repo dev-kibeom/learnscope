@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { arrows, original as world } from "../core/grid";
 import { advanceGrid, best, choose, create, defaults } from "../core/qLearning";
+import { bellmanPath } from "../core/walk";
 import {
   type GridMemory,
   type Kind,
@@ -62,9 +63,7 @@ function BellmanPath() {
   const [gamma, setGamma] = useState(0.9);
   const [prize, setPrize] = useState(10);
   const [count, setCount] = useState(0);
-  const rewards = [prize, -0.1, -0.1];
-  const values = [0];
-  for (const reward of rewards) values.push(reward + gamma * values[values.length - 1]);
+  const { rewards, values } = bellmanPath(prize, gamma);
   return (
     <>
       <p>

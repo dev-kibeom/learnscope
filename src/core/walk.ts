@@ -100,6 +100,14 @@ export function takeStep(
   return { ...next, position: result.next, last };
 }
 
+// Work back from the terminal state on A → B → C → goal.
+export function bellmanPath(prize: number, gamma: number) {
+  const rewards = [prize, original.cost, original.cost];
+  const values = [0];
+  for (const reward of rewards) values.push(reward + gamma * values[values.length - 1]);
+  return { rewards, values };
+}
+
 export function weightFor(step: number, gamma: number) {
   return gamma ** (step - 1);
 }

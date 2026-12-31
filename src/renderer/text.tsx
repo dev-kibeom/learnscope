@@ -2,6 +2,7 @@ import katex from "katex";
 import { Lexer, type Token, type Tokens } from "marked";
 import { Fragment, memo } from "react";
 
+import { EstimateFilm, RouteFilm } from "./gridAnimations";
 import { FirstChoice, StartComparison } from "./valueFigures";
 
 export const MathText = memo(function MathText({ tex }: { tex: string }) {
@@ -48,6 +49,11 @@ export function Article({ text, go }: { text: string; go: (id: string) => void }
         case "paragraph": {
           const [image] = t.tokens ?? [];
           if (t.tokens?.length === 1 && image.type === "image") {
+            if (image.href === "grid:discount") return <RouteFilm key={key} caption={image.text} />;
+            if (image.href === "grid:estimates")
+              return <EstimateFilm key={key} caption={image.text} />;
+            if (image.href === "grid:bellman")
+              return <RouteFilm key={key} caption={image.text} reverse />;
             if (image.href === "grid:starts")
               return <StartComparison key={key} caption={image.text} />;
             if (image.href === "grid:first-choice")

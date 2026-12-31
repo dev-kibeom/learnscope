@@ -206,12 +206,65 @@ desktop(
     assert.deepEqual(await scores(), ["-1점", "-1점"]);
     await click("네 방향 균등");
     assert.deepEqual(await scores(), uniform);
-    const mean = page.locator("article figure output");
+    const mean = page.locator("article figure:has(.choice-bars) output");
     assert.equal(await mean.innerText(), "기대 리턴 1점");
     await click("←의 25%를 ↑로 옮기기");
     assert.equal(await mean.innerText(), "기대 리턴 2.5점");
     await click("네 방향 25%씩");
     assert.equal(await mean.innerText(), "기대 리턴 1점");
     assert.equal(await page.locator(".value-results").count(), 0);
+  },
+);
+
+desktop(
+  "본문 애니메이션 재생과 할인, 표본 평균, 역순 가치 계산",
+  async ({ page, open, section }) => {
+    await open("AI / 강화학습");
+    const film = page.locator("article .lesson-film");
+    const position = film.getByLabel("설명 재생 위치");
+    const button = (name: string) => film.getByRole("button", { name, exact: true });
+    const result = () => film.locator("output").innerText();
+    await section("return");
+    assert.equal(await position.inputValue(), "0");
+    await film.getByLabel("설명 재생 속도").selectOption("2");
+    await button("재생").click();
+    await film.getByText("1 / 5", { exact: true }).waitFor();
+    await button("일시정지").click();
+    await button("다음 단계").click();
+    assert.match(await result(), /8\.1점/);
+    await button("이전 단계").click();
+    assert.match(await result(), /9점/);
+    await film.getByLabel("설명 할인율").fill("0.5");
+    assert.match(await result(), /5점/);
+    await button("처음으로").click();
+    assert.equal(await position.inputValue(), "0");
+    await section("values");
+    await button("다음 단계").click();
+    const first = await result();
+    await button("다음 단계").click();
+    const numbers = (s: string) => s.match(/-?\d+(?:\.\d+)?점/g)?.map(Number.parseFloat) ?? [];
+    const [score, mean] = numbers(await result());
+    assert.ok(Math.abs(mean - (numbers(first)[0] + score) / 2) < 0.001);
+    await film.getByLabel("설명 첫 행동").selectOption("1");
+    assert.equal(await position.inputValue(), "0");
+    await position.fill("100");
+    assert.match(await result(), /100번째 리턴 10점 · Q\(→\) ≈ 10점/);
+    assert.equal(await page.locator(".value-results").count(), 0);
+    await section("bellman");
+    await position.fill("3");
+    assert.match(await result(), /V\(목표\) = 0/);
+    await position.fill("5");
+    await button("재생").click();
+    await film.getByText("6 / 6", { exact: true }).waitFor();
+    assert.match(await result(), /7\.91/);
+    await film.getByLabel("설명 목표 보상").fill("6");
+    await film.getByLabel("설명 할인율").fill("0.5");
+    assert.match(await result(), /1\.35/);
+    assert.deepEqual(await page.locator(".value-path strong").allInnerTexts(), [
+      "?",
+      "?",
+      "?",
+      "0",
+    ]);
   },
 );
