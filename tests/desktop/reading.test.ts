@@ -181,3 +181,37 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
   }
 });
+
+desktop(
+  "상태 가치 질문에서 두 출발 칸과 첫 행동의 확률을 비교한다",
+  async ({ page, open, section, click }) => {
+    await open("AI / 강화학습");
+    await section("values");
+    const diagram = page.locator("article blockquote:has-text('목표 바로 왼쪽') + figure");
+    const cells = diagram.locator(".start-grid span");
+    assert.equal(await cells.count(), 25);
+    for (const [cell, name] of [
+      [3, "A"],
+      [4, "목표"],
+      [11, "B"],
+      [12, "위험"],
+    ] as const)
+      assert.equal(await cells.nth(cell).innerText(), name);
+    const scores = () => diagram.locator(".start-score b").allInnerTexts();
+    const uniform = await scores();
+    assert.ok(Number.parseFloat(uniform[0]) > Number.parseFloat(uniform[1]));
+    await click("항상 오른쪽");
+    assert.deepEqual(await scores(), ["10점", "-10점"]);
+    await click("항상 위쪽");
+    assert.deepEqual(await scores(), ["-1점", "-1점"]);
+    await click("네 방향 균등");
+    assert.deepEqual(await scores(), uniform);
+    const mean = page.locator("article figure output");
+    assert.equal(await mean.innerText(), "기대 리턴 1점");
+    await click("←의 25%를 ↑로 옮기기");
+    assert.equal(await mean.innerText(), "기대 리턴 2.5점");
+    await click("네 방향 25%씩");
+    assert.equal(await mean.innerText(), "기대 리턴 1점");
+    assert.equal(await page.locator(".value-results").count(), 0);
+  },
+);

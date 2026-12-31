@@ -2,6 +2,8 @@ import katex from "katex";
 import { Lexer, type Token, type Tokens } from "marked";
 import { Fragment, memo } from "react";
 
+import { FirstChoice, StartComparison } from "./valueFigures";
+
 export const MathText = memo(function MathText({ tex }: { tex: string }) {
   try {
     const html = katex.renderToString(tex);
@@ -43,8 +45,16 @@ export function Article({ text, go }: { text: string; go: (id: string) => void }
         }
         case "blockquote":
           return <blockquote key={key}>{render(t.tokens ?? [])}</blockquote>;
-        case "paragraph":
+        case "paragraph": {
+          const [image] = t.tokens ?? [];
+          if (t.tokens?.length === 1 && image.type === "image") {
+            if (image.href === "grid:starts")
+              return <StartComparison key={key} caption={image.text} />;
+            if (image.href === "grid:first-choice")
+              return <FirstChoice key={key} caption={image.text} />;
+          }
           return <p key={key}>{render(t.tokens ?? [])}</p>;
+        }
         case "heading":
           return <h3 key={key}>{render(t.tokens ?? [])}</h3>;
         case "strong":
