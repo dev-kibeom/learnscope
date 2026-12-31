@@ -1,12 +1,12 @@
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(white, #192e44);
+  color-scheme: light;
+  --paper: light-dark(#faf7ef, #192e44);
   --ink: light-dark(#172b40, #eff5fa);
   --accent: light-dark(#006b63, #58dfca);
   --contrast: light-dark(#994600, #ffba77);
   --muted: light-dark(#50657b, #b6cadd);
-  --line: light-dark(#dce5ed, #354c62);
-  background: light-dark(#f4f7fa, #102033);
+  --line: light-dark(#dad6ca, #354c62);
+  background: light-dark(#edeae1, #102033);
   font:
     16px / 1.625 "Noto Sans CJK KR",
     "Malgun Gothic",
@@ -17,8 +17,8 @@
   box-sizing: border-box;
 }
 :root {
-  --tint: light-dark(#e3f4ef, #204943);
-  --surface: light-dark(#f5f8fa, #14263b);
+  --tint: light-dark(#e1efe7, #204943);
+  --surface: light-dark(#f3f0e7, #14263b);
   font-variant-numeric: tabular-nums;
 }
 body,
@@ -139,6 +139,23 @@ header {
   border: none;
   padding-left: 0;
   letter-spacing: -0.8px;
+}
+.night-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+}
+.night-mode::after {
+  content: "";
+  width: 32px;
+  height: 18px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 9px center, var(--paper) 6px, transparent 7px) var(--muted);
+}
+.night-mode[aria-checked="true"]::after {
+  background: radial-gradient(circle at 23px center, var(--paper) 6px, transparent 7px)
+    var(--accent);
 }
 .push {
   flex: 1;
