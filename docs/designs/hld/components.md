@@ -7,11 +7,11 @@ design:
   owner: LearnScope 프로젝트 소유자
   references: [prd.capability, mld.activity, mld.engine]
   defines:
-    - {id: learnscope, name: LearnScope, kind: logical, primaryDiagram: context.learnscope}
+    - {id: learnscope, name: LearnScope, kind: logical, primaryFigure: context.learnscope}
     - {id: workspace, name: 학습 화면, kind: logical, parent: learnscope}
     - {id: session, name: 학습 세션, kind: logical, parent: learnscope}
     - {id: content, name: 콘텐츠 해석, kind: logical, parent: learnscope}
-    - {id: execution, name: 계산 실행, kind: logical, parent: learnscope, primaryDiagram: flow.run}
+    - {id: execution, name: 계산 실행, kind: logical, parent: learnscope, primaryFigure: flow.run}
     - {id: presentation, name: 연동 표시, kind: logical, parent: learnscope}
     - {id: records, name: 개인 기록, kind: logical, parent: learnscope}
     - {id: authoring, name: 저작, kind: logical, parent: learnscope}
