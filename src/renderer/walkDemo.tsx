@@ -468,13 +468,14 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
             {!mdp && (
               <small>
                 {returns
-                  ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
+                  ? "첫 보상은 그대로, 두 번째부터는 이동 비용과 위험 감점도 매 걸음 γ를 곱해 반영합니다."
                   : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
               </small>
             )}
           </div>
         </div>
       </div>
+      {kind === "return" && <RewardChoice gamma={gamma} />}
       {mdp && <WallTrials key={`${attempt}-${chance}`} chance={chance} />}
       {policy && (
         <>
@@ -543,7 +544,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
                   <td>{signed(e.reward)}</td>
                   {values && (
                     <>
-                      <td>{fmt(weightFor(e.success, e.step, gamma))}</td>
+                      <td>{fmt(weightFor(e.step, gamma))}</td>
                       <td>{fmt(terms[e.step - 1])}</td>
                     </>
                   )}
@@ -558,6 +559,33 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
         </div>
       )}
     </>
+  );
+}
+
+function RewardChoice({ gamma }: { gamma: number }) {
+  const far = 10 * weightFor(5, gamma);
+  return (
+    <div className="goal-delay">
+      <b>두 목표 비교 · 이동 비용이 없는 별도 예시</b>
+      <p>위의 할인율을 0.8에서 0.9로 바꿔 보세요. 어느 길의 리턴이 더 클까요?</p>
+      <div className="goal-bar">
+        <span>첫 걸음에 +5</span>
+        <div>
+          <i style={{ width: "50%" }} />
+        </div>
+        <b>5</b>
+      </div>
+      <div className="goal-bar">
+        <span>다섯째에 +10</span>
+        <div>
+          <i style={{ width: `${far * 10}%` }} />
+        </div>
+        <b>{fmt(far)}</b>
+      </div>
+      <output>
+        10 × {gamma}⁴ ≈ {fmt(far)} · {far > 5 ? "먼 목표가 유리합니다" : "가까운 목표가 유리합니다"}
+      </output>
+    </div>
   );
 }
 
@@ -661,7 +689,7 @@ function Discount({
             </div>
             <small>{step}걸음</small>
             <small>
-              {reward} × {fmt(weightFor(terms[i].success, step, gamma))}
+              {reward} × {fmt(weightFor(step, gamma))}
             </small>
             <b>{fmt(discounted[i])}</b>
           </div>

@@ -42,7 +42,7 @@ export function sampleValues(
       const action = i === 0 && first !== undefined ? first : pick(row, random(rng));
       const event = transitions[s][action];
       totals.steps++;
-      score += weightFor(event.success, i + 1, gamma) * event.reward;
+      score += weightFor(i + 1, gamma) * event.reward;
       if (event.terminal) {
         if (event.success) totals.goals++;
         else totals.risks++;

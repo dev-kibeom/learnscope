@@ -12,7 +12,7 @@ export const titles: Record<Kind, string> = {
   policy: "행동 확률과 실제 선택 횟수",
   values: "행동 가치에서 상태 가치로",
   table: "지도의 한 칸과 표의 한 행",
-  bellman: "같은 다음 칸, 두 가지 선택 규칙",
+  bellman: "목표에서 출발점까지 가치 계산하기",
   td: "예측에서 목표까지",
   exploration: "탐험과 활용으로 나뉘는 확률",
   update: "한 번의 경험으로 바뀌는 항",

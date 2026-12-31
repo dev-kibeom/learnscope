@@ -100,12 +100,12 @@ export function takeStep(
   return { ...next, position: result.next, last };
 }
 
-export function weightFor(success: boolean, step: number, gamma: number) {
-  return success ? gamma ** (step - 1) : 1;
+export function weightFor(step: number, gamma: number) {
+  return gamma ** (step - 1);
 }
 
 export function contributions(history: WalkStep[], gamma: number) {
-  return history.map((step) => step.reward * weightFor(step.success, step.step, gamma));
+  return history.map((step) => step.reward * weightFor(step.step, gamma));
 }
 
 // The fixed map has reversible moves between safe cells. Count backwards from the goal.
@@ -129,7 +129,7 @@ export function goalTiming(state: WalkState, gamma: number) {
   const earliest = distances[state.start];
   const arrival = state.history.length + distances[state.position];
   if (arrival > defaults.limit) return;
-  const value = (step: number) => original.prize * gamma ** (step - 1);
+  const value = (step: number) => original.prize * weightFor(step, gamma);
   return { earliest, arrival, direct: value(earliest), current: value(arrival) };
 }
 

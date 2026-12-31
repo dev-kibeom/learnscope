@@ -226,7 +226,7 @@ test("실제 이동의 할인 합은 늦은 목표, 위험과 충돌을 포함�
   assert.deepEqual(contributions(route.history, 1), [-0.1, 10]);
   assert.equal(takeStep(route, 2, true), route);
   const danger = takeStep(takeStep(begin(11), 2, true), 1, true);
-  assert.deepEqual(contributions(danger.history, 0.5), [-0.1, -10]);
+  assert.deepEqual(contributions(danger.history, 0.5), [-0.1, -5]);
 });
 
 test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소비하지 않는다", () => {
@@ -255,7 +255,7 @@ test("목표 보상의 지연은 실제 걸음과 남은 안전 최단 거리로
   assert.equal(goalTiming(begin(17), 1)?.earliest, 7);
   assert.equal(goalTiming(takeStep(begin(11), 1, true), 1), undefined);
   const end = takeStep(takeStep(late, 1, true), 1, true);
-  assert.deepEqual(contributions(end.history, 0.5), [-0.1, -0.1, 2.5]);
+  assert.deepEqual(contributions(end.history, 0.5), [-0.1, -0.05, 2.5]);
   assert.equal(goalTiming(late, 0.9)?.current, contributions(end.history, 0.9).at(-1));
   let stalled = start;
   for (let i = 0; i < 99; i++) stalled = takeStep(stalled, 0, true);
@@ -298,16 +298,16 @@ test("정책 되감기는 직전 위치와 난수, 기록을 복원한다", () =
   assert.equal(rewindPolicy(end).last, undefined);
   assert.equal(rewindPolicy(start), start);
 });
-test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 할인만 반영한다", () => {
+test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 모든 보상의 할인 값을 반영한다", () => {
   const right = [0, 1, 0, 0];
   const goal = evaluatePolicy(1, right, {}, 0.5);
   assert.equal(goal.goals, 100);
   assert.equal(goal.moves, 300);
   assert.deepEqual(goal.counts, [0, 300, 0, 0]);
-  assert.ok(Math.abs((goal.score ?? 0) - 230) < 1e-8);
+  assert.ok(Math.abs((goal.score ?? 0) - 235) < 1e-8);
   const risk = evaluatePolicy(10, right, {}, 0);
   assert.equal(risk.risks, 100);
-  assert.ok(Math.abs((risk.score ?? 0) + 1010) < 1e-8);
+  assert.ok(Math.abs((risk.score ?? 0) + 10) < 1e-8);
   const limit = evaluatePolicy(20, right, { 21: [1, 0, 0, 0] }, 0.9);
   assert.deepEqual(limit.counts, [9900, 100, 0, 0]);
   assert.equal(limit.moves, 100 * defaults.limit);
@@ -321,7 +321,7 @@ test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 
   );
 });
 
-test("가치 추정은 첫 행동만 고정하고 목표 보상만 할인한다", () => {
+test("가치 추정은 첫 행동만 고정하고 모든 보상을 할인한다", () => {
   const run = sampleValues({}, origins, [0, 1, 0, 0], {}, 0.5, 42);
   assert.ok(run.cells);
   assert.equal(Object.keys(run.cells).length, 19);
@@ -329,9 +329,9 @@ test("가치 추정은 첫 행동만 고정하고 목표 보상만 할인한다"
   assert.ok(state);
   assert.equal(state.n, 100);
   assert.ok(Math.abs(state.policy.sum / 100 - 4.9) < 1e-9);
-  assert.ok(Math.abs(state.actions[0].sum / 100 - 2.3) < 1e-9);
+  assert.ok(Math.abs(state.actions[0].sum / 100 - 2.35) < 1e-9);
   assert.equal(state.trend[99].direct, state.trend[99].weighted);
-  assert.ok(Math.abs((run.cells[10]?.policy.sum ?? 0) / 100 + 10.1) < 1e-9);
+  assert.ok(Math.abs((run.cells[10]?.policy.sum ?? 0) / 100 + 5.1) < 1e-9);
   assert.equal(run.cells[11]?.actions[1].sum, -1000);
   assert.equal(run.cells[3]?.actions[1].steps, 100);
   assert.equal(run.cells[4], undefined);

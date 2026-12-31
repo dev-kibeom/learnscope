@@ -43,7 +43,7 @@ desktop(
     assert.match(await output.innerText(), /8.9/);
     assert.equal(await variables.locator("[data-active=true]").count(), 0);
     await editor.fill(original.replace("[-0.1, 10]", "[-0.1, -0.1, 10]"));
-    assert.match(await run(), /7\.9\s*$/);
+    assert.match(await run(), /7\.91\s*$/);
     await editor.fill("print(missing)");
     assert.match(await output.innerText(), /실행하면/);
     await run("오류");

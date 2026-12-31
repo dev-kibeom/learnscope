@@ -48,10 +48,61 @@ export function GridDemo({ kind, memory }: { kind: Kind; memory: GridMemory }) {
         ) : kind === "convergence" ? (
           <Convergence />
         ) : (
-          <Actions kind={kind} />
+          <>
+            {kind === "bellman" && <BellmanPath />}
+            <Actions kind={kind} />
+          </>
         )}
       </div>
     </section>
+  );
+}
+
+function BellmanPath() {
+  const [gamma, setGamma] = useState(0.9);
+  const [prize, setPrize] = useState(10);
+  const [count, setCount] = useState(0);
+  const rewards = [prize, -0.1, -0.1];
+  const values = [0];
+  for (const reward of rewards) values.push(reward + gamma * values[values.length - 1]);
+  return (
+    <>
+      <p>
+        항상 오른쪽으로 움직입니다. 목표에 들어갈 때 보상을 받으므로 도착 후 남은 가치는 0입니다.
+      </p>
+      <div className="row">
+        <Slider name="경로 할인율 γ" value={gamma} set={setGamma} />
+        <Slider name="목표 보상" min={0} max={20} step={1} value={prize} set={setPrize} />
+      </div>
+      <div className="value-path">
+        {["A", "B", "C", "목표"].map((name, i) => (
+          <div key={name} data-current={3 - i === count}>
+            {name}
+            <strong>{3 - i <= count ? fmt(values[3 - i]) : "?"}</strong>
+            {i < 3 && <small>→ {rewards[2 - i]}점</small>}
+          </div>
+        ))}
+      </div>
+      <div className="row">
+        <button type="button" onClick={() => setCount((count + 1) % 4)}>
+          {count === 3 ? "계산 다시 보기" : "한 칸씩 계산"}
+        </button>
+        <span>← 목표부터 왼쪽으로 계산합니다.</span>
+      </div>
+      {count > 0 && (
+        <output>
+          V({"CBA"[count - 1]}) = {rewards[count - 1]} + {gamma} × {fmt(values[count - 1])} ≈{" "}
+          {fmt(values[count])}
+        </output>
+      )}
+      {count === 3 && (
+        <p>
+          출발점에서 직접 합해도 −0.1 − 0.1 × {gamma} + {prize} × {gamma}² ≈ {fmt(values[3])}입니다.
+        </p>
+      )}
+      <h3>다음 행동을 어떻게 고를까요?</h3>
+      <p>별도 예시입니다. 다음 칸에서 한 번만 선택 방법을 바꾸고 그 뒤에는 같은 정책을 따릅니다.</p>
+    </>
   );
 }
 
