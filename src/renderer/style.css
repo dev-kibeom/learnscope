@@ -130,6 +130,10 @@ header {
   background: var(--paper);
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 2px;
   font: bold 21px sans-serif;
   color: var(--accent);
   border: none;

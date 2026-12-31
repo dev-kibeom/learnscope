@@ -24,7 +24,7 @@ desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot,
       .click();
     await page.getByText(/주문 서비스가 카드/).waitFor();
     assert.equal(await plane.count(), 0);
-    await click("◈ LearnScope");
+    await click("LearnScope");
   }
   await open("수학 / 선형대수");
   await plane.waitFor();
@@ -146,7 +146,7 @@ desktop("선형대수 전체 절 표시와 진도", async ({ page, click, open, 
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await shot("-review");
   await click("학습 완료 표시");
-  await click("◈ LearnScope");
+  await click("LearnScope");
   await page.getByText(`1 / ${count} 절 완료`).waitFor();
 });
 desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click }) => {

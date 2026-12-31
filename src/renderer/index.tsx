@@ -6,6 +6,7 @@ import type { Book, Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { LessonActivity } from "./lessonActivity";
+import logo from "./logo.svg";
 import { PythonLab } from "./pythonLab";
 import { Article, MathText } from "./text";
 import { useBook } from "./useBook";
@@ -83,7 +84,8 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         setRoute(undefined);
       }}
     >
-      ◈ LearnScope
+      <img src={logo} width="32" height="32" alt="" />
+      LearnScope
     </button>
   );
   const category = (r: (typeof routes)[number]) => [r.field, r.subject].filter(Boolean).join(" / ");
