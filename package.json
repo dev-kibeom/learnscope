@@ -26,9 +26,9 @@
     "test:content": "node --test tests/content*.test.ts",
     "test:smoke": "node --test tests/desktop/smoke.test.ts",
     "test:e2e": "npm run build && npm run test:desktop",
-    "test:headed": "npm run build && node scripts/desktop-test.mjs headed",
+    "test:headed": "npm run build && HEADED=1 npm run test:desktop",
     "test:full": "npm test && npm run test:e2e",
-    "package:local": "npm run package && node scripts/desktop-test.mjs packaged"
+    "package:local": "npm run package && LEARNSCOPE_BINARY=\"$PWD/release/LearnScope-linux-x64/LearnScope\" npm run test:smoke"
   },
   "dependencies": {
     "katex": "0.19.1",

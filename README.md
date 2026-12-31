@@ -4,7 +4,7 @@ LearnScope는 다양한 분야의 개념과 작동 원리를 눈으로 살펴보
 
 ## 설치와 실행
 
-Ubuntu 22.04와 Windows x64에서 Node.js 24와 npm 11을 사용한다. Ubuntu의 nvm 사용자는 저장소에서 `nvm install`로 [.nvmrc](.nvmrc)의 버전을 선택할 수 있다. Windows PowerShell에서 스크립트 실행이 제한된 경우 아래 명령의 `npm`을 `npm.cmd`로 바꾼다.
+Ubuntu 22.04 데스크톱에서 Node.js 24와 npm 11을 사용한다. nvm 사용자는 저장소에서 `nvm install`로 [.nvmrc](.nvmrc)의 버전을 선택할 수 있다.
 
 ```sh
 npm ci
@@ -85,9 +85,7 @@ npm run dev
 - Linux에서 창을 직접 열 때는 로그인한 그래픽 세션이 필요하다. Electron 실행에는 GTK 3, NSS, ALSA, GBM, 한글 글꼴이 필요하다. Ubuntu 22.04에서 빠진 경우 `sudo apt install libgtk-3-0 libnss3 libasound2 libgbm1 fonts-noto-cjk`로 설치한다. 전역 npm 도구는 필요 없다.
 - `npm run typecheck`는 TypeScript, `npm run check`는 Biome 검사, `npm run format`은 포맷을 적용한다.
 - `npm run build` 후 `npm start`로 out의 프로덕션 빌드를 연다. 개발 모드 사용 후에는 다시 빌드한다.
-- `npm run package`는 다시 빌드하고 현재 플랫폼의 release 하위 실행 폴더를 교체한다. 최초 패키징에도 Electron 다운로드가 필요할 수 있다. 실행 폴더 전체를 유지한다. 실행에는 개발 서버나 네트워크가 필요 없다.
-  - Linux x64에서는 `./release/LearnScope-linux-x64/LearnScope`를 실행한다.
-  - Windows x64에서는 `release\LearnScope-win32-x64\LearnScope.exe`를 실행한다. 이 패키지에서 오프라인 홈, 선형대수 진입과 강화학습 격자 이동을 확인했다.
+- `npm run package`는 다시 빌드하고 현재 플랫폼의 release 하위 실행 폴더를 교체한다. 최초 패키징에도 Electron 다운로드가 필요할 수 있다. Linux x64에서는 폴더 전체를 유지하고 `./release/LearnScope-linux-x64/LearnScope`를 실행한다. 개발 서버나 네트워크가 필요 없다. Windows x64에서는 같은 npm 명령으로 LearnScope-win32-x64 아래 LearnScope.exe를 만드는 구성이며 검증 전이다.
 
 변경한 기능에 맞춰 검사를 고른다. 기본 검사는 빌드나 Electron 실행 없이 끝난다.
 
@@ -100,9 +98,9 @@ npm run dev
 | `npm run test:smoke` | 기존 빌드에서 오프라인 새로고침, 행렬 진입과 격자 이동 |
 | `npm run test:desktop` | 기존 빌드의 모든 데스크톱 시나리오 |
 | `npm run test:e2e` | 빌드 후 전체 데스크톱 검사 |
-| `npm run test:headed` | 빌드 후 창을 보며 데스크톱 검사 |
+| `npm run test:headed` | Linux에서 빌드 후 창을 보며 데스크톱 검사 |
 | `npm run test:full` | 기본 검사, 빌드, 전체 데스크톱 검사 |
-| `npm run package:local` | 현재 플랫폼의 패키지 갱신 후 해당 실행 파일로 스모크 검사 |
+| `npm run package:local` | Linux x64에서 패키지 갱신 후 해당 실행 파일로 스모크 검사 |
 
 `tests/*.test.ts`는 기본 검사에, `tests/desktop/*.test.ts`는 데스크톱 검사에 자동 포함된다. Linux에서는 임시 프로필과 1340×920 뷰포트로 Electron을 헤드리스 실행한다. 다른 플랫폼은 창을 연다. 실패한 화면 검사의 임시 디렉터리에 스크린샷, HTML과 오류 로그를 저장하고 경로를 출력한다.
 

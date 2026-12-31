@@ -12,7 +12,6 @@ console.log(
     dir: "out",
     out: "release",
     name: productName,
-    icon: process.platform === "win32" ? "assets/LearnScope.ico" : undefined,
     electronVersion: devDependencies.electron,
     overwrite: true,
     prune: false,
