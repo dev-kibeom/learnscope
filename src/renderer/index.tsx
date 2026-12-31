@@ -26,6 +26,30 @@ const { routes, concepts, errors } = library(
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
+const themeKey = "learnscope.theme";
+const rootStyle = document.documentElement.style;
+rootStyle.colorScheme = localStorage.getItem(themeKey) === "dark" ? "dark" : "light";
+
+function NightMode() {
+  const [enabled, setEnabled] = useState(rootStyle.colorScheme === "dark");
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      className="night-mode"
+      onClick={() => {
+        const scheme = enabled ? "light" : "dark";
+        rootStyle.colorScheme = scheme;
+        setEnabled(!enabled);
+        localStorage.setItem(themeKey, scheme);
+      }}
+    >
+      야간 모드
+    </button>
+  );
+}
+
 function App({ initial, readError }: { initial: Book; readError?: string }) {
   const [gridMemory] = useState<GridMemory>(() => ({ routes: new Map() }));
   const [route, setRoute] = useState<string>();
@@ -97,6 +121,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {brand}
           <span className="push" />
           {status}
+          <NightMode />
         </header>
         <main className="home">
           <section className="hero">
@@ -283,6 +308,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         )}
         <span className="push" />
         {status}
+        <NightMode />
         <button
           type="button"
           aria-pressed={!!marked}
