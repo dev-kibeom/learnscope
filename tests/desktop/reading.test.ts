@@ -3,10 +3,12 @@ import type { Page } from "playwright-core";
 import { desktop } from "./app.ts";
 import { outputs } from "./python.ts";
 
-async function checkQuestions(page: Page) {
+async function checkQuestions(page: Page, opening?: string) {
+  const first = page.locator("article > blockquote:first-child");
+  if (opening) assert.equal(await first.innerText(), opening);
+  else assert.equal(await first.count(), 0);
   for (const question of await page.locator("article > blockquote").all()) {
     assert.match(await question.innerText(), /^Q\s/);
-    assert.ok(await question.evaluate((q) => q.previousElementSibling !== null));
   }
 }
 
@@ -168,8 +170,14 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     const id = await block.getAttribute("data-block");
     assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
-    await checkQuestions(page);
-    assert.ok((await page.locator("article p:first-child b").count()) > 0);
+    await checkQuestions(page, id === "values" ? "Q 어떤 정책이 좋은 정책일까요?" : undefined);
+    assert.ok((await page.locator("article > p:first-of-type b").count()) > 0);
+    if (id === "values") {
+      assert.match(
+        await page.locator("article").innerText(),
+        /정책 평가.*그렇다면 정책을 어떻게 개선할 수 있을까요\?.*정책 개선.*상태 가치.*행동 가치/s,
+      );
+    }
     assert.doesNotMatch(await page.locator("article").innerText(), /\*\*/);
   }
 });
