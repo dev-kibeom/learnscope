@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>LearnScope 학사모</title>
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#098d80"/>
+      <stop offset="1" stop-color="#064456"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#tile)"/>
+  <path fill="#78efcf" d="M32 68 64 83 96 68V86Q64 112 32 86Z"/>
+  <path fill="#f6fffd" d="M14 47 61 25Q64 23.5 67 25L114 47Q118 49 114 51L67 73Q64 74.5 61 73L14 51Q10 49 14 47Z"/>
+  <path d="m64 49 40 11v20" fill="none" stroke="#085e62" stroke-width="10" stroke-linejoin="round"/>
+  <g fill="#ffbe60">
+    <path d="m64 49 40 11v20" fill="none" stroke="#ffbe60" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="64" cy="49" rx="8" ry="6" stroke="#085e62" stroke-width="4"/>
+    <circle cx="104" cy="79" r="5"/>
+    <path d="M101 82h6l3 14q-6 3-12 0Z"/>
+  </g>
+</svg>

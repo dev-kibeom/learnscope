@@ -5,7 +5,7 @@ desktop("오프라인 홈에서 행렬과 강화학습을 연다", async ({ page
   await page.reload();
   await open("수학 / 선형대수");
   await page.locator("svg.plane").first().waitFor();
-  await click("◈ LearnScope");
+  await click("LearnScope");
   await open("AI / 강화학습");
   await section("interaction");
   await page.keyboard.press("ArrowRight");
