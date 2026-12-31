@@ -48,14 +48,19 @@ export function Article({ text, go }: { text: string | Token[]; go: (id: string)
           const body = t.tokens ?? [];
           const first = body[0];
           const label = first?.type === "paragraph" && first.tokens?.[0];
-          if (label && label.type === "strong" && ["정의", "수식", "핵심"].includes(label.text)) {
+          const role = label && label.type === "strong" ? label.text : undefined;
+          if (role === "정의" || role === "수식" || role === "핵심") {
             return (
-              <div key={key} className="lesson-note" data-note={label.text}>
+              <div key={key} className="lesson-note" data-note={role}>
                 {render(body)}
               </div>
             );
           }
-          return <blockquote key={key}>{render(body)}</blockquote>;
+          return (
+            <blockquote key={key} className={role === "Q" ? "lesson-note" : undefined}>
+              {render(body)}
+            </blockquote>
+          );
         }
         case "paragraph": {
           const [image] = t.tokens ?? [];

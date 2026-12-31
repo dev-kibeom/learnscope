@@ -326,7 +326,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         </section>
       )),
     focus: b.focus && (
-      <blockquote>
+      <blockquote className="lesson-note">
         <p>
           <b>Q</b> {b.focus}
         </p>
@@ -393,7 +393,8 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     python: practice,
     meaning: b.meaning && (
       <p className="meaning">
-        <b>핵심 의미</b>　{b.meaning}
+        <b>핵심 의미</b>
+        {b.meaning}
       </p>
     ),
     scene: activity,

@@ -568,12 +568,18 @@ nav h4 {
   line-height: 1.5;
   word-break: keep-all;
 }
+.meaning > b {
+  display: block;
+  color: var(--label);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
 article blockquote {
   margin: 18px 0;
   padding-left: 14px;
   border-left: 3px solid var(--accent);
 }
-article blockquote b:first-child {
+article blockquote:not(.lesson-note) b:first-child {
   color: var(--accent);
   margin-right: 0.4em;
 }
@@ -594,12 +600,16 @@ article blockquote b:first-child {
   color: var(--paper);
   vertical-align: 1px;
 }
+blockquote.lesson-note {
+  background: var(--tint);
+}
 .lesson-note[data-note="정의"] {
   --label: light-dark(#275d95, #9bcdff);
   border-left: 4px solid var(--label);
   background: light-dark(#eaf1f9, #203e5d);
 }
-.lesson-note[data-note="핵심"] {
+.lesson-note[data-note="핵심"],
+article .meaning {
   --label: light-dark(#815305, #ffda80);
   background: light-dark(#fff1c7, #453b25);
 }
@@ -622,10 +632,9 @@ article blockquote b:first-child {
   font-size: 16px;
 }
 article .meaning {
-  background: var(--tint);
   border-radius: 10px;
-  margin-top: 16px;
-  padding: 12px 18px;
+  margin-top: 22px;
+  padding: 18px 22px;
 }
 .lab.inline > .row > fieldset {
   width: 190px;
