@@ -339,6 +339,9 @@ article {
 .history small {
   user-select: all;
 }
+.body article > p {
+  text-wrap: pretty;
+}
 .body article p + p,
 .body article section,
 .body > section + article,
@@ -620,8 +623,7 @@ button.term {
   font: inherit;
   color: light-dark(#205c9d, #9bcdff);
   background: transparent;
-  text-decoration: underline dotted 2px;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 button.term:hover,
 button.term:focus-visible {

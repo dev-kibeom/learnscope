@@ -9,7 +9,7 @@ import { LessonActivity } from "./lessonActivity";
 import logo from "./logo.svg";
 import { PracticeSequence } from "./practiceSequence";
 import { PythonLab } from "./pythonLab";
-import { Article, MathText } from "./text";
+import { Article, MathText, termRenderer } from "./text";
 import { useBook } from "./useBook";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
@@ -292,6 +292,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
     />
   );
+  const terms = termRenderer(l.glossary, go);
   const materials: Record<Slot, React.ReactNode> = {
     vectorTable: b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />,
     steps:
@@ -302,7 +303,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           <div className="formula">
             <MathText tex={step.latex} />
           </div>
-          {step.text}
+          {terms(step.text)}
           {step.event && line && step.event > line.starts.length && (
             <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
           )}
@@ -328,7 +329,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     focus: b.focus && (
       <blockquote className="lesson-note">
         <p>
-          <b>Q</b> {b.focus}
+          <b>Q</b> {terms(b.focus)}
         </p>
       </blockquote>
     ),
@@ -363,7 +364,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     ),
     question: b.question && (
       <>
-        <h3>{b.question}</h3>
+        <h3>{terms(b.question)}</h3>
         <div className="row">
           {b.choices.map((choice, n) => (
             <button
@@ -379,13 +380,14 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
         {b.choices.length ? (
           answered !== undefined && (
             <p>
-              <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b> {b.explanation}
+              <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
+              {terms(b.explanation)}
             </p>
           )
         ) : (
           <details>
             <summary>해설</summary>
-            {b.explanation}
+            {terms(b.explanation)}
           </details>
         )}
       </>
@@ -394,7 +396,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     meaning: b.meaning && (
       <p className="meaning">
         <b>핵심 의미</b>
-        {b.meaning}
+        {terms(b.meaning)}
       </p>
     ),
     scene: activity,
@@ -526,7 +528,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {reading && (
             <article key={b.id}>
               <PracticeSequence
-                glossary={l.glossary}
+                terms={terms}
                 parts={b.parts}
                 materials={materials}
                 go={go}

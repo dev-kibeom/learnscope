@@ -1,6 +1,6 @@
 import katex from "katex";
 import { Lexer, type Token, type Tokens } from "marked";
-import { Fragment, memo, type ReactNode, useId, useRef } from "react";
+import { Fragment, memo, type ReactNode, useId, useRef, useState } from "react";
 
 import type { Definition, Lesson } from "../core/content";
 import { EstimateFilm, JourneyFilm, RouteFilm } from "./gridAnimations";
@@ -19,14 +19,13 @@ function Term({
   word,
   definition,
   go,
-  children,
 }: {
   word: string;
   definition: Definition;
   go: (id: string) => void;
-  children: ReactNode;
 }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   const card = useRef<HTMLSpanElement>(null);
   function preview(source: HTMLButtonElement) {
     if (!document.querySelector(".term-card[data-pinned]:popover-open"))
@@ -48,6 +47,7 @@ function Term({
         type="button"
         className="term"
         popoverTarget={id}
+        aria-label={`${word} 정의`}
         aria-describedby={id}
         onMouseEnter={(e) => preview(e.currentTarget)}
         onFocus={(e) => {
@@ -73,32 +73,53 @@ function Term({
         className="term-card lesson-note"
         data-note="정의"
         onBeforeToggle={(e) => {
+          setOpen(e.newState === "open");
           if (e.newState === "closed") delete e.currentTarget.dataset.pinned;
         }}
       >
-        <span className="term-label">정의</span> {children}
-        <button
-          type="button"
-          className="link"
-          popoverTarget={id}
-          popoverTargetAction="hide"
-          onClick={() => go(definition.block)}
-        >
-          처음 배운 곳 → {definition.section}
-        </button>
+        {open && (
+          <>
+            <span className="term-label">정의</span> <Article text={definition.tokens} go={go} />
+            <button
+              type="button"
+              className="link"
+              popoverTarget={id}
+              popoverTargetAction="hide"
+              onClick={() => go(definition.block)}
+            >
+              처음 배운 곳 → {definition.section}
+            </button>
+          </>
+        )}
       </span>
     </span>
   );
 }
 
+// Match compound terms before their parts, keeping Korean particles outside the button.
+export function termRenderer(glossary: Lesson["glossary"], go: (id: string) => void) {
+  if (!glossary.size) return (text?: string) => text;
+  const words = [...glossary.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(
+    `(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+    "u",
+  );
+  return (text?: string) =>
+    text?.split(pattern).map((word, index) => {
+      const key = word + index;
+      const definition = glossary.get(word);
+      return definition ? <Term key={key} word={word} definition={definition} go={go} /> : word;
+    });
+}
+
 export function Article({
   text,
   go,
-  glossary,
+  terms = (s) => s,
 }: {
   text: string | Token[];
   go: (id: string) => void;
-  glossary?: Lesson["glossary"];
+  terms?: (text: string) => ReactNode;
 }) {
   function render(tokens: Token[]): React.ReactNode {
     return tokens.map((t, i) => {
@@ -172,15 +193,7 @@ export function Article({
           return <em key={key}>{render(t.tokens ?? [])}</em>;
         case "link":
           if (t.href === "define") return <Fragment key={key}>{render(t.tokens ?? [])}</Fragment>;
-          if (t.href === "term") {
-            const definition = glossary?.get(t.text);
-            if (!definition) return t.text;
-            return (
-              <Term key={key} word={t.text} definition={definition} go={go}>
-                {render(definition.tokens)}
-              </Term>
-            );
-          }
+          if (t.href === "term") return <Fragment key={key}>{terms(t.text)}</Fragment>;
           return (
             <button
               type="button"
@@ -196,7 +209,7 @@ export function Article({
             <Fragment key={key}>
               {t.text
                 .split("$")
-                .map((s: string, j: number) => (j % 2 ? <MathText key={s} tex={s} /> : s))}
+                .map((s: string, j: number) => (j % 2 ? <MathText key={s} tex={s} /> : terms(s)))}
             </Fragment>
           );
         default:
