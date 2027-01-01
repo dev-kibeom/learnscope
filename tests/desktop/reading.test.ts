@@ -176,7 +176,14 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     const id = await block.getAttribute("data-block");
     assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
-    await checkQuestions(page, id === "values" ? "Q 어떤 정책이 좋은 정책일까요?" : undefined);
+    await checkQuestions(
+      page,
+      id === "values"
+        ? "Q 어떤 정책이 좋은 정책일까요?"
+        : id === "cost"
+          ? "Q 로봇이 한 걸음마다 배터리를 쓴다면, 마지막에 받은 점수만으로 두 경로를 비교해도 될까요?"
+          : undefined,
+    );
     assert.ok(
       (await page
         .locator('article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2)')

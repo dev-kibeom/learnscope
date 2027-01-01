@@ -234,7 +234,7 @@ export function RouteFilm({ caption, reverse = false }: { caption: string; rever
             <small>
               {reverse
                 ? "로봇은 오른쪽으로 이동합니다. 계산은 목표에서 출발점으로 한 칸씩 돌아옵니다."
-                : "막대는 그 걸음에 배달을 마쳤을 때 목표 보상이 출발 시점에 기여하는 값입니다. 이동 비용은 없습니다."}
+                : "막대는 그 걸음에 배달을 마쳤을 때 목표 보상이 출발 시점에 기여하는 값입니다."}
             </small>
           </>
         );

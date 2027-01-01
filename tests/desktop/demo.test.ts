@@ -6,12 +6,12 @@ function demoTest(id: string, run: (ui: ReturnType<typeof controls>) => Promise<
   desktop(`실습 ${id}`, async (app) => {
     const { open, section, click } = app;
     await open("AI / 강화학습");
-    if (id === "return") {
+    if (id === "cost") {
       await section("interaction");
       await click("오른쪽으로 이동");
     }
     if (id === "policy") {
-      await section("return");
+      await section("cost");
       await click("오른쪽으로 이동");
       await click("오른쪽으로 이동");
     }
@@ -87,12 +87,35 @@ demoTest("interaction", async ({ page, click, demo, result, scores, editor, code
   assert.deepEqual(await scores(), ["0회", "0점"]);
   await click("오른쪽으로 이동");
 });
-demoTest("return", async ({ page, click, demo, slide, result, scores, editor, code }) => {
-  assert.deepEqual(await demo.locator(".walk .goal-bar b").allInnerTexts(), ["90", "90"]);
-  assert.match(await result(), /65.61 · 먼 목표/);
+demoTest("return", async ({ page, click, demo, slide, result, scores }) => {
+  const predictions = () => demo.locator(".goal-bar b").allInnerTexts();
+  const preferred = demo.locator('.demo-map [data-preferred="true"]');
+  assert.deepEqual(await predictions(), ["45", "59.05"]);
+  assert.equal(await preferred.getAttribute("data-cell"), "20");
+  for (const direction of ["Left", "Left", "Down", "Down", "Down", "Down"])
+    await page.keyboard.press(`Arrow${direction}`);
+  assert.match(await result(), /목표 도착/);
+  assert.deepEqual(await scores(), ["6회", "0점", "+59.05점", "59.05점"]);
   await slide("할인율 γ", "0.8");
-  assert.match(await result(), /40.96 · 가까운 목표/);
-  await slide("할인율 γ", "0.9");
+  assert.deepEqual(await predictions(), ["40", "32.77"]);
+  assert.equal(await preferred.getAttribute("data-cell"), "4");
+  assert.deepEqual(await scores(), ["6회", "0점", "+32.77점", "32.77점"]);
+  await click("다시 시작");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  assert.match(await result(), /목표 도착/);
+  assert.deepEqual(await scores(), ["2회", "0점", "+40점", "40점"]);
+  await slide("할인율 γ", "0");
+  assert.equal(await preferred.count(), 0);
+  assert.deepEqual(await predictions(), ["0", "0"]);
+  await slide("할인율 γ", "1");
+  assert.deepEqual(await predictions(), ["50", "100"]);
+  await demo.getByRole("button", { name: "칸 (1, 4)" }).click();
+  await slide("할인율 γ", "0");
+  assert.deepEqual(await predictions(), ["50", "0"]);
+});
+demoTest("cost", async ({ page, click, demo, slide, result, scores, editor, code }) => {
+  assert.deepEqual(await demo.locator(".walk .goal-bar b").allInnerTexts(), ["90", "90"]);
   await click("↑ 부딪혀 한 걸음 늦추기");
   assert.deepEqual(await demo.locator(".walk .goal-bar b").allInnerTexts(), ["90", "81"]);
   assert.deepEqual(await scores(), ["1회", "-1점", "0점", "-1점"]);
@@ -104,6 +127,11 @@ demoTest("return", async ({ page, click, demo, slide, result, scores, editor, co
   await slide("할인율 γ", "1");
   assert.deepEqual(await scores(), ["3회", "-2점", "+100점", "98점"]);
   assert.deepEqual(await demo.locator(".walk .goal-bar b").allInnerTexts(), ["100", "100"]);
+  await slide("이동 비용", "0");
+  assert.deepEqual(await scores(), ["3회", "0점", "+100점", "100점"]);
+  await slide("이동 비용", "3");
+  assert.deepEqual(await scores(), ["3회", "-6점", "+100점", "94점"]);
+  await slide("이동 비용", "1");
   await slide("할인율 γ", "0.9");
   await demo.getByLabel("할인율 γ").press("Space");
   await page.keyboard.press("ArrowRight");

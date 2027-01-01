@@ -25,7 +25,7 @@ desktop(
     const { page, open, click, section } = app;
     await open("AI / 강화학습");
     const { editor, output, variables, run, code } = python(app);
-    await section("return");
+    await section("cost");
     await code.click();
     const original = await editor.inputValue();
     await click("한 줄 실행");
@@ -70,7 +70,7 @@ desktop(
     const { page, click, section } = app;
     const { code } = python(app);
     await click("최근 학습 이어보기 →");
-    await section("return");
+    await section("cost");
     await code.click();
     assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
   },

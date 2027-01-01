@@ -117,13 +117,14 @@ export function contributions(history: WalkStep[], gamma: number) {
 }
 
 // The fixed map has reversible moves between traversable cells. Count backwards from the goal.
-function distancesToGoal() {
-  const distances = Array(original.size ** 2).fill(Infinity) as number[];
-  const queue = [original.goal];
-  distances[original.goal] = 0;
+function distancesToGoal(map: World, goal: number, avoidRisk = false) {
+  const distances = Array(map.size ** 2).fill(Infinity) as number[];
+  const queue = [goal];
+  distances[goal] = 0;
   for (const cell of queue) {
+    if (avoidRisk && map.risks.includes(cell)) continue;
     for (const action of [0, 1, 2, 3]) {
-      const { next, terminal } = move(original, cell, action);
+      const { next, terminal } = move(map, cell, action);
       if (terminal || Number.isFinite(distances[next])) continue;
       distances[next] = distances[cell] + 1;
       queue.push(next);
@@ -131,7 +132,34 @@ function distancesToGoal() {
   }
   return distances;
 }
-const distances = distancesToGoal();
+const distances = distancesToGoal(original, original.goal);
+
+export const choiceWorld = {
+  ...original,
+  start: 2,
+  prize: 50,
+  cost: 0,
+  extraGoal: { cell: original.start, prize: original.prize },
+};
+// Work backwards along routes that avoid entering a risk or ending at the other goal.
+const choices = [{ cell: choiceWorld.goal, prize: choiceWorld.prize }, choiceWorld.extraGoal].map(
+  ({ cell, prize }) => ({ cell, prize, steps: distancesToGoal(choiceWorld, cell, true) }),
+);
+export function compareGoals(start: number, gamma: number) {
+  return choices.map(({ cell, prize, steps }) => ({
+    cell,
+    prize,
+    steps: steps[start],
+    value: prize * weightFor(steps[start], gamma),
+  }));
+}
+
+export function replay(route: WalkState, map: World) {
+  return route.history.reduce(
+    (walk, step) => takeStep(walk, step.action, true),
+    begin(route.start, map),
+  );
+}
 
 export function goalTiming(state: WalkState, gamma: number) {
   const earliest = distances[state.start];

@@ -3,6 +3,7 @@ export type World = {
   size: number;
   start: number;
   goal: number;
+  extraGoal?: { cell: number; prize: number };
   walls: number[];
   risks: number[];
   prize: number;
@@ -19,11 +20,14 @@ export const original: World = {
   loss: -10,
   cost: -1,
 };
+export function goalReward(w: World, s: number) {
+  return s === w.goal ? w.prize : s === w.extraGoal?.cell ? w.extraGoal.prize : undefined;
+}
 export function tile(w: World, s: number) {
-  if (s === w.goal) return "목표";
-  if (s === w.start) return "출발";
+  if (goalReward(w, s) !== undefined) return "목표";
   if (w.walls.includes(s)) return "벽";
   if (w.risks.includes(s)) return "위험";
+  if (s === w.start) return "출발";
   return "";
 }
 export function place(w: World, s: number, brush: string) {
@@ -46,7 +50,8 @@ export function move(w: World, s: number, a: number) {
     col = (s % n) + [0, 1, 0, -1][a];
   const blocked = row < 0 || row >= n || col < 0 || col >= n || w.walls.includes(row * n + col);
   const next = blocked ? s : row * n + col;
-  const success = next === w.goal,
+  const prize = goalReward(w, next);
+  const success = prize !== undefined,
     danger = !blocked && w.risks.includes(next);
   return {
     next,
@@ -54,6 +59,6 @@ export function move(w: World, s: number, a: number) {
     success,
     danger,
     terminal: success,
-    reward: success ? w.prize : danger ? w.loss : w.cost,
+    reward: prize ?? (danger ? w.loss : w.cost),
   };
 }

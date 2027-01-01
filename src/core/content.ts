@@ -51,6 +51,7 @@ const demo = z.enum([
   "interaction",
   "markov",
   "return",
+  "cost",
   "policy",
   "values",
   "table",
