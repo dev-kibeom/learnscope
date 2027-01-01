@@ -217,12 +217,6 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           이동하세요.
         </p>
       )}
-      {cost && (
-        <p className="practice-goal">
-          <b>실습 목표</b> 목표까지 이동한 뒤 스텝 비용을 바꿔 보세요. 같은 경로에서 점수가 얼마나
-          달라지나요?
-        </p>
-      )}
       {(cost || kind === "policy") && prior && (
         <div className="row">
           <button
@@ -367,7 +361,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
                     }}
                   />
                 ) : (
-                  <small>공통 실습 · 할인 없음 (γ = 1)</small>
+                  policy && <small>공통 실습 · 할인 없음 (γ = 1)</small>
                 )}
                 {choice && (
                   <div className="goal-delay">
@@ -410,7 +404,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
               <div className="exchange">
                 <b>에이전트</b>
                 <div>
-                  <span>행동 {last ? arrows[last.action] : "선택"} ⟶</span>
+                  <span>방향 {last ? arrows[last.action] : "선택"} ⟶</span>
                   <span>⟵ 보상 {last ? signed(last.reward) : "?"}</span>
                 </div>
                 <b>환경</b>
@@ -615,10 +609,10 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
       {detailed && history.length > 0 && (
         <div className="walk-log">
           <table className="article-table">
-            <caption>이동 기록 · 최근 스텝부터</caption>
+            <caption>이동 기록 · 최신순</caption>
             <thead>
               <tr>
-                <th>스텝</th>
+                <th>{kind === "interaction" ? "순서" : "스텝"}</th>
                 <th>{kind === "interaction" ? "이전 위치" : "상태 s"}</th>
                 <th>{kind === "interaction" ? "방향" : "행동 a"}</th>
                 <th>{kind === "interaction" ? "보상" : "보상 r"}</th>

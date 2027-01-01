@@ -608,6 +608,10 @@ blockquote.lesson-note {
   border-left: 4px solid var(--label);
   background: light-dark(#eaf1f9, #203e5d);
 }
+.lesson-note[data-note="실습 안내"] {
+  --label: light-dark(#00657a, #87e3f7);
+  background: light-dark(#dcf6ff, #123e4a);
+}
 .lesson-note[data-note="핵심"],
 article .meaning {
   --label: light-dark(#815305, #ffda80);

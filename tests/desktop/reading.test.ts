@@ -162,13 +162,13 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
   const blocks = page.locator("nav button[data-block]");
   assert.deepEqual(
     await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
-    ["정의", "강화학습", "보상"],
+    ["정의", "보상", "강화학습"],
   );
   assert.equal(await page.locator("article .lesson-film").count(), 0);
   assert.equal(await page.locator("article > table + .demo[data-demo=interaction]").count(), 1);
   assert.match(
     await page.locator("article").innerText(),
-    /에이전트.*환경.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*정의 행동.*행동은 →로 고정.*상태 전이.*에피소드/s,
+    /에이전트.*환경.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*행동\(Action\).*행동은 →로 고정.*상태 전이.*에피소드/s,
   );
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
@@ -193,7 +193,6 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.equal(await page.locator(".q-lab").count(), Number(labs.includes(id ?? "")), id ?? "");
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     const openings: Record<string, string> = {
-      cost: "Q 로봇이 한 스텝마다 배터리를 쓴다면, 목표에 도착했을 때의 보상만으로 두 경로를 비교해도 될까요?",
       table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
       markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
     };
@@ -216,14 +215,32 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     }
     assert.ok(
       (await page
-        .locator('article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2)')
+        .locator(
+          'article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2), article > [data-note="실습 안내"] p b:nth-child(2)',
+        )
         .count()) > 0,
     );
     for (const formula of await page.locator('article [data-note="수식"]').all()) {
       assert.equal(await formula.locator("p:nth-child(2) .katex").count(), 1);
     }
+    if (id === "cost") {
+      const text = await page.locator("article").innerText();
+      assert.match(
+        text,
+        /정의 보상 함수.*정의 스텝 비용.*실습 안내.*직접 해 보기.*정의 가중치.*리턴.*정의 할인.*할인율.*실습 안내.*γ = 1/s,
+      );
+      assert.doesNotMatch(text.split("정의 할인")[0], /할인|γ/);
+      assert.equal(await page.locator("article > table").count(), 0);
+      assert.match(
+        await page.locator('article [data-note="실습 안내"]').last().innerText(),
+        /γ = 1/,
+      );
+    }
     if (id === "policy") {
-      assert.equal(await page.locator('article [data-note="정의"]').count(), 3);
+      const definitions = await page.locator('article [data-note="정의"]').allInnerTexts();
+      for (const term of ["정책", "상태 가치", "행동 가치"]) {
+        assert.ok(definitions.some((text) => text.startsWith(`정의 ${term}(`)));
+      }
       assert.match(
         await page.locator('article [data-note="핵심"]').first().innerText(),
         /기대 리턴/,

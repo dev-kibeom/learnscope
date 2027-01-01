@@ -49,7 +49,7 @@ export function Article({ text, go }: { text: string | Token[]; go: (id: string)
           const first = body[0];
           const label = first?.type === "paragraph" && first.tokens?.[0];
           const role = label && label.type === "strong" ? label.text : undefined;
-          if (role === "정의" || role === "수식" || role === "핵심") {
+          if (role === "정의" || role === "수식" || role === "핵심" || role === "실습 안내") {
             return (
               <div key={key} className="lesson-note" data-note={role}>
                 {render(body)}
