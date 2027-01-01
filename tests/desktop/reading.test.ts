@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { desktop } from "./app.ts";
 
-async function checkQuestions(page: Page, opening?: string) {
+async function checkQuestions(page: Page) {
   const first = page.locator("article > blockquote:first-child");
-  if (opening) assert.equal(await first.innerText(), opening);
-  else assert.equal(await first.count(), 0);
+  assert.equal(await first.count(), 0);
   for (const question of await page.locator("article > blockquote").all()) {
     assert.match(await question.innerText(), /^Q\s/);
   }
@@ -162,13 +161,13 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
   const blocks = page.locator("nav button[data-block]");
   assert.deepEqual(
     await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
-    ["정의", "보상", "강화학습"],
+    ["정의", "강화학습"],
   );
   assert.equal(await page.locator("article .lesson-film").count(), 0);
   assert.equal(await page.locator("article > table + .demo[data-demo=interaction]").count(), 1);
   assert.match(
     await page.locator("article").innerText(),
-    /에이전트.*환경.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*행동\(Action\).*행동은 →로 고정.*상태 전이.*에피소드/s,
+    /강화학습이란\?.*배달.*정의 강화학습.*정의 에이전트.*환경.*정의 보상.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*행동\(Action\).*행동은 →로 고정.*상태 전이.*에피소드/s,
   );
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
@@ -192,11 +191,9 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     ];
     assert.equal(await page.locator(".q-lab").count(), Number(labs.includes(id ?? "")), id ?? "");
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
-    const openings: Record<string, string> = {
-      table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
-      markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
-    };
-    await checkQuestions(page, openings[id ?? ""]);
+    await checkQuestions(page);
+    assert.match(await page.locator("article > p:first-child > b:only-child").innerText(), /[?]$/);
+    assert.equal(await page.locator("article > p:first-child + p").count(), 1);
     if (id === "interaction") {
       assert.equal(await page.locator("article > h3:not(:has(+ .row))").count(), 0);
       assert.doesNotMatch(
@@ -213,13 +210,6 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       await figure.locator('[data-cell="5"]').click();
       assert.equal(await result.innerText(), "다음 상태 (2, 1) · 보상 0점");
     }
-    assert.ok(
-      (await page
-        .locator(
-          'article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2), article > [data-note="실습 안내"] p b:nth-child(2)',
-        )
-        .count()) > 0,
-    );
     for (const formula of await page.locator('article [data-note="수식"]').all()) {
       assert.equal(await formula.locator("p:nth-child(2) .katex").count(), 1);
     }
@@ -227,7 +217,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       const text = await page.locator("article").innerText();
       assert.match(
         text,
-        /정의 보상 함수.*정의 스텝 비용.*실습 안내.*직접 해 보기.*정의 가중치.*리턴.*정의 할인.*할인율.*실습 안내.*γ = 1/s,
+        /정의 보상 함수.*정의 스텝 비용.*실습 안내.*직접 해 보기.*정의 리턴.*가중치.*정의 할인.*할인율.*실습 안내.*γ = 1/s,
       );
       assert.doesNotMatch(text.split("정의 할인")[0], /할인|γ/);
       assert.equal(await page.locator("article > table").count(), 0);
