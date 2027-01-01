@@ -212,3 +212,105 @@ test("단원 오류를 표시하면서 유효한 본문과 지식은 남긴다",
     assert.ok(lesson.errors.some((e) => e.includes(message)));
   assert.match(lesson.blocks[0].text ?? "", /^본문/);
 });
+
+test("공개된 분류는 소속마다 과목과 대표 항목을 찾을 수 있고 각 과목에는 출처가 있는 사건과 소개가 있다", () => {
+  const k = readKnowledge(files, []);
+  for (const [area, a] of Object.entries(k.areas)) {
+    assert.ok(a.summary && Object.values(k.fields).some((f) => f.areas.includes(area)), area);
+  }
+  for (const [id, f] of Object.entries(k.fields)) {
+    assert.ok(f.areas.length && f.english && f.summary && f.featured.length, id);
+    const scope = new Set([id]);
+    const subjects = Object.entries(k.nodes).filter(
+      ([, n]) => n.kind === "subject" && n.fields.includes(id),
+    );
+    assert.deepEqual(
+      new Set(layout(k, "과목", scope).timeline.map((n) => n.id)),
+      new Set(subjects.map(([k]) => k)),
+    );
+    assert.deepEqual(
+      new Set(layout(k, "대표 과목", scope).timeline.map((n) => n.id)),
+      new Set(f.featured),
+    );
+  }
+  for (const [id, n] of Object.entries(k.nodes)) {
+    if (n.kind !== "subject") continue;
+    assert.ok(
+      n.english &&
+        n.summary &&
+        n.nature &&
+        n.fields.length &&
+        k.history[id].some((e) => e.sources.length),
+      id,
+    );
+  }
+  assert.ok(k.nodes.linear.foundation.includes("deep-learning"));
+  assert.ok(k.nodes.calculus.prerequisite.includes("ode"));
+  assert.ok(k.nodes["rl.q"].development.includes("dqn"));
+  assert.ok(k.nodes.optimization.application.includes("planning"));
+  assert.ok(k.nodes.rrt.implementation.includes("ompl"));
+  assert.ok(k.nodes.dds.foundation.includes("ros2"));
+});
+
+test("다중 영역과 대표 소속, 같은 쌍의 여러 의미, 사건 범위와 미상 시기를 보존한다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/sample.yaml": `
+areas:
+  a: {name: A, english: Area A, summary: 설명}
+  b: {name: B, english: Area B, summary: 설명}
+fields:
+  one: {name: 첫, areas: [a,b]}
+  two: {name: 둘, featured: [shared]}
+nodes:
+  shared: {name: 공유, kind: subject, fields: [one,two], prerequisite: [next], foundation: [next]}
+  next: {name: 다음, kind: subject, fields: [two]}
+events:
+  unknown: {text: 시기 미상, knowledge: [shared,next], sources: [https://example.org]}
+  era: {year: 1800, endYear: 1805, text: 여러 해, knowledge: [shared], sources: [https://example.org]}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(errors, []);
+  assert.equal(k.years.next, undefined);
+  assert.equal(dateLabel(k.years.shared, k.history.shared[0].endYear), "1800년 – 1805년");
+  assert.equal(layout(k, "대표 과목").lanes[0].field, "two");
+  assert.deepEqual(
+    new Set(k.adjacent.shared.map((l) => l.kind)),
+    new Set(["foundation", "prerequisite"]),
+  );
+  assert.deepEqual(
+    layout(k, "과목").edges.map((l) => l.from),
+    ["shared"],
+  );
+});
+
+test("누락된 영역과 잘못된 대표 소속·구현 대상, 기반 순환, 사건 범위 오류를 구별한다", () => {
+  const errors: string[] = [];
+  readKnowledge(
+    {
+      "knowledge/bad.yaml": `
+fields:
+  f: {name: 분야, areas: [missing], featured: [x,y,y]}
+nodes:
+  x: {name: X, kind: topic, fields: [f], implementation: [y], foundation: [y]}
+  y: {name: Y, kind: subject, foundation: [x]}
+events:
+  reversed: {year: 1990, endYear: 1980, text: 역전, knowledge: [y], sources: [https://example.org]}
+`,
+    },
+    errors,
+  );
+  for (const expected of [
+    "영역 없음",
+    "대표 과목 오류 x",
+    "대표 과목 오류 y",
+    "중복 분류",
+    "구현체 성격",
+    "foundation 순환",
+    "사건 기간",
+  ])
+    assert.match(errors.join(), new RegExp(expected));
+});

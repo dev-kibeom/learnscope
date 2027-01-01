@@ -1,150 +1,261 @@
 nodes:
   networks:
     name: 네트워크 기초
+    english: Computer Networking
     kind: subject
+    nature: domain
     fields: [network]
-    summary: 장치가 주소와 프로토콜을 이용해 패킷을 주고받는 과정을 이해합니다.
+    summary: 장치가 주소와 프로토콜을 이용해 패킷을 주고받는 과정을 이해합니다. 서로 다른 장치가 통신하도록 계층별 역할을 나눕니다. 캡슐화와 주소 체계를 추적해 패킷 손실 구간을 구분합니다.
     prerequisite: [tcp-ip, industrial]
     foundation: [ethernet, email]
   tcp-ip:
     name: TCP/IP
+    english: Internet Protocol Suite
     kind: subject
+    nature: protocol
     fields: [network]
-    summary: IP의 패킷 전달과 TCP의 순서 보장, 재전송과 흐름 제어를 살펴봅니다.
+    aliases: [TCP IP]
+    summary: 인터넷에서 장치가 서로 다른 링크를 거쳐 데이터를 주고받는 규칙을 배웁니다. IP 주소와 포트로 통신 끝점을 구분하고 TCP의 재전송과 흐름 제어로 파일 전송 지연을 설명합니다.
     prerequisite: [distributed, routing, security]
-    foundation: [ipv4, tcp, udp]
+    foundation: [ipv4, tcp, udp, socket, app-protocol]
   distributed:
     name: 분산 시스템
+    english: Distributed Systems
     kind: subject
-    fields: [network]
-    summary: 여러 컴퓨터가 메시지를 교환하며 작업과 데이터를 일관되게 관리하는 방법을 배웁니다.
+    nature: domain
+    fields: [network, cs]
+    summary: "여러 컴퓨터가 메시지를 교환하며 작업과 데이터를 일관되게 관리하는 방법을 배웁니다. 통신이 늦거나 일부 서버가 멈출 때의 동작을 다룹니다. 복제와 일관성, 합의를 이용해 중복 요청과 데이터 충돌을 관리합니다."
     application: [ros]
-    foundation: [dns]
+    foundation: [dns, distributed-db]
   routing:
     name: 라우팅
+    english: Routing
     kind: subject
+    nature: domain
     fields: [network]
-    summary: 패킷이 목적지에 도달하도록 경로를 선택하고 갱신합니다.
+    aliases: [경로 설정]
+    summary: 패킷이 목적지에 도달하도록 경로를 선택하고 갱신합니다. 연결이 바뀔 때 경로가 다시 안정되는 과정을 분석합니다. 거리 벡터와 링크 상태를 비교해 망의 혼잡과 단절에 대응합니다.
     foundation: [ospf, bgp]
   wireless:
     name: 무선 통신
+    english: Wireless Communications
     kind: subject
+    nature: domain
     fields: [network]
-    summary: 전파로 신호를 전송하고 여러 장치가 채널을 공유하는 방법을 배웁니다.
-    related: [networks]
-    application: [industrial]
-    foundation: [sojourner]
+    summary: 전파로 신호를 전송하고 여러 장치가 채널을 공유하는 방법을 배웁니다. 잡음과 반사로 신호가 약해지는 원인을 분석합니다. 변조와 매체 접근을 비교해 이동 단말의 전송 품질을 평가합니다.
+    related: [networks, communication]
+    application: [industrial, sojourner]
   security:
     name: 네트워크 보안
+    english: Network Security
     kind: subject
+    nature: domain
     fields: [network]
-    summary: 통신 상대를 인증하고 전송 중인 데이터와 네트워크 접근을 보호합니다.
+    summary: 통신 중 정보가 노출되거나 변조되는 문제를 다룹니다. 상대 인증과 전송 보호의 역할을 구분하고 서비스와 산업 현장의 통신에 접근 제어와 망 분리를 적용합니다.
     foundation: [ipsec, tls]
   industrial:
     name: 산업용 네트워크
+    english: Industrial Networks
     kind: subject
-    fields: [network]
-    summary: 센서와 제어기 사이의 통신 주기와 지연이 제어에 미치는 영향을 살펴봅니다.
+    nature: domain
+    fields: [network, automation]
+    aliases: [산업용 통신, 필드버스]
+    summary: 제어기와 센서가 정해진 주기에 맞춰 데이터를 교환하는 통신망을 다룹니다. 필드버스와 산업용 이더넷의 지연 특성을 비교하고 서로 다른 제조사의 장치를 연결할 때 필요한 데이터 표현을 확인합니다.
     related: [control]
+    application: [plc]
   distributed-net:
     name: 분산 통신망
+    english: Distributed Communication Networks
     kind: topic
+    nature: domain
     fields: [network]
     parents: [networks]
     foundation: [networks]
   email:
     name: 네트워크 전자우편
+    english: Electronic Mail
     kind: topic
+    nature: domain
     fields: [network]
+    aliases: [Email]
     parents: [networks]
   ethernet:
     name: 이더넷
+    english: Ethernet
     kind: topic
-    fields: [network]
-    parents: [networks]
+    nature: protocol
+    fields: [network, automation]
+    parents: [networks, communication]
     foundation: [arp]
   udp:
     name: UDP
+    english: User Datagram Protocol
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [tcp-ip]
     foundation: [quic]
   ipv4:
     name: IPv4
+    english: Internet Protocol Version 4
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [tcp-ip]
-    foundation: [ipv6, dhcp, arp]
+    foundation: [dhcp, arp]
+    development: [ipv6]
   tcp:
     name: TCP 바이트 스트림
+    english: Transmission Control Protocol
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [tcp-ip]
     foundation: [http2]
   dns:
     name: 분산 이름 체계
+    english: Domain Name System
     kind: topic
+    nature: protocol
     fields: [network]
-    parents: [distributed]
+    aliases: [DNS]
+    parents: [distributed, app-protocol]
   arp:
     name: ARP 주소 해석
+    english: Address Resolution Protocol
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [networks]
   dhcp:
     name: DHCP 자동 설정
+    english: Dynamic Host Configuration Protocol
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [networks]
   http1:
     name: HTTP/1.1
+    english: Hypertext Transfer Protocol 1.1
     kind: topic
+    nature: protocol
     fields: [network]
-    parents: [distributed]
-    foundation: [http2]
+    parents: [distributed, app-protocol]
+    development: [http2]
   http2:
     name: HTTP/2
+    english: Hypertext Transfer Protocol 2
     kind: topic
+    nature: protocol
     fields: [network]
-    parents: [distributed]
-    foundation: [http3]
+    parents: [distributed, app-protocol]
+    development: [http3]
   http3:
     name: HTTP/3
+    english: Hypertext Transfer Protocol 3
     kind: topic
+    nature: protocol
     fields: [network]
-    parents: [distributed]
+    parents: [distributed, app-protocol]
   quic:
     name: QUIC
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [tcp-ip]
     foundation: [http3]
   tls:
     name: TLS 1.3
+    english: Transport Layer Security 1.3
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [security]
     foundation: [quic]
   ipsec:
     name: IPsec 구조
+    english: Internet Protocol Security
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [security]
   ipv6:
     name: IPv6 주소 확장
+    english: Internet Protocol Version 6
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [tcp-ip]
   ospf:
     name: OSPF 링크 상태
+    english: Open Shortest Path First
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [routing]
   bgp:
     name: BGP 경로 벡터
+    english: Border Gateway Protocol
     kind: topic
+    nature: protocol
     fields: [network]
     parents: [routing]
+  communication:
+    name: 데이터 통신
+    english: Data Communications
+    kind: subject
+    nature: domain
+    fields: [network, ee]
+    summary: "비트열을 신호와 프레임으로 바꿔 물리 매체로 전달합니다. 부호화와 동기화, 오류 검출을 비교해 링크 속도와 품질을 평가합니다."
+    foundation: [networks]
+  app-protocol:
+    name: 응용 계층 프로토콜
+    english: Application Layer Protocols
+    kind: subject
+    nature: domain
+    fields: [network]
+    summary: "서로 다른 구현이 같은 요청을 해석하도록 메시지 의미와 상태를 규정합니다. 이름 조회와 웹 요청·응답, 캐시를 살펴 서비스 지연을 분석합니다."
+    related: [socket]
+  socket:
+    name: 네트워크 프로그래밍
+    english: Network Programming
+    kind: subject
+    nature: domain
+    fields: [network, programming]
+    aliases: [소켓 프로그래밍]
+    summary: "원격 프로그램끼리 데이터 경계를 보존하며 통신하도록 구현합니다. 소켓과 입출력 다중화, 연결 종료를 다뤄 채팅 서버를 설계합니다."
+    related: [networks]
+  management:
+    name: 네트워크 관리
+    english: Network Management
+    kind: subject
+    nature: domain
+    fields: [network]
+    summary: "장치가 많은 망에서 장애 지점과 부하를 추적합니다. 관리 정보와 상태 알림, 트래픽 측정을 이용해 용량과 구성 변경을 계획합니다."
+    related: [routing, security]
+  layers:
+    name: 네트워크 구조와 계층 모델
+    english: Network Architecture
+    kind: topic
+    nature: theory
+    fields: [network]
+    aliases: [OSI]
+    parents: [networks]
+  link:
+    name: 물리 및 데이터 링크 계층
+    english: Physical and Data Link Layers
+    kind: topic
+    nature: domain
+    fields: [network]
+    parents: [communication]
+  snmp:
+    name: 간이 네트워크 관리 프로토콜
+    english: Simple Network Management Protocol
+    aliases: [SNMP]
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [management, app-protocol]
 events:
   event.networks:
     year: 1969
@@ -170,7 +281,7 @@ events:
     year: 1901
     text: 마르코니가 대서양을 가로지르는 무선 신호의 수신을 시험했다.
     knowledge: [wireless]
-    sources: [https://www.nobelprize.org/uploads/2018/06/marconi-lecture.pdf]
+    sources: [https://parks.canada.ca/lhn-nhs/nl/signalhill/culture/histoire-history/comm]
   event.security:
     year: 1999
     text: 디어크스와 앨런이 통신 내용의 기밀성과 무결성을 보호하는 TLS 1.0을 RFC 2246에 명시했다.
@@ -194,7 +305,7 @@ events:
   event.ethernet:
     year: 1973
     text: 메트칼프가 연구소의 컴퓨터들이 전송 매체를 공유하는 근거리 통신망을 제안했다.
-    knowledge: [ethernet]
+    knowledge: [ethernet, communication]
     sources: [https://www.computerhistory.org/tdih/may/22/]
   event.udp:
     year: 1980
@@ -271,3 +382,18 @@ events:
     text: RFC 4271은 서로 다른 자율 시스템이 경로 정보를 교환하고 정책에 따라 경로를 선택하는 방식을 기술했다.
     knowledge: [bgp]
     sources: [https://www.rfc-editor.org/rfc/rfc4271.html]
+  milestone.app-protocol:
+    year: 2022
+    text: RFC 9110이 여러 HTTP 버전에서 공통으로 쓰는 메서드와 응답 상태의 의미를 정리했다.
+    knowledge: [app-protocol]
+    sources: [https://www.rfc-editor.org/rfc/rfc9110]
+  milestone.socket:
+    year: 2003
+    text: RFC 3493이 IPv6 주소를 다루기 위한 기본 소켓 인터페이스 확장을 기술했다.
+    knowledge: [socket]
+    sources: [https://www.rfc-editor.org/rfc/rfc3493]
+  milestone.management:
+    year: 1990
+    text: RFC 1157이 네트워크 장치의 관리 정보를 조회하고 변경하는 SNMP를 명시했다.
+    knowledge: [management, snmp]
+    sources: [https://www.rfc-editor.org/rfc/rfc1157]

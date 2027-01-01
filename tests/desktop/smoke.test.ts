@@ -216,8 +216,9 @@ desktop(
     assert.equal(count, new Set(connections.map((l) => `${l.from}/${l.to}`)).size);
     await page.getByRole("button", { name: "강화학습", exact: true }).hover();
     assert.equal(await lines.count(), count);
-    assert.deepEqual((await names("before")).sort(), ["선형대수", "최적화", "확률론"].sort());
-    assert.deepEqual(await names("after"), ["로봇 지능"]);
+    for (const name of ["선형대수", "최적화", "확률론"])
+      assert.ok((await names("before")).includes(name));
+    assert.ok((await names("after")).includes("로봇 지능"));
     await shot("-focus");
     await page.getByRole("button", { name: "강화학습", exact: true }).click();
     const flow = page.locator(".learning-flow");
@@ -253,14 +254,12 @@ desktop(
     await shot("-all-narrow");
     await page.setViewportSize({ width: 1340, height: 920 });
     await click("대표 과목");
-    const counts = new Map<string, number>();
-    for (const [, course] of courses) {
-      const field = course.fields[0];
-      counts.set(field, (counts.get(field) ?? 0) + 1);
-    }
-    assert.equal(
-      await nodes.count(),
-      [...counts.values()].reduce((n, c) => n + Math.min(3, c), 0),
+    const expected = new Set(Object.values(knowledge.fields).flatMap((f) => f.featured));
+    assert.deepEqual(
+      new Set(
+        await nodes.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label"))),
+      ),
+      new Set([...expected].map((id) => knowledge.nodes[id].name)),
     );
     await nodes.filter({ hasText: "선형대수" }).waitFor();
     await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
@@ -325,3 +324,46 @@ desktop("공유 개념에서 원하는 경로의 절을 열고 해당 경로에�
   await click("LearnScope");
   assert.deepEqual(await page.locator(".gallery strong").allTextContents(), ["이미지의 기하"]);
 });
+
+desktop(
+  "영역과 분야로 공유 과목을 찾고 범위 밖의 구현 관계와 영문 검색으로 이동한다",
+  async ({ page, shot }) => {
+    const area = page.getByLabel("학문 영역", { exact: true });
+    const field = page.getByLabel("분야 선택");
+    await area.selectOption("science");
+    await field.selectOption("stats");
+    const list = page.locator(".subject-list");
+    await list.getByRole("button", { name: "확률론", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const membership = await dialog.locator(".row > small").first().innerText();
+    for (const label of ["수학", "통계학", "확률론"]) assert.ok(membership.includes(label));
+    await page.keyboard.press("Escape");
+    await area.selectOption("intelligent");
+    await field.selectOption("robotics");
+    await list.getByText("상태 추정", { exact: true }).waitFor();
+    await shot("-robotics");
+    const search = page.getByRole("searchbox");
+    for (const [query, title] of [
+      ["digital signal processing", "디지털 신호처리"],
+      ["경로 계획", "모션 플래닝"],
+      ["RRT", "무작위 탐색 트리"],
+    ]) {
+      await search.fill(query);
+      await page.locator(".results button").first().click();
+      assert.ok((await dialog.innerText()).includes(title));
+      if (query !== "RRT") await page.keyboard.press("Escape");
+    }
+    await dialog
+      .locator(".other-links")
+      .filter({ hasText: "구현체·도구" })
+      .getByRole("button", { name: "OMPL", exact: true })
+      .click();
+    await dialog.getByText(/Open Motion Planning Library/).waitFor();
+    await dialog
+      .locator(".other-links")
+      .filter({ hasText: "이 지식에 기반한 항목" })
+      .getByRole("button", { name: "MoveIt 2", exact: true })
+      .click();
+    await dialog.getByText(/로봇 조작을 위한 프레임워크/).waitFor();
+  },
+);

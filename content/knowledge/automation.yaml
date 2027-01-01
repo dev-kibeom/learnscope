@@ -1,0 +1,151 @@
+nodes:
+  production:
+    name: 자동화 설비 및 생산 시스템
+    english: Automated Production Systems
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [산업 자동화 개론, 생산 관리]
+    summary: "공정과 이송, 저장 장치를 하나의 생산 흐름으로 설계합니다. 작업 시간과 대기, 처리량을 분석해 필요한 설비와 버퍼 용량을 정합니다."
+    related: [process-opt]
+  fluid-power:
+    name: 공압 및 유압 시스템
+    english: Pneumatics and Hydraulics
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [유공압]
+    summary: "압축 공기와 가압 유체로 힘을 전달하는 회로를 설계합니다. 압력과 유량, 밸브와 실린더의 응답을 비교해 이송 및 체결 장치를 선정합니다."
+    related: [fluids, mechatronics]
+  plc:
+    name: 프로그래머블 논리 제어
+    english: Programmable Logic Control
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [PLC, Programmable Logic Controller]
+    summary: "현장의 입력 변화에 맞춰 설비의 동작 순서를 제어합니다. 스캔 주기와 상태 전이, 타이머를 이용해 컨베이어의 순차 동작을 기술합니다."
+    related: [digital]
+    application: [supervision]
+  supervision:
+    name: 설비 감시와 조작
+    english: Supervisory Control and Data Acquisition
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [SCADA]
+    summary: "분산된 설비의 상태를 운전자가 해석하고 조작할 수 있게 구성합니다. 태그와 경보 우선순위, 이력 추세를 이용해 이상 구간을 찾습니다."
+    related: [industrial]
+  industrial-robot:
+    name: 산업용 로봇
+    english: Industrial Robotics
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [로봇 셀]
+    summary: "생산 셀에 로봇과 주변 장치를 배치해 반복 작업을 수행하도록 설계합니다. 도달 범위와 작업 시간, 설비 신호 교환을 비교해 부품 이송을 구성합니다."
+    related: [plc, production]
+  process-opt:
+    name: 자동화 공정 설계와 최적화
+    english: Automated Process Design and Optimization
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [공정 최적화, 자동화 공정 설계]
+    summary: "생산 제약 아래 작업 흐름과 설비 배치를 결정합니다. 라인 균형과 일정, 교체 시간을 비교해 병목과 재공품을 줄입니다."
+    related: [optimization, discrete-event]
+  quality:
+    name: 생산 품질 관리
+    english: Statistical Quality Control
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [SPC, 생산 및 품질 관리, 통계적 공정 관리]
+    summary: "공정의 일상적인 산포와 특별한 이상 원인을 구별합니다. 관리도와 공정능력, 표본 검사를 이용해 불량의 원인을 좁힙니다."
+    related: [statistics]
+  mes:
+    name: 생산 실행 시스템
+    english: Manufacturing Execution Systems
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [MES]
+    summary: "생산 계획과 실제 현장 실적의 차이를 추적합니다. 작업 지시와 실적 수집, 자재 이력을 연결해 로트별 진행 상황을 관리합니다."
+    related: [databases, supervision]
+  predictive:
+    name: 설비 관리 및 예지보전
+    english: Predictive Maintenance
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [PdM, 예지 정비]
+    summary: 고장 손실과 불필요한 정비 비용 사이에서 보전 시점을 정합니다. 센서 추세와 고장 이력으로 열화와 잔여 수명을 추정합니다.
+    related: [timeseries]
+  smart:
+    name: 스마트팩토리
+    english: Smart Manufacturing
+    kind: subject
+    nature: domain
+    fields: [automation]
+    aliases: [스마트 공장, Smart Factory]
+    summary: "제품과 설비, 생산 관리 시스템의 정보를 연결해 변화에 대응합니다. 표준 인터페이스와 데이터 흐름을 설계해 주문 변경을 현장 일정에 반영합니다."
+    related: [mes, twin, industrial]
+  sequence-control:
+    name: 시퀀스 제어
+    english: Sequence Control
+    kind: topic
+    nature: method
+    fields: [automation]
+    parents: [plc]
+  hmi:
+    name: 운전자 인터페이스
+    english: Human-Machine Interface
+    kind: topic
+    nature: platform
+    fields: [automation]
+    aliases: [HMI]
+    parents: [supervision]
+  pop:
+    name: 생산시점관리
+    english: Point of Production
+    kind: topic
+    nature: method
+    fields: [automation]
+    aliases: [POP]
+    parents: [mes]
+events:
+  milestone.production:
+    year: 2016
+    text: "MIT 제조 시스템 입문 수업에서 자재 흐름과 저장, 대기행렬 모형을 공장 계획에 적용했다."
+    knowledge: [production]
+    sources: [https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/]
+  milestone.fluid-power:
+    year: 2023
+    text: "NIST의 운영 기술 보안 지침 개정판이 유·공압 구동기와 제어 루프, PLC와 SCADA의 구성 및 역할을 설명했다."
+    knowledge: [fluid-power, plc, supervision]
+    sources: [https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf]
+  milestone.process-opt:
+    year: 2003
+    text: "MIT가 제조 시스템 분석에 모델링과 최적화, 시뮬레이션을 함께 적용하는 과정을 운영했다."
+    knowledge: [process-opt]
+    sources: [https://ocw.mit.edu/courses/15-066j-system-optimization-and-analysis-for-manufacturing-summer-2003/]
+  milestone.quality:
+    year: 2008
+    text: MIT 제조 공정 제어 강의가 실험계획과 반응표면 모형을 결함 및 수율 분석에 적용했다.
+    knowledge: [quality]
+    sources: [https://ocw.mit.edu/courses/2-830j-control-of-manufacturing-processes-sma-6303-spring-2008/]
+  milestone.mes:
+    year: 2016
+    text: NIST가 스마트 제조 표준 지형을 조사해 제조 실행 시스템과 기업 정보 시스템의 연계 방식을 정리했다.
+    knowledge: [mes, smart]
+    sources: [https://www.nist.gov/publications/current-standards-landscape-smart-manufacturing-systems, https://nvlpubs.nist.gov/nistpubs/ir/2016/NIST.IR.8107.pdf]
+  milestone.predictive:
+    year: 2020
+    text: NIST가 미국 제조 기계의 유지보수 비용과 편익을 조사한 분석 보고서를 발표했다.
+    knowledge: [predictive]
+    sources: [https://www.nist.gov/publications/economics-manufacturing-machinery-maintenance-survey-and-analysis-us-costs-and-benefits]
+  milestone.supervision:
+    year: 2011
+    text: "NIST의 산업 제어 시스템 보안 지침이 SCADA와 분산 제어 시스템, PLC를 다뤘다."
+    knowledge: [supervision, plc]
+    sources: ["https://www.nist.gov/publications/guide-industrial-control-systems-ics-security-supervisory-control-and-data-acquisition?pub_id=907249"]

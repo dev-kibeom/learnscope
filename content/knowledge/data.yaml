@@ -1,0 +1,128 @@
+nodes:
+  modeling:
+    name: 데이터 모델링
+    english: Data Modeling
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [ERD, 개체 관계 모델]
+    summary: "업무 개념을 일관된 데이터 구조로 표현합니다. 개체와 관계, 카디널리티와 제약을 분석해 고객과 주문을 연결하는 스키마를 설계합니다."
+    related: [relational]
+  relational:
+    name: 관계형 데이터베이스
+    english: Relational Databases
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [RDBMS, 관계 대수]
+    summary: "중복 저장으로 인한 갱신 오류를 다룹니다. 키와 함수 종속성, 정규화와 SQL 조인을 사용해 업무 기록을 정확하게 조회합니다."
+    related: [indexing]
+  indexing:
+    name: 인덱스 및 질의 처리
+    english: Indexing and Query Processing
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [질의 최적화]
+    summary: "전체 데이터를 읽지 않고 답을 찾는 접근 경로를 분석합니다. 트리와 해시, 조인 비용을 비교해 검색 실행 계획을 개선합니다."
+    related: [structures]
+  transactions:
+    name: 트랜잭션과 동시성 제어
+    english: Transactions and Concurrency Control
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [ACID]
+    summary: "여러 갱신이 겹치거나 중단될 때 일관성을 보장하는 원리를 배웁니다. 격리 수준과 잠금, 로그 복구로 중복 예약을 방지합니다."
+    related: [distributed-db]
+  distributed-db:
+    name: 분산 데이터베이스
+    english: Distributed Databases
+    kind: subject
+    nature: domain
+    fields: [data]
+    summary: 한 장비의 용량을 넘는 기록을 분할하고 복제합니다. 관계형과 키·값 저장소의 일관성과 가용성을 비교해 지역별 서비스에 적용합니다.
+    related: [bigdata]
+  warehouse:
+    name: 데이터 웨어하우스
+    english: Data Warehousing
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [DW, OLAP]
+    summary: "여러 운영 시스템의 이력을 공통 기준으로 모아 분석합니다. 차원과 사실 테이블, 집계를 설계해 기간별 매출을 비교합니다."
+    related: [modeling]
+  pipeline:
+    name: 데이터 파이프라인
+    english: Data Pipelines
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [ETL, ELT]
+    summary: "원천 자료를 반복 가능한 변환 단계로 옮깁니다. 스키마 변화와 누락, 재처리 시 중복을 다뤄 분석용 데이터의 품질을 유지합니다."
+    application: [warehouse]
+  stream:
+    name: 스트림 처리
+    english: Stream Processing
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [실시간 데이터 처리]
+    summary: "끝없이 도착하는 이벤트를 시간 구간별로 계산합니다. 사건 시각과 처리 시각, 늦은 입력을 구분해 실시간 이상 징후를 집계합니다."
+    related: [pipeline]
+  bigdata:
+    name: 대규모 데이터 처리
+    english: Large-Scale Data Processing
+    kind: subject
+    nature: domain
+    fields: [data]
+    aliases: [빅데이터]
+    summary: "대규모 작업을 여러 노드의 계산과 데이터 교환으로 나눕니다. 분할과 재분배 비용, 실패 복구를 분석해 로그 집계를 확장합니다."
+    related: [parallel]
+    application: [pipeline]
+  nosql:
+    name: 비관계형 데이터베이스
+    english: Non-relational Databases
+    kind: topic
+    nature: domain
+    fields: [data]
+    aliases: [NoSQL]
+    parents: [distributed-db]
+  mapreduce:
+    name: 맵리듀스
+    english: MapReduce
+    kind: topic
+    nature: paradigm
+    fields: [data, programming]
+    parents: [bigdata, parallel]
+events:
+  milestone.modeling:
+    year: 2020
+    text: 《Database System Concepts》 7판의 개체 관계 모델 기반 설계 강의 자료에 2020년 2월 판본이 실렸다.
+    knowledge: [modeling]
+    sources: [https://www.db-book.com/slides-dir/index.html]
+  milestone.indexing:
+    year: 2019
+    text: "《Database System Concepts》 7판의 색인과 질의 처리, 트랜잭션과 동시성 제어 강의 자료가 갱신됐다."
+    knowledge: [indexing, transactions]
+    sources: [https://www.db-book.com/slides-dir/index.html]
+  milestone.distributed-db:
+    year: 2006
+    text: 구글 연구진이 대규모 구조화 데이터를 분산 저장하는 Bigtable의 설계를 OSDI에서 발표했다.
+    knowledge: [distributed-db]
+    sources: [https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/]
+  milestone.warehouse:
+    year: 2011
+    text: 《Communications of the ACM》에 열 기반 배치와 다단계 실행으로 대규모 자료를 분석하는 Dremel 논문이 실렸다.
+    knowledge: [warehouse]
+    sources: [https://research.google/pubs/dremel-interactive-analysis-of-web-scale-datasets/]
+  milestone.pipeline:
+    year: 2015
+    text: "Dataflow 모델 논문이 순서 없이 계속 도착하는 데이터를 처리할 때 정확도와 지연, 비용을 조율하는 방법을 제시했다."
+    knowledge: [pipeline, stream]
+    sources: [https://research.google/pubs/the-dataflow-model-a-practical-approach-to-balancing-correctness-latency-and-cost-in-massive-scale-unbounded-out-of-order-data-processing/]
+  milestone.bigdata:
+    year: 2004
+    text: 구글 연구진이 클러스터에서 데이터 처리를 나눠 실행하는 MapReduce 모델을 발표했다.
+    knowledge: [bigdata, mapreduce]
+    sources: [https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/]

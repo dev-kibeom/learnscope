@@ -27,16 +27,29 @@ export const Atlas = memo(function Atlas({
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [level, setLevel] = useState<Level>("세부 포함");
-  const { nodes: items, fields, years } = knowledge;
+  const { nodes: items, fields, years, areas, history } = knowledge;
+  const [area, setArea] = useState("");
+  const [field, setField] = useState("");
+  const options = useMemo(
+    () => Object.keys(fields).filter((id) => !area || fields[id].areas.includes(area)),
+    [area, fields],
+  );
+  const scope = useMemo(
+    () => (field ? new Set([field]) : area ? new Set(options) : undefined),
+    [field, area, options],
+  );
+  const subjects = useMemo(
+    () =>
+      Object.entries(items).filter(
+        ([, item]) => item.kind === "subject" && (!scope || item.fields.some((f) => scope.has(f))),
+      ),
+    [items, scope],
+  );
   const { eras, lanes, timeline, width, height, edges } = useMemo(
-    () => layout(knowledge, level),
-    [knowledge, level],
+    () => layout(knowledge, level, scope),
+    [knowledge, level, scope],
   );
   const { chapters, choices } = useMemo(() => navigation(knowledge, routes), [knowledge, routes]);
-  const total = useMemo(
-    () => Object.values(items).filter((item) => item.kind === "subject").length,
-    [items],
-  );
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
@@ -87,6 +100,10 @@ export const Atlas = memo(function Atlas({
     const point = timeline.find((n) => n.id === inspected);
     if (!box) return;
     if (!point) {
+      if (scope && !items[inspected].fields.some((f) => scope.has(f))) {
+        setArea("");
+        setField("");
+      }
       setLevel("세부 포함");
       return;
     }
@@ -95,7 +112,7 @@ export const Atlas = memo(function Atlas({
       point.x * zoom - (box.clientWidth - sidebar) / 2,
       point.y * zoom - (box.clientHeight - header) / 2,
     );
-  }, [inspected, timeline, zoom]);
+  }, [inspected, timeline, zoom, scope, items]);
   const focus = inspected ?? hover;
   const neighbors = new Map<string, string>();
   if (focus) {
@@ -106,6 +123,57 @@ export const Atlas = memo(function Atlas({
   }
   return (
     <section className="atlas" aria-label="전체 지식 지도">
+      <div className="scope">
+        <div className="row">
+          <select
+            aria-label="학문 영역"
+            value={area}
+            onChange={(e) => {
+              setArea(e.target.value);
+              setField("");
+              scale(0);
+            }}
+          >
+            <option value="">전체 학문 영역</option>
+            {Object.entries(areas).map(([id, a]) => (
+              <option value={id} key={id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="분야 선택"
+            value={field}
+            onChange={(e) => {
+              setField(e.target.value);
+              scale(0);
+            }}
+          >
+            <option value="">전체 분야</option>
+            {options.map((id) => (
+              <option key={id} value={id}>
+                {fields[id].name}
+                {fields[id].aliases.length > 0 ? ` · ${fields[id].aliases[0]}` : ""}
+              </option>
+            ))}
+          </select>
+          <small>
+            {field
+              ? [fields[field].english, fields[field].summary].join(" · ")
+              : (areas[area]?.summary ??
+                "분야를 선택하면 다른 분야와 공유하는 과목도 함께 볼 수 있습니다.")}
+          </small>
+        </div>
+        {field && (
+          <div className="row subject-list">
+            {subjects.map(([id, n]) => (
+              <button type="button" key={id} onClick={() => inspect(id)}>
+                {n.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div
         className="map-window"
         ref={viewport}
@@ -214,7 +282,7 @@ export const Atlas = memo(function Atlas({
                     data-from={items[from].name}
                     data-to={items[to].name}
                     d={path}
-                    opacity={direct ? 1 : focus ? 0.11 : 0.55}
+                    opacity={direct ? 1 : focus ? 0.06 : 0.32}
                     stroke={
                       direct ? (forward ? "var(--contrast)" : "var(--prior)") : "var(--muted)"
                     }
@@ -234,10 +302,10 @@ export const Atlas = memo(function Atlas({
                     type="button"
                     className="map-subject"
                     aria-label={item.kind === "concept" ? `${item.name} 소개` : item.name}
-                    title={item.name}
+                    title={[item.name, item.english].filter(Boolean).join(" · ")}
                     data-detail={item.kind !== "subject"}
                     data-relation={focus === name ? "current" : neighbors.get(name)}
-                    onMouseMove={() => highlight(name)}
+                    onMouseEnter={() => highlight(name)}
                     onMouseLeave={() =>
                       highlight((current) => (current === name ? undefined : current))
                     }
@@ -245,7 +313,12 @@ export const Atlas = memo(function Atlas({
                     onBlur={() => highlight(undefined)}
                     onClick={() => inspect(name)}
                   >
-                    <small>{dateLabel(years[name])}</small>
+                    <small>
+                      {dateLabel(
+                        years[name],
+                        item.since === undefined ? history[name][0]?.endYear : undefined,
+                      )}
+                    </small>
                     {item.name}
                   </button>
                   {paths && (
@@ -281,6 +354,7 @@ export const Atlas = memo(function Atlas({
       </div>
       {inspected && (
         <SubjectInfo
+          key={inspected}
           name={inspected}
           inspect={inspect}
           knowledge={knowledge}
@@ -296,9 +370,9 @@ export const Atlas = memo(function Atlas({
         <small className="map-key">
           {focus && (
             <>
-              <strong>기반 지식 → </strong>
+              <strong>들어오는 관계 → </strong>
               {items[focus].name}
-              <b> → 이어지는 지식</b>
+              <b> → 나가는 관계</b>
             </>
           )}
         </small>
@@ -318,7 +392,7 @@ export const Atlas = memo(function Atlas({
               setLevel(mode);
             }}
           >
-            {mode === "과목" ? `${total}개 과목` : mode}
+            {mode === "과목" ? `${subjects.length}개 과목` : mode}
           </button>
         ))}
         <button type="button" aria-label="축소" onClick={() => scale(1 / 1.3)}>

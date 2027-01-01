@@ -1,150 +1,267 @@
 nodes:
   structures:
     name: 자료구조
+    english: Data Structures
     kind: subject
+    nature: domain
     fields: [cs]
-    summary: 배열, 트리와 그래프에 데이터를 저장하고 탐색하는 비용을 비교합니다.
+    summary: 자료구조는 데이터와 그 사이의 관계를 저장하는 방식입니다. 삽입과 조회 빈도에 따라 배열·트리·해시의 비용을 비교해 검색 색인과 작업 대기열을 설계합니다.
     prerequisite: [algorithms, databases, compilers]
   algorithms:
     name: 알고리즘
+    english: Algorithms
     kind: subject
+    nature: domain
     fields: [cs]
-    summary: 문제를 단계별로 푸는 방법을 설계하고 정확성과 효율을 분석합니다.
+    aliases: [알고리즘 설계와 분석]
+    summary: 같은 문제를 푸는 여러 절차의 정확성과 효율을 비교합니다. 정렬과 최단 경로 탐색을 예로 들어 결과의 정확성을 증명하고 입력 규모에 따른 시간과 메모리 비용을 구합니다.
     application: [planning, routing]
     prerequisite: [search]
   os:
     name: 운영체제
+    english: Operating Systems
     kind: subject
+    nature: domain
     fields: [cs]
-    summary: 프로세스에 CPU와 메모리를 배분하고 장치와 파일을 관리합니다.
+    aliases: [OS]
+    summary: 프로세스에 CPU와 메모리를 배분하고 장치와 파일을 관리합니다. 여러 프로그램이 자원을 공유할 때 충돌을 막는 원리를 배웁니다. 가상 메모리와 스케줄링을 서버 성능 분석에 활용합니다.
     related: [networks]
     prerequisite: [distributed, ros]
-    foundation: [basic, unix]
+    foundation: [systems]
+    implementation: [unix, linux]
   architecture:
     name: 컴퓨터 구조
+    english: Computer Architecture
     kind: subject
+    nature: domain
     fields: [cs]
-    summary: 프로세서가 명령을 실행하고 메모리와 데이터를 주고받는 과정을 살펴봅니다.
+    summary: 프로세서가 명령을 실행하고 메모리와 데이터를 주고받는 과정을 살펴봅니다. 명령 실행에서 지연이 발생하는 지점을 추적합니다. 파이프라인과 캐시를 비교해 처리량과 전력의 균형을 정합니다.
     prerequisite: [os, compilers]
-    foundation: [stored-program, isa]
+    foundation: [stored-program, isa, mcu]
   databases:
     name: 데이터베이스
+    english: Database Systems
     kind: subject
-    fields: [cs]
-    summary: 데이터를 모델링하고 쿼리와 트랜잭션으로 일관성 있게 관리합니다.
+    nature: domain
+    fields: [data, cs]
+    aliases: [DBMS, DB, 데이터베이스 시스템]
+    summary: "데이터를 모델링하고 쿼리와 트랜잭션으로 일관성 있게 관리합니다. 여러 사용자가 같은 기록을 수정할 때 정확성을 지키는 저장 구조를 배웁니다. 스키마와 질의, 복구를 주문 관리에 적용합니다."
     related: [distributed]
-    foundation: [sql]
+    foundation: [sql, relational, transactions, indexing]
   compilers:
     name: 컴파일러
+    english: Compilers
     kind: subject
+    nature: domain
     fields: [cs]
-    summary: 소스 코드를 분석해 중간 표현과 실행 명령으로 변환합니다.
-    foundation: [fortran, cobol, jvm]
+    aliases: [컴파일러 설계]
+    summary: 프로그램의 의미를 보존하며 소스 코드를 다른 언어나 기계 명령으로 변환합니다. 구문 트리와 중간 표현을 따라 오류를 진단하고 중복 연산을 제거하는 방법을 배웁니다.
+    related: [languages, jvm]
   software:
     name: 소프트웨어 공학
+    english: Software Engineering
     kind: subject
-    fields: [cs]
-    summary: 요구사항을 설계로 옮기고 테스트와 변경 관리로 품질을 유지합니다.
-    related: [databases]
+    nature: domain
+    fields: [se, cs]
+    aliases: [소프트웨어 공학 개론]
+    summary: 요구사항을 설계로 옮기고 테스트와 변경 관리로 품질을 유지합니다. 일정과 품질을 함께 관리하기 위해 개발 수명주기와 역할을 구분합니다. 팀 프로젝트에서 검토와 변경 절차를 정합니다.
+    related: [databases, requirements, methodology]
     application: [ros]
   electronic:
     name: 전자식 계산기
+    english: Electronic Computer
     kind: topic
+    nature: hardware
     fields: [cs]
     parents: [architecture]
     foundation: [architecture]
   stored-program:
     name: 내장 프로그램 실행
+    english: Stored-Program Computer
     kind: topic
+    nature: paradigm
     fields: [cs]
     parents: [architecture]
   microprocessor:
     name: 마이크로프로세서
+    english: Microprocessor
     kind: topic
-    fields: [cs]
-    parents: [architecture]
+    nature: hardware
+    fields: [cs, embedded]
+    parents: [architecture, mcu]
   fortran:
     name: 포트란
+    english: Fortran
     kind: topic
+    nature: language
     fields: [cs]
     parents: [compilers]
   unix:
     name: 유닉스
+    english: Unix
     kind: topic
+    nature: platform
     fields: [cs]
     parents: [os]
-    foundation: [linux]
+    related: [linux]
   linux:
     name: 리눅스 커널
+    english: Linux Kernel
     kind: topic
-    fields: [cs]
-    parents: [os]
+    nature: platform
+    fields: [cs, embedded]
+    parents: [os, embedded-linux]
   sql:
     name: 관계형 질의 언어
+    english: Structured Query Language
     kind: topic
-    fields: [cs]
-    parents: [databases]
+    nature: language
+    fields: [cs, data]
+    aliases: [SQL]
+    parents: [databases, relational]
   basic:
     name: BASIC
+    english: Beginner's All-purpose Symbolic Instruction Code
     kind: topic
+    nature: language
     fields: [cs]
     parents: [compilers]
   cobol:
     name: COBOL
+    english: Common Business-Oriented Language
     kind: topic
+    nature: language
     fields: [cs]
     parents: [compilers]
   simula:
     name: 시뮬라와 클래스
+    english: Simula 67
     kind: topic
+    nature: language
     fields: [cs]
-    parents: [software]
-    foundation: [smalltalk, software]
+    parents: [software, oop]
+    development: [smalltalk]
   smalltalk:
     name: 스몰토크
+    english: Smalltalk
     kind: topic
+    nature: language
     fields: [cs]
-    parents: [software]
-    foundation: [gui]
+    parents: [software, oop]
+    related: [gui]
   jvm:
     name: 자바 가상 머신
+    english: Java Virtual Machine
     kind: topic
+    nature: platform
     fields: [cs]
+    aliases: [JVM]
     parents: [software]
   web:
     name: 월드 와이드 웹
+    english: World Wide Web
     kind: topic
+    nature: platform
     fields: [cs]
+    aliases: [WWW]
     parents: [software]
     foundation: [http1]
   isa:
     name: 호환 명령어 체계
+    english: Instruction Set Architecture
     kind: topic
+    nature: protocol
     fields: [cs]
+    aliases: [ISA]
     parents: [architecture]
   disk:
     name: 디스크 임의 접근
+    english: Random Access Disk Storage
     kind: topic
+    nature: method
     fields: [cs]
     parents: [structures]
-    foundation: [databases]
+    related: [databases]
   transistor:
     name: 트랜지스터
+    english: Transistor
     kind: topic
-    fields: [cs]
-    parents: [architecture]
+    nature: hardware
+    fields: [cs, ee]
+    parents: [architecture, semiconductor]
     foundation: [ic]
   ic:
     name: 집적 회로
+    english: Integrated Circuit
     kind: topic
-    fields: [cs]
-    parents: [architecture]
+    nature: hardware
+    fields: [cs, ee]
+    aliases: [IC]
+    parents: [architecture, electronics, digital]
     foundation: [microprocessor]
   gui:
     name: 그래픽 사용자 환경
+    english: Graphical User Interface
     kind: topic
+    nature: paradigm
     fields: [cs]
+    aliases: [GUI]
     parents: [os]
+  intro-cs:
+    name: 컴퓨터 과학 개론
+    english: Introduction to Computer Science
+    kind: subject
+    nature: domain
+    fields: [cs]
+    aliases: [전산학 개론]
+    summary: 현실 문제를 정보 표현과 계산 단계로 나눕니다. 추상화와 알고리즘의 비용을 비교해 검색과 데이터 처리에 적합한 풀이를 고릅니다.
+    related: [coding, algorithms]
+  computation:
+    name: 계산 이론
+    english: Theory of Computation
+    kind: subject
+    nature: domain
+    fields: [cs]
+    aliases: [오토마타 이론]
+    summary: 기계가 풀 수 있는 문제의 범위를 형식 언어와 계산 모형으로 구분합니다. 오토마타와 결정 가능성을 문자 패턴 인식과 언어 분석에 적용합니다.
+    related: [logic]
+    foundation: [compilers]
+  parallel:
+    name: 병렬 컴퓨팅
+    english: Parallel Computing
+    kind: subject
+    nature: domain
+    fields: [cs, programming]
+    aliases: [HPC, 고성능 컴퓨팅]
+    summary: 많은 연산을 여러 처리기에 분배하는 구조를 연구합니다. 통신량과 순차 구간의 영향을 따져 행렬 계산과 시뮬레이션을 가속합니다.
+    related: [architecture, concurrency]
+  information:
+    name: 정보이론
+    english: Information Theory
+    kind: subject
+    nature: domain
+    fields: [cs]
+    summary: 불확실성을 수량화해 데이터를 얼마나 압축하고 전달할 수 있을지 연구합니다. 엔트로피와 채널 용량으로 부호화의 한계를 계산합니다.
+    related: [probability]
+    foundation: [communication]
+  infosec:
+    name: 정보보안
+    english: Information Security
+    kind: subject
+    nature: domain
+    fields: [cs]
+    aliases: [컴퓨터 보안]
+    summary: 정보의 기밀성·무결성·가용성을 지키기 위해 자산과 신뢰 경계를 구별합니다. 접근 제어와 감사 기록을 서비스 권한 설계에 적용합니다.
+    related: [security, os]
+  hci:
+    name: 인간과 컴퓨터 상호작용
+    english: Human-Computer Interaction
+    kind: subject
+    nature: domain
+    fields: [cs]
+    aliases: [HCI, 인간 컴퓨터 상호작용]
+    summary: 사람의 목표와 조작 결과가 어긋나는 원인을 조사합니다. 과업 분석과 사용성 평가로 화면 흐름과 오류 피드백을 개선합니다.
+    application: [hri, supervision]
 events:
   event.structures:
     year: 1958
@@ -154,8 +271,8 @@ events:
   event.algorithms:
     year: 1936
     text: 튜링이 기계가 단계별로 수행할 수 있는 계산을 형식화했다.
-    knowledge: [algorithms]
-    sources: [https://www.cl.cam.ac.uk/teaching/2324/Algorithm1/content/slides08.pdf]
+    knowledge: [algorithms, computation]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Turing/]
   event.os:
     year: 1961
     text: MIT가 여러 사용자가 한 컴퓨터를 번갈아 쓰는 시분할 시스템 CTSS를 시연했다.
@@ -165,12 +282,12 @@ events:
     year: 1945
     text: 폰 노이만의 EDVAC 보고서 초안이 명령을 기억 장치에 저장하는 컴퓨터 구성을 설명했다.
     knowledge: [architecture]
-    sources: [https://archive.computerhistory.org/resources/text/Knuth_Don_X4100/PDF_index/k-8-pdf/k-8-u2593-Draft-EDVAC.pdf]
+    sources: [https://www.computerhistory.org/timeline/1945/]
   event.databases:
     year: 1970
     text: 에드거 코드가 물리적인 저장 방식과 분리해 데이터를 관계로 표현하는 모델을 제안했다.
-    knowledge: [databases]
-    sources: [https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks]
+    knowledge: [databases, relational]
+    sources: [https://www.ibm.com/history/relational-database]
   event.compilers:
     year: 1952
     text: 그레이스 호퍼가 프로그램에 필요한 루틴을 자동으로 불러와 조합하는 A-0을 완성했다.
@@ -178,9 +295,9 @@ events:
     sources: [https://www.computerhistory.org/timeline/1952/]
   event.software:
     year: 1968
-    text: 가르미슈의 NATO 회의에서 대규모 소프트웨어 개발의 비용과 신뢰성 문제를 논의했다.
+    text: 독일에서 소프트웨어 공학을 주제로 NATO 회의가 열렸다.
     knowledge: [software]
-    sources: [https://homepages.cs.ncl.ac.uk/brian.randell/NATO/nato1968.PDF]
+    sources: [https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf, https://www.scrummanager.net/files/nato1968e.pdf]
   event.electronic:
     year: 1946
     text: 에니악이 공개됐다. 전자 회로로 대량의 수치 계산을 빠르게 처리했지만 연산 순서 변경에는 배선 작업이 필요했다.
@@ -189,22 +306,22 @@ events:
   event.stored-program:
     year: 1948
     text: 맨체스터 베이비가 메모리에 저장한 명령을 읽어 프로그램을 실행했다.
-    knowledge: [stored-program]
+    knowledge: [stored-program, digital]
     sources: [https://www.computerhistory.org/timeline/1948/]
   event.microprocessor:
     year: 1971
     text: 인텔이 중앙처리장치의 연산과 제어 기능을 한 칩에 모은 4004를 출시했다.
-    knowledge: [microprocessor]
+    knowledge: [microprocessor, mcu, embedded-intro]
     sources: [https://computerhistory.org/events/35th-anniversary-intel-4004-microprocessor/]
   event.fortran:
     year: 1957
     text: IBM의 포트란 컴파일러가 과학자가 작성한 수식을 기계 명령으로 번역했다.
-    knowledge: [fortran]
+    knowledge: [fortran, languages, coding]
     sources: [https://www.computerhistory.org/timeline/1957/]
   event.unix:
     year: 1969
     text: 벨 연구소에서 여러 도구를 조합해 작업하는 운영체제 유닉스의 개발이 시작됐다.
-    knowledge: [unix]
+    knowledge: [unix, systems]
     sources: [https://www.computerhistory.org/timeline/1969/]
   event.linux:
     year: 1991
@@ -229,12 +346,12 @@ events:
   event.simula:
     year: 1967
     text: 시뮬라 67은 모의실험의 대상과 행동을 클래스로 묶어 독립된 객체로 표현했다.
-    knowledge: [simula]
-    sources: [https://www.computerhistory.org/timeline/software-languages/]
+    knowledge: [simula, oop, paradigms]
+    sources: [https://www.computerhistory.org/timeline/software-languages/, https://archive.computerhistory.org/resources/access/text/2017/09/102661095/102661095-05-v6-n3-acc.pdf]
   event.smalltalk:
     year: 1972
     text: 제록스 PARC에서 객체끼리 메시지를 보내는 방식으로 프로그램을 구성하는 스몰토크를 개발했다.
-    knowledge: [smalltalk]
+    knowledge: [smalltalk, oop]
     sources: [https://computerhistory.org/blog/smalltalk-at-50/]
   event.jvm:
     year: 1995
@@ -244,7 +361,7 @@ events:
   event.web:
     year: 1989
     text: 버너스리가 CERN에서 문서를 하이퍼링크로 연결해 연구 정보를 공유하는 체계를 제안했다.
-    knowledge: [web]
+    knowledge: [web, app-protocol]
     sources: [https://home.cern/science/computing/the-birth-of-the-web]
   event.isa:
     year: 1964
@@ -259,7 +376,7 @@ events:
   event.transistor:
     year: 1947
     text: 벨 연구소에서 반도체로 전기 신호를 증폭하는 점접촉 트랜지스터를 시연했다.
-    knowledge: [transistor]
+    knowledge: [transistor, semiconductor]
     sources: [https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/]
   event.ic:
     year: 1958
@@ -269,5 +386,25 @@ events:
   event.gui:
     year: 1984
     text: 매킨토시는 창과 아이콘을 마우스로 조작하는 인터페이스를 대중에게 선보였다.
-    knowledge: [gui]
+    knowledge: [gui, hci]
     sources: [https://www.computerhistory.org/timeline/1984/]
+  milestone.intro-cs:
+    year: 2016
+    text: MIT의 컴퓨터 과학 입문 수업에서 Python으로 문제를 계산 절차로 표현하는 방법을 가르쳤다.
+    knowledge: [intro-cs, coding]
+    sources: [https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/]
+  milestone.parallel:
+    year: 2018
+    text: MIT 성능 공학 강의에서 캐시 최적화와 병렬 프로그래밍을 함께 다뤘다.
+    knowledge: [parallel]
+    sources: [https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/]
+  milestone.information:
+    year: 1948
+    text: 섀넌의 《A Mathematical Theory of Communication》이 통신에서 정보량과 채널 용량을 수학적으로 다뤘다.
+    knowledge: [information, communication]
+    sources: [https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf]
+  milestone.infosec:
+    year: 2014
+    text: MIT 컴퓨터 시스템 보안 수업이 시스템의 설계와 구현을 보안 관점에서 다뤘다.
+    knowledge: [infosec]
+    sources: [https://ocw.mit.edu/courses/6-858-computer-systems-security-fall-2014/]

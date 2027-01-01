@@ -259,3 +259,23 @@
 .history-list small {
   font-size: 11px;
 }
+.scope {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.scope small {
+  flex: 1 1 300px;
+}
+.subject-list {
+  margin-top: 8px;
+  max-height: 100px;
+  overflow: auto;
+}
+.subject-list button {
+  font-size: 13px;
+  padding: 3px 8px;
+}
+.atlas:fullscreen .scope {
+  max-height: 30vh;
+  overflow: auto;
+}

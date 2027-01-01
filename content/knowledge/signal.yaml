@@ -1,0 +1,126 @@
+nodes:
+  signals:
+    name: 신호와 시스템
+    english: Signals and Systems
+    kind: subject
+    nature: domain
+    fields: [signal]
+    summary: 입력 파형이 시스템을 통과해 어떻게 바뀌는지 연구합니다. 컨볼루션과 라플라스·Z 변환을 이용해 회로와 필터의 응답을 예측합니다.
+    foundation: [dsp, random-signal]
+  spectral:
+    name: 푸리에 분석
+    english: Fourier Analysis
+    kind: subject
+    nature: domain
+    fields: [signal, algebra]
+    aliases: [푸리에 변환]
+    summary: 복잡한 신호를 주파수 성분으로 분해하고 복원합니다. 급수와 연속·이산 변환의 대응을 이용해 음색과 영상의 반복 패턴을 분석합니다.
+    foundation: [spectrum, dsp]
+  dsp:
+    name: 디지털 신호처리
+    english: Digital Signal Processing
+    kind: subject
+    nature: domain
+    fields: [signal]
+    aliases: [DSP]
+    summary: "연속 신호를 유한한 수열로 표현할 때 생기는 왜곡을 다룹니다. 표본화와 양자화, 차분 방정식을 음성 처리와 영상 복원에 적용합니다."
+    application: [processing]
+    foundation: [filters]
+  filters:
+    name: 디지털 필터 설계
+    english: Digital Filter Design
+    kind: subject
+    nature: domain
+    fields: [signal]
+    aliases: [FIR, IIR, 디지털 필터]
+    summary: 원하는 주파수 대역만 남기는 필터 계수를 구합니다. 유한·무한 임펄스 응답의 위상 지연과 안정성을 비교해 계측 잡음을 줄입니다.
+    foundation: [adaptive-filter]
+  spectrum:
+    name: 스펙트럼 분석
+    english: Spectral Analysis
+    kind: subject
+    nature: domain
+    fields: [signal]
+    aliases: [전력 스펙트럼]
+    summary: 길이가 제한된 관측에서 주기 성분과 잡음 전력을 추정합니다. 창 함수와 주파수 해상도를 비교해 회전 장비의 이상 진동을 찾습니다.
+    application: [predictive]
+  random-signal:
+    name: 확률 신호처리
+    english: Statistical Signal Processing
+    kind: subject
+    nature: domain
+    fields: [signal]
+    aliases: [통계적 신호처리]
+    summary: 잡음이 섞인 파형에서 신호 유무와 매개변수를 추론합니다. 상관함수와 전력 밀도로 레이더 검출과 신호 추정을 평가합니다.
+    related: [estimation]
+    foundation: [adaptive-filter]
+  adaptive-filter:
+    name: 적응 신호처리
+    english: Adaptive Signal Processing
+    kind: subject
+    nature: domain
+    fields: [signal]
+    aliases: [적응 필터]
+    summary: 잡음 환경이 변할 때 필터 계수를 갱신합니다. 평균제곱오차와 수렴 속도의 관계를 분석해 통화의 반향을 제거합니다.
+    related: [identification]
+  laplace:
+    name: 라플라스 변환
+    english: Laplace Transform
+    kind: topic
+    nature: principle
+    fields: [signal]
+    parents: [signals]
+  z-transform:
+    name: Z 변환
+    english: Z Transform
+    kind: topic
+    nature: principle
+    fields: [signal]
+    parents: [signals]
+  sampling:
+    name: 샘플링과 양자화
+    english: Sampling and Quantization
+    kind: topic
+    nature: method
+    fields: [signal]
+    aliases: [표본화]
+    parents: [dsp]
+  fft:
+    name: 고속 푸리에 변환
+    english: Fast Fourier Transform
+    aliases: [FFT]
+    kind: topic
+    nature: algorithm
+    fields: [signal, algebra]
+    parents: [dsp, spectral]
+events:
+  milestone.signals:
+    year: 2011
+    text: "MIT 신호와 시스템 강의에서 푸리에 표현과 라플라스·Z 변환, 표본화를 함께 다뤘다."
+    knowledge: [signals]
+    sources: [https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/]
+  milestone.dsp:
+    year: 2005
+    text: MIT 이산시간 신호처리 수업에서 FIR·IIR 필터와 고속 푸리에 변환을 가르쳤다.
+    knowledge: [dsp, filters]
+    sources: [https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/]
+  milestone.spectrum:
+    year: 2008
+    text: MIT 연속·이산 신호처리 강의에서 스펙트럼 분석과 필터 설계를 다루고 적응 필터링으로 확장했다.
+    knowledge: [spectrum, adaptive-filter]
+    sources: [https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/, https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/]
+  milestone.random-signal:
+    year: 2018
+    text: MIT의 신호·시스템·추론 수업에서 확률 신호가 시스템을 통과하는 과정을 분석했다.
+    knowledge: [random-signal]
+    sources: [https://ocw.mit.edu/courses/6-011-signals-systems-and-inference-spring-2018/]
+  milestone.dsp.1979:
+    year: 1979
+    text: 인텔의 2920이 프로그램 가능한 디지털 신호 처리와 데이터 변환을 한 칩에 결합했다.
+    knowledge: [dsp]
+    sources: [https://www.computerhistory.org/siliconengine/single-chip-digital-signal-processor-introduced/]
+  milestone.spectrum.1965:
+    year: 1965
+    text: 쿨리와 튜키가 이산 푸리에 변환을 효율적으로 계산하는 고속 알고리즘을 발표했다.
+    knowledge: [spectrum, spectral, fft]
+    sources: [https://www.computerhistory.org/tdih/september/18/]

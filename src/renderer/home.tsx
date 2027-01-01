@@ -1,7 +1,12 @@
 import { useMemo, useState } from "react";
+import { natures } from "../core/knowledge";
 import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
 import { Atlas } from "./atlas";
+
+function normalize(value: string) {
+  return value.toLowerCase().replace(/[ \t]+/g, "");
+}
 
 function Cover({ route }: { route: Route }) {
   return (
@@ -87,20 +92,42 @@ export function Home({
       new Map(
         Object.entries(concepts).map(([id, item]) => [
           id,
-          [
-            item.name,
-            ...item.aliases,
-            ...item.fields.map((f) => knowledge.fields[f]?.name),
-            ...item.parents.map((p) => concepts[p]?.name),
-            ...knowledge.history[id].map((e) => e.text),
-          ]
-            .join(" ")
-            .toLowerCase(),
+          normalize(
+            [
+              item.name,
+              item.english,
+              item.nature && natures[item.nature],
+              ...item.aliases,
+              ...item.fields.flatMap((f) => {
+                const field = knowledge.fields[f];
+                return field
+                  ? [
+                      field.name,
+                      field.english,
+                      ...field.aliases,
+                      ...field.areas.flatMap((a) => [
+                        knowledge.areas[a]?.name,
+                        knowledge.areas[a]?.english,
+                      ]),
+                    ]
+                  : [];
+              }),
+              ...item.parents.map((p) => concepts[p]?.name),
+              ...knowledge.history[id].map((e) => e.text),
+            ].join("\n"),
+          ),
         ]),
       ),
     [concepts, knowledge],
   );
-  const matches = query.trim().toLowerCase();
+  const matches = normalize(query.trim());
+  function score(item: (typeof concepts)[string]) {
+    return [item.name, item.english, ...item.aliases].some((s) => s && normalize(s) === matches)
+      ? 2
+      : item.kind === "subject"
+        ? 1
+        : 0;
+  }
   return (
     <main className="home">
       <div className="row">
@@ -126,10 +153,7 @@ export function Home({
         <section className="results">
           {Object.entries(concepts)
             .filter(([id]) => searchIndex.get(id)?.includes(matches))
-            .sort(
-              ([, a], [, b]) =>
-                Number(b.name.toLowerCase() === matches) - Number(a.name.toLowerCase() === matches),
-            )
+            .sort(([, a], [, b]) => score(b) - score(a))
             .map(([id, item]) => (
               <button
                 key={id}
@@ -152,17 +176,16 @@ export function Home({
           {available.flatMap((r) =>
             r.lesson.blocks
               .filter((b) =>
-                [
-                  r.field,
-                  r.subject,
-                  r.chapter,
-                  b.title,
-                  b.part,
-                  b.concept && concepts[b.concept]?.name,
-                ]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(matches),
+                normalize(
+                  [
+                    r.field,
+                    r.subject,
+                    r.chapter,
+                    b.title,
+                    b.part,
+                    b.concept && concepts[b.concept]?.name,
+                  ].join("\n"),
+                ).includes(matches),
               )
               .map((b) => (
                 <button type="button" key={`${r.id}/${b.id}`} onClick={() => open(r.id, b.id)}>
