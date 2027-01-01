@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { library, type Slot } from "../core/content";
 import { matrixTimeline } from "../core/matrixScene";
-import type { Book, Session } from "../core/records";
+import { type Book, gridAnswerKey, previousSection, type Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { LessonActivity } from "./lessonActivity";
@@ -255,7 +255,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     requestAnimationFrame(() => window.scrollTo(0, m === modes[0] ? readScroll.current : 0));
   }
   const marked = s.marks[b.id];
-  const answered = s.answers[b.id];
+  const answerKey = l.grid ? gridAnswerKey(b.id) : b.id;
+  const answered = s.answers[answerKey];
+  const previousAnswers = l.grid
+    ? Object.entries(s.answers).filter(
+        ([key]) => (key === b.id && key !== answerKey) || previousSection(key)?.[1] === b.id,
+      )
+    : [];
   const done = s.done.includes(b.id);
   const practice = reading && b.python && (
     <PythonLab
@@ -377,7 +383,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               type="button"
               key={choice}
               aria-pressed={answered === n}
-              onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
+              onClick={() => patch({ answers: { ...s.answers, [answerKey]: n } })}
             >
               {choice}
             </button>
@@ -496,9 +502,24 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               );
             })}
             {Object.entries(s.marks).map(([k, p]) => (
-              <button type="button" key={k} onClick={() => restore(p)}>
-                ★ {l.blocks.find((x) => x.id === k)?.title ?? k}
-              </button>
+              <Fragment key={k}>
+                <button type="button" onClick={() => restore(p)}>
+                  ★ {l.blocks.find((x) => x.id === p.block)?.title ?? k}
+                  {k !== p.block && ` · 이전 ${previousSection(k)?.[2] ?? k}`}
+                </button>
+                {k !== p.block && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const marks = { ...s.marks };
+                      delete marks[k];
+                      patch({ marks });
+                    }}
+                  >
+                    이전 {previousSection(k)?.[2] ?? k} 북마크 삭제
+                  </button>
+                )}
+              </Fragment>
             ))}
           </nav>
         )}
@@ -520,6 +541,27 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               </div>
             )}
           </div>
+          {s.gridReset && (
+            <section role="status">
+              위험 칸에서도 이동을 계속하도록 규칙이 바뀌고 기본 보상도 달라졌습니다. 적용된 규칙을
+              확인할 수 없는 이전 실행의 Q표와 계산 단계, 학습 지표를 초기화했습니다. 평가와 비교,
+              북마크 속 실행에도 같은 기준을 적용했습니다. 메모와 학습 진도는 유지됩니다.
+              <button type="button" onClick={() => patch({ gridReset: undefined })}>
+                확인
+              </button>
+            </section>
+          )}
+          {reading && previousAnswers.length > 0 && (
+            <details>
+              <summary>이전 확인 문제 응답</summary>
+              {previousAnswers.map(([key, n]) => (
+                <p key={key}>
+                  {previousSection(key)?.[2] ?? b.title} · 이전 문항에서 {n + 1}번 선택
+                </p>
+              ))}
+              문항이나 선택지가 바뀌어 현재 문제의 채점에는 반영하지 않습니다.
+            </details>
+          )}
           {notes && (
             <section>
               <label>

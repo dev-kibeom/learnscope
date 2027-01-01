@@ -8,6 +8,7 @@ export type Session = Position & {
   marks: Record<string, Position>;
   answers: Record<string, number>;
   saved?: Experiment;
+  gridReset?: boolean;
 };
 export type Book = { last?: string; sessions: Record<string, Session> };
 export type Change = { path: string[]; value: unknown };
@@ -19,7 +20,7 @@ export function changes(before: Book, after: Book) {
   for (const [id, s] of Object.entries(after.sessions)) {
     const old = before.sessions[id];
     if (s === old) continue;
-    for (const key of ["block", "mode", "saved"] as const) {
+    for (const key of ["block", "mode", "saved", "gridReset"] as const) {
       if (old?.[key] !== s[key]) result.push({ path: [id, key], value: s[key] });
     }
     for (const key of ["drafts", "notes", "answers", "marks", "exp"] as const) {
@@ -158,30 +159,64 @@ const mergedSections = [
   ["values", "policy", "상태 가치와 행동 가치"],
 ] as const;
 
+// 선택지의 보상이나 문제의 종료 조건이 바뀐 두 문항만 새 응답 키를 쓴다.
+export function gridAnswerKey(id: string) {
+  return id === "interaction" || id === "update" ? `${id}/risk-continues` : id;
+}
+
+export function previousSection(id: string) {
+  return mergedSections.find(([old]) => old === id);
+}
+
 export function mergeGridIntro(s: Session): Session {
   const notes = { ...s.notes };
   const drafts = { ...s.drafts };
-  const answers = { ...s.answers };
   const marks = { ...s.marks };
-  const parent = (id: string) => mergedSections.find(([old]) => old === id)?.[1] ?? id;
+  const parent = (id: string) => previousSection(id)?.[1] ?? id;
+  let gridReset = s.gridReset;
+  // 과거 전이 전체가 없어 Q, 진행 중인 TD 계산과 회차 지표를 재구성할 수 없다.
+  function compatible(exp: Experiment) {
+    let next = exp;
+    for (const key of ["grid", "evaluation", "baseline"] as const) {
+      const run = exp[key];
+      if (!run || run.rules === "risk-continues") continue;
+      if (next === exp) next = { ...exp };
+      delete next[key];
+      gridReset = true;
+    }
+    return next;
+  }
   for (const [id, target, title] of mergedSections) {
-    if (notes[id] !== undefined) {
-      notes[target] = [notes[target], notes[id]].filter(Boolean).join("\n\n");
-      delete notes[id];
-    }
-    if (drafts[id] !== undefined) {
-      drafts[target] = [drafts[target], drafts[id]].filter(Boolean).join(`\n\n# ${title}\n`);
-      delete drafts[id];
-    }
-    if (answers[id] !== undefined) {
-      answers[target] = answers[id];
-      delete answers[id];
-    }
-    if (marks[id]) {
-      marks[target] ??= { ...marks[id], block: target };
-      delete marks[id];
+    for (const group of [notes, drafts]) {
+      if (group[id] === undefined) continue;
+      const separator = group === drafts ? "# " : "";
+      group[target] =
+        group[target] === undefined
+          ? group[id]
+          : `${group[target]}\n\n${separator}${title}\n${group[id]}`;
+      delete group[id];
     }
   }
+  for (const [key, mark] of Object.entries(s.marks)) {
+    const block = parent(mark.block);
+    const exp = compatible(mark.exp);
+    if (block === mark.block && exp === mark.exp) continue;
+    // 충돌한 책갈피는 원래 키로 남겨 대상 책갈피와 독립적으로 열고 삭제한다.
+    const dest = block !== mark.block && !marks[block] ? block : key;
+    if (dest !== key) delete marks[key];
+    marks[dest] = { ...mark, block, exp };
+  }
+  const exp = compatible(s.exp);
+  let saved = s.saved && compatible(s.saved);
+  if (
+    saved &&
+    saved !== s.saved &&
+    !saved.grid &&
+    !saved.evaluation &&
+    !saved.baseline &&
+    !saved.run
+  )
+    saved = undefined;
   return {
     ...s,
     block: parent(s.block),
@@ -189,6 +224,8 @@ export function mergeGridIntro(s: Session): Session {
     notes,
     drafts,
     marks,
-    answers,
+    exp,
+    saved,
+    gridReset,
   };
 }

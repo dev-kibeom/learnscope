@@ -86,6 +86,7 @@ function decide(run: Run, action?: number) {
   return { s, ...choice, before, future, max, target, delta, epsilon, ...result };
 }
 export type Run = {
+  rules: "risk-continues";
   manual?: boolean;
   manualSteps?: number;
   w: World;
@@ -125,6 +126,7 @@ export function create(w = original, p = defaults, source?: Run, evaluating = fa
     source && !w.walls.includes(i) && i !== w.goal ? source.q[i].slice() : [0, 0, 0, 0],
   );
   return {
+    rules: "risk-continues",
     w,
     p,
     q,

@@ -5,8 +5,19 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { calculate, identity, rotation } from "../src/core/matrix.ts";
-import { type Book, type Change, changes, mergeGridIntro, writer } from "../src/core/records.ts";
+import { create } from "../src/core/qLearning.ts";
+import {
+  type Book,
+  type Change,
+  changes,
+  gridAnswerKey,
+  mergeGridIntro,
+  writer,
+} from "../src/core/records.ts";
 import { openRecords } from "../src/main/records.ts";
+
+// main 2ed25dc의 create와 advanceGrid로 → → ↑ ↑ 중 8단계, 종료, 평가 시작을 저장.
+import oldGrid from "./fixtures/grid-risk-main.json" with { type: "json" };
 
 const run = calculate({ p: [1, 1], S: identity, R: rotation(90), sequence: "RS" }, "baseline");
 const exp = { run, time: 750, selected: "항 1", a: run, independent: 510, split: true };
@@ -155,11 +166,11 @@ for (const [id, target] of [
     };
     const merged = mergeGridIntro(prior);
     assert.equal(merged.block, target);
-    assert.equal(merged.notes[target], "A\n\nB");
+    assert.match(merged.notes[target], /^A\n\n.+\nB$/);
     assert.match(merged.drafts?.[target] ?? "", /x=1[\s\S]*y=2/);
     assert.deepEqual(merged.done, [target, "markov"]);
     assert.equal(merged.marks[target].block, target);
-    assert.equal(merged.answers[target], 1);
+    assert.deepEqual(merged.answers, { [id]: 1 });
     assert.deepEqual(mergeGridIntro(merged), merged);
     assert.equal(prior.notes[id], "B");
   });
@@ -181,4 +192,104 @@ test("용어 완료와 해제는 절 진도와 별개의 항목으로 저장한�
   assert.deepEqual(changes(learned, remaining), [
     { path: ["linear", "learnedTerms", "보상"], value: undefined },
   ]);
+});
+
+test("위험 종료와 진행 중인 계산, 평가, A를 실행별로 구분하고 새 실행은 유지한다", () => {
+  assert.equal(oldGrid.ended.event.terminal, true);
+  assert.equal(oldGrid.ended.history.length, 1);
+  assert.equal(oldGrid.middle.phase, 8);
+  assert.equal(oldGrid.middle.event.delta, -10);
+  const current = create();
+  const previous = JSON.parse(
+    JSON.stringify({
+      ...session,
+      exp: {
+        time: 0,
+        selected: "",
+        grid: oldGrid.middle,
+        evaluation: oldGrid.evaluation,
+        baseline: current,
+      },
+      saved: { time: 0, selected: "", grid: oldGrid.ended },
+      marks: {
+        intro: {
+          ...position,
+          exp: { time: 0, selected: "", grid: current, baseline: oldGrid.ended },
+        },
+      },
+    }),
+  );
+  const next = mergeGridIntro(previous);
+  assert.equal(next.gridReset, true);
+  assert.deepEqual(next.exp, { time: 0, selected: "", baseline: previous.exp.baseline });
+  assert.equal(next.saved, undefined);
+  assert.deepEqual(next.marks.intro.exp, {
+    time: 0,
+    selected: "",
+    grid: previous.marks.intro.exp.grid,
+  });
+  assert.equal(previous.exp.grid.event.terminal, true);
+  const clean = {
+    ...next,
+    gridReset: undefined,
+    exp: { ...next.exp, grid: current, evaluation: create(current.w, current.p, current, true) },
+  };
+  assert.deepEqual(mergeGridIntro(clean), clean);
+});
+
+test("여러 절을 통합한 SQLite 기록은 다시 열어도 중복되거나 덮이지 않는다", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "records-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, "learning.sqlite");
+  const blocks = ["interaction", "transition", "state"];
+  const grid = {
+    ...session,
+    block: "state",
+    done: [...blocks, "table"],
+    learnedTerms: ["보상"],
+    notes: { interaction: "A", transition: "B", state: "C" },
+    drafts: { interaction: "x=1", transition: "y=2", state: "z=3", return: "" },
+    answers: { interaction: 0, transition: 1, state: 2, table: 1, update: 2 },
+    marks: Object.fromEntries(
+      blocks.map((block, time) => [
+        block,
+        { block, mode: "개념 학습", exp: { time, selected: block } },
+      ]),
+    ),
+    exp: { time: 0, selected: "" },
+    saved: undefined,
+  };
+  const db = openRecords(file);
+  db.save(changes({ sessions: {} }, { last: "grid", sessions: { linear: session, grid } }));
+  const before = db.read();
+  const merged = mergeGridIntro(before.sessions.grid);
+  assert.equal(merged.block, "interaction");
+  assert.deepEqual(merged.done, ["interaction", "table"]);
+  assert.deepEqual(merged.learnedTerms, ["보상"]);
+  assert.deepEqual({ ...merged.answers }, grid.answers);
+  assert.equal(merged.answers[gridAnswerKey("interaction")], undefined);
+  assert.equal(merged.answers[gridAnswerKey("update")], undefined);
+  assert.equal(merged.answers[gridAnswerKey("table")], 1);
+  assert.equal(merged.drafts?.cost, "");
+  assert.match(merged.drafts?.interaction ?? "", /^x=1[\s\S]*y=2[\s\S]*z=3$/);
+  assert.match(merged.notes.interaction, /^A[\s\S]*B[\s\S]*C$/);
+  for (const block of blocks) {
+    assert.equal(merged.marks[block].block, "interaction");
+    assert.equal(merged.marks[block].exp.selected, block);
+  }
+  db.save(changes(before, { ...before, sessions: { ...before.sessions, grid: merged } }));
+  db.close();
+  const reopened = openRecords(file);
+  const after = reopened.read();
+  reopened.close();
+  assert.equal(after.last, "grid");
+  assert.deepEqual(after.sessions.linear, before.sessions.linear);
+  assert.deepEqual(after.sessions.grid, JSON.parse(JSON.stringify(merged)));
+  assert.deepEqual(
+    changes(after, {
+      ...after,
+      sessions: { ...after.sessions, grid: mergeGridIntro(after.sessions.grid) },
+    }),
+    [],
+  );
 });
