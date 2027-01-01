@@ -157,7 +157,7 @@ function Robot() {
 }
 
 export function RouteFilm({ caption, reverse = false }: { caption: string; reverse?: boolean }) {
-  const [gamma, setGamma] = useState(0.9);
+  const [gamma, setGamma] = useState(reverse ? 0.9 : 1);
   const [prize, setPrize] = useState(world.prize);
   const { rewards, values } = bellmanPath(prize, gamma);
   return (
@@ -362,7 +362,7 @@ function samplePaths(first: number) {
       path = takeStep(path, first >= 0 && !path.last ? first : uniform, true);
     }
     rng = path.rng;
-    const score = contributions(path.history, 0.9).reduce((a, b) => a + b, 0);
+    const score = contributions(path.history, 1).reduce((a, b) => a + b, 0);
     total += score;
     return {
       route: [origin, ...path.history.map((t) => t.next)],
@@ -375,6 +375,7 @@ function samplePaths(first: number) {
 export function EstimateFilm({ caption }: { caption: string }) {
   const [first, change] = useState(-1);
   const samples = useMemo(() => samplePaths(first), [first]);
+  const scale = Math.ceil(Math.max(100, ...samples.map((s) => Math.abs(s.mean))) / 100) * 100;
   const symbol = first < 0 ? "V" : `Q(${arrows[first]})`;
   return (
     <Player
@@ -408,7 +409,7 @@ export function EstimateFilm({ caption }: { caption: string }) {
               </select>
             </label>
             <small>
-              별도 표본 · (1, 4)부터 평가 · 두 번째부터 네 방향 균등 · γ = 0.9 · 6회부터 빠르게 재생
+              별도 표본 · (1, 4)부터 평가 · 두 번째부터 네 방향 균등 · γ = 1 · 6회부터 빠르게 재생
             </small>
             <div className="start-comparison film-samples">
               <RouteMap
@@ -426,13 +427,13 @@ export function EstimateFilm({ caption }: { caption: string }) {
                   <path d="M30 10V110H330M30 60H330" fill="none" stroke="var(--muted)" />
                   <g fontSize="11" fill="var(--muted)">
                     <text x="0" y="14">
-                      +100
+                      +{scale}
                     </text>
                     <text x="14" y="64">
                       0
                     </text>
                     <text x="0" y="114">
-                      −100
+                      −{scale}
                     </text>
                     <text x="30" y="128">
                       1회
@@ -447,13 +448,13 @@ export function EstimateFilm({ caption }: { caption: string }) {
                     strokeWidth="2"
                     points={samples
                       .slice(0, n)
-                      .map((s, j) => `${30 + (300 * j) / 99},${60 - s.mean / 2}`)
+                      .map((s, j) => `${30 + (300 * j) / 99},${60 - (50 * s.mean) / scale}`)
                       .join(" ")}
                   />
                   {completed && (
                     <circle
                       cx={30 + (300 * (n - 1)) / 99}
-                      cy={60 - completed.mean / 2}
+                      cy={60 - (50 * completed.mean) / scale}
                       r="4"
                       fill="var(--contrast)"
                     />

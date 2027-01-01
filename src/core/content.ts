@@ -67,6 +67,7 @@ const block = z.object({
   routeFrom: point.optional(),
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
+  subsection: z.boolean().optional(),
   focus: str.optional(),
   gridDemo: demo.optional(),
   python: z
@@ -118,6 +119,9 @@ const slot = z.enum([
 const practice = z.enum([
   ...demo.options,
   "iteration",
+  "routes",
+  "learn-routes",
+  "verify-routes",
   "planning",
   "returns-sample",
   "next-action",
@@ -287,6 +291,7 @@ export function readUnit(files: Record<string, string>, file: string) {
   const errors: string[] = [];
   const blocks: (Block & { number: string })[] = [];
   let part = 0;
+  let sub = 0;
   let section = 0;
   for (const [i, value] of raw.blocks.entries()) {
     const result = block.safeParse(value);
@@ -308,10 +313,14 @@ export function readUnit(files: Record<string, string>, file: string) {
       part++;
       section = 0;
     }
-    section++;
+    if (b.subsection) sub++;
+    else {
+      section++;
+      sub = 0;
+    }
     blocks.push({
       ...b,
-      number: part ? `${part}.${section}` : String(section).padStart(2, "0"),
+      number: part ? `${part}.${section}${sub ? `.${sub}` : ""}` : String(section).padStart(2, "0"),
     });
   }
   const historyFile = file.replace(/unit\.yaml$/, "history.yaml");

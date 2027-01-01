@@ -45,7 +45,7 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.equal(lesson.blocks.length, 50);
   assert.equal(grid.blocks.length, 34);
   const parts = [
-    ["interaction", "return", "cost", "state", "policy", "values", "markov", "world-practice"],
+    ["interaction", "state", "cost", "return", "policy", "values", "markov", "world-practice"],
     [
       "improvement",
       "table",
@@ -79,7 +79,14 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   ];
   assert.deepEqual(
     grid.blocks.map((b) => [b.number, b.id]),
-    parts.flatMap((ids, i) => ids.map((id, j) => [`${i + 1}.${j + 1}`, id])),
+    parts.flatMap((ids, i) =>
+      ids.map((id, j) => [
+        i === 0
+          ? ["1.1", "1.2", "1.3", "1.3.1", "1.4", "1.4.1", "1.5", "1.6"][j]
+          : `${i + 1}.${j + 1}`,
+        id,
+      ]),
+    ),
   );
   for (const block of grid.blocks.slice(0, 8)) assert.doesNotMatch(block.text ?? "", /Q-Table/);
 });

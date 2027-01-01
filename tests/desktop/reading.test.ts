@@ -164,7 +164,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
     ["정의", "강화학습", "보상"],
   );
-  assert.equal(await page.locator("article tbody tr").count(), 4);
+  assert.equal(await page.locator("article tbody tr").count(), 0);
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
   assert.ok(await blocks.count());
@@ -188,7 +188,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.equal(await page.locator(".q-lab").count(), Number(labs.includes(id ?? "")), id ?? "");
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     const openings: Record<string, string> = {
-      cost: "Q 로봇이 한 걸음마다 배터리를 쓴다면, 마지막에 받은 점수만으로 두 경로를 비교해도 될까요?",
+      cost: "Q 로봇이 한 스텝마다 배터리를 쓴다면, 목표에 도착했을 때의 보상만으로 두 경로를 비교해도 될까요?",
       state: "Q 같은 행동을 했는데 왜 결과가 다를까요?",
       table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
       values: "Q 어떤 정책이 좋은 정책일까요?",
@@ -202,7 +202,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       await figure.locator('[data-cell="11"]').click();
       assert.equal(await result.innerText(), "다음 상태 (3, 3) · 보상 -10점");
       await figure.locator('[data-cell="5"]').click();
-      assert.equal(await result.innerText(), "다음 상태 (2, 1) · 보상 -1점");
+      assert.equal(await result.innerText(), "다음 상태 (2, 1) · 보상 0점");
     }
     assert.ok(
       (await page
@@ -260,15 +260,15 @@ desktop(
     const uniform = await scores();
     assert.ok(Number.parseFloat(uniform[0]) > Number.parseFloat(uniform[1]));
     await click("항상 오른쪽");
-    assert.deepEqual(await scores(), ["100점", "-19점"]);
+    assert.deepEqual(await scores(), ["100점", "-109점"]);
     assert.match(await actions.innerText(), /V ≈ 100점.*Q ≈ 100점/);
     await actions.locator("select").selectOption("11");
-    assert.match(await actions.innerText(), /V ≈ -19점.*Q ≈ -19점/);
+    assert.match(await actions.innerText(), /V ≈ -109점.*Q ≈ -109점/);
     await click("첫 걸음 ↑");
-    assert.match(await actions.innerText(), /Q ≈ -18.1점/);
+    assert.match(await actions.innerText(), /Q ≈ -109점/);
     await click("항상 위쪽");
-    assert.deepEqual(await scores(), ["-10점", "-10점"]);
-    assert.match(await actions.innerText(), /V ≈ -10점.*Q ≈ -10점/);
+    assert.deepEqual(await scores(), ["-100점", "-100점"]);
+    assert.match(await actions.innerText(), /V ≈ -100점.*Q ≈ -100점/);
     await click("네 방향 균등");
     assert.deepEqual(await scores(), uniform);
     const mean = page.locator("article figure:has(.choice-bars) output");
@@ -291,6 +291,8 @@ desktop(
     const result = () => film.locator("output").innerText();
     await section("return");
     assert.equal(await position.inputValue(), "0");
+    assert.equal(await film.getByLabel("설명 할인율").inputValue(), "1");
+    await film.getByLabel("설명 할인율").fill("0.9");
     await film.getByLabel("설명 재생 속도").selectOption("2");
     await button("재생").click();
     await film.getByText("1 / 5", { exact: true }).waitFor();
@@ -391,5 +393,30 @@ desktop(
     assert.match(await page.locator("article output").innerText(), /V\(A\) = 2 · V\(B\) = 6/);
     await click("한 회차 계산");
     assert.match(await page.locator("article output").innerText(), /V\(A\) = 5.4/);
+  },
+);
+
+desktop(
+  "두 최적 경로와 할인 없는 학습 평가, 벨만 계산을 93점으로 연결한다",
+  async ({ open, section, page, click }) => {
+    await open("AI / 강화학습");
+    await section("cost");
+    const figure = page.locator("article figure:has-text('최고 점수를 얻는 두 경로')");
+    await click("아래쪽 경로");
+    assert.match(await figure.innerText(), /→ → → → ↑ ↑ ↑ ↑/);
+    await click("위쪽 경로");
+    assert.match(await figure.innerText(), /↑ ↑ ↑ ↑ → → → →/);
+    await section("update");
+    const learning = page.locator("article figure:has-text('학습한 정책으로')");
+    await learning.getByRole("button", { name: "100회 학습", exact: true }).click();
+    assert.match(await learning.innerText(), /평균 93점 · 93점 달성 100회/);
+    await learning.getByRole("button", { name: "10회 학습", exact: true }).click();
+    assert.match(await learning.innerText(), /총 110회 학습/);
+    await learning.getByRole("button", { name: "학습 초기화" }).click();
+    assert.match(await learning.innerText(), /총 0회 학습/);
+    await section("bellman");
+    const check = page.locator("article figure:has-text('벨만 최적 방정식으로')");
+    for (let i = 0; i < 8; i++) await check.getByRole("button", { name: "한 단계 계산" }).click();
+    assert.match(await check.innerText(), /8단계 · 출발점 가치 93점/);
   },
 );

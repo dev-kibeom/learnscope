@@ -25,29 +25,22 @@ desktop(
     const { page, open, click, section } = app;
     await open("AI / 강화학습");
     const { editor, output, variables, run, code } = python(app);
-    await section("cost");
+    await section("return");
     await code.click();
     const original = await editor.inputValue();
     await click("한 줄 실행");
     await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
-    assert.deepEqual(await variables.locator("dd").allInnerTexts(), [
-      "—",
-      "—",
-      "—",
-      "—",
-      "—",
-      "[-1, 100]",
-    ]);
+    assert.match(await variables.innerText(), /rewards\s+\[-1, -1/);
     await click("한 줄 실행");
     await page.getByText(/일시정지 · 2행/).waitFor();
-    assert.equal(await variables.locator("[data-active=true] dd").innerText(), "0.9");
+    assert.equal(await variables.locator("[data-active=true] dd").innerText(), "1");
     assert.equal(await page.locator(".python [data-active=true]").count(), 1);
     await click("끝까지 실행");
     await page.getByText(/실행 완료/).waitFor();
-    assert.match(await output.innerText(), /89/);
+    assert.match(await output.innerText(), /리턴 93/);
     assert.equal(await variables.locator("[data-active=true]").count(), 0);
-    await editor.fill(original.replace("[-1, 100]", "[-1, -1, 100]"));
-    assert.match(await run(), /79\.1\s*$/);
+    await editor.fill(original.replace("* 7", "* 8"));
+    assert.match(await run(), /리턴 92/);
     await editor.fill("print(missing)");
     assert.match(await output.innerText(), /실행하면/);
     await run("오류");
@@ -59,8 +52,8 @@ desktop(
     await click("중지");
     await click("예제 초기화");
     assert.equal(await editor.inputValue(), original);
-    await editor.fill(original.replace("gamma = 0.9", "gamma = 0"));
-    assert.match(await run(), /100 0 -1/);
+    await editor.fill(original.replace("gamma = 1", "gamma = 0"));
+    assert.match(await run(), /리턴 -1/);
     await section("learning-practice");
     await code.click();
     assert.match(await run(), /출발 행 ↑ → ↓ ←/);
@@ -70,7 +63,7 @@ desktop(
     const { page, click, section } = app;
     const { code } = python(app);
     await click("최근 학습 이어보기 →");
-    await section("cost");
+    await section("return");
     await code.click();
     assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
   },

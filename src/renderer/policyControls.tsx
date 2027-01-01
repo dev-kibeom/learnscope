@@ -8,7 +8,7 @@ import { PolicyComparison } from "./policyComparison";
 
 export function StateAction({ caption }: { caption: string }) {
   const [position, select] = useState(3);
-  const result = move(original, position, 1);
+  const result = move({ ...original, cost: 0 }, position, 1);
   return (
     <figure className="value-figure state-action">
       <figcaption>{caption}</figcaption>

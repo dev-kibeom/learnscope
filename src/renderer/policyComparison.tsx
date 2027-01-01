@@ -10,7 +10,7 @@ const preferred = { weights: [4, 4, 1, 1], local: {} };
 export function PolicyComparison({
   caption,
   current,
-  gamma = 0.9,
+  gamma = 1,
 }: {
   caption: string;
   current?: Policy;

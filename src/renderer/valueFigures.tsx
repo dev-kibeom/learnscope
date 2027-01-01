@@ -25,7 +25,7 @@ const policies = [
 ];
 
 export function compareStarts(policy = policies[0]) {
-  const { cells } = sampleValues({}, starts, policy.weights, {}, 0.9, defaults.seed);
+  const { cells } = sampleValues({}, starts, policy.weights, {}, 1, defaults.seed);
   return { policy, cells };
 }
 type Study = ReturnType<typeof compareStarts>;
@@ -41,6 +41,13 @@ export function StartComparison({
 }) {
   const [local, choose] = useState(() => study ?? compareStarts());
   const { policy, cells } = study ?? local;
+  const scale = Math.max(
+    100,
+    ...starts.map((i) => {
+      const cell = cells?.[i];
+      return cell ? Math.abs(cell.policy.sum / cell.n) : 0;
+    }),
+  );
   return (
     <figure className="value-figure">
       <figcaption>
@@ -77,9 +84,7 @@ export function StartComparison({
               </button>
             ))}
           </div>
-          <small>
-            각 칸에 도착한 뒤의 선택을 100회씩 모의 실행 · 평균 할인 리턴(근삿값) · γ = 0.9
-          </small>
+          <small>각 칸에 도착한 뒤의 선택을 100회씩 모의 실행 · 평균 리턴(근삿값) · γ = 1</small>
           <div aria-live="polite">
             {starts.map((s, i) => {
               const estimate = cells?.[s];
@@ -91,8 +96,8 @@ export function StartComparison({
                   <div aria-hidden="true">
                     <i
                       style={{
-                        left: `${50 + Math.min(0, mean) * 0.5}%`,
-                        width: `${Math.abs(mean) * 0.5}%`,
+                        left: `${50 + (Math.min(0, mean) * 50) / scale}%`,
+                        width: `${(Math.abs(mean) * 50) / scale}%`,
                         background: mean < 0 ? "var(--contrast)" : "var(--accent)",
                       }}
                     />
@@ -180,7 +185,7 @@ export function ActionComparison({
           </button>
         ))}
       </div>
-      <small>두 번째 행동부터 적용하는 정책 · {policy.label} · 각 100회 · γ = 0.9</small>
+      <small>두 번째 행동부터 적용하는 정책 · {policy.label} · 각 100회 · γ = 1</small>
       <output>
         정책에 맡기면 V ≈ {Number(v.toFixed(2))}점　·　{arrows[first]}로 시작하면 Q ≈{" "}
         {Number(q.toFixed(2))}점

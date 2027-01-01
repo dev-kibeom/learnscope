@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode, useState } from "react";
 import type { ReadingPart, Slot } from "../core/content";
+import { Delivery } from "./delivery";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { PolicyComparison } from "./policyComparison";
 import { StateAction, StatePolicy } from "./policyControls";
@@ -28,6 +29,10 @@ export function PracticeSequence({
     if (part.type === "markdown") return <Article key={part.offset} text={part.tokens} go={go} />;
     const props = { caption: part.title };
     switch (part.name) {
+      case "routes":
+      case "learn-routes":
+      case "verify-routes":
+        return <Delivery key={part.offset} {...props} mode={part.name} />;
       case "iteration":
         return <Iteration key={part.offset} {...props} />;
       case "planning":
