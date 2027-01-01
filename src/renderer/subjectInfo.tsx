@@ -1,50 +1,61 @@
 import { useEffect, useRef } from "react";
-import { extensions } from "../core/developments";
-import { type Link, relation, subjects } from "../core/subjects";
-import { dateLabel, events, histories } from "../core/timeline";
+import { dateLabel, type Knowledge, labels } from "../core/knowledge";
+import type { Choices } from "../core/navigation";
 
 export function SubjectInfo({
   name,
-  links,
+  knowledge,
+  choices,
   inspect,
-  enter,
+  select,
+  open,
 }: {
   name: string;
-  links: Link[];
-  inspect: (name?: string) => void;
-  enter?: () => void;
+  knowledge: Knowledge;
+  choices: Choices;
+  inspect: (id?: string) => void;
+  select: (id: string) => void;
+  open: (id: string, block: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  const item = events[name];
-  const subject = item.subject;
-  const history = histories[subject];
+  const { nodes, history, adjacent, fields, years, children } = knowledge;
+  const item = nodes[name];
+  const subjects = knowledge.subjectsOf(name);
+  const owner = subjects.length === 1 ? subjects[0] : name;
+  const subject = nodes[owner];
+  const { paths, targets, shared } = choices;
   const groups = new Map<string, Set<string>>();
-  for (const link of links) {
-    if (link.from !== subject && link.to !== subject) continue;
-    const label = relation(link, subject);
-    const targets = groups.get(label) ?? new Set();
-    targets.add(link.from === subject ? link.to : link.from);
-    groups.set(label, targets);
+  for (const id of new Set([owner, name])) {
+    for (const { from, to, kind } of adjacent[id]) {
+      if (id !== name && kind !== "prerequisite" && kind !== "application" && kind !== "related")
+        continue;
+      const label = labels[kind][from === id ? 0 : 1];
+      const group = groups.get(label) ?? new Set<string>();
+      group.add(from === id ? to : from);
+      groups.set(label, group);
+    }
   }
-  const { field, summary } = subjects[subject];
-  function group(label: string, targets = groups.get(label)) {
-    if (!targets?.size) return null;
+  function group(label: string, ids = groups.get(label)) {
+    if (!ids?.size) return null;
     return (
-      <div className="other-links">
+      <div className="other-links" key={label}>
         <h3>{label}</h3>
         <div className="row">
-          {[...targets].map((target) => (
-            <button key={target} type="button" onClick={() => inspect(target)}>
-              {target}
+          {[...ids].map((id) => (
+            <button key={id} type="button" onClick={() => inspect(id)}>
+              {nodes[id].name}
             </button>
           ))}
         </div>
       </div>
     );
   }
+  const cases = [owner, ...children[owner]]
+    .filter((id) => years[id] !== undefined)
+    .sort((a, b) => Number(years[a]) - Number(years[b]));
   return (
     <dialog
       className="subject-info"
@@ -54,7 +65,7 @@ export function SubjectInfo({
     >
       <div className="row">
         <small>
-          {field} / {subject}
+          {item.fields.map((id) => fields[id]?.name).join(" · ")} / {item.name}
         </small>
         <span className="push" />
         <button type="button" onClick={() => dialog.current?.close()}>
@@ -71,8 +82,10 @@ export function SubjectInfo({
           )}
         </div>
         <div className="center-subject">
-          <h2 id="subject-name">{subject}</h2>
-          <p>{summary}</p>
+          <h2 id="subject-name">{subject.name}</h2>
+          {subject.summary && <p>{subject.summary}</p>}
+          {owner !== name && <strong>{item.name}</strong>}
+          {owner !== name && item.summary && <p>{item.summary}</p>}
         </div>
         <div>
           <h3>→ 이어서 배울 과목</h3>
@@ -83,48 +96,62 @@ export function SubjectInfo({
           )}
         </div>
       </div>
-      <p className="milestone">
-        <strong>
-          {dateLabel(item.year)} · {subject === name ? "대표 사건" : name}
-        </strong>{" "}
-        {item.event}
-      </p>
-      {group(
+      {item.since !== undefined && <p>등장 시기 · {dateLabel(item.since)}</p>}
+      {history[name].map((e, i) => (
+        <div className="milestone" key={e.id}>
+          <strong>
+            {dateLabel(e.year)} · {item.kind === "subject" && i === 0 ? "대표 사건" : item.name}
+          </strong>
+          {e.text}
+          <details>
+            <summary>참고 자료</summary>
+            {e.sources.map((url) => (
+              <small key={url}>{url}</small>
+            ))}
+          </details>
+          {group("같은 사건의 지식", new Set(e.knowledge.filter((k) => k !== name && nodes[k])))}
+        </div>
+      ))}
+      {[
         "이 항목에서 활용하는 지식",
-        new Set(extensions.filter((l) => l.to === name).map((l) => l.from)),
-      )}
-      {group(
         "이 항목에서 이어지는 지식",
-        new Set(extensions.filter((l) => l.from === name).map((l) => l.to)),
-      )}
-      {history.length > 1 && (
+        "발전의 바탕",
+        "파생·발전",
+        "상위 분류",
+        "하위 분류",
+      ].map((label) => group(label))}
+      {cases.length > 1 && (
         <div className="history-list">
-          <h3>{subject}의 시대별 사례</h3>
+          <h3>{subject.name}의 시대별 사례</h3>
           <div className="row">
-            {history.map((title) => (
-              <button
-                key={title}
-                type="button"
-                aria-pressed={title === name}
-                onClick={() => inspect(title)}
-              >
-                <small>{dateLabel(events[title].year)}</small>
-                {title === "기하학" ? "유클리드 기하학" : title}
+            {cases.map((id) => (
+              <button key={id} type="button" aria-pressed={id === name} onClick={() => inspect(id)}>
+                <small>{dateLabel(years[id])}</small>
+                {nodes[id].name}
               </button>
             ))}
           </div>
         </div>
       )}
       {group("관련 과목")}
-      {group("공통 학습 자료")}
+      {group("공통 학습 자료", shared)}
       <hr />
-      {enter ? (
-        <button type="button" className="primary" onClick={enter}>
-          과목 로드맵 보기 →
+      {targets.map(({ route, block }) => (
+        <button
+          type="button"
+          key={`${route.id}/${block}`}
+          onClick={() => (block ? open(route.id, block) : select(route.id))}
+        >
+          {route.subject} · {route.chapter} →{" "}
+          {block ? route.lesson.blocks.find((b) => b.id === block)?.title : route.goal}
         </button>
-      ) : (
-        <small>학습 콘텐츠 준비 예정</small>
-      )}
+      ))}
+      {paths.map((r) => (
+        <button key={r.id} type="button" className="primary" onClick={() => select(r.id)}>
+          {paths.length > 1 && `${r.subject} · ${r.chapter} · ${r.goal} · `}과목 로드맵 보기 →
+        </button>
+      ))}
+      {!paths.length && !targets.length && <small>학습 콘텐츠 준비 예정</small>}
     </dialog>
   );
 }

@@ -1,0 +1,279 @@
+nodes:
+  slam:
+    name: SLAM
+    kind: subject
+    fields: [robotics]
+    summary: 동시적 위치 추정 및 지도 작성 기법으로 주변 지도를 만들면서 로봇 자신의 위치를 추정합니다.
+    related: [fusion, planning]
+    foundation: [fastslam, orb-slam]
+  control:
+    name: 제어공학
+    kind: subject
+    fields: [robotics]
+    summary: 목표와 측정값의 차이를 이용해 시스템의 움직임을 조절합니다.
+    related: [dynamics]
+    foundation: [sky-crane, mars-flight]
+  intelligence:
+    name: 로봇 지능
+    kind: subject
+    fields: [robotics]
+    summary: 인지와 계획, 학습을 결합해 상황에 맞는 로봇 행동을 결정합니다.
+    related: [slam, planning, control]
+    foundation: [sojourner, subsumption, rt1, diffusion-policy]
+  kinematics:
+    name: 기구학
+    kind: subject
+    fields: [robotics]
+    summary: 관절의 움직임과 로봇 끝단의 위치 및 자세 사이의 관계를 계산합니다.
+    prerequisite: [dynamics]
+    foundation: [robot-arm, stanford-arm]
+  dynamics:
+    name: 동역학
+    kind: subject
+    fields: [robotics]
+    summary: 힘과 토크가 로봇의 가속도와 운동에 미치는 영향을 분석합니다.
+  fusion:
+    name: 센서 융합
+    kind: subject
+    fields: [robotics]
+    summary: 서로 다른 센서의 관측과 불확실성을 결합해 상태를 추정합니다.
+    foundation: [sort]
+  planning:
+    name: 경로 계획
+    kind: subject
+    fields: [robotics]
+    summary: 장애물과 이동 제약을 고려해 목표까지의 경로를 찾습니다.
+    related: [kinematics]
+    foundation: [prm, rrt, desert, mars-drive]
+  ros:
+    name: 로봇 운영체제
+    kind: subject
+    fields: [robotics]
+    summary: ROS의 노드와 메시지를 이용해 센서, 인지, 제어 프로그램을 연결합니다.
+    related: [fusion]
+  robot-arm:
+    name: 산업용 로봇 팔
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+  stanford-arm:
+    name: 스탠퍼드 로봇 팔
+    kind: topic
+    fields: [robotics]
+    parents: [kinematics]
+  sojourner:
+    name: 소저너 탐사차
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+    foundation: [mars-drive]
+  mars-drive:
+    name: 화성 자율 주행
+    kind: topic
+    fields: [robotics]
+    parents: [planning]
+  sky-crane:
+    name: 스카이 크레인
+    kind: topic
+    fields: [robotics]
+    parents: [control]
+  mars-flight:
+    name: 화성 자율 비행
+    kind: topic
+    fields: [robotics]
+    parents: [control]
+  desert:
+    name: 사막 자율 주행
+    kind: topic
+    fields: [robotics]
+    parents: [planning]
+    foundation: [urban]
+  urban:
+    name: 도심 자율 주행
+    kind: topic
+    fields: [robotics]
+    parents: [planning]
+  orb-slam:
+    name: ORB-SLAM
+    kind: topic
+    fields: [robotics]
+    parents: [slam]
+    foundation: [orb-slam2]
+  orb-slam2:
+    name: ORB-SLAM2
+    kind: topic
+    fields: [robotics]
+    parents: [slam]
+    foundation: [orb-slam3]
+  orb-slam3:
+    name: ORB-SLAM3
+    kind: topic
+    fields: [robotics]
+    parents: [slam]
+  rt1:
+    name: RT-1
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+    foundation: [rt2]
+  rt2:
+    name: RT-2
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+  diffusion-policy:
+    name: 확산 정책
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+  fastslam:
+    name: FastSLAM
+    kind: topic
+    fields: [robotics]
+    parents: [slam]
+  rrt:
+    name: 무작위 탐색 트리
+    kind: topic
+    fields: [robotics]
+    parents: [planning]
+  prm:
+    name: 확률적 로드맵
+    kind: topic
+    fields: [robotics]
+    parents: [planning]
+  subsumption:
+    name: 계층형 행동 제어
+    kind: topic
+    fields: [robotics]
+    parents: [intelligence]
+events:
+  event.slam:
+    year: 1986
+    text: 스미스와 치즈먼이 위치 관계의 불확실성을 표현하고 추정하는 방법을 연구해 확률적 지도 작성의 토대를 놓았다.
+    knowledge: [slam]
+    sources: [https://journals.sagepub.com/doi/10.1177/027836498600500404]
+  event.control:
+    year: 1868
+    text: 맥스웰이 회전 속도를 일정하게 유지하는 조속기의 안정성을 수학적으로 분석했다.
+    knowledge: [control]
+    sources: [https://www.damtp.cam.ac.uk/user/gold/pdfs/teaching/old_literature/Maxwell1868.pdf]
+  event.intelligence:
+    year: 1966
+    text: SRI가 주변을 인식하고 이동과 작업을 계획하는 로봇 셰이키의 연구를 시작했다.
+    knowledge: [intelligence]
+    sources: [https://www.sri.com/hoi/shakey-the.robot/]
+  event.kinematics:
+    year: 1876
+    text: 기계의 운동을 기구의 구조로 분석한 뢸로의 저서가 영어로 출간됐다.
+    knowledge: [kinematics]
+    sources: [https://ecommons.cornell.edu/entities/publication/b73fdd59-3cf4-4c33-9da6-c01bae29c4a1]
+  event.dynamics:
+    year: 1687
+    text: 뉴턴이 《프린키피아》에서 운동 법칙과 중력으로 지상과 천체의 운동을 설명했다.
+    knowledge: [dynamics]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Science_17C/]
+  event.fusion:
+    year: 1960
+    text: 칼만이 잡음이 있는 관측과 모델의 예측을 결합해 상태를 추정하는 필터를 발표했다.
+    knowledge: [fusion]
+    sources: [https://www.ndl.iitkgp.ac.in/re_document/asme_dl/1234567_asme_journal_JFEGA4/1394]
+  event.planning:
+    year: 1968
+    text: 하트와 닐손, 라파엘이 목표까지의 예상 비용으로 경로 탐색을 안내하는 A*를 발표했다.
+    knowledge: [planning]
+    sources: [https://ieeexplore.ieee.org/abstract/document/4082128]
+  event.ros:
+    year: 2007
+    text: 로봇 소프트웨어 구성 요소를 모듈로 나눠 연결하는 ROS의 개발이 시작됐다.
+    knowledge: [ros]
+    sources: [https://beta.ros.org/imgs/ROSBrandGuide.pdf]
+  event.robot-arm:
+    year: 1961
+    text: 유니메이트가 제너럴모터스 공장에서 뜨거운 주조 부품을 옮기는 반복 작업을 맡았다.
+    knowledge: [robot-arm]
+    sources: [https://www.computerhistory.org/timeline/ai-robotics/]
+  event.stanford-arm:
+    year: 1969
+    text: 샤인먼이 전기 모터로 관절을 움직이고 컴퓨터로 제어할 수 있는 로봇 팔을 제작했다.
+    knowledge: [stanford-arm]
+    sources: [https://www.computerhistory.org/timeline/ai-robotics/]
+  event.sojourner:
+    year: 1997
+    text: 소저너가 화성 표면을 이동하며 암석을 조사했다. 지구와의 통신 지연은 현장에서 장애물을 판단해야 하는 이유가 됐다.
+    knowledge: [sojourner]
+    sources: [https://spaceplace.nasa.gov/mars-sojourner/en/]
+  event.mars-drive:
+    year: 2004
+    text: 스피릿과 오퍼튜니티가 화성에 착륙해 지형을 관측하며 바퀴로 이동하는 탐사를 수행했다.
+    knowledge: [mars-drive]
+    sources: [https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/]
+  event.sky-crane:
+    year: 2012
+    text: 화성 착륙 단계에서 추진기로 하강 속도를 제어하며 줄에 매단 큐리오시티를 지면에 내려놓았다.
+    knowledge: [sky-crane]
+    sources: [https://www.jpl.nasa.gov/missions/mars-science-laboratory-curiosity-rover-msl/]
+  event.mars-flight:
+    year: 2021
+    text: 인저뉴어티는 지구에서 실시간으로 조종할 수 없는 환경에서 스스로 자세를 제어해 화성에서 비행했다.
+    knowledge: [mars-flight]
+    sources: [https://www.jpl.nasa.gov/missions/ingenuity/]
+  event.desert:
+    year: 2005
+    text: 스탠퍼드의 스탠리가 사막 지형을 인식하고 이동 경로를 결정하며 DARPA 그랜드 챌린지에서 우승했다.
+    knowledge: [desert]
+    sources: [https://cs.stanford.edu/group/roadrunner/stanley.html]
+  event.urban:
+    year: 2007
+    text: 카네기멜런대의 보스가 다른 차량과 교통 규칙을 고려해 이동하는 DARPA 어번 챌린지에서 우승했다.
+    knowledge: [urban]
+    sources: [https://www.cs.cmu.edu/news/2007/carnegie-mellon-tartan-racing-wins]
+  event.orb-slam:
+    year: 2015
+    text: 한 대의 카메라로 얻은 특징점을 위치 추정과 지도 작성, 재방문 검출에 함께 사용했다.
+    knowledge: [orb-slam]
+    sources: [https://arxiv.org/abs/1502.00956]
+  event.orb-slam2:
+    year: 2016
+    text: 스테레오 및 깊이 카메라를 지원해 실제 크기를 반영하는 지도를 만들 수 있게 했다.
+    knowledge: [orb-slam2]
+    sources: [https://arxiv.org/abs/1610.06475]
+  event.orb-slam3:
+    year: 2020
+    text: 카메라와 관성 센서의 정보를 함께 사용하고 여러 시점에 만든 지도를 통합했다.
+    knowledge: [orb-slam3]
+    sources: [https://arxiv.org/abs/2007.11898]
+  event.rt1:
+    year: 2022
+    text: 여러 작업의 시연 데이터를 이용해 영상과 언어 지시에서 로봇의 동작을 예측했다.
+    knowledge: [rt1]
+    sources: [https://arxiv.org/abs/2212.06817]
+  event.rt2:
+    year: 2023
+    text: 웹에서 학습한 시각·언어 지식을 로봇의 행동 선택으로 옮기는 연구가 발표됐다.
+    knowledge: [rt2]
+    sources: [https://arxiv.org/abs/2307.15818]
+  event.diffusion-policy:
+    year: 2023
+    text: 시연한 동작에 잡음을 더했다가 제거하는 과정을 학습해 로봇의 연속적인 행동을 생성했다.
+    knowledge: [diffusion-policy]
+    sources: [https://arxiv.org/abs/2303.04137]
+  event.fastslam:
+    year: 2002
+    text: 로봇 경로 후보별로 랜드마크의 위치를 따로 추정하도록 동시 위치 추정과 지도 작성 문제를 분해했다.
+    knowledge: [fastslam]
+    sources: [https://robots.stanford.edu/papers/montemerlo.fastslam-tr.html]
+  event.rrt:
+    year: 1998
+    text: 라발은 임의의 표본을 향해 트리를 확장하며 넓은 공간에서 경로를 찾는 RRT를 제안했다.
+    knowledge: [rrt]
+    sources: [https://lavalle.pl/papers/Lav98c.pdf]
+  event.prm:
+    year: 1996
+    text: 충돌하지 않는 로봇 자세를 표본으로 뽑아 연결한 뒤 여러 출발점과 목표점 사이의 경로를 탐색했다.
+    knowledge: [prm]
+    sources: [https://ai.stanford.edu/~latombe/projects/projects-www.html]
+  event.subsumption:
+    year: 1985
+    text: 브룩스는 장애물 회피 같은 기본 행동 위에 복잡한 행동을 겹쳐 이동 로봇을 제어하는 구조를 제안했다.
+    knowledge: [subsumption]
+    sources: [https://people.csail.mit.edu/brooks/papers/AIM-864.pdf]

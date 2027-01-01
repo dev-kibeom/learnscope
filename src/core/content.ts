@@ -1,38 +1,20 @@
 import { Lexer, type Token, walkTokens } from "marked";
 import { parse } from "yaml";
-import { z } from "zod";
 import { moduleId } from "./matrix.ts";
 import { matrixCues } from "./matrixScene.ts";
+import { identifier, z } from "./schema.ts";
 
-z.config({ jitless: true });
 const str = z.string().min(1);
 const ids = z.array(str).default([]);
 const dict = <T extends z.ZodType>(schema: T) => z.record(str, schema);
-const entry = z.object({
-  archived: z.boolean().optional(),
-  id: str,
-  goal: str,
-  unit: str,
-  start: str.optional(),
-});
-const catalog = z.object({
-  fields: dict(str),
-  concepts: dict(z.object({ name: str, related: ids, fields: ids })),
-  courses: dict(
-    z.object({
-      field: str,
-      title: str,
-      paths: dict(z.object({ goal: str, entries: z.array(entry) })),
-    }),
-  ),
-});
 const gridScene = z.object({
   module: z.literal("tabular-q"),
   cues: z.array(z.object({ text: str, durationMs: z.number().positive() })).length(10),
 });
 const unit = z.object({
-  id: str,
-  edition: z.number(),
+  format: z.literal(1),
+  id: identifier,
+  edition: z.int().positive(),
   title: str,
   goal: str,
   concepts: ids,
@@ -116,6 +98,14 @@ const slot = z.enum([
   "meaning",
   "scene",
 ]);
+export const illustration = z.enum([
+  "grid:discount",
+  "grid:journey",
+  "grid:estimates",
+  "grid:bellman",
+  "grid:starts",
+  "grid:first-choice",
+]);
 const practice = z.enum([
   ...demo.options,
   "iteration",
@@ -136,6 +126,7 @@ const practice = z.enum([
 ]);
 export type Slot = z.infer<typeof slot>;
 export type ReadingPart =
+  | { type: "illustration"; name: z.infer<typeof illustration>; title: string; offset: number }
   | { type: "markdown"; offset: number; tokens: Token[] }
   | { type: "slot"; name: Slot }
   | {
@@ -161,7 +152,11 @@ function readingParts(b: Block, hasHistory: boolean, errors: string[]) {
     offset += token.raw.length;
     const image =
       token.type === "paragraph" && token.tokens?.length === 1 ? token.tokens[0] : undefined;
-    if (image?.type === "image" && image.href.startsWith("practice:")) {
+    if (image?.type === "image" && image.href.startsWith("grid:")) {
+      const name = illustration.safeParse(image.href).data;
+      if (name) parts.push({ type: "illustration", name, title: image.text, offset });
+      else errors.push(`${b.id} · 그림 없음 ${image.href}`);
+    } else if (image?.type === "image" && image.href.startsWith("practice:")) {
       const name = practice.safeParse(image.href.slice("practice:".length)).data;
       if (!name) errors.push(`${b.id} · 실습 없음 ${image.href}`);
       else {
@@ -291,6 +286,9 @@ export type Definition = { block: string; section: string; tokens: Token[] };
 export function readUnit(files: Record<string, string>, file: string) {
   const raw = unit.parse(parse(files[file]));
   const errors: string[] = [];
+  for (const key of ["concepts", "prerequisites"] as const)
+    if (new Set(raw[key]).size !== raw[key].length) errors.push(`${key} · 중복 지식 참조`);
+  const blockIds = new Set<string>();
   const blocks: (Block & { number: string })[] = [];
   let part = 0;
   let sub = 0;
@@ -302,7 +300,14 @@ export function readUnit(files: Record<string, string>, file: string) {
       continue;
     }
     const b = result.data;
-    if (blocks.some((other) => other.id === b.id)) errors.push(`${b.id} 중복 블록`);
+    if (blockIds.has(b.id)) {
+      errors.push(`${b.id} 중복 블록`);
+      continue;
+    }
+    blockIds.add(b.id);
+    if (b.markdown && b.text) errors.push(`${b.id} · 본문 중복 text / markdown`);
+    if (b.choices.length && (!b.question || b.answer === undefined))
+      errors.push(`${b.id} · 선택 문제 또는 정답 누락`);
     if (b.markdown) {
       const path = file.slice(0, file.lastIndexOf("/") + 1) + b.markdown;
       if (files[path]) b.text = files[path];
@@ -332,7 +337,7 @@ export function readUnit(files: Record<string, string>, file: string) {
       const notes = dict(z.unknown()).parse(parse(files[historyFile]));
       for (const [id, note] of Object.entries(notes)) {
         const result = historyNote.safeParse(note);
-        if (!blocks.some((b) => b.id === id)) errors.push(`${historyFile} · 블록 없음 ${id}`);
+        if (!blockIds.has(id)) errors.push(`${historyFile} · 블록 없음 ${id}`);
         else if (!result.success) errors.push(`${historyFile} · ${id} · ${result.error.message}`);
         else history[id] = result.data;
       }
@@ -366,7 +371,7 @@ export function readUnit(files: Record<string, string>, file: string) {
     for (const match of [b.text, history[b.id]?.text]
       .join("\n")
       .matchAll(/\]\(unit\.yaml#([^)]+)\)/g))
-      if (!blocks.some((t) => t.id === match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
+      if (!blockIds.has(match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
   }
   if (!blocks.length) throw Error(errors.join("\n"));
   const ordered = blocks.map((b) => ({ ...b, ...readingParts(b, !!history[b.id], errors) }));
@@ -406,76 +411,3 @@ export function readUnit(files: Record<string, string>, file: string) {
   };
 }
 export type Lesson = ReturnType<typeof readUnit>;
-export function library(files: Record<string, string>) {
-  const errors: string[] = [];
-  const lessons = new Map<string, Lesson>();
-  for (const file of Object.keys(files).filter((k) => k.endsWith("/unit.yaml"))) {
-    try {
-      const lesson = readUnit(files, file);
-      if (lessons.has(lesson.key)) throw Error(`${lesson.key} 중복 단원`);
-      lessons.set(lesson.key, lesson);
-    } catch (e) {
-      errors.push(`${file} · ${String(e)}`);
-    }
-  }
-  const routes = [];
-  let concepts: z.infer<typeof catalog>["concepts"] = {};
-  try {
-    const data = catalog.parse(parse(files["catalog.yaml"]));
-    concepts = data.concepts;
-    for (const [key, c] of Object.entries(concepts)) {
-      for (const other of c.related)
-        if (!concepts[other]) errors.push(`catalog.yaml · ${key} 관련 개념 없음 ${other}`);
-      for (const field of c.fields)
-        if (!data.fields[field]) errors.push(`catalog.yaml · ${key} 분야 없음 ${field}`);
-    }
-
-    for (const [cid, c] of Object.entries(data.courses)) {
-      for (const [index, [pid, path]] of Object.entries(c.paths).entries()) {
-        const chapter = `${String(index + 1).padStart(2, "0")}. ${path.goal}`;
-        for (const item of path.entries) {
-          const id = [cid, pid, item.id, item.unit].join("/");
-          const lesson = lessons.get(item.unit);
-          if (!lesson) {
-            errors.push(`${id} · 단원 없음 ${item.unit}`);
-            continue;
-          }
-          if (item.start && !lesson.blocks.some((b) => b.id === item.start))
-            errors.push(`${id} · 시작 위치 없음 ${item.start}`);
-          if (!data.fields[c.field]) errors.push(`${id} · 분야 없음 ${c.field}`);
-          routes.push({
-            ...item,
-            id,
-            field: data.fields[c.field],
-            subject: c.title,
-            chapter,
-            lesson,
-          });
-        }
-      }
-    }
-  } catch (e) {
-    errors.push(`catalog.yaml · ${String(e)}`);
-  }
-  for (const lesson of lessons.values()) {
-    for (const id of [
-      ...lesson.prerequisites,
-      ...lesson.concepts,
-      ...lesson.blocks.flatMap((b) => (b.concept ? [b.concept] : [])),
-    ]) {
-      if (!concepts[id]) lesson.errors.push(`개념 없음 ${id}`);
-    }
-    if (!routes.some((r) => r.lesson === lesson))
-      routes.push({
-        id: lesson.key,
-        lesson,
-        field: "단원",
-        subject: "",
-        chapter: lesson.title,
-        goal: lesson.goal,
-        archived: false,
-        start: undefined,
-      });
-  }
-  return { routes, concepts, errors };
-}

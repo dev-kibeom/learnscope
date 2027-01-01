@@ -1,6 +1,7 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { library, type Slot } from "../core/content";
+import type { Slot } from "../core/content";
+import { library } from "../core/library";
 import { matrixTimeline } from "../core/matrixScene";
 import { type Book, gridAnswerKey, previousSection, type Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
@@ -21,7 +22,7 @@ const files = import.meta.glob("../../content/**/*.{yaml,md}", {
   query: "?raw",
   import: "default",
 }) as Record<string, string>;
-const { routes, concepts, errors } = library(
+const { routes, errors, knowledge } = library(
   Object.fromEntries(
     Object.entries(files).map(([path, text]) => [path.slice("../../content/".length), text]),
   ),
@@ -53,7 +54,7 @@ function NightMode() {
 }
 
 function App({ initial, readError }: { initial: Book; readError?: string }) {
-  const [gridMemory] = useState<GridMemory>(() => ({ routes: new Map() }));
+  const memories = useRef(new Map<string, GridMemory>());
   const [route, setRoute] = useState<string>();
   const [playing, play] = useState(false);
 
@@ -79,6 +80,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   function open(id: string, target?: string) {
     const r = routes.find((x) => x.id === id);
     if (!r) return;
+    if (!memories.current.has(id)) memories.current.set(id, { routes: new Map() });
     stack.current = [];
     readScroll.current = 0;
     const l = r.lesson;
@@ -126,10 +128,11 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {status}
           <NightMode />
         </header>
-        <Home routes={routes} concepts={concepts} errors={errors} book={book} open={open} />
+        <Home knowledge={knowledge} routes={routes} errors={errors} book={book} open={open} />
       </>
     );
   const { lesson: l, id } = active;
+  const gridMemory = memories.current.get(id) as GridMemory;
   const s = book.sessions[id];
   const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
   const i = l.blocks.indexOf(b);
@@ -418,14 +421,14 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               ...new Set([
                 ...l.prerequisites,
                 ...l.concepts,
-                ...l.concepts.flatMap((k) => concepts[k]?.related ?? []),
+                ...l.concepts.flatMap((k) => knowledge.nodes[k]?.related ?? []),
               ]),
             ].map((k) => {
               const target = l.blocks.find((x) => x.concept === k);
               return (
                 target && (
                   <button type="button" key={k} onClick={() => go(target.id)}>
-                    {l.prerequisites.includes(k) ? "선수" : "관련"}　{concepts[k]?.name ?? k}
+                    {l.prerequisites.includes(k) ? "선수" : "관련"}　{knowledge.nodes[k]?.name ?? k}
                   </button>
                 )
               );

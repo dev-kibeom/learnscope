@@ -1,0 +1,344 @@
+nodes:
+  linear:
+    name: 선형대수
+    kind: subject
+    fields: [algebra]
+    summary: 벡터와 행렬로 공간의 변환을 표현하고 연립방정식을 풉니다.
+    application: [kinematics]
+    prerequisite: [numerical, optimization, learning, ml, vision3d, camera, slam, fusion]
+    foundation: [vector-space]
+  calculus:
+    name: 미적분학
+    kind: subject
+    fields: [algebra]
+    summary: 변화율과 누적량으로 함수의 움직임과 넓이를 설명합니다.
+    prerequisite: [numerical, optimization, ode]
+    foundation: [differential, limits]
+  probability:
+    name: 확률론
+    kind: subject
+    fields: [algebra]
+    summary: 불확실한 사건을 확률변수와 분포로 나타내고 관측에 따라 예측을 갱신합니다.
+    prerequisite: [statistics, learning, ml, generative, slam, fusion]
+    foundation: [large-numbers, bayes, markov-chain, axioms]
+  statistics:
+    name: 통계학
+    kind: subject
+    fields: [algebra]
+    summary: 표본으로 모집단의 특성을 추정하고 가설을 검토합니다.
+    application: [ml]
+    foundation: [hypotheses]
+  discrete:
+    name: 이산수학
+    kind: subject
+    fields: [algebra]
+    summary: 집합, 논리, 조합과 그래프로 셀 수 있는 구조를 다룹니다.
+    application: [routing]
+    prerequisite: [structures, representation]
+    foundation: [boolean]
+  numerical:
+    name: 수치해석
+    kind: subject
+    fields: [algebra]
+    summary: 컴퓨터로 방정식의 근과 적분값을 근사하고 오차를 평가합니다.
+    related: [optimization]
+  optimization:
+    name: 최적화
+    kind: subject
+    fields: [algebra]
+    summary: 제약을 만족하면서 목적함수를 최소화하거나 최대화하는 해를 찾습니다.
+    application: [ml, planning]
+    prerequisite: [learning]
+  ode:
+    name: 미분방정식
+    kind: subject
+    fields: [algebra]
+    summary: 현재 상태와 변화율의 관계로 시간에 따른 상태 변화를 예측합니다.
+    related: [numerical]
+    prerequisite: [control, dynamics]
+    foundation: [fourier]
+  geometry:
+    name: 기하학
+    kind: subject
+    fields: [algebra]
+    summary: 점, 직선, 곡면 사이의 거리와 각도, 투영을 탐구합니다.
+    related: [linear]
+    prerequisite: [imaging, kinematics]
+    foundation: [analytic, projective, non-euclidean]
+  analytic:
+    name: 해석기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+    foundation: [differential, math.combination]
+  projective:
+    name: 사영기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+    foundation: [transformations, nerf]
+  differential:
+    name: 미분기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+    foundation: [riemann]
+  non-euclidean:
+    name: 비유클리드 기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+  riemann:
+    name: 리만 기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+  transformations:
+    name: 변환 기하학
+    kind: topic
+    fields: [algebra]
+    parents: [geometry]
+  cramer:
+    name: 크라메르 공식
+    kind: topic
+    fields: [algebra]
+    parents: [linear]
+    foundation: [linear]
+  math.combination:
+    name: 선형결합
+    kind: concept
+    fields: [algebra]
+    parents: [linear]
+    related: [math.linearity]
+    aliases: [벡터의 선형결합]
+    foundation: [linear]
+  vector-space:
+    name: 추상 벡터 공간
+    kind: topic
+    fields: [algebra]
+    parents: [linear]
+  large-numbers:
+    name: 큰 수의 법칙
+    kind: topic
+    fields: [algebra]
+    parents: [probability]
+  bayes:
+    name: 베이즈 추론
+    kind: topic
+    fields: [algebra]
+    parents: [probability]
+    foundation: [fastslam]
+  markov-chain:
+    name: 마르코프 연쇄
+    kind: topic
+    fields: [algebra]
+    parents: [probability]
+    foundation: [td]
+  axioms:
+    name: 확률의 공리화
+    kind: topic
+    fields: [algebra]
+    parents: [probability]
+  fluxions:
+    name: 유율법
+    kind: topic
+    fields: [algebra]
+    parents: [calculus]
+    foundation: [calculus]
+  limits:
+    name: 극한과 연속
+    kind: topic
+    fields: [algebra]
+    parents: [calculus]
+    foundation: [lebesgue]
+  lebesgue:
+    name: 르베그 적분
+    kind: topic
+    fields: [algebra]
+    parents: [calculus]
+  boolean:
+    name: 불 대수
+    kind: topic
+    fields: [algebra]
+    parents: [discrete]
+    foundation: [ic]
+  fourier:
+    name: 푸리에 급수
+    kind: topic
+    fields: [algebra]
+    parents: [ode]
+  hypotheses:
+    name: 통계적 가설 검정
+    kind: topic
+    fields: [algebra]
+    parents: [statistics]
+  math.vector:
+    name: 벡터와 좌표
+    fields: [algebra]
+    kind: concept
+    parents: [linear]
+  math.linearity:
+    name: 선형성
+    fields: [algebra]
+    related: [math.vector]
+    kind: concept
+    parents: [linear]
+  math.dot:
+    name: 내적
+    fields: [algebra, vision]
+    related: [math.vector]
+    kind: concept
+    parents: [linear, imaging]
+  math.matrix:
+    name: 행렬 곱셈
+    fields: [algebra, vision]
+    related: [math.dot, math.basis]
+    kind: concept
+    parents: [linear, imaging]
+  math.basis:
+    name: 기저
+    fields: [algebra]
+    related: [math.vector, math.combination]
+    kind: concept
+    parents: [linear]
+events:
+  event.linear:
+    year: 1858
+    text: 케일리가 행렬 연산을 독립적인 대수 체계로 다룬 논문을 발표했다.
+    knowledge: [linear]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/]
+  event.calculus:
+    year: 1684
+    text: 라이프니츠가 접선과 극값을 구하는 미분법을 발표했다.
+    knowledge: [calculus]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/]
+  event.probability:
+    year: 1654
+    text: 파스칼과 페르마가 중단된 게임의 상금을 어떻게 나눌지 편지로 논의했다.
+    knowledge: [probability]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/]
+  event.statistics:
+    year: 1805
+    text: 르장드르가 천체 궤도 계산에서 관측 오차를 다루는 최소제곱법을 발표했다.
+    knowledge: [statistics]
+    sources: [https://mathshistory.st-andrews.ac.uk/BEA/legendre_bea.pdf]
+  event.discrete:
+    year: 1736
+    text: 오일러가 쾨니히스베르크의 다리를 한 번씩 건널 수 있는지 연결 구조만으로 분석했다.
+    knowledge: [discrete]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Topology_in_mathematics/]
+  event.numerical:
+    year: 1768
+    text: 오일러가 미분방정식의 해를 작은 간격으로 전진하며 근사하는 방법을 설명했다.
+    knowledge: [numerical]
+    sources: [https://www.cfm.brown.edu/people/dobrush/am33/Mathematica/ch3/euler.html]
+  event.optimization:
+    year: 1947
+    text: 단치그가 선형 제약 아래에서 최적해를 구하는 심플렉스법을 고안했다.
+    knowledge: [optimization]
+    sources: [https://news.stanford.edu/stories/2005/05/george-b-dantzig-operations-research-professor-dies-90]
+  event.ode:
+    year: 1695
+    text: 야코프 베르누이가 미지의 함수와 그 도함수를 포함한 방정식의 풀이 문제를 제시했다.
+    knowledge: [ode]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/b/]
+  event.geometry:
+    year: -300
+    text: 유클리드가 《원론》에서 도형의 성질을 공리와 증명의 체계로 묶었다.
+    knowledge: [geometry]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/]
+  event.analytic:
+    year: 1637
+    text: 데카르트는 도형의 문제를 좌표와 방정식으로 옮겨 대수적으로 풀었다.
+    knowledge: [analytic]
+    sources: [https://mathshistory.st-andrews.ac.uk/Extras/Descartes_La_Geometrie/]
+  event.projective:
+    year: 1639
+    text: 데자르그는 그림을 다른 평면에 투영해도 유지되는 점과 직선의 관계를 연구했다.
+    knowledge: [projective]
+    sources: [https://mathshistory.st-andrews.ac.uk/Chronology/10/]
+  event.differential:
+    year: 1827
+    text: 가우스는 곡면 안에서 측정한 거리만으로도 곡률을 알아낼 수 있음을 보였다.
+    knowledge: [differential]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/g/]
+  event.non-euclidean:
+    year: 1829
+    text: 로바쳅스키는 유클리드의 평행선 공리를 바꾼 기하학 연구를 발표했다.
+    knowledge: [non-euclidean]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/]
+  event.riemann:
+    year: 1854
+    text: 리만은 강연에서 고차원 공간의 각 지점에 거리 측정 규칙을 부여하는 관점을 제시했다.
+    knowledge: [riemann]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/]
+  event.transformations:
+    year: 1872
+    text: 클라인은 에를랑겐 프로그램에서 변환 아래 보존되는 성질로 기하학을 분류했다.
+    knowledge: [transformations]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Klein/]
+  event.cramer:
+    year: 1750
+    text: 크라메르는 연립일차방정식의 해를 행렬식의 비로 나타내는 규칙을 설명했다.
+    knowledge: [cramer]
+    sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/]
+  event.math.combination:
+    year: 1844
+    text: 그라스만은 방향을 가진 양을 더하고 배수로 늘려 공간을 구성하는 이론을 전개했다.
+    knowledge: [math.combination]
+    sources: [https://mathshistory.st-andrews.ac.uk/Extras/Grassmann_1844/]
+  event.vector-space:
+    year: 1888
+    text: 페아노는 덧셈과 스칼라 곱의 공통 규칙으로 벡터 공간을 기술했다.
+    knowledge: [vector-space]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/v/]
+  event.large-numbers:
+    year: 1713
+    text: 야코프 베르누이의 유고에서 시행을 반복할수록 관측 비율이 확률에 가까워지는 원리를 다뤘다.
+    knowledge: [large-numbers]
+    sources: [https://mathshistory.st-andrews.ac.uk/SH/bernoulli_jacob_sh.pdf]
+  event.bayes:
+    year: 1763
+    text: 베이즈의 사후에 발표된 논문은 관측 결과에서 사건의 미지 확률을 역으로 추정하는 문제를 다뤘다.
+    knowledge: [bayes]
+    sources: [https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistics_History/]
+  event.markov-chain:
+    year: 1906
+    text: 마르코프는 다음 상태가 현재 상태에 의존하는 시행으로 큰 수의 법칙 연구를 넓혔다.
+    knowledge: [markov-chain]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/]
+  event.axioms:
+    year: 1933
+    text: 콜모고로프는 사건에 확률을 부여하는 규칙을 측도론에 기반한 공리로 정리했다.
+    knowledge: [axioms]
+    sources: [https://mathshistory.st-andrews.ac.uk/BEA/kolmogorov_bea.pdf]
+  event.fluxions:
+    year: 1671
+    text: 뉴턴은 시간에 따라 변하는 양과 순간 변화율의 관계를 다룬 원고를 썼다.
+    knowledge: [fluxions]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Newton/]
+  event.limits:
+    year: 1821
+    text: 코시는 변수가 일정한 값에 가까워지는 극한을 바탕으로 연속성을 설명했다.
+    knowledge: [limits]
+    sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/l/]
+  event.lebesgue:
+    year: 1902
+    text: 르베그는 함수값에 따라 영역을 모아 더하는 방식으로 적분할 수 있는 함수의 범위를 넓혔다.
+    knowledge: [lebesgue]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Lebesgue/]
+  event.boolean:
+    year: 1854
+    text: 불은 논리적 판단을 기호와 대수 연산으로 다루는 체계를 제시했다.
+    knowledge: [boolean]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Boole/]
+  event.fourier:
+    year: 1822
+    text: 푸리에는 열이 퍼지는 과정을 분석하기 위해 복잡한 온도 분포를 삼각함수의 합으로 표현했다.
+    knowledge: [fourier]
+    sources: [https://mathshistory.st-andrews.ac.uk/Chronology/20/]
+  event.hypotheses:
+    year: 1925
+    text: 피셔는 실험 결과와 가설이 얼마나 양립하는지 평가하는 통계적 방법을 연구자용 저서에 정리했다.
+    knowledge: [hypotheses]
+    sources: [https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistical_Methods/]

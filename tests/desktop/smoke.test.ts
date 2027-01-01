@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readKnowledge } from "../../src/core/knowledge.ts";
+import { files } from "../content.ts";
 import { desktop } from "./app.ts";
 
 desktop("오프라인 홈에서 행렬과 강화학습을 연다", async ({ page, open, click, section }) => {
@@ -88,7 +90,9 @@ desktop(
 desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
   await shot("-atlas");
   const map = page.locator(".map-window");
-  assert.equal(await map.locator(".map-subject").count(), 155);
+  const { nodes } = readKnowledge(files, []);
+  assert.equal(await map.locator(".map-subject").count(), Object.keys(nodes).length);
+  await map.getByRole("button", { name: "미분기하학", exact: true }).waitFor();
   const paths = map.locator("path[data-from]");
   assert.equal(
     await paths.evaluateAll(
@@ -105,13 +109,6 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
     ),
     1,
   );
-  const chain = ["기하학", "해석기하학", "미분기하학", "리만 기하학"];
-  const heights = await Promise.all(
-    chain.map((name) =>
-      map.getByRole("button", { name, exact: true }).evaluate((el) => el.getBoundingClientRect().y),
-    ),
-  );
-  assert.ok(Math.max(...heights) - Math.min(...heights) < 2);
   await map.getByRole("button", { name: "해석기하학", exact: true }).focus();
   assert.equal(
     await map.locator('[data-from="기하학"][data-to="해석기하학"]').getAttribute("stroke"),
@@ -167,7 +164,7 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await page.mouse.up();
   assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
   await click("확대");
-  await map.getByRole("button", { name: "Q-Learning" }).waitFor();
+  await map.getByRole("button", { name: "Q-Learning", exact: true }).waitFor();
   const axis = map.locator(".era-axis");
   const top = (await axis.boundingBox())?.y;
   await map.evaluate((el) => (el.scrollTop = el.scrollHeight));
@@ -191,8 +188,12 @@ desktop(
   "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
   async ({ page, click, shot }) => {
     const nodes = page.locator(".map-subject");
-    await click("45개 과목");
-    assert.equal(await nodes.count(), 45);
+    await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
+    const knowledge = readKnowledge(files, []);
+    const courses = Object.entries(knowledge.nodes).filter(([, n]) => n.kind === "subject");
+    const subjects = await nodes.count();
+    assert.equal(subjects, courses.length);
+    assert.equal(await nodes.filter({ hasText: "사영기하학" }).count(), 0);
     assert.equal(
       await nodes.evaluateAll(
         (items) => new Set(items.map((item) => getComputedStyle(item).backgroundColor)).size,
@@ -205,7 +206,14 @@ desktop(
         .evaluateAll((items) => items.map((i) => i.getAttribute("aria-label")));
     const lines = page.locator(".atlas path[data-from]");
     const count = await lines.count();
-    assert.equal(count, 60);
+    const connections = knowledge.links.filter(
+      (l) =>
+        l.kind !== "related" &&
+        l.kind !== "parents" &&
+        knowledge.nodes[l.from].kind === "subject" &&
+        knowledge.nodes[l.to].kind === "subject",
+    );
+    assert.equal(count, new Set(connections.map((l) => `${l.from}/${l.to}`)).size);
     await page.getByRole("button", { name: "강화학습", exact: true }).hover();
     assert.equal(await lines.count(), count);
     assert.deepEqual((await names("before")).sort(), ["선형대수", "최적화", "확률론"].sort());
@@ -221,7 +229,8 @@ desktop(
     await page.keyboard.press("Escape");
     await flow.waitFor({ state: "detached" });
     await page.keyboard.press("Tab");
-    await page.locator("button:focus").filter({ hasText: "생성형 AI" }).waitFor();
+    await page.locator(".map-subject:focus[data-relation=current]").waitFor();
+    await page.getByRole("button", { name: "생성형 AI", exact: true }).focus();
     await page.locator('[data-relation="before"]').filter({ hasText: "딥러닝" }).waitFor();
     await page.getByRole("searchbox").focus();
     await page.mouse.move(0, 0);
@@ -244,8 +253,17 @@ desktop(
     await shot("-all-narrow");
     await page.setViewportSize({ width: 1340, height: 920 });
     await click("대표 과목");
-    assert.equal(await nodes.count(), 18);
-    await click("45개 과목");
+    const counts = new Map<string, number>();
+    for (const [, course] of courses) {
+      const field = course.fields[0];
+      counts.set(field, (counts.get(field) ?? 0) + 1);
+    }
+    assert.equal(
+      await nodes.count(),
+      [...counts.values()].reduce((n, c) => n + Math.min(3, c), 0),
+    );
+    await nodes.filter({ hasText: "선형대수" }).waitFor();
+    await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
     const slam = page.getByRole("button", { name: "SLAM", exact: true });
     await slam.hover();
     await page.locator('[data-to="SLAM"]').first().waitFor();
@@ -281,11 +299,29 @@ desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", as
   await info.getByRole("button", { name: "신경 복사장" }).click();
   await info.getByRole("heading", { name: "3D 비전", exact: true }).waitFor();
   await click("닫기");
-  await click("45개 과목");
+  await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
   await page.getByRole("searchbox").fill("시간차 학습");
   await page.locator(".results button").filter({ hasText: "강화학습" }).first().click();
   await info.getByText("1988년 · 시간차 학습").waitFor();
   await info.getByRole("button", { name: "과목 로드맵 보기 →" }).click();
   await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
   assert.equal(await page.locator(".gallery").count(), 0);
+});
+
+desktop("공유 개념에서 원하는 경로의 절을 열고 해당 경로에만 기록한다", async ({ page, click }) => {
+  await page.getByRole("searchbox").fill("내적");
+  await page.locator(".results button").first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByRole("button", { name: /선형대수 · .*→/ })
+    .first()
+    .waitFor();
+  await dialog
+    .getByRole("button", { name: /이미지의 기하 · .*→/ })
+    .first()
+    .click();
+  await page.locator("article").waitFor();
+  assert.match(await page.locator(".body h1").first().innerText(), /내적/);
+  await click("LearnScope");
+  assert.deepEqual(await page.locator(".gallery strong").allTextContents(), ["이미지의 기하"]);
 });

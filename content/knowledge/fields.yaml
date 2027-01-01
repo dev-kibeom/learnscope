@@ -1,0 +1,19 @@
+fields:
+  algebra:
+    name: 수학
+    color: "#159c88"
+  cs:
+    name: 컴퓨터 과학
+    color: "#4382cc"
+  ai:
+    name: AI
+    color: "#9862c8"
+  vision:
+    name: 컴퓨터 비전
+    color: "#d78530"
+  network:
+    name: 네트워크
+    color: "#378eac"
+  robotics:
+    name: 로보틱스
+    color: "#c55c73"
