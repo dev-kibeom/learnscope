@@ -24,7 +24,7 @@ export function TableDemo({ session }: { session?: ValueSession }) {
     const sample = samples[i];
     if (!sample) return undefined;
     run.q[i] = edits[i] ?? sample.actions.map((t) => t.sum / sample.n);
-    return edits[i] ? "수정" : cells[i] ? "1.4.1" : "2.2";
+    return edits[i] ? "수정" : cells[i] ? "1.3.1" : "2.2";
   });
   const { i } = focus;
   const row = run.q[i];
@@ -41,7 +41,7 @@ export function TableDemo({ session }: { session?: ValueSession }) {
   return (
     <>
       <p>
-        1.4.1절에서 평가한 칸은 각 방향의 평균 리턴을 가져옵니다. —는 값이 없는 자리입니다. 지도
+        1.3.1절에서 평가한 칸은 각 방향의 평균 리턴을 가져옵니다. —는 값이 없는 자리입니다. 지도
         화살표는 현재 행에서 가장 큰 Q를 가진 방향입니다.
       </p>
       <div className="demo-split">
@@ -61,20 +61,20 @@ export function TableDemo({ session }: { session?: ValueSession }) {
       ) : !sample ? (
         <>
           <p>
-            {point(i)} · 아직 평가하지 않았습니다. {session ? "1.4.1절의 정책" : "균등 정책"}과
+            {point(i)} · 아직 평가하지 않았습니다. {session ? "1.3.1절의 정책" : "균등 정책"}과
             할인율 {gamma}로 첫 방향별 평균 리턴을 구해 보세요.
           </p>
           <button type="button" onClick={evaluate}>
             이 칸 100회 평가
           </button>
           {invalid !== undefined && (
-            <p role="alert">1.4.1절에서 {point(invalid)}의 비중 합을 0보다 크게 설정하세요.</p>
+            <p role="alert">1.3.1절에서 {point(invalid)}의 비중 합을 0보다 크게 설정하세요.</p>
           )}
         </>
       ) : (
         <>
           <p>
-            {point(i)} · {cells[i] ? "1.4.1" : "2.2"}절에서 방향별 {sample.n}회 평가 · γ = {gamma}{" "}
+            {point(i)} · {cells[i] ? "1.3.1" : "2.2"}절에서 방향별 {sample.n}회 평가 · γ = {gamma}{" "}
             {edits[i] && "· 직접 수정한 값으로 비교 중"}
           </p>
           <div className="knobs">

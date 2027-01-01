@@ -160,8 +160,8 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
       </div>
       {kind === "interaction" && (
         <p className="practice-goal">
-          <b>실습 목표</b> 위험을 피해 가능한 한 높은 점수로 목표에 도착하세요. 최고 점수는
-          100점입니다.
+          <b>실습 목표</b> 위험을 피해 100점으로 배달을 마치세요. 목표에 도착하거나 {defaults.limit}
+          번 움직이면 이번 시도가 끝납니다.
         </p>
       )}
       {values && (
@@ -235,7 +235,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
             앞 절 경로 가져오기
           </button>
           <small>
-            {prior[0] === "interaction" ? "1.1" : "1.3"} · {point(prior[1].start)}부터{" "}
+            {prior[0] === "interaction" ? "1.1" : "1.2"} · {point(prior[1].start)}부터{" "}
             {prior[1].history.length}걸음
             {prior[1].world.cost !== state.world.cost && " · 현재 스텝 비용으로 다시 계산합니다."}
           </small>
@@ -434,7 +434,9 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
                 <small>
                   {finished
                     ? "다시 시작을 눌러 한 번 더 움직여 보세요."
-                    : "방향키 또는 버튼으로 직접 이동하세요."}{" "}
+                    : kind === "interaction"
+                      ? "방향키나 화살표 버튼으로 한 칸씩 이동하세요."
+                      : "방향키 또는 버튼으로 직접 이동하세요."}{" "}
                   · 스페이스바로 다시 시작
                 </small>
               </>

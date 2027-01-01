@@ -164,19 +164,12 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
     ["정의", "강화학습", "보상"],
   );
-  assert.equal(await page.locator("article tbody tr").count(), 0);
-  assert.equal(await page.locator('article [data-note="Q"]').count(), 0);
-  const map = page.locator("article .lesson-film");
-  for (const [kind, count] of [
-    ["출발", 1],
-    ["목표", 1],
-    ["위험", 2],
-    ["벽", 3],
-  ] as const) {
-    await map.getByRole("button", { name: "다음 단계" }).click();
-    assert.equal(await map.locator('.map-key [aria-current="true"] b').innerText(), kind);
-    assert.equal(await map.locator('svg rect[stroke-width="3"]').count(), count);
-  }
+  assert.equal(await page.locator("article .lesson-film").count(), 0);
+  assert.equal(await page.locator("article > table + .demo[data-demo=interaction]").count(), 1);
+  assert.match(
+    await page.locator("article").innerText(),
+    /에이전트.*환경.*실습 환경.*직접 해 보기.*정의 상태.*정의 행동.*같은 행동을 선택하면.*상태 전이.*에피소드/s,
+  );
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
   assert.ok(await blocks.count());
@@ -206,13 +199,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
     };
     await checkQuestions(page, openings[id ?? ""]);
-    if (id === "state") {
-      assert.deepEqual(
-        await page
-          .locator('article > [data-note="정의"]:nth-child(-n+2) b:nth-child(2)')
-          .allInnerTexts(),
-        ["상태", "행동"],
-      );
+    if (id === "interaction") {
       assert.equal(
         await page.locator("article > blockquote").first().innerText(),
         "Q 같은 행동을 선택하면 항상 같은 보상을 받을까요?",

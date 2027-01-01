@@ -73,7 +73,7 @@ flowchart LR
 | 표기 | 용도 |
 |---|---|
 | `![제목](practice:활동명)` | [직접 해 보기](activity.md#강화학습-개념별-시각화)를 필요한 만큼 추가한다. 같은 실습을 다시 배치해 조건을 따로 바꿔 볼 수 있다. |
-| `![제목](grid:discount)` | 설명 애니메이션을 배치한다. 격자 환경 소개는 `environment`, 할인, 가치 추정, 벨만 계산에는 각각 `discount`, `estimates`, `bellman`을 쓴다. 기존 그림 `grid:starts`와 `grid:first-choice`도 계속 지원한다. |
+| `![제목](grid:discount)` | 설명 애니메이션을 배치한다. 할인, 가치 추정, 벨만 계산에 각각 `discount`, `estimates`, `bellman`을 쓴다. 기존 그림 `grid:starts`와 `grid:first-choice`도 계속 지원한다. |
 | `![설명](part:자료명)` | 절에 정의한 자료의 위치를 옮긴다. 계산 `steps`, 질문 `focus`, 수학사 `history`, 벡터 표 `vectorTable`, 실험 조건 `cases`, 장면 `scene`, 확인 문제 `question`, 코드 읽기 `python`, 핵심 의미 `meaning`을 사용한다. |
 
 `part`는 같은 자료를 한 번만 표시한다. 지정하지 않으면 기존 기본 순서로 이어 붙인다. 핵심 의미는 기본적으로 설명과 실습을 마친 뒤에 오며 종합 실습은 별도로 유지한다. [선형대수](../../../content/transform/unit.yaml)에서는 거리 계산 다음에 조건과 평면 장면을, 행과 열을 묻는 질문 다음에 벡터 표를 배치했다. 확인 문제 답변과 Python 편집본, 메모, 완료 상태는 절 ID에 계속 연결한다. 본문 배치를 바꿔도 기록 키는 유지된다.
@@ -148,7 +148,7 @@ transform/history.yaml      절별 수학사 보충 읽기와 참고 자료
 ```
 
 - 목록은 fields, concepts, courses 중 필요한 항목을 담는다. 큰 목록은 과정이나 개념 묶음별로 나눠 같은 키로 합친다. 단원 파일은 format, id, edition, title, goal, concepts, blocks로 읽는다. 초안의 edition은 제안 판본이며 기존 발행본과 구별해 연다. 독립 단원은 경로 연결 없이 미리 본다.
-- 강화학습 1판의 입문 절을 합치면서 기존 transition 기록을 interaction에 연결한다. [기록 변환](../../../src/core/records.ts)은 두 절의 메모와 코드 초안을 순서대로 합치고, 기존 확인 문제 응답과 최근 위치를 옮긴다. 완료와 책갈피는 한 건으로 합치며 두 책갈피가 있으면 interaction의 위치를 쓴다. 다른 절은 ID를 유지한다.
+- 강화학습 1판의 입문 절을 합치면서 기존 transition과 state 기록을 interaction에 연결한다. [기록 변환](../../../src/core/records.ts)은 메모와 코드 초안을 기존 interaction 뒤에 순서대로 합치고, 기존 확인 문제 응답과 최근 위치를 옮긴다. 완료와 책갈피는 한 건으로 합치며 두 책갈피가 있으면 interaction의 위치를 쓴다. 다른 절은 ID를 유지한다.
 - 선택 자료인 history.yaml은 같은 폴더의 단원 블록 ID별로 제목 title, Markdown 본문 text, 참고 자료 sources(각 title, url)를 담는다. 개념 학습에서 펼쳐 읽으며 본문과 같은 절 이동을 지원한다. 별도의 진도나 응답을 만들지 않는다.
 - 짧은 Markdown은 text에, 긴 글은 markdown에 단원 파일 기준 상대 경로로 연결한다. 둘 중 하나를 본문으로 쓴다. 수식은 본문 LaTeX로 시작하고 선택·단계 연결이 필요할 때만 구조화한다. Markdown의 단원 파일 링크는 그 파일의 ID와 조각으로 해석한다. 장면 링크에는 현 위치에서 조작할 예제를 제공하고 블록 링크에는 해당 설명을 연다. 일반 뷰어에서는 원본 파일로 이동한다. 화면 배치·색·프레임은 포함하지 않는다.
 - 파일 위치는 루트에서 찾은 선언으로 색인한다. 문서와 함께 옮기는 상대 파일은 그대로 두고 따로 이동한 파일과 Markdown 물리 링크는 이동 시 다시 연결한다. 파일 자체를 가리키는 링크가 깨지면 진단한다. 단원 간 연결은 경로에 의존하지 않는다. 단원 전용 `assets/`에는 원본 데이터와 매체, 공유 자료에는 예컨대 id, edition, file, sources를 가진 자료 정의를 둔다. 조건에 따라 데이터의 열 이름·단위, 좌표축과 모델 크기 기준을 함께 적는다.

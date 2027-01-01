@@ -153,28 +153,31 @@ export function mergeGridIntro(s: Session): Session {
   const drafts = { ...s.drafts };
   const answers = { ...s.answers };
   const marks = { ...s.marks };
-  if (notes.transition !== undefined) {
-    notes.interaction = [notes.interaction, notes.transition].filter(Boolean).join("\n\n");
-    delete notes.transition;
-  }
-  if (drafts.transition !== undefined) {
-    drafts.interaction = [drafts.interaction, drafts.transition]
-      .filter(Boolean)
-      .join("\n\n# 상태, 행동과 보상\n");
-    delete drafts.transition;
-  }
-  if (answers.transition !== undefined) {
-    answers.interaction = answers.transition;
-    delete answers.transition;
-  }
-  if (marks.transition) {
-    marks.interaction ??= { ...marks.transition, block: "interaction" };
-    delete marks.transition;
+  const intro = (id: string) => (id === "transition" || id === "state" ? "interaction" : id);
+  for (const id of ["transition", "state"]) {
+    if (notes[id] !== undefined) {
+      notes.interaction = [notes.interaction, notes[id]].filter(Boolean).join("\n\n");
+      delete notes[id];
+    }
+    if (drafts[id] !== undefined) {
+      drafts.interaction = [drafts.interaction, drafts[id]]
+        .filter(Boolean)
+        .join("\n\n# 상태, 행동과 보상\n");
+      delete drafts[id];
+    }
+    if (answers[id] !== undefined) {
+      answers.interaction = answers[id];
+      delete answers[id];
+    }
+    if (marks[id]) {
+      marks.interaction ??= { ...marks[id], block: "interaction" };
+      delete marks[id];
+    }
   }
   return {
     ...s,
-    block: s.block === "transition" ? "interaction" : s.block,
-    done: [...new Set(s.done.map((k) => (k === "transition" ? "interaction" : k)))],
+    block: intro(s.block),
+    done: [...new Set(s.done.map(intro))],
     notes,
     drafts,
     marks,

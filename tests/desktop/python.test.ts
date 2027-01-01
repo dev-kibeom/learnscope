@@ -13,6 +13,7 @@ for (const [id, expected] of Object.entries(outputs)) {
     const text = await run();
     assert.ok(text.includes(expected), text);
     if (id === "interaction") {
+      assert.ok(text.includes("(3, 2) → (3, 3) -10"));
       await editor.fill((await editor.inputValue()).replace('action = "오른쪽"', 'action = "위"'));
       assert.match(await run(), /위 \(1, 4\) 0/);
     }

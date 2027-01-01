@@ -253,12 +253,10 @@ function RouteMap({
   route,
   progress,
   description,
-  highlight,
 }: {
   route: number[];
   progress: number;
   description: string;
-  highlight?: string;
 }) {
   const i = Math.floor(progress);
   const interpolate = (f: (s: number) => number) =>
@@ -266,9 +264,7 @@ function RouteMap({
   return (
     <svg viewBox="0 0 200 200" role="img" aria-label={description}>
       {squares.map((s) => {
-        const kind = tile(world, s);
-        const active = !!highlight && highlight === kind;
-        const label = s === world.start ? "" : kind;
+        const label = s === world.start ? "" : tile(world, s);
         return (
           <g key={s} transform={`translate(${x(s)} ${y(s)})`}>
             <rect
@@ -277,16 +273,7 @@ function RouteMap({
               width="36"
               height="36"
               rx="5"
-              strokeWidth={active ? 3 : 1}
-              stroke={
-                active
-                  ? kind === "위험"
-                    ? "var(--contrast)"
-                    : "var(--accent)"
-                  : !highlight && s === route[0]
-                    ? "var(--accent)"
-                    : "var(--line)"
-              }
+              stroke={s === route[0] ? "var(--accent)" : "var(--line)"}
               fill={
                 label === "벽" ? "var(--line)" : label === "목표" ? "var(--tint)" : "var(--paper)"
               }
@@ -323,45 +310,6 @@ function RouteMap({
         <Robot />
       </g>
     </svg>
-  );
-}
-
-const landmarks = [
-  ["출발", "(5, 1)에서 배달 로봇이 출발합니다."],
-  ["목표", "(1, 5)에 도착하면 100점을 받고 배달을 마칩니다."],
-  ["위험", "(3, 3)과 (4, 4)에 들어갈 때마다 10점을 잃습니다. 배달은 계속됩니다."],
-  ["벽", "벽이나 지도 밖으로는 갈 수 없습니다. 제자리에 머물러도 한 스텝을 씁니다."],
-];
-
-export function EnvironmentFilm({ caption }: { caption: string }) {
-  return (
-    <Player caption={caption} end={landmarks.length} duration={2600}>
-      {(position) => {
-        const focus = landmarks[Math.floor(position) - 1]?.[0];
-        return (
-          <div className="start-comparison film-samples">
-            <RouteMap
-              route={[world.start]}
-              progress={0}
-              description={
-                focus
-                  ? `지도에서 ${focus} 강조`
-                  : "왼쪽 아래에서 출발해 오른쪽 위로 배달하는 격자 지도"
-              }
-              highlight={focus}
-            />
-            <div className="map-key">
-              {landmarks.map(([kind, info]) => (
-                <div key={kind} aria-current={focus === kind}>
-                  <b>{kind}</b>
-                  <span>{info}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      }}
-    </Player>
   );
 }
 

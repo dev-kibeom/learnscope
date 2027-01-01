@@ -4,7 +4,6 @@ export const outputs: Record<string, string> = {
   interaction: "오른쪽 (1, 5) 100",
   return: "리턴 93",
   cost: "8 스텝 93 점",
-  state: "(3, 2) → (3, 3) -10",
   policy: "↑ → ↓ ←",
   values: "↑ 평균과의 차이 3.0",
   table: "4 ['↑']",
