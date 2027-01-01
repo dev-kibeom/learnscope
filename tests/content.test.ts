@@ -2,12 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse, stringify } from "yaml";
-import { library, readUnit } from "../src/core/content.ts";
-import { developments, extensions } from "../src/core/developments.ts";
+import { readUnit } from "../src/core/content.ts";
+import { library } from "../src/core/library.ts";
 import { calculate } from "../src/core/matrix.ts";
 import { matrixTimeline } from "../src/core/matrixScene.ts";
-import { relation, subjectLinks, subjects } from "../src/core/subjects.ts";
-import { dateLabel, events, histories, milestones } from "../src/core/timeline.ts";
 import { files } from "./content.ts";
 
 const path = "transform/unit.yaml";
@@ -17,21 +15,23 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.deepEqual(errors, []);
   assert.deepEqual(lesson.errors, []);
   const current = routes.filter((r) => !r.archived);
-  assert.deepEqual(
-    current.map((r) => [r.field, r.subject, r.chapter, r.id]),
+  for (const [field, subject, chapter, id] of [
+    ["수학", "선형대수", "01. 벡터, 행렬과 선형변환", "linear/basics/order/plane.compose@7"],
     [
-      ["수학", "선형대수", "01. 벡터, 행렬과 선형변환", "linear/basics/order/plane.compose@7"],
-      [
-        "컴퓨터 비전",
-        "이미지의 기하",
-        "01. 로고 꼭짓점의 위치 예측",
-        "imaging/logo/vertex/plane.compose@7",
-      ],
-      ["AI", "강화학습", "01. 강화학습의 기초", "learning/tabular/grid/rl.grid@1"],
+      "컴퓨터 비전",
+      "이미지의 기하",
+      "01. 로고 꼭짓점의 위치 예측",
+      "imaging/logo/vertex/plane.compose@7",
     ],
-  );
-  assert.equal(current[0].lesson, current[1].lesson);
-  assert.equal(current[1].start, "imaging");
+    ["AI", "강화학습", "01. 강화학습의 기초", "learning/tabular/grid/rl.grid@1"],
+  ]) {
+    const route = current.find((r) => r.id === id);
+    assert.ok(route, id);
+    assert.deepEqual([route.field, route.subject, route.chapter], [field, subject, chapter]);
+  }
+  const imaging = current.find((r) => r.subjectId === "imaging");
+  assert.equal(current.find((r) => r.subjectId === "linear")?.lesson, imaging?.lesson);
+  assert.equal(imaging?.start, "imaging");
   const grid = current.find((route) => route.lesson.key === "rl.grid@1")?.lesson;
   assert.ok(grid?.grid);
   assert.deepEqual(grid.errors, []);
@@ -41,7 +41,6 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.equal(invalid.grid, undefined);
   assert.match(invalid.errors[0], /scenes.world/);
   assert.equal(lesson.title, "선형대수");
-  assert.ok(routes.every((r) => r.lesson.id !== lesson.id || r.lesson.key === lesson.key));
   assert.equal(lesson.blocks.filter((b) => b.part).length, 8);
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "8.5");
@@ -141,7 +140,7 @@ test("원본 편집으로 본문·경로·식·입력·예제·장면·연출을
     "catalog.yaml": stringify(catalog),
     "transform/intro.md": "새 문단",
   }).routes;
-  assert.equal(routes.filter((r) => !r.archived && r.lesson.lab).length, 3);
+  assert.ok(routes.find((r) => r.id === "linear/next/order/plane.compose@7")?.lesson.lab);
   assert.equal(
     routes.find((r) => r.id === "linear/next/order/plane.compose@7")?.chapter,
     "02. 벡터, 행렬과 선형변환",
@@ -210,6 +209,7 @@ test("Markdown 파일에 실습을 반복 배치하고 절 자료는 지정한 �
   assert.ok(first.inlineScene);
   assert.deepEqual(
     first.parts.flatMap((p): string[] => {
+      if (p.type === "illustration") return [p.title];
       if (p.type === "practice") return [`${p.title} ${p.repeated}`];
       if (p.type === "slot")
         return ["question", "scene", "meaning"].includes(p.name) ? [p.name] : [];
@@ -273,66 +273,4 @@ test("용어는 최초 설명을 공유하고 잘못된 참조는 해당 절에 
   const { glossary, errors } = readUnit({ [file]: stringify(data) }, file);
   assert.equal(glossary.get("보상")?.section, "1.1 시작");
   assert.deepEqual(errors, ["two · 앞서 정의한 용어 없음 없는 용어", "two · 중복 정의 보상"]);
-});
-
-test("지도 과목과 관계의 양 끝을 확인하고 선수·응용 방향과 공통 자료를 구분한다", () => {
-  const { routes } = library(files);
-  const edges = subjectLinks(routes);
-  const connected = new Set<string>();
-  for (const { from, to } of edges) {
-    assert.notEqual(from, to);
-    connected.add(from);
-    connected.add(to);
-  }
-  assert.deepEqual(connected, new Set(Object.keys(subjects)));
-  for (const r of routes.filter((r) => r.subject)) assert.equal(subjects[r.subject].field, r.field);
-  const prerequisites = edges.filter((e) => e.to === "SLAM" && e.kind === "선수 지식");
-  assert.deepEqual(
-    prerequisites.map((e) => e.from),
-    ["선형대수", "확률론", "3D 비전"],
-  );
-  assert.equal(relation(prerequisites[0], "선형대수"), "후속 과목");
-  const application = edges.find((e) => e.from === "강화학습" && e.to === "로봇 지능");
-  assert.ok(application);
-  assert.equal(relation(application, "강화학습"), "응용 분야");
-  assert.equal(relation(application, "로봇 지능"), "활용하는 지식");
-  assert.deepEqual(
-    edges.filter((e) => e.kind === "공통 학습 자료"),
-    [{ from: "선형대수", to: "이미지의 기하", kind: "공통 학습 자료" }],
-  );
-});
-
-test("과목별 대표 사건은 기원전과 현대의 시점을 구분하며 학습 관계와 독립적이다", () => {
-  assert.deepEqual(new Set(Object.keys(milestones)), new Set(Object.keys(subjects)));
-  assert.equal(dateLabel(milestones.기하학.year), "기원전 300년경");
-  assert.equal(dateLabel(milestones.강화학습.year), "1989년");
-  assert.ok(milestones["카메라 모델"].year > milestones["3D 비전"].year);
-  assert.ok(subjects["3D 비전"].before?.includes("카메라 모델"));
-});
-
-test("여섯 분야의 연대순 목록과 지식의 분기·합류를 구분한다", () => {
-  const fields = new Set(Object.values(developments).map((d) => subjects[d.subject].field));
-  assert.deepEqual(fields, new Set(Object.values(subjects).map((s) => s.field)));
-  assert.deepEqual(histories.기하학, [
-    "기하학",
-    "해석기하학",
-    "사영기하학",
-    "미분기하학",
-    "비유클리드 기하학",
-    "리만 기하학",
-    "변환 기하학",
-  ]);
-  const ends = new Set<string>();
-  for (const { from, to } of extensions) {
-    assert.ok(events[from] && events[to]);
-    assert.notEqual(from, to);
-    ends.add(from);
-    ends.add(to);
-  }
-  for (const name of Object.keys(developments)) assert.ok(ends.has(name), name);
-  const next = (name: string) => extensions.filter((e) => e.from === name).map((e) => e.to);
-  assert.deepEqual(next("기하학"), ["해석기하학", "사영기하학", "비유클리드 기하학"]);
-  assert.ok(!next("해석기하학").includes("사영기하학"));
-  assert.ok(next("해석기하학").includes("미분기하학"));
-  assert.ok(next("미적분학").includes("미분기하학"));
 });

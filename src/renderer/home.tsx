@@ -1,12 +1,7 @@
-import { useState } from "react";
-import type { library } from "../core/content";
+import { useMemo, useState } from "react";
+import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
-import { subjects as directory } from "../core/subjects";
-import { events } from "../core/timeline";
 import { Atlas } from "./atlas";
-
-type Library = ReturnType<typeof library>;
-type Route = Library["routes"][number];
 
 function Cover({ route }: { route: Route }) {
   return (
@@ -51,17 +46,21 @@ function Cover({ route }: { route: Route }) {
 }
 
 export function Home({
+  knowledge,
   routes,
-  concepts,
   errors,
   book,
   open,
 }: Library & { book: Book; open: (id: string, target?: string) => void }) {
+  const concepts = knowledge.nodes;
   const [selection, select] = useState<string>();
   const [expanded, expand] = useState(false);
   const [inspected, inspect] = useState<string>();
   const [query, search] = useState("");
-  const available = routes.filter((r) => !r.archived || book.sessions[r.id]);
+  const available = useMemo(
+    () => routes.filter((r) => !r.archived || book.sessions[r.id]),
+    [routes, book.sessions],
+  );
   const recent = available
     .filter((r) => book.sessions[r.id])
     .sort(
@@ -71,9 +70,11 @@ export function Home({
     );
   const route = available.find((r) => r.id === selection) ?? recent[0] ?? available[0];
 
-  const courses = available.filter((r) => r.field === route.field);
-  const subjects = [...new Set(courses.map((r) => r.subject))];
-  const chapters = courses.filter((r) => r.subject === route.subject);
+  const courses = available.filter(
+    (r) => r.fieldId === route?.fieldId && Boolean(r.subjectId) === Boolean(route?.subjectId),
+  );
+  const subjects = [...new Set(courses.map((r) => r.subjectId))];
+  const chapters = courses.filter((r) => r.subjectId === route?.subjectId);
   const session = route && book.sessions[route.id];
   const blocks = route?.lesson.blocks ?? [];
   const groups: (typeof blocks)[] = [];
@@ -81,6 +82,24 @@ export function Home({
     if (block.part || !groups.length) groups.push([]);
     groups[groups.length - 1].push(block);
   }
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        Object.entries(concepts).map(([id, item]) => [
+          id,
+          [
+            item.name,
+            ...item.aliases,
+            ...item.fields.map((f) => knowledge.fields[f]?.name),
+            ...item.parents.map((p) => concepts[p]?.name),
+            ...knowledge.history[id].map((e) => e.text),
+          ]
+            .join(" ")
+            .toLowerCase(),
+        ]),
+      ),
+    [concepts, knowledge],
+  );
   const matches = query.trim().toLowerCase();
   return (
     <main className="home">
@@ -105,28 +124,29 @@ export function Home({
       ))}
       {matches && (
         <section className="results">
-          {Object.entries(events)
-            .filter(([name, info]) =>
-              [name, info.subject, directory[info.subject].field]
-                .join(" ")
-                .toLowerCase()
-                .includes(matches),
+          {Object.entries(concepts)
+            .filter(([id]) => searchIndex.get(id)?.includes(matches))
+            .sort(
+              ([, a], [, b]) =>
+                Number(b.name.toLowerCase() === matches) - Number(a.name.toLowerCase() === matches),
             )
-            .map(([name, info]) => (
+            .map(([id, item]) => (
               <button
-                key={name}
+                key={id}
                 type="button"
                 onClick={() => {
                   search("");
                   select(undefined);
-                  inspect(name);
+                  inspect(id);
                 }}
               >
                 <small>
-                  {directory[info.subject].field} ·{" "}
-                  {info.subject === name ? "과목 소개" : info.subject}
+                  {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
+                  {item.kind === "subject"
+                    ? "과목 소개"
+                    : item.parents.map((p) => concepts[p]?.name).join(" · ")}
                 </small>
-                {name}
+                {item.name}
               </button>
             ))}
           {available.flatMap((r) =>
@@ -145,7 +165,7 @@ export function Home({
                   .includes(matches),
               )
               .map((b) => (
-                <button type="button" key={r.id + b.id} onClick={() => open(r.id, b.id)}>
+                <button type="button" key={`${r.id}/${b.id}`} onClick={() => open(r.id, b.id)}>
                   <small>
                     {r.field} / {r.subject} · {r.chapter}
                   </small>
@@ -160,7 +180,7 @@ export function Home({
         <Atlas
           inspected={inspected}
           inspect={inspect}
-          concepts={concepts}
+          knowledge={knowledge}
           open={open}
           routes={available}
           select={select}
@@ -190,10 +210,10 @@ export function Home({
                 <button
                   key={subject}
                   type="button"
-                  aria-pressed={subject === route.subject}
-                  onClick={() => select(courses.find((r) => r.subject === subject)?.id)}
+                  aria-pressed={subject === route.subjectId}
+                  onClick={() => select(courses.find((r) => r.subjectId === subject)?.id)}
                 >
-                  {subject}
+                  {concepts[subject]?.name}
                 </button>
               ))}
             </div>
@@ -275,7 +295,9 @@ export function Home({
             })}
           </div>
           {available
-            .filter((r) => r.lesson === route.lesson && r.field !== route.field && !r.archived)
+            .filter(
+              (r) => r.lesson === route.lesson && r.subjectId !== route.subjectId && !r.archived,
+            )
             .map((r) => (
               <button type="button" key={r.id} onClick={() => select(r.id)}>
                 연결 과목 · {r.field} / {r.subject} →

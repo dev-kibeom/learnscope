@@ -1,0 +1,286 @@
+nodes:
+  imaging:
+    name: 이미지의 기하
+    kind: subject
+    fields: [vision]
+    summary: 좌표 변환으로 이미지의 이동, 회전과 축척 변화를 설명합니다.
+    prerequisite: [camera]
+  recognition:
+    name: 객체 인식
+    kind: subject
+    fields: [vision]
+    summary: 영상에서 물체의 종류를 판별하고 위치를 찾습니다.
+    related: [features]
+    application: [intelligence]
+    foundation: [rcnn, yolo, residual]
+  vision3d:
+    name: 3D 비전
+    kind: subject
+    fields: [vision]
+    summary: 여러 시점의 영상과 깊이 정보로 공간의 형태와 위치를 복원합니다.
+    related: [features]
+    prerequisite: [slam]
+    foundation: [pointnet, nerf]
+  processing:
+    name: 디지털 영상처리
+    kind: subject
+    fields: [vision]
+    summary: 픽셀과 주변 밝기값을 이용해 잡음을 줄이고 경계를 강조합니다.
+    related: [imaging]
+    prerequisite: [features, tracking]
+    foundation: [canny, harris, segmentation]
+  camera:
+    name: 카메라 모델
+    kind: subject
+    fields: [vision]
+    summary: 공간의 점이 렌즈를 거쳐 영상 좌표로 투영되는 원리를 배웁니다.
+    prerequisite: [vision3d]
+  features:
+    name: 특징 추출
+    kind: subject
+    fields: [vision]
+    summary: 시점이나 조명이 달라져도 비교할 수 있는 특징점과 기술자를 구합니다.
+    foundation: [cascade]
+  tracking:
+    name: 영상 추적
+    kind: subject
+    fields: [vision]
+    summary: 연속된 프레임에서 같은 대상의 위치와 움직임을 추정합니다.
+    related: [recognition, fusion]
+    foundation: [sort]
+  digitization:
+    name: 사진의 디지털화
+    kind: topic
+    fields: [vision]
+    parents: [processing]
+    foundation: [processing]
+  canny:
+    name: 캐니 에지 검출
+    kind: topic
+    fields: [vision]
+    parents: [processing]
+  harris:
+    name: 해리스 코너
+    kind: topic
+    fields: [vision]
+    parents: [features]
+  cascade:
+    name: 단계식 얼굴 검출
+    kind: topic
+    fields: [vision]
+    parents: [recognition]
+  flow:
+    name: 광류 추정
+    kind: topic
+    fields: [vision]
+    parents: [tracking]
+    foundation: [tracking]
+  rcnn:
+    name: R-CNN
+    kind: topic
+    fields: [vision]
+    parents: [recognition]
+    foundation: [faster-rcnn]
+  faster-rcnn:
+    name: Faster R-CNN
+    kind: topic
+    fields: [vision]
+    parents: [recognition]
+    foundation: [mask-rcnn]
+  yolo:
+    name: YOLO
+    kind: topic
+    fields: [vision]
+    parents: [recognition]
+  residual:
+    name: 잔차 연결
+    kind: topic
+    fields: [vision]
+    parents: [features]
+    foundation: [alphazero, mask-rcnn]
+  segmentation:
+    name: 의미 분할
+    kind: topic
+    fields: [vision]
+    parents: [processing]
+    foundation: [unet, sam]
+  unet:
+    name: U-Net
+    kind: topic
+    fields: [vision]
+    parents: [processing]
+    foundation: [diffusion]
+  mask-rcnn:
+    name: Mask R-CNN
+    kind: topic
+    fields: [vision]
+    parents: [recognition]
+  vit:
+    name: 비전 트랜스포머
+    kind: topic
+    fields: [vision]
+    parents: [features]
+    foundation: [sam]
+  nerf:
+    name: 신경 복사장
+    kind: topic
+    fields: [vision]
+    parents: [vision3d]
+    foundation: [splatting]
+  splatting:
+    name: 가우시안 스플래팅
+    kind: topic
+    fields: [vision]
+    parents: [vision3d]
+  sam:
+    name: 프롬프트 분할
+    kind: topic
+    fields: [vision]
+    parents: [processing]
+  pointnet:
+    name: 점군 신경망
+    kind: topic
+    fields: [vision]
+    parents: [vision3d]
+  sort:
+    name: SORT
+    kind: topic
+    fields: [vision]
+    parents: [tracking]
+    foundation: [deep-sort]
+  deep-sort:
+    name: Deep SORT
+    kind: topic
+    fields: [vision]
+    parents: [tracking]
+events:
+  event.imaging:
+    year: 1435
+    text: 알베르티가 《회화론》에서 공간의 깊이를 평면에 옮기는 원근법을 설명했다.
+    knowledge: [imaging]
+    sources: [https://smarthistory.org/albertis-revolution-in-painting/]
+  event.recognition:
+    year: 2012
+    text: 크리제프스키와 수츠케버, 힌턴이 깊은 합성곱 신경망으로 ImageNet 이미지를 분류했다.
+    knowledge: [recognition]
+    sources: [https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html]
+  event.vision3d:
+    year: 1963
+    text: 로버츠가 평면 영상에서 입체 도형의 구조를 추론하는 연구를 발표했다.
+    knowledge: [vision3d]
+    sources: [https://dspace.mit.edu/entities/publication/840d8056-9b54-4bd4-b16f-2f3d8296386e]
+  event.processing:
+    year: 1966
+    text: 미국 제트추진연구소가 서베이어의 달 사진을 컴퓨터로 처리해 지형을 더 선명하게 드러냈다.
+    knowledge: [processing]
+    sources: [https://www.jpl.nasa.gov/news/computer-process-brightens-surveyor-moon-pictures/]
+  event.camera:
+    year: 2000
+    text: 장정유가 여러 각도에서 촬영한 평면 패턴으로 카메라 매개변수를 추정하는 방법을 발표했다.
+    knowledge: [camera]
+    sources: [https://www.microsoft.com/en-us/research/publication/a-flexible-new-technique-for-camera-calibration/]
+  event.features:
+    year: 1999
+    text: 데이비드 로가 크기 변화에 강한 국소 특징을 이용해 물체를 인식하는 방법을 발표했다.
+    knowledge: [features]
+    sources: [https://www.cs.ubc.ca/~lowe/papers/iccv99.pdf]
+  event.tracking:
+    year: 1981
+    text: 루커스와 카나데가 두 영상의 대응 위치를 반복해서 찾는 영상 정합 방법을 제안했다.
+    knowledge: [tracking]
+    sources: [https://publications.ri.cmu.edu/an-iterative-image-registration-technique-with-an-application-to-stereo-vision-ijcai]
+  event.digitization:
+    year: 1957
+    text: 러셀 커시 연구팀은 사진을 격자 형태의 수치로 읽어 디지털 컴퓨터에 입력했다.
+    knowledge: [digitization]
+    sources: [https://www.nist.gov/mathematics-statistics/first-digital-image]
+  event.canny:
+    year: 1986
+    text: 캐니는 잡음에 덜 민감하면서 실제 경계와 가까운 위치를 찾는 검출 기준을 제안했다.
+    knowledge: [canny]
+    sources: [https://alumni.media.mit.edu/~wad/papers.html]
+  event.harris:
+    year: 1988
+    text: 해리스와 스티븐스는 작은 영상 영역을 어느 쪽으로 옮겨도 밝기 패턴이 달라지는 지점을 찾았다.
+    knowledge: [harris]
+    sources: [https://web.stanford.edu/class/cs231m/references/harris-stephens.pdf]
+  event.cascade:
+    year: 2001
+    text: 비올라와 존스는 얼굴일 가능성이 낮은 영역을 간단한 검사로 먼저 걸러 내는 검출기를 제안했다.
+    knowledge: [cascade]
+    sources: [https://visionbook.mit.edu/object_recognition_v3.html]
+  event.flow:
+    year: 1981
+    text: 혼과 슝크는 영상의 밝기 변화와 주변 움직임의 연속성으로 픽셀의 이동을 추정했다.
+    knowledge: [flow]
+    sources: [https://dspace.mit.edu/entities/publication/e7968bf6-651d-4fd0-b4e8-c608756f2bba]
+  event.rcnn:
+    year: 2013
+    text: 물체가 있을 법한 영역을 먼저 찾고 각 영역에서 합성곱 신경망으로 특징을 추출하는 방법이 공개됐다.
+    knowledge: [rcnn]
+    sources: [https://arxiv.org/abs/1311.2524]
+  event.faster-rcnn:
+    year: 2015
+    text: 렌과 동료들은 영역을 제안하는 신경망과 물체를 검출하는 신경망이 특징 계산을 공유하게 했다.
+    knowledge: [faster-rcnn]
+    sources: [https://arxiv.org/abs/1506.01497]
+  event.yolo:
+    year: 2015
+    text: 레드먼과 동료들은 한 번의 신경망 계산으로 물체의 위치와 종류를 함께 예측했다.
+    knowledge: [yolo]
+    sources: [https://arxiv.org/abs/1506.02640]
+  event.residual:
+    year: 2015
+    text: 허카이밍과 동료들은 입력에 더할 차이를 학습하는 방식으로 깊은 신경망을 훈련했다.
+    knowledge: [residual]
+    sources: [https://arxiv.org/abs/1512.03385]
+  event.segmentation:
+    year: 2014
+    text: 완전 합성곱 신경망을 이용해 이미지 전체에 하나의 분류값을 주는 대신 각 픽셀의 범주를 예측했다.
+    knowledge: [segmentation]
+    sources: [https://arxiv.org/abs/1411.4038]
+  event.unet:
+    year: 2015
+    text: 의료 영상에서 작은 구조의 경계를 찾기 위해 축소 과정에서 얻은 세부 정보를 복원 단계에 전달했다.
+    knowledge: [unet]
+    sources: [https://arxiv.org/abs/1505.04597]
+  event.mask-rcnn:
+    year: 2017
+    text: 물체를 둘러싼 사각형뿐 아니라 각 물체가 차지하는 픽셀도 예측하도록 검출기를 확장했다.
+    knowledge: [mask-rcnn]
+    sources: [https://arxiv.org/abs/1703.06870]
+  event.vit:
+    year: 2020
+    text: 도소비츠키와 동료들이 이미지를 작은 패치의 열로 바꿔 트랜스포머로 분류했다.
+    knowledge: [vit]
+    sources: [https://arxiv.org/abs/2010.11929]
+  event.nerf:
+    year: 2020
+    text: NeRF는 여러 시점의 사진에서 공간 위치와 보는 방향에 따른 색과 밀도를 학습해 새 시점을 합성했다.
+    knowledge: [nerf]
+    sources: [https://arxiv.org/abs/2003.08934]
+  event.splatting:
+    year: 2023
+    text: 3차원 장면을 크기와 방향이 다른 가우스 분포의 집합으로 표현해 새 시점을 빠르게 그렸다.
+    knowledge: [splatting]
+    sources: [https://arxiv.org/abs/2308.04079]
+  event.sam:
+    year: 2023
+    text: Segment Anything은 사용자가 가리킨 점이나 상자를 조건으로 대상 영역을 분리했다.
+    knowledge: [sam]
+    sources: [https://arxiv.org/abs/2304.02643]
+  event.pointnet:
+    year: 2016
+    text: PointNet은 입력 순서가 달라져도 같은 물체를 인식하도록 3차원 점 집합을 직접 처리했다.
+    knowledge: [pointnet]
+    sources: [https://arxiv.org/abs/1612.00593]
+  event.sort:
+    year: 2016
+    text: 검출된 물체와 칼만 필터로 예측한 다음 위치를 대응시켜 여러 대상을 추적했다.
+    knowledge: [sort]
+    sources: [https://arxiv.org/abs/1602.00763]
+  event.deep-sort:
+    year: 2017
+    text: 대상의 겉모습을 나타내는 특징을 대응 과정에 더해 가려졌다가 다시 나타나는 물체를 구분했다.
+    knowledge: [deep-sort]
+    sources: [https://arxiv.org/abs/1703.07402]

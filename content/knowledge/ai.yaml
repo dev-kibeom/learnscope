@@ -1,0 +1,286 @@
+nodes:
+  learning:
+    name: 강화학습
+    kind: subject
+    fields: [ai]
+    summary: 환경과 상호작용하며 장기 보상을 높이는 행동 정책을 학습합니다.
+    related: [ml, control]
+    application: [intelligence]
+    foundation: [dqn, alphago, ppo]
+  ml:
+    name: 머신러닝
+    kind: subject
+    fields: [ai]
+    summary: 데이터에서 규칙을 학습하고 새 사례에 대한 예측을 평가합니다.
+    prerequisite: [deep-learning]
+  deep-learning:
+    name: 딥러닝
+    kind: subject
+    fields: [ai]
+    summary: 여러 층의 신경망이 입력에서 유용한 표현을 학습하는 과정을 다룹니다.
+    application: [recognition, nlp]
+    prerequisite: [generative]
+    foundation: [transformer, dqn, vae]
+  nlp:
+    name: 자연어 처리
+    kind: subject
+    fields: [ai]
+    summary: 문장을 토큰과 벡터로 표현하고 의미를 분석하거나 문장을 생성합니다.
+    related: [generative]
+    foundation: [eliza, embedding]
+  generative:
+    name: 생성형 AI
+    kind: subject
+    fields: [ai]
+    summary: 데이터 분포를 학습한 모델로 새로운 글이나 이미지를 생성합니다.
+    foundation: [diffusion, gpt3]
+  representation:
+    name: 지식 표현
+    kind: subject
+    fields: [ai]
+    summary: 개체와 관계, 규칙을 논리식이나 지식 그래프로 표현합니다.
+  search:
+    name: 탐색과 추론
+    kind: subject
+    fields: [ai]
+    summary: 가능한 상태를 탐색하거나 알려진 사실과 규칙에서 결론을 도출합니다.
+    related: [representation]
+    application: [planning]
+    foundation: [alphago, deep-blue]
+  dartmouth:
+    name: 다트머스 연구 모임
+    kind: topic
+    fields: [ai]
+    parents: [search]
+    foundation: [search]
+  perceptron:
+    name: 퍼셉트론
+    kind: topic
+    fields: [ai]
+    parents: [deep-learning]
+    foundation: [deep-learning]
+  eliza:
+    name: ELIZA 대화 시스템
+    kind: topic
+    fields: [ai]
+    parents: [nlp]
+  deep-blue:
+    name: 딥 블루
+    kind: topic
+    fields: [ai]
+    parents: [search]
+  alphago:
+    name: 알파고
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+    foundation: [alphazero]
+  alphazero:
+    name: 알파제로
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+  td:
+    name: 시간차 학습
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+    foundation: [learning]
+  dp:
+    name: 동적 계획법
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+    foundation: [td]
+  dqn:
+    name: 심층 Q 신경망
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+    foundation: [continuous]
+  transformer:
+    name: 트랜스포머
+    kind: topic
+    fields: [ai]
+    parents: [deep-learning]
+    foundation: [bert, gpt3, vit, rt1]
+  bert:
+    name: BERT
+    kind: topic
+    fields: [ai]
+    parents: [nlp]
+  gpt3:
+    name: GPT-3
+    kind: topic
+    fields: [ai]
+    parents: [generative]
+  diffusion:
+    name: 확산 모델
+    kind: topic
+    fields: [ai]
+    parents: [generative]
+    foundation: [diffusion-policy]
+  vae:
+    name: 변분 오토인코더
+    kind: topic
+    fields: [ai]
+    parents: [generative]
+  embedding:
+    name: 단어 임베딩
+    kind: topic
+    fields: [ai]
+    parents: [nlp]
+    foundation: [seq2seq]
+  seq2seq:
+    name: 시퀀스 변환
+    kind: topic
+    fields: [ai]
+    parents: [nlp]
+    foundation: [transformer]
+  ppo:
+    name: 근접 정책 최적화
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+  continuous:
+    name: 연속 행동 제어
+    kind: topic
+    fields: [ai]
+    parents: [learning]
+  rl.mdp:
+    name: 마르코프 결정 과정
+    fields: [ai]
+    kind: concept
+    parents: [learning]
+  rl.q:
+    name: Q-Learning
+    fields: [ai]
+    related: [rl.mdp]
+    kind: concept
+    parents: [learning]
+events:
+  event.learning:
+    year: 1989
+    text: 왓킨스가 환경 모델 없이 행동의 가치를 경험으로 학습하는 Q-Learning을 제시했다.
+    knowledge: [learning]
+    sources: [https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs-lecture.pdf]
+  event.ml:
+    year: 1959
+    text: 아서 새뮤얼이 체커 게임 경험으로 실력을 개선하는 프로그램을 논문으로 소개했다.
+    knowledge: [ml]
+    sources: [https://www.ibm.com/think/topics/machine-learning]
+  event.deep-learning:
+    year: 1986
+    text: 루멜하트와 힌턴, 윌리엄스가 오차를 역전파해 신경망의 내부 표현을 학습하는 방법을 보였다.
+    knowledge: [deep-learning]
+    sources: [https://www.nature.com/articles/323533a0]
+  event.nlp:
+    year: 1954
+    text: 조지타운대와 IBM이 러시아어 문장을 영어로 옮기는 기계 번역을 시연했다.
+    knowledge: [nlp]
+    sources: [https://developer.ibm.com/learningpaths/get-started-artificial-intelligence/next-steps/beginner-natural-language-processing/]
+  event.generative:
+    year: 2014
+    text: 굿펠로와 동료들이 생성기와 판별기를 경쟁시키는 생성적 적대 신경망을 제안했다.
+    knowledge: [generative]
+    sources: [https://arxiv.org/abs/1406.2661]
+  event.representation:
+    year: 1959
+    text: 매카시가 상식을 논리식으로 기록하고 추론하는 프로그램을 제안했다.
+    knowledge: [representation]
+    sources: [https://logic.stanford.edu/logicprogramming/readings/mccarthy.pdf]
+  event.search:
+    year: 1956
+    text: 뉴얼과 사이먼, 쇼가 논리 정리의 증명을 탐색하는 Logic Theorist를 개발했다.
+    knowledge: [search]
+    sources: [https://www.cs.cmu.edu/scs25/history]
+  event.dartmouth:
+    year: 1956
+    text: 매카시와 동료들이 기계가 학습하고 추론하는 방법을 함께 연구하기 위해 모였다.
+    knowledge: [dartmouth]
+    sources: [https://www.ibm.com/think/topics/history-of-artificial-intelligence]
+  event.perceptron:
+    year: 1957
+    text: 로젠블랫이 입력에 곱하는 가중치를 조정해 패턴을 분류하는 신경망 모형을 개발했다.
+    knowledge: [perceptron]
+    sources: [https://www.ibm.com/think/topics/history-of-artificial-intelligence]
+  event.eliza:
+    year: 1966
+    text: 바이젠바움은 문장에 나타난 단서에 따라 질문을 되돌려 주는 대화 프로그램을 선보였다.
+    knowledge: [eliza]
+    sources: [https://www.csail.mit.edu/news/eliza-wins-peabody-award]
+  event.deep-blue:
+    year: 1997
+    text: IBM의 체스 컴퓨터가 수많은 수를 탐색하고 국면을 평가해 세계 챔피언 카스파로프에게 대국 시리즈에서 승리했다.
+    knowledge: [deep-blue]
+    sources: [https://www.ibm.com/history/deep-blue]
+  event.alphago:
+    year: 2016
+    text: 알파고가 신경망의 수 평가와 트리 탐색을 결합해 이세돌과의 바둑 대국에서 승리했다.
+    knowledge: [alphago]
+    sources: [https://deepmind.google/research/alphago/]
+  event.alphazero:
+    year: 2017
+    text: 하나의 자기 대국 학습 방식으로 체스와 쇼기, 바둑을 익힌 결과가 공개됐다.
+    knowledge: [alphazero]
+    sources: [https://deepmind.google/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/]
+  event.td:
+    year: 1988
+    text: 서튼은 결과가 나오기 전에도 연속된 두 예측의 차이로 앞선 예측을 개선하는 방법을 정리했다.
+    knowledge: [td]
+    sources: [https://www.cs.utexas.edu/~shivaram/readings/b2hd-Sutton1988.html]
+  event.dp:
+    year: 1957
+    text: 벨만은 여러 단계에 걸친 선택을 작은 최적화 문제로 나눠 푸는 방법을 저서로 정리했다.
+    knowledge: [dp]
+    sources: [https://books.google.com/books/about/Dynamic_Programming.html?id=ZzoS0QEACAAJ]
+  event.dqn:
+    year: 2013
+    text: 딥마인드 연구팀이 아타리 게임 화면에서 행동 가치를 추정하는 신경망 연구를 공개했다.
+    knowledge: [dqn]
+    sources: [https://arxiv.org/abs/1312.5602]
+  event.transformer:
+    year: 2017
+    text: 바스와니와 동료들은 순환 구조를 쓰지 않고 어텐션으로 문장 속 단어들의 관계를 계산했다.
+    knowledge: [transformer]
+    sources: [https://arxiv.org/abs/1706.03762]
+  event.bert:
+    year: 2018
+    text: 문장 속 일부 단어를 가리고 양쪽 문맥으로 복원하는 언어 모델 사전 학습 방법이 공개됐다.
+    knowledge: [bert]
+    sources: [https://arxiv.org/abs/1810.04805]
+  event.gpt3:
+    year: 2020
+    text: 큰 언어 모델에 소수의 예시를 입력해 매번 매개변수를 바꾸지 않고 여러 과제를 수행하는 연구가 발표됐다.
+    knowledge: [gpt3]
+    sources: [https://arxiv.org/abs/2005.14165]
+  event.diffusion:
+    year: 2020
+    text: 호와 동료들은 잡음이 섞이는 과정을 거꾸로 학습해 이미지를 생성하는 DDPM을 발표했다.
+    knowledge: [diffusion]
+    sources: [https://arxiv.org/abs/2006.11239]
+  event.vae:
+    year: 2013
+    text: 킹마와 웰링은 관측 데이터의 잠재변수를 근사하고 표본을 생성하는 학습 방법을 제안했다.
+    knowledge: [vae]
+    sources: [https://arxiv.org/abs/1312.6114]
+  event.embedding:
+    year: 2013
+    text: 미콜로프와 동료들이 주변 단어의 출현을 이용해 단어의 의미를 벡터로 학습하는 방법을 소개했다.
+    knowledge: [embedding]
+    sources: [https://arxiv.org/abs/1301.3781]
+  event.seq2seq:
+    year: 2014
+    text: 수츠케버와 동료들이 입력 문장을 읽는 신경망과 출력 문장을 쓰는 신경망으로 기계 번역을 수행했다.
+    knowledge: [seq2seq]
+    sources: [https://arxiv.org/abs/1409.3215]
+  event.ppo:
+    year: 2017
+    text: 슐먼과 동료들은 정책을 갱신할 때 행동 확률의 변화가 학습 목표에 미치는 영향을 제한하는 PPO를 제안했다.
+    knowledge: [ppo]
+    sources: [https://arxiv.org/abs/1707.06347]
+  event.continuous:
+    year: 2015
+    text: 릴리크랩과 동료들이 연속적인 제어값을 직접 출력하는 정책과 그 가치를 평가하는 신경망을 함께 학습했다.
+    knowledge: [continuous]
+    sources: [https://arxiv.org/abs/1509.02971]

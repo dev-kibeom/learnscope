@@ -3,9 +3,6 @@ import { Lexer, type Token, type Tokens } from "marked";
 import { Fragment, memo, type ReactNode, useId, useRef, useState } from "react";
 
 import type { Definition, Lesson } from "../core/content";
-import { EstimateFilm, JourneyFilm, RouteFilm } from "./gridAnimations";
-import { FirstChoice, StartComparison } from "./valueFigures";
-
 export const MathText = memo(function MathText({ tex }: { tex: string }) {
   try {
     const html = katex.renderToString(tex);
@@ -54,7 +51,10 @@ function Term({
         popoverTarget={id}
         aria-label={`${word} 정의`}
         aria-describedby={id}
-        onMouseEnter={(e) => preview(e.currentTarget)}
+        // 닫힌 카드 아래의 다른 용어에는 마우스 이동 없이 enter가 발생할 수 있다.
+        onMouseMove={(e) => {
+          if (!card.current?.matches(":popover-open")) preview(e.currentTarget);
+        }}
         onFocus={(e) => {
           if (e.currentTarget.matches(":focus-visible")) preview(e.currentTarget);
         }}
@@ -200,20 +200,6 @@ export function Article({
           );
         }
         case "paragraph": {
-          const [image] = t.tokens ?? [];
-          if (t.tokens?.length === 1 && image.type === "image") {
-            if (image.href === "grid:discount") return <RouteFilm key={key} caption={image.text} />;
-            if (image.href === "grid:journey")
-              return <JourneyFilm key={key} caption={image.text} />;
-            if (image.href === "grid:estimates")
-              return <EstimateFilm key={key} caption={image.text} />;
-            if (image.href === "grid:bellman")
-              return <RouteFilm key={key} caption={image.text} reverse />;
-            if (image.href === "grid:starts")
-              return <StartComparison key={key} caption={image.text} />;
-            if (image.href === "grid:first-choice")
-              return <FirstChoice key={key} caption={image.text} />;
-          }
           return <p key={key}>{render(t.tokens ?? [])}</p>;
         }
         case "heading":
