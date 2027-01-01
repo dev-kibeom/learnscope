@@ -8,7 +8,7 @@ const transitions = Array.from({ length: world.size ** 2 }, (_, s) =>
 );
 export const origins = transitions
   .map((_, s) => s)
-  .filter((s) => s !== world.goal && !world.risks.includes(s) && !world.walls.includes(s));
+  .filter((s) => s !== world.goal && !world.walls.includes(s));
 
 type Totals = { sum: number; steps: number; goals: number; risks: number };
 export type Estimate = {
@@ -36,20 +36,22 @@ export function sampleValues(
   function episode(start: number, totals: Totals, first?: number) {
     let s = start;
     let score = 0;
+    let enteredRisk = false;
     for (let i = 0; i < defaults.limit; i++) {
       const row = rows[s];
       if (!row) return s;
       const action = i === 0 && first !== undefined ? first : pick(row, random(rng));
       const event = transitions[s][action];
       totals.steps++;
-      score += weightFor(event.success, i + 1, gamma) * event.reward;
+      score += weightFor(i + 1, gamma) * event.reward;
+      enteredRisk ||= event.danger;
       if (event.terminal) {
-        if (event.success) totals.goals++;
-        else totals.risks++;
+        totals.goals++;
         break;
       }
       s = event.next;
     }
+    if (enteredRisk) totals.risks++;
     totals.sum += score;
   }
   for (const s of starts) {

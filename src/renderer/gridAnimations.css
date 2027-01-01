@@ -1,0 +1,101 @@
+.lesson-film .film-settings {
+  gap: 14px 28px;
+}
+.film-settings label {
+  white-space: nowrap;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.film-settings b {
+  color: var(--accent);
+  min-width: 2.3em;
+}
+.lesson-film input {
+  accent-color: var(--accent);
+  min-width: 0;
+}
+.film-road {
+  display: grid;
+  position: relative;
+  margin: 50px 0 36px;
+  text-align: center;
+}
+.film-road > div:not(.film-robot) {
+  background: var(--paper);
+  border-radius: 8px;
+  margin: 0 2px;
+  padding: 8px 0;
+}
+.film-road > div[data-lit="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  color: var(--accent);
+}
+.film-road strong {
+  display: block;
+  font-size: 1.3em;
+}
+.film-column {
+  height: 90px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.film-column i {
+  width: 44%;
+  border-radius: 5px 5px 0 0;
+}
+.film-robot,
+.film-token {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.film-robot {
+  top: -40px;
+}
+.film-token {
+  top: 100%;
+  color: var(--contrast);
+  font-weight: bold;
+}
+.lesson-film output {
+  display: block;
+  min-height: 2em;
+}
+.lesson-film output b {
+  color: var(--contrast);
+}
+.film-track {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  margin: 14px 0 8px;
+  gap: 12px;
+  font-size: 14px;
+}
+.film-track input {
+  width: 100%;
+}
+.lesson-film select {
+  padding: 6px;
+}
+.film-samples {
+  margin-top: 14px;
+}
+.film-samples > svg,
+.film-samples > div > svg {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+}
+@container (max-width: 580px) {
+  .film-road {
+    font-size: 13px;
+  }
+  .film-road small {
+    font-size: 11px;
+  }
+}

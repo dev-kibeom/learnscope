@@ -1,17 +1,16 @@
 import assert from "node:assert/strict";
 import type { Desktop } from "./app.ts";
 export const outputs: Record<string, string> = {
-  interaction: "오른쪽 (1, 5) 10",
-  return: "8.9",
-  markov: "시도 100 성공",
+  interaction: "오른쪽 (1, 5) 100",
+  cost: "8 스텝 리턴 93",
   policy: "↑ → ↓ ←",
-  values: "← 1.0",
   table: "4 ['↑']",
-  bellman: "최대 선택 3.5",
-  td: "3.5 1.5 2.3",
+  markov: "시도 100 성공",
+  bellman: "최대 선택 2.6",
+  td: "2.6 0.6 2.12",
   exploration: "활용 →",
-  update: "10.0 10.0 [0, 3.0, 0, 0]",
-  convergence: "1 10.0 0.297",
+  update: "100.0 100.0 [0, 30.0, 0, 0]",
+  convergence: "1 100.0 0.297",
 };
 export function python({ page, click }: Desktop) {
   const code = page.locator(".code-reading > summary");

@@ -1,5 +1,5 @@
 import type { Block } from "../core/content";
-import { arrows, tile, original as world } from "../core/grid";
+import { arrows, goalReward, tile, original as world } from "../core/grid";
 import { best } from "../core/qLearning";
 import type { Estimates } from "../core/valueExperiment";
 import type { WalkState, WalkStep } from "../core/walk";
@@ -8,11 +8,12 @@ export type Kind = NonNullable<Block["gridDemo"]>;
 export const titles: Record<Kind, string> = {
   interaction: "에이전트와 환경이 주고받는 것",
   markov: "같은 행동, 두 가지 결과",
-  return: "보상이 한 걸음 늦어지면",
+  return: "50점과 100점 중 어디로 갈까요?",
+  cost: "한 걸음의 비용을 바꿔 보세요",
   policy: "행동 확률과 실제 선택 횟수",
-  values: "행동 가치에서 상태 가치로",
+  values: "어느 칸에서 어떤 행동을 바꿀까요?",
   table: "지도의 한 칸과 표의 한 행",
-  bellman: "같은 다음 칸, 두 가지 선택 규칙",
+  bellman: "목표에서 출발점까지 가치 계산하기",
   td: "예측에서 목표까지",
   exploration: "탐험과 활용으로 나뉘는 확률",
   update: "한 번의 경험으로 바뀌는 항",
@@ -37,13 +38,14 @@ export type ValueSession = {
   rng: number;
 };
 export type GridMemory = { routes: Map<Kind, WalkState>; values?: ValueSession };
-export const walking: Kind[] = ["interaction", "return", "markov", "policy", "values"];
+export const walking: Kind[] = ["interaction", "return", "cost", "markov", "policy", "values"];
 export function MapView({
   estimates,
   map = world,
   position,
   previous,
   select,
+  preferredGoal,
   landing,
   policy,
   feedback,
@@ -54,6 +56,7 @@ export function MapView({
   position: number;
   previous?: number;
   select?: (i: number) => void;
+  preferredGoal?: number;
   landing?: number;
   policy?: string[];
 }) {
@@ -63,12 +66,12 @@ export function MapView({
         const tag = tile(map, i);
         const cell = estimates?.[i];
         const value = cell && cell.policy.sum / cell.n;
-        const closed = tag === "목표" || tag === "위험" || tag === "벽";
+        const closed = tag === "목표" || tag === "벽";
         const label = (
           <>
             <span>
               {tag}
-              {tag === "목표" ? " +10" : tag === "위험" ? " −10" : ""}
+              {tag === "목표" ? ` +${goalReward(map, i)}` : tag === "위험" ? ` ${map.loss}` : ""}
             </span>
             {!closed && policy?.[i]}
             {value !== undefined && (!feedback || position !== i) && (
@@ -85,9 +88,10 @@ export function MapView({
         );
         const attrs = {
           "data-cell": i,
-          style: value === undefined ? undefined : { background: heat(value, 10) },
+          style: value === undefined ? undefined : { background: heat(value, map.prize) },
           title: cell && value !== undefined ? `V ≈ ${fmt(value)} · ${cell.n}회` : undefined,
           "data-kind": tag,
+          "data-preferred": preferredGoal === i,
           "data-source": i === previous,
           "data-next": i === landing,
           "aria-label": `칸 ${point(i)} ${tag}${value === undefined ? "" : ` V ${fmt(value)}`}`,
@@ -116,7 +120,7 @@ export function MapView({
             top: `${Math.floor(position / 5) * 20 + 12}%`,
           }}
         >
-          {feedback && (
+          {feedback && feedback.reward !== 0 && (
             <span
               aria-hidden="true"
               className="walk-reward"

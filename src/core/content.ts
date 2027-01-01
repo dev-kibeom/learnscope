@@ -1,3 +1,4 @@
+import { Lexer, type Token, walkTokens } from "marked";
 import { parse } from "yaml";
 import { z } from "zod";
 import { moduleId } from "./matrix.ts";
@@ -46,28 +47,29 @@ const historyNote = z.object({
   sources: z.array(z.object({ title: str, url: z.url() })).min(1),
 });
 const point = z.tuple([z.number(), z.number()]);
+const demo = z.enum([
+  "interaction",
+  "markov",
+  "return",
+  "cost",
+  "policy",
+  "values",
+  "table",
+  "bellman",
+  "td",
+  "exploration",
+  "update",
+  "convergence",
+]);
 const block = z.object({
   meaning: str.optional(),
   compareFrom: point.optional(),
   routeFrom: point.optional(),
   combination: z.enum(["compare", "sum", "parallel"]).optional(),
   part: str.optional(),
+  subsection: z.boolean().optional(),
   focus: str.optional(),
-  gridDemo: z
-    .enum([
-      "interaction",
-      "markov",
-      "return",
-      "policy",
-      "values",
-      "table",
-      "bellman",
-      "td",
-      "exploration",
-      "update",
-      "convergence",
-    ])
-    .optional(),
+  gridDemo: demo.optional(),
   python: z
     .object({
       source: str,
@@ -103,6 +105,92 @@ const block = z.object({
   cases: ids,
 });
 export type Block = z.infer<typeof block>;
+const slot = z.enum([
+  "vectorTable",
+  "steps",
+  "focus",
+  "history",
+  "cases",
+  "question",
+  "python",
+  "meaning",
+  "scene",
+]);
+const practice = z.enum([
+  ...demo.options,
+  "iteration",
+  "routes",
+  "learn-routes",
+  "verify-routes",
+  "planning",
+  "returns-sample",
+  "next-action",
+  "compare-learning",
+  "design-policy",
+  "state-action",
+  "state-policy",
+  "compare-policies",
+  "starts",
+  "actions",
+  "first-choice",
+]);
+export type Slot = z.infer<typeof slot>;
+export type ReadingPart =
+  | { type: "markdown"; offset: number; tokens: Token[] }
+  | { type: "slot"; name: Slot }
+  | {
+      type: "practice";
+      offset: number;
+      name: z.infer<typeof practice>;
+      title: string;
+      repeated: boolean;
+    };
+
+// Only a standalone Markdown image places an activity. Keep examples in code and tables intact.
+function readingParts(b: Block, hasHistory: boolean, errors: string[]) {
+  const parts: ReadingPart[] = [];
+  const placed = new Set<Slot>();
+  const used = new Set<string>();
+  function available(name: Slot) {
+    if (name === "history") return hasHistory;
+    const value = b[name];
+    return Array.isArray(value) ? value.length > 0 : !!value;
+  }
+  let offset = 0;
+  for (const token of Lexer.lex(b.text ?? "")) {
+    offset += token.raw.length;
+    const image =
+      token.type === "paragraph" && token.tokens?.length === 1 ? token.tokens[0] : undefined;
+    if (image?.type === "image" && image.href.startsWith("practice:")) {
+      const name = practice.safeParse(image.href.slice("practice:".length)).data;
+      if (!name) errors.push(`${b.id} · 실습 없음 ${image.href}`);
+      else {
+        parts.push({ type: "practice", offset, name, title: image.text, repeated: used.has(name) });
+        used.add(name);
+      }
+    } else if (image?.type === "image" && image.href.startsWith("part:")) {
+      const name = slot.safeParse(image.href.slice("part:".length)).data;
+      if (!name || !available(name)) errors.push(`${b.id} · 자료 없음 ${image.href}`);
+      else if (placed.has(name)) errors.push(`${b.id} · 중복 배치 ${image.href}`);
+      else {
+        placed.add(name);
+        parts.push({ type: "slot", name });
+      }
+    } else {
+      const last = parts.at(-1);
+      if (last?.type === "markdown") last.tokens.push(token);
+      else parts.push({ type: "markdown", offset, tokens: [token] });
+    }
+  }
+  for (const name of slot.options) {
+    if (name !== "scene" && !placed.has(name)) parts.push({ type: "slot", name });
+  }
+  return {
+    parts,
+    inlineScene: placed.has("scene"),
+    gridDemo: b.gridDemo && !used.has(b.gridDemo) ? b.gridDemo : undefined,
+  };
+}
 const matrix = z.tuple([point, point]);
 const inputs = z.object({ p: point, S: matrix, R: matrix, sequence: z.enum(["RS", "SR"]) });
 const example = z.object({
@@ -198,11 +286,14 @@ function activity(raw: z.infer<typeof unit>, sceneId: string, errors: string[]) 
   };
 }
 export type Activity = ReturnType<typeof activity>;
+export type Definition = { block: string; section: string; tokens: Token[] };
+
 export function readUnit(files: Record<string, string>, file: string) {
   const raw = unit.parse(parse(files[file]));
   const errors: string[] = [];
   const blocks: (Block & { number: string })[] = [];
   let part = 0;
+  let sub = 0;
   let section = 0;
   for (const [i, value] of raw.blocks.entries()) {
     const result = block.safeParse(value);
@@ -224,8 +315,15 @@ export function readUnit(files: Record<string, string>, file: string) {
       part++;
       section = 0;
     }
-    section++;
-    blocks.push({ ...b, number: part ? `${part}.${section}` : String(section).padStart(2, "0") });
+    if (b.subsection) sub++;
+    else {
+      section++;
+      sub = 0;
+    }
+    blocks.push({
+      ...b,
+      number: part ? `${part}.${section}${sub ? `.${sub}` : ""}` : String(section).padStart(2, "0"),
+    });
   }
   const historyFile = file.replace(/unit\.yaml$/, "history.yaml");
   const history: Record<string, z.infer<typeof historyNote>> = Object.create(null);
@@ -271,7 +369,41 @@ export function readUnit(files: Record<string, string>, file: string) {
       if (!blocks.some((t) => t.id === match[1])) errors.push(`${b.id} · 블록 없음 ${match[1]}`);
   }
   if (!blocks.length) throw Error(errors.join("\n"));
-  return { ...raw, blocks, history, lab, grid, errors, file, key: `${raw.id}@${raw.edition}` };
+  const ordered = blocks.map((b) => ({ ...b, ...readingParts(b, !!history[b.id], errors) }));
+  const glossary = new Map<string, Definition>();
+  for (const b of ordered) {
+    for (const part of b.parts) {
+      if (part.type !== "markdown") continue;
+      walkTokens(part.tokens, (token) => {
+        if (token.type !== "link") return;
+        if (token.href === "define") {
+          const tokens = token.tokens ?? [];
+          const term = tokens[0];
+          if (term?.type !== "strong") errors.push(`${b.id} · 정의할 용어 없음`);
+          else if (glossary.has(term.text)) errors.push(`${b.id} · 중복 정의 ${term.text}`);
+          else
+            glossary.set(term.text, {
+              block: b.id,
+              section: [b.number, b.title].join(" ").trim(),
+              tokens,
+            });
+        }
+        if (token.href === "term" && !glossary.has(token.text))
+          errors.push(`${b.id} · 앞서 정의한 용어 없음 ${token.text}`);
+      });
+    }
+  }
+  return {
+    ...raw,
+    glossary,
+    blocks: ordered,
+    history,
+    lab,
+    grid,
+    errors,
+    file,
+    key: `${raw.id}@${raw.edition}`,
+  };
 }
 export type Lesson = ReturnType<typeof readUnit>;
 export function library(files: Record<string, string>) {

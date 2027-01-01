@@ -43,7 +43,45 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "8.5");
   assert.equal(lesson.blocks.length, 50);
-  assert.equal(grid.blocks.length, 22);
+  assert.equal(grid.blocks.length, 31);
+  const parts = [
+    ["interaction", "cost", "policy", "markov", "world-practice"],
+    [
+      "improvement",
+      "table",
+      "dp",
+      "mc",
+      "td",
+      "exploration",
+      "sarsa",
+      "update",
+      "compare-learning",
+    ],
+    [
+      "recursion",
+      "expectation",
+      "bellman",
+      "iteration",
+      "targets",
+      "control-targets",
+      "convergence",
+      "learning-practice",
+      "zero",
+      "high",
+      "rate",
+      "greedy",
+      "random",
+      "penalty",
+      "wave",
+      "obstacle",
+      "relocate",
+    ],
+  ];
+  assert.deepEqual(
+    grid.blocks.map((b) => [b.number, b.id]),
+    parts.flatMap((ids, i) => ids.map((id, j) => [`${i + 1}.${j + 1}`, id])),
+  );
+  for (const block of grid.blocks.slice(0, 5)) assert.doesNotMatch(block.text ?? "", /Q-Table/);
 });
 test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
   const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));
@@ -151,4 +189,85 @@ test("잘못된 예제만 빼고 다른 실험을 유지한다", () => {
   assert.match(l.errors.join(), /cases.swapped/);
   assert.ok(l.lab?.cases.uniform);
   assert.equal(l.lab?.cases.swapped, undefined);
+});
+
+test("Markdown 파일에 실습을 반복 배치하고 절 자료는 지정한 위치에 한 번만 둔다", () => {
+  const text = [
+    "첫 설명",
+    "![첫 경로](practice:return)",
+    "중간 설명",
+    "![확인 문제](part:question)",
+    "![둘째 경로](practice:return)",
+    "![실험](part:scene)",
+    "마지막 설명",
+  ].join("\n\n");
+  const unit = readUnit({ ...files, "transform/intro.md": text }, path);
+  assert.deepEqual(unit.errors, []);
+  const first = unit.blocks[0];
+  assert.ok(first.inlineScene);
+  assert.deepEqual(
+    first.parts.flatMap((p): string[] => {
+      if (p.type === "practice") return [`${p.title} ${p.repeated}`];
+      if (p.type === "slot")
+        return ["question", "scene", "meaning"].includes(p.name) ? [p.name] : [];
+      return p.tokens.map((t) => t.raw.trim()).filter(Boolean);
+    }),
+    [
+      "첫 설명",
+      "첫 경로 false",
+      "중간 설명",
+      "question",
+      "둘째 경로 true",
+      "scene",
+      "마지막 설명",
+      "meaning",
+    ],
+  );
+});
+
+test("본문 자료 오류는 절과 대상을 알리고 나머지 문단과 이전 gridDemo를 보존한다", () => {
+  const file = "grid/unit.yaml";
+  const data = parse(files[file]);
+  const first = data.blocks[0];
+  data.blocks = [first];
+  first.gridDemo = "interaction";
+  first.text = [
+    "앞 문단",
+    "![빠짐](practice:missing)",
+    "![없음](part:vectorTable)",
+    "![확인](part:question)",
+    "![한 번 더](part:question)",
+    "```md\n![예시](practice:return)\n```",
+    "뒤 문단",
+  ].join("\n\n");
+  const lesson = readUnit({ ...files, [file]: stringify(data) }, file);
+  assert.deepEqual(lesson.errors, [
+    "interaction · 실습 없음 practice:missing",
+    "interaction · 자료 없음 part:vectorTable",
+    "interaction · 중복 배치 part:question",
+  ]);
+  assert.equal(lesson.blocks[0].gridDemo, "interaction");
+  assert.ok(!lesson.blocks[0].parts.some((p) => p.type === "practice"));
+  assert.ok(
+    lesson.blocks[0].parts.some(
+      (p) => p.type === "markdown" && p.tokens.some((t) => t.raw.includes("뒤 문단")),
+    ),
+  );
+});
+
+test("용어는 최초 설명을 공유하고 잘못된 참조는 해당 절에 알린다", () => {
+  const file = "grid/unit.yaml";
+  const data = parse(files[file]);
+  data.blocks = [
+    {
+      id: "one",
+      title: "시작",
+      part: "예시",
+      text: "[**보상**(Reward)은 받은 점수입니다.](define)",
+    },
+    { id: "two", text: "[보상](term)과 [없는 용어](term)\n\n[**보상**은 중복입니다.](define)" },
+  ];
+  const { glossary, errors } = readUnit({ [file]: stringify(data) }, file);
+  assert.equal(glossary.get("보상")?.section, "1.1 시작");
+  assert.deepEqual(errors, ["two · 앞서 정의한 용어 없음 없는 용어", "two · 중복 정의 보상"]);
 });

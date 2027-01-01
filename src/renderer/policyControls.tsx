@@ -1,9 +1,106 @@
 import { useEffect, useRef, useState } from "react";
-import { arrows } from "../core/grid";
+import { arrows, move, original } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import { type evaluatePolicy, tryWall, type WalkStep } from "../core/walk";
-import { point, RowEdit } from "./demoControls";
+import { directions, MapView, point, RowEdit, signed } from "./demoControls";
 import { fmt } from "./gridView";
+import { PolicyComparison } from "./policyComparison";
+
+export function StateAction({ caption }: { caption: string }) {
+  const [position, select] = useState(3);
+  const result = move({ ...original, cost: 0 }, position, 1);
+  return (
+    <figure className="value-figure state-action">
+      <figcaption>{caption}</figcaption>
+      <div className="start-comparison">
+        <MapView position={position} select={select} landing={result.next} />
+        <div>
+          <p>
+            지도에서 (3, 2)와 (1, 1)을 차례로 눌러 보세요. 로봇이 그곳에서 오른쪽으로 가면 어떻게
+            될까요?
+          </p>
+          <b>현재 상태 {point(position)} · 행동 →</b>
+          <div>
+            <output>
+              다음 상태 {point(result.next)} · 보상 {signed(result.reward)}점
+            </output>
+          </div>
+          <small>
+            {result.blocked
+              ? "벽이나 경계에 막혀 제자리에 머뭅니다."
+              : result.success
+                ? "목표에 도착해 배달을 마칩니다."
+                : result.danger
+                  ? "위험에 들어갑니다. 다음 행동을 고를 수 있습니다."
+                  : "오른쪽으로 한 칸 이동합니다."}
+          </small>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+// 목표와 벽에는 행동이 없다.
+const guide = ["→→→→ ", "↑  ↑↑", "↑←←↑↑", "↑ ↓→↑", "↑←←→↑"].join("").split("");
+export function StatePolicy({ caption, compare = false }: { caption: string; compare?: boolean }) {
+  const [position, select] = useState(compare ? original.start : 11);
+  const [policy, change] = useState(guide);
+  const action = arrows.indexOf(policy[position]);
+  const result = move(original, position, action);
+  return (
+    <figure className="value-figure state-policy">
+      <figcaption>{caption}</figcaption>
+      <div className="start-comparison">
+        <MapView policy={policy} position={position} select={select} />
+        <div>
+          <p>
+            {compare
+              ? "출발 칸부터 화살표를 따라가 보세요. 바꾸려는 칸을 누르고 방향을 선택하세요."
+              : "화살표 전체가 하나의 정책입니다. (3, 2)의 화살표를 →로 바꿔 보세요. (1, 4)의 화살표도 바뀌나요?"}
+          </p>
+          <b>{point(position)}에서 선택할 행동</b>
+          <div className="row">
+            {arrows.map((arrow, i) => (
+              <button
+                type="button"
+                key={arrow}
+                aria-label={directions[i]}
+                aria-pressed={action === i}
+                onClick={() => change(policy.with(position, arrow))}
+              >
+                {arrow}
+              </button>
+            ))}
+          </div>
+          <output>
+            {directions[action]} 이동하면 {result.blocked ? "제자리" : point(result.next)} ·{" "}
+            {signed(result.reward)}점
+          </output>
+          <p>
+            <small>지도에서 다른 칸을 눌러 그곳의 행동도 바꿔 보세요.</small>
+          </p>
+          <button type="button" onClick={() => change(guide)}>
+            처음 화살표로 복원
+          </button>
+        </div>
+      </div>
+      {compare && (
+        <PolicyComparison
+          caption="내가 설계한 정책 평가"
+          current={{
+            weights: [1, 1, 1, 1],
+            local: Object.fromEntries(
+              policy.flatMap((a, i) =>
+                a === " " ? [] : [[i, arrows.map((dir) => Number(dir === a))]],
+              ),
+            ),
+          }}
+        />
+      )}
+    </figure>
+  );
+}
+
 export function PolicyControls({
   values,
   position,
@@ -143,13 +240,13 @@ export function PolicyResults({
         {point(start)} 출발 · {episodes}개 에피소드
       </h3>
       <small>
-        현재 경로와 별도로 실행합니다. 매회 같은 정책으로 목표·위험 도착 또는 {defaults.limit}
-        걸음까지 이동합니다.
+        현재 경로와 별도로 실행합니다. 매회 같은 정책으로 목표 도착 또는 {defaults.limit}
+        걸음까지 이동합니다. 위험 진입은 한 번이라도 위험을 거친 회차의 비율입니다.
       </small>
       <div className="row">
         <b>목표 도달 {rate(goals, episodes)}</b>
         <b>위험 진입 {rate(risks, episodes)}</b>
-        <b>한도 도달 {rate(episodes - goals - risks, episodes)}</b>
+        <b>한도 도달 {rate(episodes - goals, episodes)}</b>
       </div>
       <div className="row">
         <b>평균 이동 {fmt(moves / episodes)}회</b>

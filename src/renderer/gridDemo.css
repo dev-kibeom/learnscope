@@ -1,3 +1,24 @@
+.value-path {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 16px 0;
+  text-align: center;
+}
+.value-path > div {
+  padding: 10px 2px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+.value-path strong {
+  display: block;
+  font-size: 1.2em;
+  color: var(--accent);
+}
+.value-path [data-current="true"] {
+  background: var(--tint);
+  outline: 2px solid var(--accent);
+}
 .policy-strip {
   display: flex;
   position: relative;
@@ -59,6 +80,7 @@
   margin: 10px 0;
   overflow-wrap: anywhere;
 }
+.value-figure .demo-map,
 .demo .demo-map {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   max-width: 360px;
@@ -89,6 +111,10 @@
 .demo-map .fixed[data-kind="목표"] {
   background: var(--tint);
   color: var(--accent);
+}
+.demo-map .fixed[data-preferred="true"] {
+  box-shadow: inset 0 0 0 3px var(--accent);
+  font-weight: 700;
 }
 .demo .demo-map .fixed[aria-current="true"] {
   outline: 2px solid var(--ink);
@@ -391,6 +417,16 @@
     transform: translate(-50%, -65%);
   }
 }
+.practice-goal {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+.practice-goal b {
+  margin-right: 8px;
+  color: var(--accent);
+}
 .scoreboard {
   display: flex;
   justify-content: space-evenly;
@@ -487,7 +523,12 @@
     transition: width 0.35s ease-out;
   }
 }
-.goal-bar + .goal-bar i {
+.goal-bar[data-preferred="true"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.goal-bar[data-preferred="true"] i,
+.goal-bar:not([data-preferred]) + .goal-bar i {
   background: var(--accent);
 }
 .walk .goal-delay button {
@@ -594,4 +635,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-evenly;
+}
+.state-policy .demo-map button:not([data-kind=""]) {
+  padding-top: 16px;
 }

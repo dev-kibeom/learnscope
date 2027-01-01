@@ -2,11 +2,13 @@ import type { Experiment, Position } from "./session.ts";
 
 export type Session = Position & {
   done: string[];
+  learnedTerms?: string[];
   drafts?: Record<string, string>;
   notes: Record<string, string>;
   marks: Record<string, Position>;
   answers: Record<string, number>;
   saved?: Experiment;
+  gridReset?: boolean;
 };
 export type Book = { last?: string; sessions: Record<string, Session> };
 export type Change = { path: string[]; value: unknown };
@@ -18,7 +20,7 @@ export function changes(before: Book, after: Book) {
   for (const [id, s] of Object.entries(after.sessions)) {
     const old = before.sessions[id];
     if (s === old) continue;
-    for (const key of ["block", "mode", "saved"] as const) {
+    for (const key of ["block", "mode", "saved", "gridReset"] as const) {
       if (old?.[key] !== s[key]) result.push({ path: [id, key], value: s[key] });
     }
     for (const key of ["drafts", "notes", "answers", "marks", "exp"] as const) {
@@ -29,12 +31,13 @@ export function changes(before: Book, after: Book) {
         if (a[item] !== b[item]) result.push({ path: [id, key, item], value: b[item] });
       }
     }
-    if (old?.done !== s.done) {
-      const a = new Set(old?.done);
-      const b = new Set(s.done);
+    for (const key of ["done", "learnedTerms"] as const) {
+      if (old?.[key] === s[key]) continue;
+      const a = new Set(old?.[key]);
+      const b = new Set(s[key]);
       for (const item of new Set([...a, ...b])) {
         if (a.has(item) !== b.has(item))
-          result.push({ path: [id, "done", item], value: b.has(item) ? true : undefined });
+          result.push({ path: [id, key, item], value: b.has(item) ? true : undefined });
       }
     }
   }
@@ -60,8 +63,10 @@ export function assemble(rows: Change[], book: Book = { sessions: Object.create(
       exp: { time: 0, selected: "" },
     };
     const session = book.sessions[id];
-    if (field === "done") {
-      if (!session.done.includes(key)) session.done.push(key);
+    if (field === "done" || field === "learnedTerms") {
+      session[field] ??= [];
+      const items = session[field];
+      if (!items.includes(key)) items.push(key);
     } else if (key !== undefined) {
       if (field === "drafts") session.drafts ??= {};
       const group = session[field as "notes" | "marks" | "answers" | "exp"];
@@ -147,37 +152,80 @@ export function writer(
   };
 }
 
-// The first two Grid World lessons now share the interaction block.
+const mergedSections = [
+  ["transition", "interaction", "상태, 행동과 보상"],
+  ["state", "interaction", "상태와 행동"],
+  ["return", "cost", "리턴과 할인율"],
+  ["values", "policy", "상태 가치와 행동 가치"],
+] as const;
+
+// 선택지의 보상이나 문제의 종료 조건이 바뀐 두 문항만 새 응답 키를 쓴다.
+export function gridAnswerKey(id: string) {
+  return id === "interaction" || id === "update" ? `${id}/risk-continues` : id;
+}
+
+export function previousSection(id: string) {
+  return mergedSections.find(([old]) => old === id);
+}
+
 export function mergeGridIntro(s: Session): Session {
   const notes = { ...s.notes };
   const drafts = { ...s.drafts };
-  const answers = { ...s.answers };
   const marks = { ...s.marks };
-  if (notes.transition !== undefined) {
-    notes.interaction = [notes.interaction, notes.transition].filter(Boolean).join("\n\n");
-    delete notes.transition;
+  const parent = (id: string) => previousSection(id)?.[1] ?? id;
+  let gridReset = s.gridReset;
+  // 과거 전이 전체가 없어 Q, 진행 중인 TD 계산과 회차 지표를 재구성할 수 없다.
+  function compatible(exp: Experiment) {
+    let next = exp;
+    for (const key of ["grid", "evaluation", "baseline"] as const) {
+      const run = exp[key];
+      if (!run || run.rules === "risk-continues") continue;
+      if (next === exp) next = { ...exp };
+      delete next[key];
+      gridReset = true;
+    }
+    return next;
   }
-  if (drafts.transition !== undefined) {
-    drafts.interaction = [drafts.interaction, drafts.transition]
-      .filter(Boolean)
-      .join("\n\n# 상태, 행동과 보상\n");
-    delete drafts.transition;
+  for (const [id, target, title] of mergedSections) {
+    for (const group of [notes, drafts]) {
+      if (group[id] === undefined) continue;
+      const separator = group === drafts ? "# " : "";
+      group[target] =
+        group[target] === undefined
+          ? group[id]
+          : `${group[target]}\n\n${separator}${title}\n${group[id]}`;
+      delete group[id];
+    }
   }
-  if (answers.transition !== undefined) {
-    answers.interaction = answers.transition;
-    delete answers.transition;
+  for (const [key, mark] of Object.entries(s.marks)) {
+    const block = parent(mark.block);
+    const exp = compatible(mark.exp);
+    if (block === mark.block && exp === mark.exp) continue;
+    // 충돌한 책갈피는 원래 키로 남겨 대상 책갈피와 독립적으로 열고 삭제한다.
+    const dest = block !== mark.block && !marks[block] ? block : key;
+    if (dest !== key) delete marks[key];
+    marks[dest] = { ...mark, block, exp };
   }
-  if (marks.transition) {
-    marks.interaction ??= { ...marks.transition, block: "interaction" };
-    delete marks.transition;
-  }
+  const exp = compatible(s.exp);
+  let saved = s.saved && compatible(s.saved);
+  if (
+    saved &&
+    saved !== s.saved &&
+    !saved.grid &&
+    !saved.evaluation &&
+    !saved.baseline &&
+    !saved.run
+  )
+    saved = undefined;
   return {
     ...s,
-    block: s.block === "transition" ? "interaction" : s.block,
-    done: [...new Set(s.done.map((k) => (k === "transition" ? "interaction" : k)))],
+    block: parent(s.block),
+    done: [...new Set(s.done.map(parent))],
     notes,
     drafts,
     marks,
-    answers,
+    exp,
+    saved,
+    gridReset,
   };
 }

@@ -1,14 +1,15 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { library } from "../core/content";
+import { library, type Slot } from "../core/content";
 import { matrixTimeline } from "../core/matrixScene";
-import type { Book, Session } from "../core/records";
+import { type Book, gridAnswerKey, previousSection, type Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { LessonActivity } from "./lessonActivity";
 import logo from "./logo.svg";
+import { PracticeSequence } from "./practiceSequence";
 import { PythonLab } from "./pythonLab";
-import { Article, MathText } from "./text";
+import { Article, MathText, termRenderer } from "./text";
 import { useBook } from "./useBook";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
@@ -254,7 +255,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     requestAnimationFrame(() => window.scrollTo(0, m === modes[0] ? readScroll.current : 0));
   }
   const marked = s.marks[b.id];
-  const answered = s.answers[b.id];
+  const answerKey = l.grid ? gridAnswerKey(b.id) : b.id;
+  const answered = s.answers[answerKey];
+  const previousAnswers = l.grid
+    ? Object.entries(s.answers).filter(
+        ([key]) => (key === b.id && key !== answerKey) || previousSection(key)?.[1] === b.id,
+      )
+    : [];
   const done = s.done.includes(b.id);
   const practice = reading && b.python && (
     <PythonLab
@@ -291,6 +298,121 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
     />
   );
+  const learned = new Set(s.learnedTerms);
+  const terms = termRenderer(l.glossary, go, learned, (word) => {
+    const next = new Set(learned);
+    if (next.has(word)) next.delete(word);
+    else next.add(word);
+    patch({ learnedTerms: [...next] });
+  });
+  const materials: Record<Slot, React.ReactNode> = {
+    vectorTable: b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />,
+    steps:
+      (b.text || !b.question || answered !== undefined) &&
+      b.steps.map((step, n) => (
+        <section key={step.latex}>
+          <small>STEP {n + 1}</small>
+          <div className="formula">
+            <MathText tex={step.latex} />
+          </div>
+          {terms(step.text)}
+          {step.event && line && step.event > line.starts.length && (
+            <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
+          )}
+          {step.event && l.lab && (!line || step.event <= line.starts.length) && (
+            <button
+              type="button"
+              onClick={() => {
+                mode(modes[1]);
+                const event = (step.event ?? 1) - 1;
+                update({
+                  time: line?.starts[event] ?? 0,
+                  ending: false,
+                  event: line ? undefined : event,
+                  selected: "",
+                });
+              }}
+            >
+              계산 {step.event} 관찰 →
+            </button>
+          )}
+        </section>
+      )),
+    focus: b.focus && (
+      <blockquote className="lesson-note">
+        <p>
+          <b>Q</b> {terms(b.focus)}
+        </p>
+      </blockquote>
+    ),
+    history: history && (
+      <details className="history" key={b.id}>
+        <summary>수학사 · {history.title}</summary>
+        <Article text={history.text} go={go} />
+        <details>
+          <summary>참고 자료와 원문 주소</summary>
+          {history.sources.map((source) => (
+            <p key={source.url}>
+              {source.title}
+              <br />
+              <small>{source.url}</small>
+            </p>
+          ))}
+        </details>
+      </details>
+    ),
+    cases: l.lab && b.cases.length > 0 && (
+      <div className="row">
+        <b>실험 조건</b>
+        {b.cases.map(
+          (k) =>
+            l.lab?.cases[k] && (
+              <button type="button" key={k} onClick={() => setChoose(k)}>
+                {l.lab.cases[k].name}
+              </button>
+            ),
+        )}
+      </div>
+    ),
+    question: b.question && (
+      <>
+        <h3>{terms(b.question)}</h3>
+        <div className="row">
+          {b.choices.map((choice, n) => (
+            <button
+              type="button"
+              key={choice}
+              aria-pressed={answered === n}
+              onClick={() => patch({ answers: { ...s.answers, [answerKey]: n } })}
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+        {b.choices.length ? (
+          answered !== undefined && (
+            <p>
+              <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
+              {terms(b.explanation)}
+            </p>
+          )
+        ) : (
+          <details>
+            <summary>해설</summary>
+            {terms(b.explanation)}
+          </details>
+        )}
+      </>
+    ),
+    python: practice,
+    meaning: b.meaning && (
+      <p className="meaning">
+        <b>핵심 의미</b>
+        {terms(b.meaning)}
+      </p>
+    ),
+    scene: activity,
+  };
   return (
     <>
       <header>
@@ -380,9 +502,24 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               );
             })}
             {Object.entries(s.marks).map(([k, p]) => (
-              <button type="button" key={k} onClick={() => restore(p)}>
-                ★ {l.blocks.find((x) => x.id === k)?.title ?? k}
-              </button>
+              <Fragment key={k}>
+                <button type="button" onClick={() => restore(p)}>
+                  ★ {l.blocks.find((x) => x.id === p.block)?.title ?? k}
+                  {k !== p.block && ` · 이전 ${previousSection(k)?.[2] ?? k}`}
+                </button>
+                {k !== p.block && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const marks = { ...s.marks };
+                      delete marks[k];
+                      patch({ marks });
+                    }}
+                  >
+                    이전 {previousSection(k)?.[2] ?? k} 북마크 삭제
+                  </button>
+                )}
+              </Fragment>
             ))}
           </nav>
         )}
@@ -404,6 +541,27 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               </div>
             )}
           </div>
+          {s.gridReset && (
+            <section role="status">
+              위험 칸에서도 이동을 계속하도록 규칙이 바뀌고 기본 보상도 달라졌습니다. 적용된 규칙을
+              확인할 수 없는 이전 실행의 Q표와 계산 단계, 학습 지표를 초기화했습니다. 평가와 비교,
+              북마크 속 실행에도 같은 기준을 적용했습니다. 메모와 학습 진도는 유지됩니다.
+              <button type="button" onClick={() => patch({ gridReset: undefined })}>
+                확인
+              </button>
+            </section>
+          )}
+          {reading && previousAnswers.length > 0 && (
+            <details>
+              <summary>이전 확인 문제 응답</summary>
+              {previousAnswers.map(([key, n]) => (
+                <p key={key}>
+                  {previousSection(key)?.[2] ?? b.title} · 이전 문항에서 {n + 1}번 선택
+                </p>
+              ))}
+              문항이나 선택지가 바뀌어 현재 문제의 채점에는 반영하지 않습니다.
+            </details>
+          )}
           {notes && (
             <section>
               <label>
@@ -416,115 +574,18 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
             </section>
           )}
           {reading && (
-            <article>
-              {b.text && <Article text={b.text} go={go} />}
-              {b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />}
-              {(b.text || !b.question || answered !== undefined) &&
-                b.steps.map((step, n) => (
-                  <section key={step.latex}>
-                    <small>STEP {n + 1}</small>
-                    <div className="formula">
-                      <MathText tex={step.latex} />
-                    </div>
-                    {step.text}
-                    {step.event && line && step.event > line.starts.length && (
-                      <mark>계산 {step.event}에 해당하는 사건이 없습니다</mark>
-                    )}
-                    {step.event && l.lab && (!line || step.event <= line.starts.length) && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          mode(modes[1]);
-                          const event = (step.event ?? 1) - 1;
-                          update({
-                            time: line?.starts[event] ?? 0,
-                            ending: false,
-                            event: line ? undefined : event,
-                            selected: "",
-                          });
-                        }}
-                      >
-                        계산 {step.event} 관찰 →
-                      </button>
-                    )}
-                  </section>
-                ))}
-              {b.focus && (
-                <blockquote>
-                  <p>
-                    <b>Q</b> {b.focus}
-                  </p>
-                </blockquote>
-              )}
-              {history && (
-                <details className="history" key={b.id}>
-                  <summary>수학사 · {history.title}</summary>
-                  <Article text={history.text} go={go} />
-                  <details>
-                    <summary>참고 자료와 원문 주소</summary>
-                    {history.sources.map((source) => (
-                      <p key={source.url}>
-                        {source.title}
-                        <br />
-                        <small>{source.url}</small>
-                      </p>
-                    ))}
-                  </details>
-                </details>
-              )}
-              {l.lab && b.cases.length > 0 && (
-                <div className="row">
-                  <b>실험 조건</b>
-                  {b.cases.map(
-                    (k) =>
-                      l.lab?.cases[k] && (
-                        <button type="button" key={k} onClick={() => setChoose(k)}>
-                          {l.lab.cases[k].name}
-                        </button>
-                      ),
-                  )}
-                </div>
-              )}
-              {b.question && (
-                <>
-                  <h3>{b.question}</h3>
-                  <div className="row">
-                    {b.choices.map((choice, n) => (
-                      <button
-                        type="button"
-                        key={choice}
-                        aria-pressed={answered === n}
-                        onClick={() => patch({ answers: { ...s.answers, [b.id]: n } })}
-                      >
-                        {choice}
-                      </button>
-                    ))}
-                  </div>
-                  {b.choices.length ? (
-                    answered !== undefined && (
-                      <p>
-                        <b>{answered === b.answer ? "맞습니다." : "다시 살펴보세요."}</b>{" "}
-                        {b.explanation}
-                      </p>
-                    )
-                  ) : (
-                    <details>
-                      <summary>해설</summary>
-                      {b.explanation}
-                    </details>
-                  )}
-                </>
-              )}
-              {practice}
-              {b.meaning && (
-                <p className="meaning">
-                  <b>핵심 의미</b>　{b.meaning}
-                </p>
-              )}
+            <article key={b.id}>
+              <PracticeSequence
+                terms={terms}
+                parts={b.parts}
+                materials={materials}
+                go={go}
+                memory={gridMemory}
+              />
             </article>
           )}
           {reading && b.gridDemo && <GridDemo memory={gridMemory} key={b.id} kind={b.gridDemo} />}
-          {activity}
+          {(!reading || !b.inlineScene) && activity}
           {reading && (
             <div className="row footer">
               {i > 0 && (

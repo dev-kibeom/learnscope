@@ -3,10 +3,13 @@ import { arrows, move, tile, original as world } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import {
   begin,
+  choiceWorld,
+  compareGoals,
   contributions,
   goalTiming,
   normalizeWeights,
   previewMove,
+  replay,
   rewindPolicy,
   takeStep,
   type WalkState,
@@ -26,24 +29,29 @@ import {
   walking,
 } from "./demoControls";
 import { fmt } from "./gridView";
+import { PolicyComparison } from "./policyComparison";
 import { PolicyControls, PolicyResults, rate, WallTrials } from "./policyControls";
 import { useGridKeys } from "./useGridKeys";
 import { usePolicyBatch } from "./usePolicyBatch";
 import { ValueResults } from "./valueResults";
-export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
+
+const introductoryWorld = { ...world, cost: 0 };
+
+export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; title?: string }) {
+  const choice = kind === "return";
+  const cost = kind === "cost";
+  const initialWorld = kind === "interaction" ? introductoryWorld : choice ? choiceWorld : world;
   const mdp = kind === "markov";
   const values = kind === "values";
   const policy = kind === "policy" || values;
   const { routes } = memory;
   const saved = values ? memory.values : undefined;
   const [first, setFirst] = useState<number>();
-  const returns = kind === "return" || policy;
+  const returns = choice || cost || policy;
   const detailed = !mdp;
   const [chance, setChance] = useState(50);
   const panel = useRef<HTMLDivElement>(null);
-  const [state, setWalk] = useState(() =>
-    begin(values ? (saved?.start ?? 3) : mdp ? 21 : kind === "return" ? 2 : world.start),
-  );
+  const [state, setWalk] = useState(() => begin(saved?.start ?? initialWorld.start, initialWorld));
   const { position, last, history } = state;
   const [prior] = useState(() =>
     Array.from(routes)
@@ -52,7 +60,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
   );
   const [attempt, setAttempt] = useState(0);
   const [action, setAction] = useState(0);
-  const [gamma, setGamma] = useState(saved?.gamma ?? 0.9);
+  const [gamma, setGamma] = useState(choice ? 0.9 : 1);
   const [weights, setWeights] = useState(saved?.weights ?? [1, 1, 1, 1]);
   const [local, setLocal] = useState<Record<number, number[]>>(saved?.local ?? {});
   const [running, play] = useState(false);
@@ -66,14 +74,14 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
     gamma,
   );
   const probabilities = normalizeWeights(local[position] ?? weights);
-  const finished = last?.terminal || (detailed && history.length === defaults.limit);
+  const finished = last?.terminal || history.length === defaults.limit;
   const outcomes =
     mdp && !finished ? arrows.map((_, a) => previewMove(state.world, position, a)) : undefined;
   useEffect(() => {
-    if (policy || mdp) return;
+    if (policy || mdp || choice) return;
     routes.delete(kind);
     if (history.length) routes.set(kind, state);
-  }, [kind, policy, mdp, routes, state, history]);
+  }, [kind, policy, mdp, choice, routes, state, history]);
   function start(next: WalkState, restarting = false) {
     play(false);
     setAction(0);
@@ -83,7 +91,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
   }
   function walk(a: number) {
     play(false);
-    setWalk((prev) => takeStep(prev, a, detailed, mdp ? chance / 100 : undefined));
+    setWalk((prev) => takeStep(prev, a, true, mdp ? chance / 100 : undefined));
     if (mdp) setAction(a);
   }
   function stepPolicy() {
@@ -114,11 +122,11 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
     return () => window.clearInterval(timer);
   }, [running, canPlay]);
   function restart() {
-    start(begin(state.start), true);
+    start(begin(state.start, cost ? state.world : initialWorld), true);
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
   }
-  useGridKeys(
+  const area = useGridKeys(
     policy || !finished,
     (a) => {
       panel.current?.focus({ preventScroll: true });
@@ -129,20 +137,33 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
     restart,
   );
   const terms = returns ? contributions(history, gamma) : [];
+  const goals = choice ? compareGoals(state.start, gamma) : [];
+  const preferred =
+    choice && goals[0].value !== goals[1].value
+      ? goals[0].value > goals[1].value
+        ? goals[0]
+        : goals[1]
+      : undefined;
   const selected = cells[state.start];
   const result = returns ? terms.reduce((a, b) => a + b, 0) : (last?.total ?? 0);
   const gain = last?.success ? (returns ? terms[terms.length - 1] : last.reward) : 0;
   return (
-    <>
+    <section ref={area} data-grid-keys="" className="demo" data-demo={kind}>
       <div className="row heading">
         <div>
           <small>직접 해 보기</small>
-          <h2>{titles[kind]}</h2>
+          <h2>{title || titles[kind]}</h2>
         </div>
         <button type="button" onClick={restart} aria-keyshortcuts="Space">
           다시 시작
         </button>
       </div>
+      {kind === "interaction" && (
+        <p className="practice-goal">
+          <b>실습 목표</b> 위험을 피해 100점으로 배달을 마치세요. 목표에 도착하거나 {defaults.limit}
+          번 움직이면 이번 시도가 끝납니다.
+        </p>
+      )}
       {values && (
         <>
           <div className="row">
@@ -185,25 +206,32 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
             {first === undefined
               ? "첫 행동부터 정책이 선택합니다."
               : `첫 행동만 ${arrows[first]}로 고정하고 두 번째부터 정책을 따릅니다.`}{" "}
-            지도에서 출발 칸을 고르고 ↓로 평가하세요.
+            지도에서 고른 칸은 V와 Q를 추정할 위치입니다. 마지막 정책 비교는 항상 (5, 1)에서
+            시작합니다.
           </p>
         </>
       )}
-      {returns && !values && prior && (
+      {choice && (
+        <p className="practice-goal">
+          <b>실습 목표</b> γ를 0.9와 0.8로 바꿔 보세요. 두 목표 중 할인 리턴이 더 큰 곳을 찾아 직접
+          이동하세요.
+        </p>
+      )}
+      {(cost || kind === "policy") && prior && (
         <div className="row">
           <button
             type="button"
             onClick={() => {
               const [, route] = prior;
-              const last = route.history.at(-1);
-              if (last) start({ ...route, last, position: last.next });
+              start(replay(route, state.world));
             }}
           >
             앞 절 경로 가져오기
           </button>
           <small>
-            1.{walking.indexOf(prior[0]) + 1} · {point(prior[1].start)}부터{" "}
+            {prior[0] === "interaction" ? "1.1" : "1.2"} · {point(prior[1].start)}부터{" "}
             {prior[1].history.length}걸음
+            {prior[1].world.cost !== state.world.cost && " · 현재 스텝 비용으로 다시 계산합니다."}
           </small>
         </div>
       )}
@@ -211,30 +239,35 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
         <div className="scoreboard">
           <div>
             이동 횟수 <b>{last?.step ?? 0}회</b>
-            {detailed && <small>한도 {defaults.limit}회</small>}
+            <small>한도 {defaults.limit}회</small>
           </div>
+          {kind !== "interaction" && (
+            <>
+              <div>
+                감점 <b className="penalty">{fmt(result - gain)}점</b>
+              </div>
+              <div>
+                득점 <b className="gain">{signed(gain)}점</b>
+              </div>
+            </>
+          )}
           <div>
-            감점 <b className="penalty">{fmt(result - gain)}점</b>
-          </div>
-          <div>
-            득점 <b className="gain">{signed(gain)}점</b>
-          </div>
-          <div>
-            결과 <b className="score">{fmt(result)}점</b>
+            {kind === "interaction" ? "획득 점수" : "결과"} <b className="score">{fmt(result)}점</b>
           </div>
         </div>
         <div className="demo-split">
           <div>
             <MapView
               estimates={values ? cells : undefined}
-              map={state.world}
+              map={choice || cost ? { ...state.world, start: state.start } : state.world}
+              preferredGoal={preferred?.cell}
               position={position}
               previous={last?.from}
               feedback={last}
               select={
-                mdp || returns
+                values || choice
                   ? (i) => {
-                      start(begin(i));
+                      start(begin(i, initialWorld));
                     }
                   : undefined
               }
@@ -249,7 +282,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
                   : "전체 지도 평가를 누르면 이동 가능한 칸마다 상태 가치가 표시됩니다."}
               </small>
             )}
-            {!values && (mdp || returns) && (
+            {choice && (
               <small>지도에서 빈칸이나 출발 칸을 고르면 그곳에서 0점으로 새로 시작합니다.</small>
             )}
           </div>
@@ -318,22 +351,60 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
             )}
             {returns && (
               <>
-                <Slider
-                  name="할인율 γ"
-                  value={gamma}
-                  set={(v) => {
-                    setGamma(v);
-                    clearBatch();
-                  }}
-                />
-                {kind === "return" && <GoalDelay state={state} gamma={gamma} walk={walk} />}
+                {choice ? (
+                  <Slider
+                    name="할인율 γ"
+                    value={gamma}
+                    set={(v) => {
+                      setGamma(v);
+                      clearBatch();
+                    }}
+                  />
+                ) : (
+                  policy && <small>공통 실습 · 할인 없음 (γ = 1)</small>
+                )}
+                {choice && (
+                  <div className="goal-delay">
+                    <b>{point(state.start)} 출발 · 위험을 피한 최단 경로</b>
+                    {goals.map((goal) => (
+                      <div className="goal-bar" key={goal.cell} data-preferred={goal === preferred}>
+                        <span>
+                          {goal.prize}점 · {goal.steps}걸음
+                        </span>
+                        <div>
+                          <i style={{ width: `${goal.value}%` }} />
+                        </div>
+                        <b>{fmt(goal.value)}</b>
+                      </div>
+                    ))}
+                    <output>
+                      {preferred
+                        ? `${preferred.prize}점 목표가 유리합니다`
+                        : "두 목표의 할인 리턴이 같습니다"}
+                    </output>
+                  </div>
+                )}
+                {cost && (
+                  <>
+                    <Slider
+                      name="스텝 비용"
+                      value={-state.world.cost}
+                      set={(v) =>
+                        setWalk(replay(state, { ...state.world, cost: v === 0 ? 0 : -v }))
+                      }
+                      max={5}
+                      step={1}
+                    />
+                    <GoalDelay state={state} gamma={gamma} walk={walk} />
+                  </>
+                )}
               </>
             )}
             {!mdp && !returns && (
               <div className="exchange">
                 <b>에이전트</b>
                 <div>
-                  <span>행동 {last ? arrows[last.action] : "선택"} ⟶</span>
+                  <span>방향 {last ? arrows[last.action] : "선택"} ⟶</span>
                   <span>⟵ 보상 {last ? signed(last.reward) : "?"}</span>
                 </div>
                 <b>환경</b>
@@ -357,7 +428,9 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
                 <small>
                   {finished
                     ? "다시 시작을 눌러 한 번 더 움직여 보세요."
-                    : "방향키 또는 버튼으로 직접 이동하세요."}{" "}
+                    : kind === "interaction"
+                      ? "방향키나 화살표 버튼으로 한 칸씩 이동하세요."
+                      : "방향키 또는 버튼으로 직접 이동하세요."}{" "}
                   · 스페이스바로 다시 시작
                 </small>
               </>
@@ -385,16 +458,19 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
                         {fmt(100 * (last.probabilities?.[last.action] ?? 0))}%<br />
                       </>
                     ))}
-                  {detailed ? "s " : ""}
-                  {point(last.from)} {arrows[last.action]} {detailed ? "s′ " : ""}
+                  {detailed && kind !== "interaction" ? "s " : ""}
+                  {point(last.from)} {arrows[last.action]}{" "}
+                  {detailed && kind !== "interaction" ? "s′ " : ""}
                   {point(position)} ·{" "}
                   {last.terminal
-                    ? `${tile(world, position)} 도착 · 종료`
+                    ? `${tile(state.world, position)} 도착 · 종료`
                     : finished
                       ? "이동 한도 도달"
-                      : last.blocked
-                        ? "막혀서 제자리"
-                        : "이동 성공"}{" "}
+                      : last.danger
+                        ? "위험 진입 · 계속 이동"
+                        : last.blocked
+                          ? "막혀서 제자리"
+                          : "이동 성공"}{" "}
                   · 보상 {signed(last.reward)}점
                 </>
               ) : (
@@ -467,9 +543,15 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
             )}
             {!mdp && (
               <small>
-                {returns
-                  ? "목표 보상만 할인합니다. 이동 −0.1점과 위험 −10점은 그대로 반영합니다."
-                  : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
+                {choice
+                  ? "어느 목표든 도착하면 끝납니다. 위험 진입 시 받는 −10점도 할인해 더합니다."
+                  : returns
+                    ? "각 스텝의 보상을 그대로 더합니다."
+                    : last?.success
+                      ? result === world.prize
+                        ? "최고 점수로 도착했습니다. 다른 길로 가도 같은 점수를 받을 수 있을까요?"
+                        : "목표에 도착했습니다. 위험을 피해 더 높은 점수에 도전해 보세요."
+                      : "위험 칸에 들어갈 때마다 10점을 잃습니다. 계속 움직여 목표까지 가 보세요."}
               </small>
             )}
           </div>
@@ -481,8 +563,8 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
           {values && (
             <>
               <small>
-                출발 칸마다 정책을 처음부터 따른 경로 100개와 첫 행동을 고정한 경로를 방향별로
-                100개씩 평가합니다. 목표, 위험 또는 100걸음에서 끝납니다. 정책은 바뀌지 않습니다.
+                ↓로 선택한 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표 도착 또는
+                100걸음에서 끝납니다. 정책은 자동으로 바뀌지 않습니다.
               </small>
               {invalid !== undefined && (
                 <p role="alert">
@@ -492,6 +574,12 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
               {selected && (
                 <div ref={valuePanel}>
                   <ValueResults estimate={selected} start={state.start} first={first} />
+                  {position === state.start && !finished && (
+                    <p>
+                      V를 기록한 뒤 아래에서 이 칸에만 별도 비중을 설정해 보세요. Q가 높은 방향의
+                      비중을 늘리면 이전 집계가 지워집니다. ↓로 다시 평가하면 V가 어떻게 달라졌나요?
+                    </p>
+                  )}
                 </div>
               )}
             </>
@@ -508,27 +596,34 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
           />
         </>
       )}
-      {returns && history.length > 0 && (
+      {values && (
+        <PolicyComparison
+          caption="바꾼 정책은 원래 출발점에서도 더 좋을까요?"
+          current={{ weights, local }}
+          gamma={gamma}
+        />
+      )}
+      {choice && history.length > 0 && (
         <Discount terms={history} gamma={gamma} discounted={terms} />
       )}
       {detailed && history.length > 0 && (
         <div className="walk-log">
           <table className="article-table">
-            <caption>이동 기록 · 최근 스텝부터</caption>
+            <caption>이동 기록 · 최신순</caption>
             <thead>
               <tr>
-                <th>스텝</th>
-                <th>상태 s</th>
-                <th>행동 a</th>
-                <th>보상 r</th>
+                <th>{kind === "interaction" ? "순서" : "스텝"}</th>
+                <th>{kind === "interaction" ? "이전 위치" : "상태 s"}</th>
+                <th>{kind === "interaction" ? "방향" : "행동 a"}</th>
+                <th>{kind === "interaction" ? "보상" : "보상 r"}</th>
                 {values && (
                   <>
                     <th>가중치</th>
                     <th>반영 점수</th>
                   </>
                 )}
-                <th>다음 상태 s′</th>
-                <th>{returns ? "누적 점수(할인 전)" : "누적 점수"}</th>
+                <th>{kind === "interaction" ? "도착 위치" : "다음 상태 s′"}</th>
+                <th>{choice ? "누적 점수(할인 전)" : "누적 점수"}</th>
               </tr>
             </thead>
             <tbody>
@@ -543,12 +638,12 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
                   <td>{signed(e.reward)}</td>
                   {values && (
                     <>
-                      <td>{fmt(weightFor(e.success, e.step, gamma))}</td>
+                      <td>{fmt(weightFor(e.step, gamma))}</td>
                       <td>{fmt(terms[e.step - 1])}</td>
                     </>
                   )}
                   <td>
-                    {point(e.next)} {e.blocked ? "충돌" : tile(world, e.next)}
+                    {point(e.next)} {e.blocked ? "충돌" : tile(state.world, e.next)}
                   </td>
                   <td>{fmt(e.total)}</td>
                 </tr>
@@ -557,7 +652,7 @@ export function Walk({ kind, memory }: { kind: Kind; memory: GridMemory }) {
           </table>
         </div>
       )}
-    </>
+    </section>
   );
 }
 
@@ -571,53 +666,25 @@ function GoalDelay({
   walk: (a: number) => void;
 }) {
   const timing = goalTiming(state, gamma);
-  if (!timing)
-    return (
-      <p>
-        {state.last?.terminal
-          ? "위험에 도착해 목표 보상을 받지 못했습니다."
-          : "남은 걸음으로는 목표에 닿을 수 없습니다."}
-      </p>
-    );
-  const { earliest, arrival, direct, current } = timing;
-  const delay = arrival - earliest;
+  if (!timing) return <p>남은 걸음으로는 목표에 닿을 수 없습니다.</p>;
+  const { earliest, arrival } = timing;
   const done = state.last?.success;
   const blocked = arrows.findIndex((_, a) => move(world, state.position, a).blocked);
   return (
     <div className="goal-delay">
-      <b>목표 +{world.prize}점이 출발 시점의 결과에 더해지는 값</b>
-      {[
-        [earliest, direct],
-        [arrival, current],
-      ].map(([step, value], i) => (
-        <div className="goal-bar" key={i === 0 ? "direct" : "current"}>
-          <span>
-            {i === 0 ? "최단" : done ? "실제" : "예상"} · {step}걸음
-          </span>
-          <div>
-            <i style={{ width: `${(100 * value) / world.prize}%` }} />
-          </div>
-          <b>{fmt(value)}</b>
-        </div>
-      ))}
+      <b>
+        최단 {earliest}스텝 · {done ? "실제" : "예상"} {arrival}스텝
+      </b>
       <small>
-        {!done && "지금부터 최단 경로로 가면 "}
-        {world.prize} × {gamma}
-        <sup>{arrival - 1}</sup> ≈ {fmt(current)}
-        {delay > 0 && (
-          <>
-            {" "}
-            · {delay}걸음 지연 ·{" "}
-            {direct === current ? "변화 없음" : `${fmt(direct - current)} 감소`}
-          </>
-        )}
+        {!done && "남은 길을 최단 거리로 가면 "}최단 경로보다 {arrival - earliest}스텝 더
+        사용합니다.
       </small>
       {!done && blocked >= 0 && arrival < defaults.limit && (
         <button type="button" onClick={() => walk(blocked)}>
           {arrows[blocked]} 부딪혀 한 걸음 늦추기
         </button>
       )}
-      {done && <small>이동 비용까지 합한 값이 점수판의 결과입니다.</small>}
+      {done && <small>스텝 비용과 위험 감점까지 합한 값이 점수판의 결과입니다.</small>}
     </div>
   );
 }
@@ -637,7 +704,7 @@ function Discount({
     if (el && terms.length) el.scrollLeft = el.scrollWidth;
   }, [terms]);
   const zero = terms.at(-1)?.success ? 120 : 0;
-  const scale = terms.at(-1)?.terminal ? 12 : 1200;
+  const scale = 120 / Math.max(1, ...terms.map((step) => Math.abs(step.reward)));
   return (
     <>
       <small>
@@ -661,7 +728,7 @@ function Discount({
             </div>
             <small>{step}걸음</small>
             <small>
-              {reward} × {fmt(weightFor(terms[i].success, step, gamma))}
+              {reward} × {fmt(weightFor(step, gamma))}
             </small>
             <b>{fmt(discounted[i])}</b>
           </div>

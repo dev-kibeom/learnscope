@@ -22,9 +22,9 @@ test("벽, 경계, 목표, 위험과 위치 편집", () => {
     [0, 0],
   ]) {
     const e = move(original, s, a);
-    assert.deepEqual([e.blocked, e.next, e.reward, e.terminal], [true, s, -0.1, false]);
+    assert.deepEqual([e.blocked, e.next, e.reward, e.terminal], [true, s, -1, false]);
   }
-  assert.equal(move(original, 3, 1).reward, 10);
+  assert.equal(move(original, 3, 1).reward, 100);
   assert.equal(move(original, 11, 1).reward, -10);
   const w = place(place(original, 6, "출발"), 12, "목표");
   assert.deepEqual(w.walls, [7, 16]);
@@ -54,18 +54,18 @@ test("한도에서 부트스트랩하고 계산 9에서만 선택 항을 쓴다"
   assert.equal(input.q[20][1], 2);
   assert.deepEqual(run, advanceGrid(input, "action"));
 });
-test("목표와 위험은 한도와 겹쳐도 미래 가치가 없다", () => {
+test("한도에서도 목표만 종료하고 위험에서는 다음 가치를 반영한다", () => {
   for (const [s, reward] of [
-    [3, 10],
+    [3, 100],
     [11, -10],
   ]) {
     const run = create({ ...original, start: s }, params);
     run.q[s][1] = 2;
     run.q[s + 1][0] = 100;
     const out = advanceGrid(run, "action");
-    assert.equal(out.event?.terminal, true);
-    assert.equal(out.event?.max, 0);
-    assert.equal(out.q[s][1], 2 + 0.25 * (reward - 2));
+    assert.equal(out.event?.terminal, s === 3);
+    assert.equal(out.event?.max, s === 3 ? 0 : 100);
+    assert.equal(out.q[s][1], 2 + 0.25 * (reward + (s === 3 ? 0 : 50) - 2));
     assert.equal(out.history[0].success, Number(s === 3));
   }
 });
@@ -164,16 +164,16 @@ test("수동 경로에서 목표, 다음 최대와 음의 보상, 혼합 회차�
   const walk = (run: ReturnType<typeof create>, path: number[]) =>
     path.reduce((r, a) => advanceGrid(r, "action", 1, a), run);
   const first = walk({ ...create(), manual: true }, [0, 0, 0, 0, 1, 1, 1, 1]);
-  assert.equal(first.q[3][1], 3);
-  assert.equal(first.q[2][1], -0.03);
+  assert.equal(first.q[3][1], 30);
+  assert.equal(first.q[2][1], -0.3);
   assert.equal(first.epsilon, defaults.epsilon);
   assert.equal(first.history[0].manualSteps, 8);
   const second = walk(first, [0, 0, 0, 0, 1, 1, 1]);
-  assert.equal(second.event?.max, 3);
-  assert.ok(Math.abs((second.event?.target ?? 0) - 2.75) < 1e-12);
-  assert.equal(walk(second, [1]).q[3][1], 5.1);
+  assert.equal(second.event?.max, 30);
+  assert.ok(Math.abs((second.event?.target ?? 0) - 27.5) < 1e-12);
+  assert.equal(walk(second, [1]).q[3][1], 51);
   const danger = walk({ ...create(), manual: true }, [1, 1, 0, 0]);
-  assert.equal(danger.event?.terminal, true);
+  assert.equal(danger.event?.terminal, false);
   assert.equal(danger.q[17][0], -3);
   const mixed = advanceGrid(
     {
@@ -221,12 +221,12 @@ test("배열 생성 전 설정을 확인하고 범위 오류로 기존 실행을
 
 test("실제 이동의 할인 합은 늦은 목표, 위험과 충돌을 포함한다", () => {
   const route = takeStep(takeStep(begin(2), 1, true), 1, true);
-  assert.deepEqual(contributions(route.history, 0.9), [-0.1, 9]);
-  assert.deepEqual(contributions(route.history, 0), [-0.1, 0]);
-  assert.deepEqual(contributions(route.history, 1), [-0.1, 10]);
+  assert.deepEqual(contributions(route.history, 0.9), [-1, 90]);
+  assert.deepEqual(contributions(route.history, 0), [-1, 0]);
+  assert.deepEqual(contributions(route.history, 1), [-1, 100]);
   assert.equal(takeStep(route, 2, true), route);
   const danger = takeStep(takeStep(begin(11), 2, true), 1, true);
-  assert.deepEqual(contributions(danger.history, 0.5), [-0.1, -10]);
+  assert.deepEqual(contributions(danger.history, 0.5), [-1, -5]);
 });
 
 test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소비하지 않는다", () => {
@@ -243,19 +243,19 @@ test("정책은 누적 구간으로 추첨하고 직접 이동은 난수를 소�
   );
 });
 
-test("목표 보상의 지연은 실제 걸음과 남은 안전 최단 거리로 계산한다", () => {
+test("목표 보상의 지연은 실제 걸음과 남은 최단 거리로 계산한다", () => {
   const start = begin(2);
   const late = takeStep(start, 0, true);
   const right = takeStep(start, 1, true);
   assert.equal(goalTiming(right, 0.9)?.arrival, 2);
   assert.equal(goalTiming(late, 0.9)?.arrival, 3);
-  assert.equal(goalTiming(late, 1)?.current, 10);
+  assert.equal(goalTiming(late, 1)?.current, 100);
   assert.equal(goalTiming(late, 0)?.current, 0);
-  assert.equal(goalTiming(begin(3), 0)?.current, 10);
-  assert.equal(goalTiming(begin(17), 1)?.earliest, 7);
-  assert.equal(goalTiming(takeStep(begin(11), 1, true), 1), undefined);
+  assert.equal(goalTiming(begin(3), 0)?.current, 100);
+  assert.equal(goalTiming(begin(17), 1)?.earliest, 5);
+  assert.equal(goalTiming(takeStep(begin(11), 1, true), 1)?.arrival, 5);
   const end = takeStep(takeStep(late, 1, true), 1, true);
-  assert.deepEqual(contributions(end.history, 0.5), [-0.1, -0.1, 2.5]);
+  assert.deepEqual(contributions(end.history, 0.5), [-1, -0.5, 25]);
   assert.equal(goalTiming(late, 0.9)?.current, contributions(end.history, 0.9).at(-1));
   let stalled = start;
   for (let i = 0; i < 99; i++) stalled = takeStep(stalled, 0, true);
@@ -270,7 +270,7 @@ test("벽 파괴는 성공 시에만 지도를 바꾸고 열린 칸과 경계는
   assert.equal(fail.world, original);
   const success = takeStep(fail, 0, false, 1);
   assert.equal(success.position, 16);
-  assert.equal(success.last?.reward, -0.1);
+  assert.equal(success.last?.reward, -1);
   assert.deepEqual(success.world.walls, [6, 7]);
   assert.deepEqual(original.walls, [6, 7, 16]);
   const back = takeStep(success, 2, false, 0);
@@ -298,16 +298,16 @@ test("정책 되감기는 직전 위치와 난수, 기록을 복원한다", () =
   assert.equal(rewindPolicy(end).last, undefined);
   assert.equal(rewindPolicy(start), start);
 });
-test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 할인만 반영한다", () => {
+test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 모든 보상의 할인 값을 반영한다", () => {
   const right = [0, 1, 0, 0];
   const goal = evaluatePolicy(1, right, {}, 0.5);
   assert.equal(goal.goals, 100);
   assert.equal(goal.moves, 300);
   assert.deepEqual(goal.counts, [0, 300, 0, 0]);
-  assert.ok(Math.abs((goal.score ?? 0) - 230) < 1e-8);
+  assert.ok(Math.abs((goal.score ?? 0) - 2350) < 1e-8);
   const risk = evaluatePolicy(10, right, {}, 0);
   assert.equal(risk.risks, 100);
-  assert.ok(Math.abs((risk.score ?? 0) + 1010) < 1e-8);
+  assert.ok(Math.abs((risk.score ?? 0) + 100) < 1e-8);
   const limit = evaluatePolicy(20, right, { 21: [1, 0, 0, 0] }, 0.9);
   assert.deepEqual(limit.counts, [9900, 100, 0, 0]);
   assert.equal(limit.moves, 100 * defaults.limit);
@@ -321,18 +321,36 @@ test("정책 100회 실행에서 칸별 정책, 위험, 이동 한도와 목표 
   );
 });
 
-test("가치 추정은 첫 행동만 고정하고 목표 보상만 할인한다", () => {
+test("위험 재진입은 매번 감점하지만 위험 진입률은 회차별로 집계한다", () => {
+  const right = [0, 1, 0, 0];
+  const up = [1, 0, 0, 0];
+  const route = [1, 3, 1, 1, 1, 0, 0].reduce(
+    (state, action) => takeStep(state, action, true),
+    begin(11, { ...original, cost: 0 }),
+  );
+  assert.equal(route.last?.total, 80);
+  assert.equal(route.last?.success, true);
+  const batch = evaluatePolicy(11, right, { 14: up, 9: up }, 1);
+  assert.equal(batch.goals, 100);
+  assert.equal(batch.risks, 100);
+  assert.equal(batch.score, 8700);
+  const repeat = sampleValues({}, [11], right, { 12: [0, 0, 0, 1] }, 1, 42);
+  assert.equal(repeat.cells?.[11]?.policy.risks, 100);
+  assert.equal(repeat.cells?.[11]?.policy.sum, -55000);
+});
+
+test("가치 추정은 첫 행동만 고정하고 모든 보상을 할인한다", () => {
   const run = sampleValues({}, origins, [0, 1, 0, 0], {}, 0.5, 42);
   assert.ok(run.cells);
-  assert.equal(Object.keys(run.cells).length, 19);
+  assert.equal(Object.keys(run.cells).length, 21);
   const state = run.cells[2];
   assert.ok(state);
   assert.equal(state.n, 100);
-  assert.ok(Math.abs(state.policy.sum / 100 - 4.9) < 1e-9);
-  assert.ok(Math.abs(state.actions[0].sum / 100 - 2.3) < 1e-9);
+  assert.ok(Math.abs(state.policy.sum / 100 - 49) < 1e-9);
+  assert.ok(Math.abs(state.actions[0].sum / 100 - 23.5) < 1e-9);
   assert.equal(state.trend[99].direct, state.trend[99].weighted);
-  assert.ok(Math.abs((run.cells[10]?.policy.sum ?? 0) / 100 + 10.1) < 1e-9);
-  assert.equal(run.cells[11]?.actions[1].sum, -1000);
+  assert.ok(Math.abs((run.cells[10]?.policy.sum ?? 0) / 100 + 6.5) < 1e-9);
+  assert.equal(run.cells[11]?.actions[1].sum, -1100);
   assert.equal(run.cells[3]?.actions[1].steps, 100);
   assert.equal(run.cells[4], undefined);
   const extra = sampleValues(run.cells, [2], [0, 1, 0, 0], {}, 0.5, run.rng);
@@ -347,7 +365,7 @@ test("정책 확률로 Q 평균을 결합하며 한도, 칸별 비중과 재현�
   assert.deepEqual(run, sampleValues({}, [2], w, local, 0.9, 42));
   const cell = run.cells?.[2];
   assert.ok(cell);
-  assert.ok(Math.abs(cell.actions[1].sum / 100 - 8.9) < 1e-9);
+  assert.ok(Math.abs(cell.actions[1].sum / 100 - 89) < 1e-9);
   assert.ok(
     Math.abs(cell.trend[99].weighted - cell.actions.reduce((sum, a) => sum + a.sum / 400, 0)) <
       1e-9,
@@ -355,4 +373,17 @@ test("정책 확률로 Q 평균을 결합하며 한도, 칸별 비중과 재현�
   const limit = sampleValues({}, [0], [1, 0, 0, 0], {}, 1, 42).cells?.[0];
   assert.equal(limit?.policy.steps, 100 * defaults.limit);
   assert.equal(sampleValues({}, [0], w, { 0: [0, 0, 0, 0] }, 1, 42).invalid, 0);
+});
+
+import { train } from "../src/core/twoStep.ts";
+
+test("두 갈래 길에서 탐험만 하면 MC와 SARSA는 탐험 결과를 반영하고 Q-Learning은 최대값을 쓴다", () => {
+  const mc = train("MC", 1, 1000);
+  const sarsa = train("SARSA", 1, 1000);
+  const q = train("Q-Learning", 1, 1000);
+  assert.deepEqual(mc.visits, sarsa.visits);
+  assert.deepEqual(sarsa.visits, q.visits);
+  assert.ok(Math.abs(mc.start[1]) < 1);
+  assert.ok(sarsa.start[1] < sarsa.start[0]);
+  assert.ok(Math.abs(q.start[1] - 5.4) < 1e-6);
 });

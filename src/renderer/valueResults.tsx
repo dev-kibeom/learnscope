@@ -1,5 +1,6 @@
 import { arrows, original } from "../core/grid";
 import type { Estimate } from "../core/valueExperiment";
+import { signed } from "./demoControls";
 import { coord, fmt } from "./gridView";
 
 export function ValueResults({
@@ -23,7 +24,7 @@ export function ValueResults({
   return (
     <div className="value-results" aria-live="polite">
       <h3>
-        {coord({ w: original }, start)} 출발 ·{" "}
+        {coord({ w: original }, start)} 평가 ·{" "}
         {first === undefined ? "상태 가치 V" : `행동 가치 Q · 첫 행동 ${arrows[first]}`} · {n}회
       </h3>
       <div className="row">
@@ -32,6 +33,10 @@ export function ValueResults({
         <span>위험 진입 {fmt((totals.risks / n) * 100)}%</span>
         <span>평균 이동 {fmt(totals.steps / n)}회</span>
       </div>
+      <p>
+        정책에 첫 행동을 맡기면 V ≈ {fmt(direct)}점입니다. Q − V가 양수인 방향은 첫 행동을 그쪽으로
+        정했을 때 평균 리턴이 더 높았습니다.
+      </p>
       <div className="demo-split">
         <div>
           <table className="article-table">
@@ -42,6 +47,7 @@ export function ValueResults({
                 <th>확률 π</th>
                 <th>추정 Q</th>
                 <th>π × Q</th>
+                <th>Q − V</th>
               </tr>
             </thead>
             <tbody>
@@ -51,6 +57,7 @@ export function ValueResults({
                   <td>{fmt(probabilities[a])}</td>
                   <td>{fmt(t.sum / n)}</td>
                   <td>{fmt((probabilities[a] * t.sum) / n)}</td>
+                  <td>{signed(t.sum / n - direct)}</td>
                 </tr>
               ))}
             </tbody>

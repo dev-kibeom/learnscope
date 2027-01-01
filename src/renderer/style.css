@@ -319,7 +319,7 @@ nav {
 }
 article {
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 1.8;
   padding: 22px 32px;
 }
 .history {
@@ -339,11 +339,17 @@ article {
 .history small {
   user-select: all;
 }
+.body article > p {
+  text-wrap: pretty;
+}
 .body article p + p,
 .body article section,
 .body > section + article,
 .inline {
   margin-top: 14px;
+}
+.body article > p + p:not(.meaning) {
+  margin-top: 10px;
 }
 .body article section,
 .inspect,
@@ -568,20 +574,123 @@ nav h4 {
   line-height: 1.5;
   word-break: keep-all;
 }
+.meaning > b {
+  display: block;
+  color: var(--label);
+  font-size: 18px;
+  margin-bottom: 4px;
+}
 article blockquote {
   margin: 18px 0;
   padding-left: 14px;
   border-left: 3px solid var(--accent);
 }
-article blockquote b:first-child {
+article blockquote:not(.lesson-note) b:first-child {
   color: var(--accent);
   margin-right: 0.4em;
 }
-article .meaning {
-  background: var(--tint);
+.lesson-note {
+  --label: var(--accent);
+  margin: 18px 0;
+  padding: 14px 18px;
   border-radius: 10px;
-  margin-top: 16px;
-  padding: 12px 18px;
+}
+.term-label,
+.lesson-note > p:first-child > b:first-child {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1.65;
+  padding: 0 7px;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: var(--label);
+  color: var(--paper);
+  vertical-align: 1px;
+}
+blockquote.lesson-note {
+  background: var(--tint);
+}
+.lesson-note[data-note="정의"] {
+  --label: light-dark(#275d95, #9bcdff);
+  border-left: 4px solid var(--label);
+  background: light-dark(#eaf1f9, #203e5d);
+}
+.lesson-note[data-note="실습 안내"] {
+  --label: light-dark(#00657a, #87e3f7);
+  background: light-dark(#dcf6ff, #123e4a);
+}
+button.term {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  font: inherit;
+  color: light-dark(#205c9d, #9bcdff);
+  background: transparent;
+  text-decoration: none;
+}
+button.term[data-learned="true"] {
+  color: inherit;
+}
+button.term:hover,
+button.term:focus-visible {
+  background: light-dark(#eaf1f9, #203e5d);
+}
+.term-card {
+  position: fixed;
+  inset: auto;
+  position-area: bottom span-all;
+  justify-self: anchor-center;
+  position-try-fallbacks: flip-block;
+  margin: 0;
+  width: min(22rem, 95vw);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  box-shadow: 0 5px 22px #10203330;
+  text-align: left;
+}
+.term-card .term-progress {
+  margin-top: 10px;
+  padding: 4px 12px;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.term-card button.link {
+  display: block;
+  margin-top: 8px;
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+.lesson-note[data-note="핵심"],
+article .meaning {
+  --label: light-dark(#815305, #ffda80);
+  background: light-dark(#fff1c7, #453b25);
+}
+.lesson-note[data-note="수식"] {
+  border: 1px solid var(--line);
+}
+.lesson-note[data-note="수식"] > p:first-child {
+  font-weight: 600;
+}
+.lesson-note[data-note="수식"] > p:nth-child(2) {
+  overflow-x: auto;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 1.08em;
+}
+.lesson-note[data-note="수식"] > p:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
+article .meaning {
+  border-radius: 10px;
+  margin-top: 22px;
+  padding: 18px 22px;
 }
 .lab.inline > .row > fieldset {
   width: 190px;
