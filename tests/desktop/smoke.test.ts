@@ -17,7 +17,7 @@ desktop(
   async ({ page, open }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     const toggle = page.getByRole("switch", { name: "야간 모드" });
-    const card = page.locator(".roadmap").first();
+    const card = page.locator(".atlas").first();
     assert.equal(
       await card.evaluate((el) => getComputedStyle(el).backgroundColor),
       "rgb(250, 247, 239)",
@@ -47,6 +47,7 @@ desktop(
   "로드맵의 연결 과목과 검색, 최근 열람 순서와 복귀",
   async ({ page, click, shot }) => {
     assert.equal(await page.locator(".gallery").count(), 0);
+    await click("수학");
     await click("연결 과목 · 컴퓨터 비전 / 이미지의 기하 →");
     await click("학습 시작 →");
     await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
@@ -79,3 +80,32 @@ desktop(
     await shot("-narrow");
   },
 );
+
+desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
+  await shot("-atlas");
+  const map = page.locator(".map-window");
+  assert.equal(await map.getByText("확장 예정").count(), 3);
+  await map.hover();
+  await page.mouse.wheel(0, -300);
+  await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
+  const left = await map.evaluate((el) => el.scrollLeft);
+  await page.mouse.move(330, 300);
+  await page.mouse.down();
+  await page.mouse.move(280, 300, { steps: 5 });
+  await page.mouse.up();
+  assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
+  await click("확대");
+  await map.getByRole("button", { name: "Q-Learning" }).waitFor();
+  await shot("-zoom");
+  await click("지도 초기화");
+  assert.equal(await map.evaluate((el) => el.scrollLeft), 0);
+  await click("전체 화면");
+  await page.getByRole("button", { name: "전체 화면 종료" }).waitFor();
+  await click("AI");
+  await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+  await click("← 전체 지도");
+  await page.getByRole("button", { name: "수학", exact: true }).waitFor();
+  for (let step = 0; step < 3; step++) await click("확대");
+  await click("Q-Learning");
+  await page.getByRole("heading", { name: "표 기반 Q-Learning", exact: true }).waitFor();
+});

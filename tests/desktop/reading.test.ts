@@ -12,11 +12,13 @@ async function checkQuestions(page: Page) {
 
 desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot, section, open }) => {
   const plane = page.locator("svg.plane").first();
+  await shot("-home");
+  await click("수학");
   await page.getByRole("heading", { name: "선형대수" }).waitFor();
   await page.getByText("01. 벡터, 행렬과 선형변환", { exact: true }).waitFor();
-  await shot("-home");
+  await click("← 전체 지도");
   if (process.env.CHECK_STATIC) {
-    await click("단원");
+    await page.getByRole("button", { name: /결제 구현/ }).click();
     await page.locator(".roadmap .primary").click();
     await page.getByText(/주문 서비스가 카드/).waitFor();
     assert.equal(await plane.count(), 0);

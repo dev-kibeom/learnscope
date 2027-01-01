@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { library } from "../core/content";
 import type { Book } from "../core/records";
+import { Atlas } from "./atlas";
 
 type Library = ReturnType<typeof library>;
 type Route = Library["routes"][number];
@@ -66,7 +67,7 @@ export function Home({
         (book.sessions[b.id].openedAt ?? 0) - (book.sessions[a.id].openedAt ?? 0),
     );
   const route = available.find((r) => r.id === selection) ?? recent[0] ?? available[0];
-  const fields = [...new Set(available.map((r) => r.field))];
+
   const courses = available.filter((r) => r.field === route.field);
   const subjects = [...new Set(courses.map((r) => r.subject))];
   const chapters = courses.filter((r) => r.subject === route.subject);
@@ -83,6 +84,11 @@ export function Home({
       <div className="row">
         <h1>지식 로드맵</h1>
         <span className="push" />
+        {!selection && recent[0] && (
+          <button type="button" onClick={() => open(recent[0].id)}>
+            최근 학습 이어보기 →
+          </button>
+        )}
         <input
           type="search"
           aria-label="전체 학습 검색"
@@ -123,19 +129,22 @@ export function Home({
           <p>검색 결과가 없습니다.</p>
         </section>
       )}
-      {route && (
+      {!selection && (
+        <Atlas concepts={concepts} open={open} routes={available} book={book} select={select} />
+      )}
+      {selection && route && (
         <section className="roadmap">
           <div className="row">
-            {fields.map((field) => (
-              <button
-                type="button"
-                key={field}
-                aria-pressed={field === route.field}
-                onClick={() => select(available.find((r) => r.field === field)?.id)}
-              >
-                {field}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => {
+                select(undefined);
+                expand(false);
+              }}
+            >
+              ← 전체 지도
+            </button>
+            <strong>{route.field}</strong>
             <span className="push" />
             <button type="button" aria-expanded={expanded} onClick={() => expand(!expanded)}>
               {expanded ? "지도 접기" : "전체 절 보기"}

@@ -1,0 +1,99 @@
+.atlas {
+  padding: 0;
+  overflow: hidden;
+  margin: 14px 0 20px;
+  display: flex;
+  flex-direction: column;
+}
+.map-window {
+  aspect-ratio: 1000 / 480;
+  overflow: auto;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) 0 0 / 18px 18px;
+}
+.map-window:active {
+  cursor: grabbing;
+}
+.map-sheet {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1000 / 480;
+}
+.map-sheet svg {
+  display: block;
+  width: 100%;
+  color: var(--muted);
+}
+.territory {
+  position: absolute;
+  transform: translate(-50%, -1.9cqw);
+  text-align: center;
+  font-size: clamp(15px, 2.2cqw, 42px);
+}
+.territory button {
+  font-size: inherit;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.territory button:where(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--accent);
+}
+.territory strong {
+  display: block;
+  line-height: 1.5;
+}
+.territory span {
+  display: block;
+  font-size: clamp(12px, 1.5cqw, 26px);
+  background: var(--paper);
+  border-radius: 3em;
+  padding: 0.1em 1em;
+  box-shadow: 0 2px 5px #13253312;
+}
+.territory small {
+  font-size: clamp(11px, 1.22cqw, 19px);
+  margin-top: 0.25em;
+}
+.map-tools {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.atlas:fullscreen {
+  justify-content: center;
+}
+.atlas:fullscreen .map-window {
+  width: min(100vw, calc((100vh - 64px) * 1000 / 480));
+  margin: auto;
+}
+.atlas:fullscreen .map-tools {
+  width: 100%;
+}
+.map-key {
+  color: var(--accent);
+  margin-left: 1em;
+}
+.territory:has(.map-concepts) {
+  transform: translate(-50%, -6cqw);
+}
+.map-concepts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.3cqw;
+  width: 18cqw;
+  margin-top: 0.3cqw;
+}
+.map-concepts button {
+  font-size: clamp(12px, 0.82cqw, 20px);
+  border-radius: 2em;
+  padding: 0.08em 0.7em;
+  background: var(--paper);
+}
+.map-concepts button:hover {
+  text-decoration: underline;
+}
