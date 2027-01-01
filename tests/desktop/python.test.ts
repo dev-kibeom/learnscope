@@ -17,7 +17,10 @@ for (const [id, expected] of Object.entries(outputs)) {
       await editor.fill((await editor.inputValue()).replace('action = "오른쪽"', 'action = "위"'));
       assert.match(await run(), /위 \(1, 4\) 0/);
     }
-    if (id === "policy") assert.equal(await page.locator(".python meter").count(), 4);
+    if (id === "policy") {
+      assert.ok(text.includes("↑ 평균과의 차이 3.0"));
+      assert.equal(await page.locator(".python meter").count(), 4);
+    }
   });
 }
 desktop(
@@ -26,12 +29,12 @@ desktop(
     const { page, open, click, section } = app;
     await open("AI / 강화학습");
     const { editor, output, variables, run, code } = python(app);
-    await section("return");
+    await section("cost");
     await code.click();
     const original = await editor.inputValue();
     await click("한 줄 실행");
     await page.getByText(/일시정지 · 1행/).waitFor({ timeout: 15000 });
-    assert.match(await variables.innerText(), /rewards\s+\[-1, -1/);
+    assert.match(await variables.innerText(), /cost\s+1/);
     await click("한 줄 실행");
     await page.getByText(/일시정지 · 2행/).waitFor();
     assert.equal(await variables.locator("[data-active=true] dd").innerText(), "1");
@@ -40,7 +43,7 @@ desktop(
     await page.getByText(/실행 완료/).waitFor();
     assert.match(await output.innerText(), /리턴 93/);
     assert.equal(await variables.locator("[data-active=true]").count(), 0);
-    await editor.fill(original.replace("* 7", "* 8"));
+    await editor.fill(original.replace("[8, 10]", "[9, 10]"));
     assert.match(await run(), /리턴 92/);
     await editor.fill("print(missing)");
     assert.match(await output.innerText(), /실행하면/);
@@ -64,7 +67,7 @@ desktop(
     const { page, click, section } = app;
     const { code } = python(app);
     await click("최근 학습 이어보기 →");
-    await section("return");
+    await section("cost");
     await code.click();
     assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);
   },

@@ -147,37 +147,41 @@ export function writer(
   };
 }
 
-// The first two Grid World lessons now share the interaction block.
+const mergedSections = [
+  ["transition", "interaction", "상태, 행동과 보상"],
+  ["state", "interaction", "상태와 행동"],
+  ["return", "cost", "리턴과 할인율"],
+  ["values", "policy", "상태 가치와 행동 가치"],
+] as const;
+
 export function mergeGridIntro(s: Session): Session {
   const notes = { ...s.notes };
   const drafts = { ...s.drafts };
   const answers = { ...s.answers };
   const marks = { ...s.marks };
-  const intro = (id: string) => (id === "transition" || id === "state" ? "interaction" : id);
-  for (const id of ["transition", "state"]) {
+  const parent = (id: string) => mergedSections.find(([old]) => old === id)?.[1] ?? id;
+  for (const [id, target, title] of mergedSections) {
     if (notes[id] !== undefined) {
-      notes.interaction = [notes.interaction, notes[id]].filter(Boolean).join("\n\n");
+      notes[target] = [notes[target], notes[id]].filter(Boolean).join("\n\n");
       delete notes[id];
     }
     if (drafts[id] !== undefined) {
-      drafts.interaction = [drafts.interaction, drafts[id]]
-        .filter(Boolean)
-        .join("\n\n# 상태, 행동과 보상\n");
+      drafts[target] = [drafts[target], drafts[id]].filter(Boolean).join(`\n\n# ${title}\n`);
       delete drafts[id];
     }
     if (answers[id] !== undefined) {
-      answers.interaction = answers[id];
+      answers[target] = answers[id];
       delete answers[id];
     }
     if (marks[id]) {
-      marks.interaction ??= { ...marks[id], block: "interaction" };
+      marks[target] ??= { ...marks[id], block: target };
       delete marks[id];
     }
   }
   return {
     ...s,
-    block: intro(s.block),
-    done: [...new Set(s.done.map(intro))],
+    block: parent(s.block),
+    done: [...new Set(s.done.map(parent))],
     notes,
     drafts,
     marks,

@@ -168,7 +168,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
   assert.equal(await page.locator("article > table + .demo[data-demo=interaction]").count(), 1);
   assert.match(
     await page.locator("article").innerText(),
-    /에이전트.*환경.*실습 환경.*직접 해 보기.*정의 상태.*정의 행동.*같은 행동을 선택하면.*상태 전이.*에피소드/s,
+    /에이전트.*환경.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*정의 행동.*행동은 →로 고정.*상태 전이.*에피소드/s,
   );
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
@@ -195,14 +195,14 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     const openings: Record<string, string> = {
       cost: "Q 로봇이 한 스텝마다 배터리를 쓴다면, 목표에 도착했을 때의 보상만으로 두 경로를 비교해도 될까요?",
       table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
-      values: "Q 어떤 정책이 좋은 정책일까요?",
       markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
     };
     await checkQuestions(page, openings[id ?? ""]);
     if (id === "interaction") {
-      assert.equal(
-        await page.locator("article > blockquote").first().innerText(),
-        "Q 같은 행동을 선택하면 항상 같은 보상을 받을까요?",
+      assert.equal(await page.locator("article > h3:not(:has(+ .row))").count(), 0);
+      assert.doesNotMatch(
+        await page.locator("article").innerText(),
+        /같은 행동을 선택하면 항상 같은 보상/,
       );
       const figure = page.locator(".state-action");
       const result = figure.locator("output");
@@ -222,13 +222,15 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     for (const formula of await page.locator('article [data-note="수식"]').all()) {
       assert.equal(await formula.locator("p:nth-child(2) .katex").count(), 1);
     }
-    if (id === "values") {
-      assert.equal(await page.locator('article [data-note="정의"]').count(), 2);
+    if (id === "policy") {
+      assert.equal(await page.locator('article [data-note="정의"]').count(), 3);
       assert.match(
         await page.locator('article [data-note="핵심"]').first().innerText(),
         /기대 리턴/,
       );
-      const value = page.locator('article [data-note="수식"]').first();
+      const value = page
+        .locator('article [data-note="수식"]')
+        .filter({ hasText: "상태 가치 함수" });
       assert.match(await value.innerText(), /상태 가치 함수/);
       assert.match(await value.locator("p:last-child").innerText(), /기댓값/);
       assert.match(
@@ -244,7 +246,7 @@ desktop(
   "같은 출발점에서 정책을 비교한 뒤 현재 위치와 첫 행동의 영향을 살핀다",
   async ({ page, open, section, click }) => {
     await open("AI / 강화학습");
-    await section("values");
+    await section("policy");
     const compare = page.locator("article figure:has-text('두 정책 100회씩 비교')");
     await click("두 정책 100회씩 비교");
     const results = compare.locator("tbody tr");
@@ -299,7 +301,7 @@ desktop(
     const position = film.getByLabel("설명 재생 위치");
     const button = (name: string) => film.getByRole("button", { name, exact: true });
     const result = () => film.locator("output").innerText();
-    await section("return");
+    await section("cost");
     assert.equal(await position.inputValue(), "0");
     assert.equal(await film.getByLabel("설명 할인율").inputValue(), "1");
     await film.getByLabel("설명 할인율").fill("0.9");
@@ -315,7 +317,7 @@ desktop(
     assert.match(await result(), /50점/);
     await button("처음으로").click();
     assert.equal(await position.inputValue(), "0");
-    await section("values");
+    await section("policy");
     const journey = page.locator("article .lesson-film").first();
     assert.match(await journey.innerText(), /현재 위치 \(5, 1\) · 0걸음/);
     await journey.getByLabel("설명 재생 위치").fill("3");

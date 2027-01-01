@@ -137,24 +137,29 @@ test("구형 notebook을 보존하고 두 연결의 독립 변경, 충돌 및 �
   check.close();
 });
 
-for (const id of ["transition", "state"]) {
-  test(`입문 절은 ${id}의 메모와 코드, 진도, 응답, 책갈피를 보존한다`, () => {
+for (const [id, target] of [
+  ["transition", "interaction"],
+  ["state", "interaction"],
+  ["return", "cost"],
+  ["values", "policy"],
+]) {
+  test(`${target} 절은 ${id}의 메모와 코드, 진도, 응답, 책갈피를 보존한다`, () => {
     const prior = {
       ...session,
       block: id,
-      notes: { interaction: "A", [id]: "B" },
-      drafts: { interaction: "x=1", [id]: "y=2" },
+      notes: { [target]: "A", [id]: "B" },
+      drafts: { [target]: "x=1", [id]: "y=2" },
       marks: { [id]: { ...position, block: id } },
-      done: [id, "interaction", "policy"],
+      done: [id, target, "markov"],
       answers: { [id]: 1 },
     };
     const merged = mergeGridIntro(prior);
-    assert.equal(merged.block, "interaction");
-    assert.equal(merged.notes.interaction, "A\n\nB");
-    assert.match(merged.drafts?.interaction ?? "", /x=1[\s\S]*y=2/);
-    assert.deepEqual(merged.done, ["interaction", "policy"]);
-    assert.equal(merged.marks.interaction.block, "interaction");
-    assert.equal(merged.answers.interaction, 1);
+    assert.equal(merged.block, target);
+    assert.equal(merged.notes[target], "A\n\nB");
+    assert.match(merged.drafts?.[target] ?? "", /x=1[\s\S]*y=2/);
+    assert.deepEqual(merged.done, [target, "markov"]);
+    assert.equal(merged.marks[target].block, target);
+    assert.equal(merged.answers[target], 1);
     assert.deepEqual(mergeGridIntro(merged), merged);
     assert.equal(prior.notes[id], "B");
   });

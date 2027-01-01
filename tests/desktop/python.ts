@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import type { Desktop } from "./app.ts";
 export const outputs: Record<string, string> = {
   interaction: "오른쪽 (1, 5) 100",
-  return: "리턴 93",
-  cost: "8 스텝 93 점",
+  cost: "8 스텝 리턴 93",
   policy: "↑ → ↓ ←",
-  values: "↑ 평균과의 차이 3.0",
   table: "4 ['↑']",
   markov: "시도 100 성공",
   bellman: "최대 선택 2.6",

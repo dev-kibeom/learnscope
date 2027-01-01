@@ -15,15 +15,19 @@ function demoTest(id: string, run: (ui: ReturnType<typeof controls>) => Promise<
       await click("오른쪽으로 이동");
       await click("오른쪽으로 이동");
     }
-    await section(id === "return" ? "zero" : id);
-    const ui = controls(app);
+    await section(id === "return" ? "zero" : id === "values" ? "policy" : id);
+    const ui = controls(app, id);
     assert.ok(await ui.demo.isVisible());
     await run(ui);
   });
 }
-function controls(app: Desktop) {
+function controls(app: Desktop, id: string) {
   const { page } = app;
-  const demo = page.locator(".demo");
+  const demo = page.locator(
+    id === "values"
+      ? '.demo[data-demo="values"],.demo[data-demo="table"]'
+      : `.demo[data-demo="${id}"]`,
+  );
   const slide = (name: string, value: string) => demo.getByLabel(name, { exact: true }).fill(value);
   const result = () =>
     demo
@@ -33,7 +37,11 @@ function controls(app: Desktop) {
   const scores = () => demo.locator(".scoreboard b").allInnerTexts();
   const code = page.locator(".code-reading > summary");
   const editor = page.getByLabel("Python 코드");
-  return { ...app, slide, demo, result, scores, editor, code };
+  const click =
+    id === "values"
+      ? (name: string) => demo.getByRole("button", { name, exact: true }).click()
+      : app.click;
+  return { ...app, click, slide, demo, result, scores, editor, code };
 }
 demoTest("interaction", async ({ page, click, demo, result, scores, editor, code }) => {
   assert.equal(await demo.locator("[data-cell]").count(), 25);
@@ -307,15 +315,15 @@ demoTest("values", async ({ page, click, demo, slide, result, scores, section })
   await click("이 칸 100회 평가");
   assert.match(await result(), /정책 가중평균 ≈ 98/);
   await slide("→ Q", "9");
-  await section("values");
+  await section("policy");
   assert.match(await page.locator(".value-results").innerText(), /평균 리턴 99점/);
   await section("table");
   assert.match(await result(), /최대 행동 →/);
 });
 desktop("상태별 정책 변경 후 행동 가치와 다시 비교", async (app) => {
   await app.open("AI / 강화학습");
-  await app.section("values");
-  const { demo, slide, click } = controls(app);
+  await app.section("policy");
+  const { demo, slide, click } = controls(app, "values");
   const estimates = demo.locator(".value-results");
   await demo.locator('.demo-map [data-cell="3"]').click();
   await click("전체 지도 평가");
@@ -330,8 +338,8 @@ desktop(
   "정책 변경 전후에는 선택한 평가 칸과 첫 행동에 관계없이 (5, 1)에서 비교한다",
   async (app) => {
     await app.open("AI / 강화학습");
-    await app.section("values");
-    const { demo, slide, click } = controls(app);
+    await app.section("policy");
+    const { demo, slide, click } = controls(app, "values");
     const review = demo.locator("figure:has-text('출발점에서 100회씩 비교')");
     const compare = () => click("출발점에서 100회씩 비교");
     await demo.locator('.demo-map [data-cell="3"]').click();
