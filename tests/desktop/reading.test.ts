@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 import { desktop } from "./app.ts";
-import { outputs } from "./python.ts";
 
 async function checkQuestions(page: Page, opening?: string) {
   const first = page.locator("article > blockquote:first-child");
@@ -174,13 +173,26 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.equal(await page.getByText("외부 AI에 질문할 학습 맥락").count(), 0);
     assert.equal(await page.getByLabel(/공유 미리보기/).count(), 0);
     const id = await block.getAttribute("data-block");
-    assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
+    const labs = [
+      "learning-practice",
+      "zero",
+      "high",
+      "rate",
+      "greedy",
+      "random",
+      "penalty",
+      "wave",
+      "obstacle",
+      "relocate",
+    ];
+    assert.equal(await page.locator(".q-lab").count(), Number(labs.includes(id ?? "")), id ?? "");
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     const openings: Record<string, string> = {
       cost: "Q 로봇이 한 걸음마다 배터리를 쓴다면, 마지막에 받은 점수만으로 두 경로를 비교해도 될까요?",
       state: "Q 같은 행동을 했는데 왜 결과가 다를까요?",
+      table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
       values: "Q 어떤 정책이 좋은 정책일까요?",
-      markov: "Q 서로 다른 경로로 같은 위치에 도착했는데, Q-Table의 같은 행을 사용해도 될까요?",
+      markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
     };
     await checkQuestions(page, openings[id ?? ""]);
     if (id === "state") {
@@ -310,7 +322,7 @@ desktop(
     await position.fill("100");
     assert.match(await result(), /100번째 리턴 100점 · Q\(→\) ≈ 100점/);
     assert.equal(await page.locator(".value-results").count(), 0);
-    await section("bellman");
+    await section("recursion");
     await position.fill("3");
     assert.match(await result(), /V\(목표\) = 0/);
     await position.fill("5");
@@ -320,11 +332,64 @@ desktop(
     await film.getByLabel("설명 목표 보상").fill("6");
     await film.getByLabel("설명 할인율").fill("0.5");
     assert.match(await result(), /≈ 0$/);
+    await section("bellman");
     assert.deepEqual(await page.locator(".value-path strong").allInnerTexts(), [
       "?",
       "?",
       "?",
       "0",
     ]);
+  },
+);
+
+desktop(
+  "설계한 정책을 평가하고 두 갈래 길에서 학습 방법을 비교한다",
+  async ({ open, section, click, page }) => {
+    await open("AI / 강화학습");
+    await section("world-practice");
+    await click("현재 정책을 기준으로 지정");
+    await page
+      .locator(".state-policy")
+      .getByRole("button", { name: "오른쪽으로", exact: true })
+      .click();
+    await click("출발점에서 100회씩 비교");
+    const rows = page.locator("article tbody tr");
+    assert.match(await rows.nth(0).innerText(), /100%/);
+    assert.match(await rows.nth(1).innerText(), /현재 정책\s+0%/);
+    for (const index of [21, 22]) {
+      await page.locator(`.state-policy [data-cell="${index}"]`).click();
+      await page
+        .locator(".state-policy")
+        .getByRole("button", { name: "오른쪽으로", exact: true })
+        .click();
+    }
+    await click("출발점에서 100회씩 비교");
+    assert.match(await rows.nth(1).innerText(), /현재 정책\s+100%/);
+    await section("dp");
+    await page.getByLabel("B에서 왼쪽을 고를 확률").fill("1");
+    assert.match(await page.locator("article output").innerText(), /B로 이동/);
+    await section("mc");
+    await click("B에서 왼쪽 · 6점");
+    await click("B에서 오른쪽 · -6점");
+    await click("B에서 왼쪽 · 6점");
+    assert.match(await page.locator("article output").innerText(), /1\.8점/);
+    await section("sarsa");
+    assert.match(await page.locator("article output").first().innerText(), /-1\.08/);
+    await click("B에서 왼쪽 선택 · Q = 6");
+    assert.deepEqual(await page.locator("article output").allInnerTexts(), [
+      "새 값 1.08",
+      "새 값 1.08",
+    ]);
+    await section("compare-learning");
+    await page.getByLabel("탐험 확률 ε").fill("1");
+    await click("1000회 추가 학습");
+    assert.match(await rows.last().innerText(), /5\.400.*B로 이동/);
+    await page.getByLabel("탐험 확률 ε").fill("0.2");
+    assert.match(await rows.last().innerText(), /동률/);
+    await section("iteration");
+    await click("한 회차 계산");
+    assert.match(await page.locator("article output").innerText(), /V\(A\) = 2 · V\(B\) = 6/);
+    await click("한 회차 계산");
+    assert.match(await page.locator("article output").innerText(), /V\(A\) = 5.4/);
   },
 );

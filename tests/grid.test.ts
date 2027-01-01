@@ -374,3 +374,16 @@ test("정책 확률로 Q 평균을 결합하며 한도, 칸별 비중과 재현�
   assert.equal(limit?.policy.steps, 100 * defaults.limit);
   assert.equal(sampleValues({}, [0], w, { 0: [0, 0, 0, 0] }, 1, 42).invalid, 0);
 });
+
+import { train } from "../src/core/twoStep.ts";
+
+test("두 갈래 길에서 탐험만 하면 MC와 SARSA는 탐험 결과를 반영하고 Q-Learning은 최대값을 쓴다", () => {
+  const mc = train("MC", 1, 1000);
+  const sarsa = train("SARSA", 1, 1000);
+  const q = train("Q-Learning", 1, 1000);
+  assert.deepEqual(mc.visits, sarsa.visits);
+  assert.deepEqual(sarsa.visits, q.visits);
+  assert.ok(Math.abs(mc.start[1]) < 1);
+  assert.ok(sarsa.start[1] < sarsa.start[0]);
+  assert.ok(Math.abs(q.start[1] - 5.4) < 1e-6);
+});

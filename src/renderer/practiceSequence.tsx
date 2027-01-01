@@ -4,6 +4,7 @@ import { GridDemo, type GridMemory } from "./gridDemo";
 import { PolicyComparison } from "./policyComparison";
 import { StateAction, StatePolicy } from "./policyControls";
 import { Article } from "./text";
+import { CompareLearning, Iteration, NextAction, Planning, Samples } from "./twoStep";
 import { ActionComparison, compareStarts, FirstChoice, StartComparison } from "./valueFigures";
 
 export function PracticeSequence({
@@ -27,6 +28,18 @@ export function PracticeSequence({
     if (part.type === "markdown") return <Article key={part.offset} text={part.tokens} go={go} />;
     const props = { caption: part.title };
     switch (part.name) {
+      case "iteration":
+        return <Iteration key={part.offset} {...props} />;
+      case "planning":
+        return <Planning key={part.offset} {...props} />;
+      case "returns-sample":
+        return <Samples key={part.offset} {...props} />;
+      case "next-action":
+        return <NextAction key={part.offset} {...props} />;
+      case "compare-learning":
+        return <CompareLearning key={part.offset} {...props} />;
+      case "design-policy":
+        return <StatePolicy key={part.offset} {...props} compare />;
       case "state-action":
         return <StateAction key={part.offset} {...props} />;
       case "state-policy":

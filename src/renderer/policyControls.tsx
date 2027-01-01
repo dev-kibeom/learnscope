@@ -4,6 +4,7 @@ import { defaults } from "../core/qLearning";
 import { type evaluatePolicy, tryWall, type WalkStep } from "../core/walk";
 import { directions, MapView, point, RowEdit, signed } from "./demoControls";
 import { fmt } from "./gridView";
+import { PolicyComparison } from "./policyComparison";
 
 export function StateAction({ caption }: { caption: string }) {
   const [position, select] = useState(3);
@@ -41,8 +42,8 @@ export function StateAction({ caption }: { caption: string }) {
 
 // 목표와 벽에는 행동이 없다.
 const guide = ["→→→→ ", "↑  ↑↑", "↑←←↑↑", "↑ ↓→↑", "↑←←→↑"].join("").split("");
-export function StatePolicy({ caption }: { caption: string }) {
-  const [position, select] = useState(11);
+export function StatePolicy({ caption, compare = false }: { caption: string; compare?: boolean }) {
+  const [position, select] = useState(compare ? original.start : 11);
   const [policy, change] = useState(guide);
   const action = arrows.indexOf(policy[position]);
   const result = move(original, position, action);
@@ -53,8 +54,9 @@ export function StatePolicy({ caption }: { caption: string }) {
         <MapView policy={policy} position={position} select={select} />
         <div>
           <p>
-            화살표 전체가 하나의 정책입니다. (3, 2)의 화살표를 →로 바꿔 보세요. (1, 4)의 화살표도
-            바뀌나요?
+            {compare
+              ? "출발 칸부터 화살표를 따라가 보세요. 바꾸려는 칸을 누르고 방향을 선택하세요."
+              : "화살표 전체가 하나의 정책입니다. (3, 2)의 화살표를 →로 바꿔 보세요. (1, 4)의 화살표도 바뀌나요?"}
           </p>
           <b>{point(position)}에서 선택할 행동</b>
           <div className="row">
@@ -82,6 +84,19 @@ export function StatePolicy({ caption }: { caption: string }) {
           </button>
         </div>
       </div>
+      {compare && (
+        <PolicyComparison
+          caption="내가 설계한 정책 평가"
+          current={{
+            weights: [1, 1, 1, 1],
+            local: Object.fromEntries(
+              policy.flatMap((a, i) =>
+                a === " " ? [] : [[i, arrows.map((dir) => Number(dir === a))]],
+              ),
+            ),
+          }}
+        />
+      )}
     </figure>
   );
 }

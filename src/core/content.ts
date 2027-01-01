@@ -117,6 +117,12 @@ const slot = z.enum([
 ]);
 const practice = z.enum([
   ...demo.options,
+  "iteration",
+  "planning",
+  "returns-sample",
+  "next-action",
+  "compare-learning",
+  "design-policy",
   "state-action",
   "state-policy",
   "compare-policies",

@@ -43,22 +43,45 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "8.5");
   assert.equal(lesson.blocks.length, 50);
-  assert.equal(grid.blocks.length, 24);
-  assert.deepEqual(
-    grid.blocks.slice(0, 10).map((b) => [b.number, b.id]),
+  assert.equal(grid.blocks.length, 34);
+  const parts = [
+    ["interaction", "return", "cost", "state", "policy", "values", "markov", "world-practice"],
     [
-      ["1.1", "interaction"],
-      ["1.2", "return"],
-      ["1.3", "cost"],
-      ["1.4", "state"],
-      ["1.5", "policy"],
-      ["1.6", "values"],
-      ["1.7", "table"],
-      ["1.8", "markov"],
-      ["1.9", "world-practice"],
-      ["2.1", "bellman"],
+      "improvement",
+      "table",
+      "dp",
+      "mc",
+      "td",
+      "exploration",
+      "sarsa",
+      "update",
+      "compare-learning",
     ],
+    [
+      "recursion",
+      "expectation",
+      "bellman",
+      "iteration",
+      "targets",
+      "control-targets",
+      "convergence",
+      "learning-practice",
+      "zero",
+      "high",
+      "rate",
+      "greedy",
+      "random",
+      "penalty",
+      "wave",
+      "obstacle",
+      "relocate",
+    ],
+  ];
+  assert.deepEqual(
+    grid.blocks.map((b) => [b.number, b.id]),
+    parts.flatMap((ids, i) => ids.map((id, j) => [`${i + 1}.${j + 1}`, id])),
   );
+  for (const block of grid.blocks.slice(0, 8)) assert.doesNotMatch(block.text ?? "", /Q-Table/);
 });
 test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
   const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));

@@ -24,7 +24,7 @@ export function TableDemo({ session }: { session?: ValueSession }) {
     const sample = samples[i];
     if (!sample) return undefined;
     run.q[i] = edits[i] ?? sample.actions.map((t) => t.sum / sample.n);
-    return edits[i] ? "수정" : cells[i] ? "1.6" : "1.7";
+    return edits[i] ? "수정" : cells[i] ? "1.6" : "2.2";
   });
   const { i } = focus;
   const row = run.q[i];
@@ -74,7 +74,7 @@ export function TableDemo({ session }: { session?: ValueSession }) {
       ) : (
         <>
           <p>
-            {point(i)} · {cells[i] ? "1.6" : "1.7"}절에서 방향별 {sample.n}회 평가 · γ = {gamma}{" "}
+            {point(i)} · {cells[i] ? "1.6" : "2.2"}절에서 방향별 {sample.n}회 평가 · γ = {gamma}{" "}
             {edits[i] && "· 직접 수정한 값으로 비교 중"}
           </p>
           <div className="knobs">
