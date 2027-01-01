@@ -18,10 +18,14 @@ export const MathText = memo(function MathText({ tex }: { tex: string }) {
 function Term({
   word,
   definition,
+  learned,
+  toggle,
   go,
 }: {
   word: string;
   definition: Definition;
+  learned: boolean;
+  toggle: (word: string) => void;
   go: (id: string) => void;
 }) {
   const id = useId();
@@ -46,6 +50,7 @@ function Term({
       <button
         type="button"
         className="term"
+        data-learned={learned}
         popoverTarget={id}
         aria-label={`${word} 정의`}
         aria-describedby={id}
@@ -89,6 +94,16 @@ function Term({
             >
               처음 배운 곳 → {definition.section}
             </button>
+            <button
+              type="button"
+              className="term-progress"
+              aria-pressed={learned}
+              popoverTarget={id}
+              popoverTargetAction="hide"
+              onClick={() => toggle(word)}
+            >
+              {learned ? "✓ 학습 완료 해제" : "학습 완료"}
+            </button>
           </>
         )}
       </span>
@@ -97,7 +112,12 @@ function Term({
 }
 
 // Match compound terms before their parts, keeping Korean particles outside the button.
-export function termRenderer(glossary: Lesson["glossary"], go: (id: string) => void) {
+export function termRenderer(
+  glossary: Lesson["glossary"],
+  go: (id: string) => void,
+  learned: ReadonlySet<string>,
+  toggle: (word: string) => void,
+) {
   if (!glossary.size) return (text?: string) => text;
   const words = [...glossary.keys()].sort((a, b) => b.length - a.length);
   const pattern = new RegExp(
@@ -108,7 +128,18 @@ export function termRenderer(glossary: Lesson["glossary"], go: (id: string) => v
     text?.split(pattern).map((word, index) => {
       const key = word + index;
       const definition = glossary.get(word);
-      return definition ? <Term key={key} word={word} definition={definition} go={go} /> : word;
+      return definition ? (
+        <Term
+          key={key}
+          word={word}
+          definition={definition}
+          go={go}
+          learned={learned.has(word)}
+          toggle={toggle}
+        />
+      ) : (
+        word
+      );
     });
 }
 

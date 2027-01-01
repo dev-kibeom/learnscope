@@ -496,3 +496,47 @@ desktop(
     assert.match(await page.locator("article > p").first().innerText(), /로봇이 매번/);
   },
 );
+
+desktop(
+  "용어 학습 완료는 모든 절에 반영되며 재실행 후에도 복습하고 해제할 수 있다",
+  async ({ page, open, section }) => {
+    await open("AI / 강화학습");
+    const reward = page.getByRole("button", { name: "보상 정의", exact: true }).first();
+    const card = page.locator(".term-card:popover-open");
+    const blue = await reward.evaluate((el) => getComputedStyle(el).color);
+    await reward.hover();
+    await card.getByRole("button", { name: "학습 완료", exact: true }).click();
+    await card.waitFor({ state: "hidden" });
+    const ink = await page.locator("article").evaluate((el) => getComputedStyle(el).color);
+    assert.notEqual(blue, ink);
+    assert.equal(await reward.evaluate((el) => getComputedStyle(el).color), ink);
+    await section("cost");
+    const rewards = page.getByRole("button", { name: "보상 정의", exact: true });
+    assert.ok((await rewards.count()) > 1);
+    assert.ok(
+      await rewards.evaluateAll((xs) =>
+        xs.every(
+          (x) =>
+            x.parentElement &&
+            getComputedStyle(x).color === getComputedStyle(x.parentElement).color,
+        ),
+      ),
+    );
+    const compound = page.getByRole("button", { name: "보상 함수 정의", exact: true }).first();
+    assert.equal(await compound.evaluate((el) => getComputedStyle(el).color), blue);
+    await page.getByText("로컬 저장됨").waitFor();
+  },
+  async ({ page, click }) => {
+    await click("최근 학습 이어보기 →");
+    const reward = page.getByRole("button", { name: "보상 정의", exact: true }).first();
+    const ink = await page.locator("article").evaluate((el) => getComputedStyle(el).color);
+    assert.equal(await reward.evaluate((el) => getComputedStyle(el).color), ink);
+    await reward.hover();
+    const card = page.locator(".term-card:popover-open");
+    await card.getByText(/처음 배운 곳 → 1.1/).waitFor();
+    await card.getByRole("button", { name: /학습 완료 해제/ }).click();
+    assert.notEqual(await reward.evaluate((el) => getComputedStyle(el).color), ink);
+    await click("LearnScope");
+    await page.getByText("0 / 31 절 완료").waitFor();
+  },
+);

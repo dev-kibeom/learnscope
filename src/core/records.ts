@@ -2,6 +2,7 @@ import type { Experiment, Position } from "./session.ts";
 
 export type Session = Position & {
   done: string[];
+  learnedTerms?: string[];
   drafts?: Record<string, string>;
   notes: Record<string, string>;
   marks: Record<string, Position>;
@@ -29,12 +30,13 @@ export function changes(before: Book, after: Book) {
         if (a[item] !== b[item]) result.push({ path: [id, key, item], value: b[item] });
       }
     }
-    if (old?.done !== s.done) {
-      const a = new Set(old?.done);
-      const b = new Set(s.done);
+    for (const key of ["done", "learnedTerms"] as const) {
+      if (old?.[key] === s[key]) continue;
+      const a = new Set(old?.[key]);
+      const b = new Set(s[key]);
       for (const item of new Set([...a, ...b])) {
         if (a.has(item) !== b.has(item))
-          result.push({ path: [id, "done", item], value: b.has(item) ? true : undefined });
+          result.push({ path: [id, key, item], value: b.has(item) ? true : undefined });
       }
     }
   }
@@ -60,8 +62,10 @@ export function assemble(rows: Change[], book: Book = { sessions: Object.create(
       exp: { time: 0, selected: "" },
     };
     const session = book.sessions[id];
-    if (field === "done") {
-      if (!session.done.includes(key)) session.done.push(key);
+    if (field === "done" || field === "learnedTerms") {
+      session[field] ??= [];
+      const items = session[field];
+      if (!items.includes(key)) items.push(key);
     } else if (key !== undefined) {
       if (field === "drafts") session.drafts ??= {};
       const group = session[field as "notes" | "marks" | "answers" | "exp"];

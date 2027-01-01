@@ -628,6 +628,9 @@ button.term {
   background: transparent;
   text-decoration: none;
 }
+button.term[data-learned="true"] {
+  color: inherit;
+}
 button.term:hover,
 button.term:focus-visible {
   background: light-dark(#eaf1f9, #203e5d);
@@ -647,6 +650,12 @@ button.term:focus-visible {
   line-height: 1.65;
   box-shadow: 0 5px 22px #10203330;
   text-align: left;
+}
+.term-card .term-progress {
+  margin-top: 10px;
+  padding: 4px 12px;
+  color: var(--accent);
+  border-color: var(--accent);
 }
 .term-card button.link {
   display: block;

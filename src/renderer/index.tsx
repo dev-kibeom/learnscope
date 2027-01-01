@@ -292,7 +292,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
       restore={s.saved ? () => restore({ ...pos, exp: s.saved as Experiment }) : undefined}
     />
   );
-  const terms = termRenderer(l.glossary, go);
+  const learned = new Set(s.learnedTerms);
+  const terms = termRenderer(l.glossary, go, learned, (word) => {
+    const next = new Set(learned);
+    if (next.has(word)) next.delete(word);
+    else next.add(word);
+    patch({ learnedTerms: [...next] });
+  });
   const materials: Record<Slot, React.ReactNode> = {
     vectorTable: b.vectorTable && <VectorTable key={b.id} vectors={b.vectorTable} />,
     steps:

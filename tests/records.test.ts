@@ -164,3 +164,21 @@ for (const [id, target] of [
     assert.equal(prior.notes[id], "B");
   });
 }
+
+test("용어 완료와 해제는 절 진도와 별개의 항목으로 저장한다", () => {
+  const learned: Book = {
+    sessions: { linear: { ...session, learnedTerms: ["보상", "보상 함수"] } },
+    last: book.last,
+  };
+  const remaining: Book = {
+    sessions: { linear: { ...session, learnedTerms: ["보상 함수"] } },
+    last: book.last,
+  };
+  assert.deepEqual(changes(book, learned), [
+    { path: ["linear", "learnedTerms", "보상"], value: true },
+    { path: ["linear", "learnedTerms", "보상 함수"], value: true },
+  ]);
+  assert.deepEqual(changes(learned, remaining), [
+    { path: ["linear", "learnedTerms", "보상"], value: undefined },
+  ]);
+});
