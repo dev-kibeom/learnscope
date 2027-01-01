@@ -525,7 +525,13 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           )}
           {reading && (
             <article key={b.id}>
-              <PracticeSequence parts={b.parts} materials={materials} go={go} memory={gridMemory} />
+              <PracticeSequence
+                glossary={l.glossary}
+                parts={b.parts}
+                materials={materials}
+                go={go}
+                memory={gridMemory}
+              />
             </article>
           )}
           {reading && b.gridDemo && <GridDemo memory={gridMemory} key={b.id} kind={b.gridDemo} />}

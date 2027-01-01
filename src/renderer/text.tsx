@@ -1,7 +1,8 @@
 import katex from "katex";
 import { Lexer, type Token, type Tokens } from "marked";
-import { Fragment, memo } from "react";
+import { Fragment, memo, type ReactNode, useId, useRef } from "react";
 
+import type { Definition, Lesson } from "../core/content";
 import { EstimateFilm, JourneyFilm, RouteFilm } from "./gridAnimations";
 import { FirstChoice, StartComparison } from "./valueFigures";
 
@@ -14,7 +15,91 @@ export const MathText = memo(function MathText({ tex }: { tex: string }) {
     return <mark>{String(e)}</mark>;
   }
 });
-export function Article({ text, go }: { text: string | Token[]; go: (id: string) => void }) {
+function Term({
+  word,
+  definition,
+  go,
+  children,
+}: {
+  word: string;
+  definition: Definition;
+  go: (id: string) => void;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const card = useRef<HTMLSpanElement>(null);
+  function preview(source: HTMLButtonElement) {
+    if (!document.querySelector(".term-card[data-pinned]:popover-open"))
+      card.current?.showPopover({ source });
+  }
+  function dismiss() {
+    const el = card.current;
+    if (el && !el.dataset.pinned && !el.matches(":focus-within")) el.hidePopover();
+  }
+  return (
+    <span
+      role="none"
+      onMouseLeave={dismiss}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) dismiss();
+      }}
+    >
+      <button
+        type="button"
+        className="term"
+        popoverTarget={id}
+        aria-describedby={id}
+        onMouseEnter={(e) => preview(e.currentTarget)}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(":focus-visible")) preview(e.currentTarget);
+        }}
+        onClick={(e) => {
+          e.preventDefault();
+          const el = card.current;
+          if (!el) return;
+          if (el.dataset.pinned) el.hidePopover();
+          else {
+            el.showPopover({ source: e.currentTarget });
+            el.dataset.pinned = "true";
+          }
+        }}
+      >
+        {word}
+      </button>
+      <span
+        id={id}
+        ref={card}
+        popover="auto"
+        className="term-card lesson-note"
+        data-note="정의"
+        onBeforeToggle={(e) => {
+          if (e.newState === "closed") delete e.currentTarget.dataset.pinned;
+        }}
+      >
+        <span className="term-label">정의</span> {children}
+        <button
+          type="button"
+          className="link"
+          popoverTarget={id}
+          popoverTargetAction="hide"
+          onClick={() => go(definition.block)}
+        >
+          처음 배운 곳 → {definition.section}
+        </button>
+      </span>
+    </span>
+  );
+}
+
+export function Article({
+  text,
+  go,
+  glossary,
+}: {
+  text: string | Token[];
+  go: (id: string) => void;
+  glossary?: Lesson["glossary"];
+}) {
   function render(tokens: Token[]): React.ReactNode {
     return tokens.map((t, i) => {
       const key = t.raw + i;
@@ -86,6 +171,16 @@ export function Article({ text, go }: { text: string | Token[]; go: (id: string)
         case "em":
           return <em key={key}>{render(t.tokens ?? [])}</em>;
         case "link":
+          if (t.href === "define") return <Fragment key={key}>{render(t.tokens ?? [])}</Fragment>;
+          if (t.href === "term") {
+            const definition = glossary?.get(t.text);
+            if (!definition) return t.text;
+            return (
+              <Term key={key} word={t.text} definition={definition} go={go}>
+                {render(definition.tokens)}
+              </Term>
+            );
+          }
           return (
             <button
               type="button"

@@ -229,6 +229,7 @@ test("본문 자료 오류는 절과 대상을 알리고 나머지 문단과 이
   const file = "grid/unit.yaml";
   const data = parse(files[file]);
   const first = data.blocks[0];
+  data.blocks = [first];
   first.gridDemo = "interaction";
   first.text = [
     "앞 문단",
@@ -252,4 +253,21 @@ test("본문 자료 오류는 절과 대상을 알리고 나머지 문단과 이
       (p) => p.type === "markdown" && p.tokens.some((t) => t.raw.includes("뒤 문단")),
     ),
   );
+});
+
+test("용어는 최초 설명을 공유하고 잘못된 참조는 해당 절에 알린다", () => {
+  const file = "grid/unit.yaml";
+  const data = parse(files[file]);
+  data.blocks = [
+    {
+      id: "one",
+      title: "시작",
+      part: "예시",
+      text: "[**보상**(Reward)은 받은 점수입니다.](define)",
+    },
+    { id: "two", text: "[보상](term)과 [없는 용어](term)\n\n[**보상**은 중복입니다.](define)" },
+  ];
+  const { glossary, errors } = readUnit({ [file]: stringify(data) }, file);
+  assert.equal(glossary.get("보상")?.section, "1.1 시작");
+  assert.deepEqual(errors, ["two · 앞서 정의한 용어 없음 없는 용어", "two · 중복 정의 보상"]);
 });

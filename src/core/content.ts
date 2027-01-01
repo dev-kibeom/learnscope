@@ -1,4 +1,4 @@
-import { Lexer, type Token } from "marked";
+import { Lexer, type Token, walkTokens } from "marked";
 import { parse } from "yaml";
 import { z } from "zod";
 import { moduleId } from "./matrix.ts";
@@ -286,6 +286,8 @@ function activity(raw: z.infer<typeof unit>, sceneId: string, errors: string[]) 
   };
 }
 export type Activity = ReturnType<typeof activity>;
+export type Definition = { block: string; section: string; tokens: Token[] };
+
 export function readUnit(files: Record<string, string>, file: string) {
   const raw = unit.parse(parse(files[file]));
   const errors: string[] = [];
@@ -368,8 +370,32 @@ export function readUnit(files: Record<string, string>, file: string) {
   }
   if (!blocks.length) throw Error(errors.join("\n"));
   const ordered = blocks.map((b) => ({ ...b, ...readingParts(b, !!history[b.id], errors) }));
+  const glossary = new Map<string, Definition>();
+  for (const b of ordered) {
+    for (const part of b.parts) {
+      if (part.type !== "markdown") continue;
+      walkTokens(part.tokens, (token) => {
+        if (token.type !== "link") return;
+        if (token.href === "define") {
+          const tokens = token.tokens ?? [];
+          const term = tokens[0];
+          if (term?.type !== "strong") errors.push(`${b.id} · 정의할 용어 없음`);
+          else if (glossary.has(term.text)) errors.push(`${b.id} · 중복 정의 ${term.text}`);
+          else
+            glossary.set(term.text, {
+              block: b.id,
+              section: [b.number, b.title].join(" ").trim(),
+              tokens,
+            });
+        }
+        if (token.href === "term" && !glossary.has(token.text))
+          errors.push(`${b.id} · 앞서 정의한 용어 없음 ${token.text}`);
+      });
+    }
+  }
   return {
     ...raw,
+    glossary,
     blocks: ordered,
     history,
     lab,

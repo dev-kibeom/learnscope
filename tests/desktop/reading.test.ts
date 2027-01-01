@@ -159,15 +159,12 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
   assert.equal(await page.locator("nav h3").first().innerText(), "01. 강화학습의 기초");
   assert.match(await page.locator("nav small").first().innerText(), /AI \/ 강화학습/);
   const blocks = page.locator("nav button[data-block]");
-  assert.deepEqual(
-    await page.locator('article [data-note="정의"]').first().locator("b").allInnerTexts(),
-    ["정의", "강화학습"],
-  );
+  assert.equal(await page.locator("article > p b").nth(1).innerText(), "강화학습");
   assert.equal(await page.locator("article .lesson-film").count(), 0);
   assert.equal(await page.locator("article > table + .demo[data-demo=interaction]").count(), 1);
   assert.match(
     await page.locator("article").innerText(),
-    /강화학습이란\?.*배달.*정의 강화학습.*정의 에이전트.*환경.*정의 보상.*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*정의 상태.*행동\(Action\).*행동은 →로 고정.*상태 전이.*에피소드/s,
+    /강화학습이란\?.*강화학습\(Reinforcement Learning\).*배달.*에이전트\(Agent\).*환경\(Environment\).*보상\(Reward\).*격자 지도.*직접 해 보기.*출발점.*벽에 막혀.*상태\(State\).*행동\(Action\).*행동은 →로 고정.*상태 전이.*에피소드/s,
   );
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
@@ -192,6 +189,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.equal(await page.locator(".q-lab").count(), Number(labs.includes(id ?? "")), id ?? "");
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     await checkQuestions(page);
+    assert.equal(await page.locator('article > [data-note="정의"]').count(), 0);
     assert.match(await page.locator("article > p:first-child > b:only-child").innerText(), /[?]$/);
     assert.equal(await page.locator("article > p:first-child + p").count(), 1);
     if (id === "interaction") {
@@ -217,9 +215,9 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       const text = await page.locator("article").innerText();
       assert.match(
         text,
-        /정의 보상 함수.*정의 스텝 비용.*실습 안내.*직접 해 보기.*정의 리턴.*가중치.*정의 할인.*할인율.*실습 안내.*γ = 1/s,
+        /보상 함수.*스텝 비용.*실습 안내.*직접 해 보기.*리턴\(Return\).*가중치.*할인\(Discounting\).*할인율.*실습 안내.*γ = 1/s,
       );
-      assert.doesNotMatch(text.split("정의 할인")[0], /할인|γ/);
+      assert.doesNotMatch(text.split("할인(Discounting)")[0], /할인|γ/);
       assert.equal(await page.locator("article > table").count(), 0);
       assert.match(
         await page.locator('article [data-note="실습 안내"]').last().innerText(),
@@ -227,10 +225,10 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
       );
     }
     if (id === "policy") {
-      const definitions = await page.locator('article [data-note="정의"]').allInnerTexts();
-      for (const term of ["정책", "상태 가치", "행동 가치"]) {
-        assert.ok(definitions.some((text) => text.startsWith(`정의 ${term}(`)));
-      }
+      assert.match(
+        await page.locator("article").innerText(),
+        /정책\(Policy\).*상태 가치\(State Value\).*행동 가치\(Action Value\)/s,
+      );
       assert.match(
         await page.locator('article [data-note="핵심"]').first().innerText(),
         /기대 리턴/,
@@ -437,5 +435,50 @@ desktop(
     const check = page.locator("article figure:has-text('벨만 최적 방정식으로')");
     for (let i = 0; i < 8; i++) await check.getByRole("button", { name: "한 단계 계산" }).click();
     assert.match(await check.innerText(), /8단계 · 출발점 가치 93점/);
+  },
+);
+
+desktop(
+  "용어 복습은 마우스와 키보드로 열고 고정하거나 처음 배운 절로 이동한다",
+  async ({ page, open, section }) => {
+    await open("AI / 강화학습");
+    await section("cost");
+    const term = page.getByRole("button", { name: "보상", exact: true });
+    const card = page.locator(".term-card:popover-open");
+    await term.hover();
+    await card.waitFor();
+    assert.match(await card.innerText(), /정의.*보상\(Reward\).*환경에서 받는 수치/s);
+    await card.hover();
+    assert.ok(await card.isVisible());
+    await page.mouse.move(0, 0);
+    await card.waitFor({ state: "hidden" });
+    await term.click();
+    await page.mouse.move(0, 0);
+    assert.ok(await card.isVisible());
+    await term.click();
+    await card.waitFor({ state: "hidden" });
+    await term.click();
+    await page.locator("article > p").first().click();
+    await card.waitFor({ state: "hidden" });
+    await page.keyboard.press("Tab");
+    await term.focus();
+    await card.waitFor();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await card.waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 760, height: 700 });
+    await term.click();
+    await card.getByRole("button", { name: "처음 배운 곳 → 1.1 강화학습의 기본 개념" }).click();
+    assert.equal(await page.locator("article > p").first().innerText(), "강화학습이란?");
+    await section("policy");
+    await page.getByRole("button", { name: "보상", exact: true }).hover();
+    assert.match(await card.innerText(), /보상\(Reward\).*1.1 강화학습의 기본 개념/s);
+    const value = page.getByRole("button", { name: "상태 가치", exact: true });
+    await value.click();
+    await page.keyboard.press("Tab");
+    assert.equal(await card.locator("button:focus").count(), 1);
+    await page.keyboard.press("Enter");
+    await card.waitFor({ state: "hidden" });
+    assert.equal(await page.locator("article > p").first().innerText(), "정책이란?");
   },
 );
