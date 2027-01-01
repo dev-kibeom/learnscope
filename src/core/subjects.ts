@@ -1,4 +1,4 @@
-// 분야 안에서 앞 세 과목은 전체 지도에도 표시한다.
+// 대표 과목 보기에서는 분야별 앞 세 과목을 표시한다.
 export const subjects: Record<
   string,
   { field: string; summary: string; before?: string[]; related?: string[]; applications?: string[] }

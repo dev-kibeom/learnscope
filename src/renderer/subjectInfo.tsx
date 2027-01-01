@@ -25,6 +25,22 @@ export function SubjectInfo({
     groups.set(label, targets);
   }
   const { field, summary } = subjects[name];
+  function group(label: string) {
+    const targets = groups.get(label);
+    if (!targets) return null;
+    return (
+      <div className="other-links">
+        <h3>{label}</h3>
+        <div className="row">
+          {[...targets].map((target) => (
+            <button key={target} type="button" onClick={() => inspect(target)}>
+              {target}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <dialog
       className="subject-info"
@@ -39,20 +55,30 @@ export function SubjectInfo({
           닫기
         </button>
       </div>
-      <h2 id="subject-name">{name}</h2>
-      <p>{summary}</p>
-      {[...groups].map(([label, targets]) => (
-        <div key={label}>
-          <h3>{label}</h3>
-          <div className="row">
-            {[...targets].map((target) => (
-              <button key={target} type="button" onClick={() => inspect(target)}>
-                {target}
-              </button>
-            ))}
-          </div>
+      <div className="learning-flow">
+        <div>
+          <h3>먼저 살펴볼 과목 →</h3>
+          {group("선수 지식")}
+          {group("활용하는 지식")}
+          {!groups.has("선수 지식") && !groups.has("활용하는 지식") && (
+            <small>등록된 선수 과목이 없습니다.</small>
+          )}
         </div>
-      ))}
+        <div className="center-subject">
+          <h2 id="subject-name">{name}</h2>
+          <p>{summary}</p>
+        </div>
+        <div>
+          <h3>→ 이어서 배울 과목</h3>
+          {group("후속 과목")}
+          {group("응용 분야")}
+          {!groups.has("후속 과목") && !groups.has("응용 분야") && (
+            <small>등록된 후속 과목이 없습니다.</small>
+          )}
+        </div>
+      </div>
+      {group("관련 과목")}
+      {group("공통 학습 자료")}
       <hr />
       {enter ? (
         <button type="button" className="primary" onClick={enter}>

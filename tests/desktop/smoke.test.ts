@@ -62,6 +62,10 @@ desktop(
     await click("전체 절 보기");
     await page.locator(".topic").first().click();
     await click("LearnScope");
+    assert.doesNotMatch(
+      await page.locator(".atlas").innerText(),
+      /최근|완료|열람|학습 가능|준비 중/,
+    );
     await shot("-gallery");
     await page.locator(".gallery button").last().click();
     await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
@@ -84,7 +88,7 @@ desktop(
 desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
   await shot("-atlas");
   const map = page.locator(".map-window");
-  assert.equal(await map.locator(".map-subject").count(), 18);
+  assert.equal(await map.locator(".map-subject").count(), 45);
   await map.hover();
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
@@ -113,10 +117,38 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
 desktop(
   "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
   async ({ page, click, shot }) => {
-    await click("45개 과목");
     const nodes = page.locator(".map-subject");
     assert.equal(await nodes.count(), 45);
-    assert.equal(await page.locator(".map-subject[data-ready=true]").count(), 3);
+    assert.equal(
+      await nodes.evaluateAll(
+        (items) => new Set(items.map((item) => getComputedStyle(item).backgroundColor)).size,
+      ),
+      1,
+    );
+    const lines = page.locator(".atlas [data-kind]");
+    const count = await lines.count();
+    assert.equal(count, 84);
+    await page.getByRole("button", { name: "강화학습", exact: true }).hover();
+    assert.equal(await lines.count(), count);
+    assert.deepEqual(
+      (await page.locator('[data-relation="before"]').allInnerTexts()).sort(),
+      ["선형대수", "최적화", "확률론"].sort(),
+    );
+    assert.deepEqual(await page.locator('[data-relation="after"]').allInnerTexts(), ["로봇 지능"]);
+    await shot("-focus");
+    await page.getByRole("button", { name: "강화학습", exact: true }).click();
+    const flow = page.locator(".learning-flow");
+    await flow.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+    await flow.getByRole("button", { name: "최적화" }).waitFor();
+    await flow.getByRole("button", { name: "로봇 지능" }).waitFor();
+    await shot("-rl");
+    await page.keyboard.press("Escape");
+    await flow.waitFor({ state: "detached" });
+    await page.keyboard.press("Tab");
+    await page.locator("button:focus").filter({ hasText: "머신러닝" }).waitFor();
+    await page.locator('[data-relation="after"]').filter({ hasText: "딥러닝" }).waitFor();
+    await page.getByRole("searchbox").focus();
+    await page.mouse.move(0, 0);
     await shot("-all");
     await page.setViewportSize({ width: 760, height: 700 });
     assert.equal(
@@ -135,6 +167,8 @@ desktop(
     await shot("-all-narrow");
     await page.setViewportSize({ width: 1340, height: 920 });
     await click("대표 과목");
+    assert.equal(await nodes.count(), 18);
+    await click("45개 과목");
     const slam = page.getByRole("button", { name: "SLAM", exact: true });
     await slam.hover();
     await page.locator('[data-kind="선수 지식"]').first().waitFor();

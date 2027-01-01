@@ -154,7 +154,6 @@ export function Home({
           concepts={concepts}
           open={open}
           routes={available}
-          book={book}
           select={select}
         />
       )}

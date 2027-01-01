@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { library } from "../core/content";
-import type { Book } from "../core/records";
 import { subjectLinks, subjects } from "../core/subjects";
 import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
@@ -113,15 +112,14 @@ const regions = [
 type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
   inspected?: string;
   inspect: (name?: string) => void;
-  book: Book;
   select: (id: string) => void;
   open: (id: string, block: string) => void;
 };
 
-export function Atlas({ inspected, inspect, routes, book, select, concepts, open }: View) {
+export function Atlas({ inspected, inspect, routes, select, concepts, open }: View) {
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
@@ -134,7 +132,7 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
     const before = box.scrollWidth;
     const left = box.scrollLeft + px,
       top = box.scrollTop + py;
-    if (!factor) setShowAll(false);
+
     flushSync(() => setZoom((z) => Math.min(4, Math.max(1, z * factor))));
     const ratio = box.scrollWidth / before;
     box.scrollTo(left * ratio - px, top * ratio - py);
@@ -165,29 +163,26 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
     const names = Object.keys(subjects).filter((name) => subjects[name].field === field);
     return (detailed ? names : names.slice(0, 3)).map((name, i) => ({
       name,
-      field,
       x: x + (detailed ? (i % 2 ? 58 : -58) : [0, -57, 57][i]),
       y: y + (detailed ? -43 + Math.floor(i / 2) * 27 : [4, 33, 33][i]),
     }));
   });
   const focus = inspected ?? hover;
   const edges = subjectLinks(routes);
-  const visible = edges.filter(({ from, to, kind }) =>
-    focus
-      ? from === focus || to === focus
-      : kind === "공통 학습 자료" ||
-        (detailed
-          ? subjects[from].field === subjects[to].field
-          : [
-              "선형대수/강화학습",
-              "자료구조/알고리즘",
-              "운영체제/분산 시스템",
-              "강화학습/로봇 지능",
-              "3D 비전/SLAM",
-              "네트워크 기초/TCP/IP",
-              "머신러닝/딥러닝",
-            ].includes(`${from}/${to}`)),
-  );
+  const neighbors = new Map<string, string>();
+  if (focus) {
+    for (const { from, to, kind } of edges) {
+      if (from !== focus && to !== focus) continue;
+      const other = from === focus ? to : from;
+      const side =
+        kind === "관련 과목" || kind === "공통 학습 자료"
+          ? "related"
+          : from === focus
+            ? "after"
+            : "before";
+      neighbors.set(other, side);
+    }
+  }
   const selected = routes.find(
     (r) => r.subject === inspected && r.field === subjects[r.subject]?.field,
   );
@@ -223,17 +218,14 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
           <svg viewBox="0 0 1000 480" aria-hidden="true" fill="none" stroke="currentColor">
             <title>분야별 지식 지도</title>
             {regions.map(({ field, x, y, color, shore, sketch }) => {
-              const active = routes.filter((r) => r.field === field);
-              const visited = active.some((r) => book.sessions[r.id]);
               const emphasis = focus && subjects[focus].field === field;
               return (
-                <g key={field} style={{ color }} opacity={active.length ? 1 : 0.65}>
+                <g key={field} style={{ color }}>
                   <path
                     d={shore}
                     strokeWidth={emphasis ? 3 : 1.5}
-                    strokeDasharray={active.length ? undefined : "5 5"}
                     fill={color}
-                    fillOpacity={emphasis ? 0.38 : visited ? 0.27 : active.length ? 0.16 : 0.09}
+                    fillOpacity={emphasis ? 0.17 : 0.08}
                   />
                   <path
                     d={shore}
@@ -254,43 +246,55 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
               );
             })}
             <defs>
-              {["var(--accent)", "var(--contrast)"].map((color, i) => (
+              {["var(--prior)", "var(--contrast)"].map((color, i) => (
                 <marker
                   key={color}
                   id={i ? "application" : "prior"}
                   viewBox="0 0 8 8"
                   refX="4"
                   refY="4"
-                  markerWidth="6"
-                  markerHeight="6"
+                  markerWidth="5"
+                  markerHeight="5"
                   orient="auto"
                 >
                   <path fill={color} stroke="none" d="M0 0L8 4L0 8Z" />
                 </marker>
               ))}
             </defs>
-            {visible.map(({ from, to, kind }) => {
+            {edges.map(({ from, to, kind }) => {
               const a = nodes.find((n) => n.name === from),
                 b = nodes.find((n) => n.name === to);
               if (!a || !b) return null;
               const shared = kind === "공통 학습 자료",
                 related = kind === "관련 과목",
                 app = kind === "응용 분야";
+              const direct = focus === from || focus === to;
+              const forward = direct ? from === focus : app;
               const dx = b.x - a.x,
                 dy = b.y - a.y;
-              const bend = Math.min(30, Math.hypot(dx, dy) * 0.13);
+              const bend = Math.min(50, Math.hypot(dx, dy) * 0.15) * (dx < 0 ? -1 : 1);
               const mx = (a.x + b.x) / 2 + (Math.abs(dx) < Math.abs(dy) ? bend : 0);
               const my = (a.y + b.y) / 2 - (Math.abs(dx) >= Math.abs(dy) ? bend : 0);
               const path = `M${a.x} ${a.y} Q${mx - dx / 4} ${my - dy / 4} ${mx} ${my} T${b.x} ${b.y}`;
               return (
-                <g key={from + to + kind} data-kind={kind} opacity={focus ? 1 : 0.55}>
+                <g
+                  key={from + to + kind}
+                  data-kind={kind}
+                  opacity={direct ? 1 : focus ? 0.16 : related ? 0.45 : 0.57}
+                >
                   <path
                     d={path}
-                    stroke={app ? "var(--contrast)" : related ? "var(--muted)" : "var(--accent)"}
-                    strokeWidth={shared ? 4 : app ? 2 : 1.45}
+                    stroke={
+                      related || shared
+                        ? "var(--muted)"
+                        : forward
+                          ? "var(--contrast)"
+                          : "var(--prior)"
+                    }
+                    strokeWidth={shared ? 3.5 : direct ? 2.3 : app ? 1.7 : 1.15}
                     strokeDasharray={related ? "4 4" : undefined}
                     markerMid={
-                      shared || related ? undefined : app ? "url(#application)" : "url(#prior)"
+                      shared || related ? undefined : forward ? "url(#application)" : "url(#prior)"
                     }
                   />
                   {shared && <path d={path} stroke="var(--paper)" strokeWidth="1.6" />}
@@ -299,9 +303,7 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
             })}
           </svg>
           {regions.map(({ field, x, y }) => {
-            const choices = routes.filter((r) => r.field === field);
-            const r = choices.find((r) => r.id === book.last) ?? choices[0];
-            const s = r && book.sessions[r.id];
+            const r = routes.find((r) => r.field === field);
             const total = Object.values(subjects).filter(
               (subject) => subject.field === field,
             ).length;
@@ -320,8 +322,6 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
                 </button>
                 {!detailed && (
                   <button type="button" className="region-count" onClick={() => showField(x, y)}>
-                    {s &&
-                      `${book.last === r.id ? "◆ 최근 · " : ""}${s.done.length === r.lesson.blocks.length ? "완료" : `${s.done.length}/${r.lesson.blocks.length}`} · `}
                     {total}개 과목 보기
                   </button>
                 )}
@@ -333,7 +333,6 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
                         b.concept &&
                         concepts[b.concept] && (
                           <button key={b.id} type="button" onClick={() => open(r.id, b.id)}>
-                            {s?.done.includes(b.id) ? "✓ " : ""}
                             {concepts[b.concept].name}
                           </button>
                         ),
@@ -343,20 +342,18 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
               </div>
             );
           })}
-          {nodes.map(({ name, field, x, y }) => {
-            const ready = routes.some((r) => r.field === field && r.subject === name);
-            const connected = focus && visible.some((e) => e.from === name || e.to === name);
+          {nodes.map(({ name, x, y }) => {
             return (
               <button
                 type="button"
                 className="map-subject"
                 key={name}
                 style={{ left: `${x / 10}%`, top: `${y / 4.8}%` }}
-                aria-description={ready ? "학습 가능" : "준비 중"}
-                data-ready={ready}
-                data-connected={!!connected}
-                onMouseEnter={() => highlight(name)}
-                onMouseLeave={() => highlight(undefined)}
+                data-relation={focus === name ? "current" : neighbors.get(name)}
+                onMouseMove={() => highlight(name)}
+                onMouseLeave={() =>
+                  highlight((current) => (current === name ? undefined : current))
+                }
                 onFocus={() => highlight(name)}
                 onBlur={() => highlight(undefined)}
                 onClick={() => inspect(name)}
@@ -384,9 +381,19 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
       )}
       <div className="row map-tools">
         <small>휠로 확대 · 드래그로 이동</small>
-        <small className="map-key">● 학습 가능　○ 준비 중</small>
         <small className="map-key">
-          → 선수　┄ 관련　<b>➜ 응용</b>　═ 공통 자료
+          {focus ? (
+            <>
+              <strong>선수·기반 지식 → </strong>
+              {focus}
+              <b> → 후속·응용 과목</b>
+            </>
+          ) : (
+            <>
+              <strong>선수 지식 → 후속 과목</strong>　<b>➜ 응용</b>
+            </>
+          )}
+          　┄ 관련　═ 공통 자료
         </small>
         {extra.map((r) => (
           <button type="button" key={r.id} onClick={() => select(r.id)}>
@@ -406,7 +413,14 @@ export function Atlas({ inspected, inspect, routes, book, select, concepts, open
         <button type="button" aria-label="축소" onClick={() => scale(1 / 1.3)}>
           −
         </button>
-        <button type="button" aria-label="지도 초기화" onClick={() => scale(0)}>
+        <button
+          type="button"
+          aria-label="지도 초기화"
+          onClick={() => {
+            setShowAll(true);
+            scale(0);
+          }}
+        >
           {Math.round(zoom * 100)}%
         </button>
         <button type="button" aria-label="확대" onClick={() => scale(1.3)}>
