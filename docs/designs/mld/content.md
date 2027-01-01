@@ -73,7 +73,7 @@ flowchart LR
 | 표기 | 용도 |
 |---|---|
 | `![제목](practice:활동명)` | [직접 해 보기](activity.md#강화학습-개념별-시각화)를 필요한 만큼 추가한다. 같은 실습을 다시 배치해 조건을 따로 바꿔 볼 수 있다. |
-| `![제목](grid:discount)` | 설명 애니메이션을 배치한다. 할인, 가치 추정, 벨만 계산에 각각 `discount`, `estimates`, `bellman`을 쓴다. 기존 그림 `grid:starts`와 `grid:first-choice`도 계속 지원한다. |
+| `![제목](grid:discount)` | 설명 애니메이션을 배치한다. 격자 환경 소개는 `environment`, 할인, 가치 추정, 벨만 계산에는 각각 `discount`, `estimates`, `bellman`을 쓴다. 기존 그림 `grid:starts`와 `grid:first-choice`도 계속 지원한다. |
 | `![설명](part:자료명)` | 절에 정의한 자료의 위치를 옮긴다. 계산 `steps`, 질문 `focus`, 수학사 `history`, 벡터 표 `vectorTable`, 실험 조건 `cases`, 장면 `scene`, 확인 문제 `question`, 코드 읽기 `python`, 핵심 의미 `meaning`을 사용한다. |
 
 `part`는 같은 자료를 한 번만 표시한다. 지정하지 않으면 기존 기본 순서로 이어 붙인다. 핵심 의미는 기본적으로 설명과 실습을 마친 뒤에 오며 종합 실습은 별도로 유지한다. [선형대수](../../../content/transform/unit.yaml)에서는 거리 계산 다음에 조건과 평면 장면을, 행과 열을 묻는 질문 다음에 벡터 표를 배치했다. 확인 문제 답변과 Python 편집본, 메모, 완료 상태는 절 ID에 계속 연결한다. 본문 배치를 바꿔도 기록 키는 유지된다.

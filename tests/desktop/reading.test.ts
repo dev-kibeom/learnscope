@@ -165,6 +165,18 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     ["정의", "강화학습", "보상"],
   );
   assert.equal(await page.locator("article tbody tr").count(), 0);
+  assert.equal(await page.locator('article [data-note="Q"]').count(), 0);
+  const map = page.locator("article .lesson-film");
+  for (const [kind, count] of [
+    ["출발", 1],
+    ["목표", 1],
+    ["위험", 2],
+    ["벽", 3],
+  ] as const) {
+    await map.getByRole("button", { name: "다음 단계" }).click();
+    assert.equal(await map.locator('.map-key [aria-current="true"] b').innerText(), kind);
+    assert.equal(await map.locator('svg rect[stroke-width="3"]').count(), count);
+  }
   await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
   assert.ok(await blocks.count());
@@ -189,18 +201,29 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
     const openings: Record<string, string> = {
       cost: "Q 로봇이 한 스텝마다 배터리를 쓴다면, 목표에 도착했을 때의 보상만으로 두 경로를 비교해도 될까요?",
-      state: "Q 같은 행동을 했는데 왜 결과가 다를까요?",
       table: "Q 각 상태에서 어떤 행동이 유리한지 알아냈다면 그 결과를 어떻게 기억할까요?",
       values: "Q 어떤 정책이 좋은 정책일까요?",
       markov: "Q 서로 다른 경로로 같은 위치에 도착했다면 두 경우를 같은 상태로 봐도 될까요?",
     };
     await checkQuestions(page, openings[id ?? ""]);
     if (id === "state") {
+      assert.deepEqual(
+        await page
+          .locator('article > [data-note="정의"]:nth-child(-n+2) b:nth-child(2)')
+          .allInnerTexts(),
+        ["상태", "행동"],
+      );
+      assert.equal(
+        await page.locator("article > blockquote").first().innerText(),
+        "Q 같은 행동을 선택하면 항상 같은 보상을 받을까요?",
+      );
       const figure = page.locator(".state-action");
       const result = figure.locator("output");
       assert.equal(await result.innerText(), "다음 상태 (1, 5) · 보상 +100점");
       await figure.locator('[data-cell="11"]').click();
       assert.equal(await result.innerText(), "다음 상태 (3, 3) · 보상 -10점");
+      await figure.locator('[data-cell="0"]').click();
+      assert.equal(await result.innerText(), "다음 상태 (1, 2) · 보상 0점");
       await figure.locator('[data-cell="5"]').click();
       assert.equal(await result.innerText(), "다음 상태 (2, 1) · 보상 0점");
     }

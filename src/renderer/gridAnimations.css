@@ -99,3 +99,13 @@
     font-size: 11px;
   }
 }
+.lesson-film .map-key > div {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  padding: 7px 10px;
+  border-inline-start: 3px solid transparent;
+}
+.lesson-film .map-key > div[aria-current="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
