@@ -6,6 +6,7 @@ import { library, readUnit } from "../src/core/content.ts";
 import { calculate } from "../src/core/matrix.ts";
 import { matrixTimeline } from "../src/core/matrixScene.ts";
 import { relation, subjectLinks, subjects } from "../src/core/subjects.ts";
+import { dateLabel, milestones } from "../src/core/timeline.ts";
 import { files } from "./content.ts";
 
 const path = "transform/unit.yaml";
@@ -298,4 +299,12 @@ test("지도 과목과 관계의 양 끝을 확인하고 선수·응용 방향�
     edges.filter((e) => e.kind === "공통 학습 자료"),
     [{ from: "선형대수", to: "이미지의 기하", kind: "공통 학습 자료" }],
   );
+});
+
+test("과목별 대표 사건은 기원전과 현대의 시점을 구분하며 학습 관계와 독립적이다", () => {
+  assert.deepEqual(new Set(Object.keys(milestones)), new Set(Object.keys(subjects)));
+  assert.equal(dateLabel(milestones.기하학.year), "기원전 300년경");
+  assert.equal(dateLabel(milestones.강화학습.year), "1989년");
+  assert.ok(milestones["카메라 모델"].year > milestones["3D 비전"].year);
+  assert.ok(subjects["3D 비전"].before?.includes("카메라 모델"));
 });

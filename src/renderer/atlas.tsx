@@ -1,113 +1,69 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { library } from "../core/content";
 import { subjectLinks, subjects } from "../core/subjects";
+import { dateLabel, milestones } from "../core/timeline";
 import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
 
-// 좌표는 1000 × 480 지도 안의 분야 중심이다.
-const regions = [
-  {
-    field: "수학",
-    x: 466,
-    y: 110,
-    color: "#14ac92",
-    shore:
-      "M307 115Q292 69 358 57T451 19Q517 2 561 43T641 80Q672 127 607 157T512 198Q466 210 401 188T307 115Z",
-    sketch: (
-      <>
-        <path d="M-38 13H37M-17 22V-21M-17 13L14 -18 30 13Z M-17 13L-33 -4 14 -18" />
-        <circle cx="14" cy="-18" r="3" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    field: "AI",
-    x: 494,
-    y: 338,
-    color: "#ae79e4",
-    shore:
-      "M332 320C330 259 401 265 447 240S563 213 598 255 668 269 666 329 598 378 574 425 470 465 438 434 324 401 332 320Z",
-    sketch: (
-      <>
-        {[-16, 0, 16].map((y) => (
-          <g key={y}>
-            <path d={`M-30 ${y}L0 -12 30 ${y} 0 12Z`} />
-            <circle cx="-30" cy={y} r="3" />
-            <circle cx="30" cy={y} r="3" />
-          </g>
-        ))}
-        <circle cy="-12" r="4" fill="currentColor" />
-        <circle cy="12" r="4" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    field: "컴퓨터 비전",
-    x: 822,
-    y: 137,
-    color: "#ed9950",
-    shore:
-      "M690 116Q658 65 736 45T862 36Q928 30 928 79T976 150Q982 203 913 212T815 241Q733 247 718 199T690 116Z",
-    sketch: (
-      <>
-        <path d="M-35 -9V-19H-24 M24 -19H35V-9 M35 9V19H24 M-24 19H-35V9 M-26 0Q0 -27 26 0Q0 27 -26 0Z" />
-        <circle r="9" />
-        <circle r="3" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    field: "컴퓨터 과학",
-    x: 157,
-    y: 139,
-    color: "#4489d2",
-    shore: "M26 134Q4 70 73 67T158 28Q223 15 239 79T290 151Q302 212 230 213T124 244Q62 251 55 202Z",
-    sketch: (
-      <>
-        <rect x="-19" y="-19" width="38" height="38" rx="4" />
-        <path d="M-9 -9H9V9H-9Z M-29 -10H-19M-29 0H-19M-29 10H-19M19 -10H29M19 0H29M19 10H29M-10 -27V-19M0 -27V-19M10 -27V-19M-10 19V27M0 19V27M10 19V27" />
-      </>
-    ),
-  },
-  {
-    field: "네트워크",
-    x: 178,
-    y: 365,
-    color: "#48a6b9",
-    shore:
-      "M45 349Q58 294 131 292T217 257Q297 253 288 328T312 417Q298 461 222 443T105 453Q30 456 45 349Z",
-    sketch: (
-      <>
-        <path d="M-31 -12L0 0 30 -16M-23 17L0 0 26 16M0 0V-18" />
-        {[
-          [-31, -12],
-          [30, -16],
-          [-23, 17],
-          [26, 16],
-          [0, -18],
-          [0, 0],
-        ].map(([x, y]) => (
-          <circle key={`${x},${y}`} cx={x} cy={y} r="4" fill="currentColor" />
-        ))}
-      </>
-    ),
-  },
-  {
-    field: "로보틱스",
-    x: 834,
-    y: 362,
-    color: "#d66c76",
-    shore:
-      "M691 362Q682 301 744 287T848 269C886 248 965 272 952 329S993 407 936 435 840 444 787 451 715 420 691 362Z",
-    sketch: (
-      <>
-        <path d="M-36 21H7L1 13H-28ZM-24 13L-31 -8 -6 -23 19 -12 15 -4 -6 -13 -20 -4 -12 13M17 -8L26 -3M36 -7L26 -3 22 8" />
-        <circle cx="-26" cy="-6" r="5" />
-      </>
-    ),
-  },
+const colors: Record<string, string> = {
+  수학: "#159c88",
+  "컴퓨터 과학": "#4382cc",
+  AI: "#9862c8",
+  "컴퓨터 비전": "#d78530",
+  네트워크: "#378eac",
+  로보틱스: "#c55c73",
+};
+const eras = [
+  { end: 1600, label: "고대 ~ 16세기" },
+  { end: 1700, label: "17세기" },
+  { end: 1800, label: "18세기" },
+  { end: 1900, label: "19세기" },
+  { end: 1949, label: "1901 – 1949" },
+  { end: 1956, label: "1950 – 1956" },
+  { end: 1959, label: "1957 – 1959" },
+  { end: 1965, label: "1960 – 1965" },
+  { end: 1969, label: "1966 – 1969" },
+  { end: 1979, label: "1970년대" },
+  { end: 1985, label: "1980 – 1985" },
+  { end: 1989, label: "1986 – 1989" },
+  { end: 1999, label: "1990년대" },
+  { end: 2009, label: "2000년대" },
+  { end: 2019, label: "2010년대" },
 ];
+const sidebar = 118,
+  header = 38,
+  column = 166;
+const width = column * eras.length;
+const lanes = Object.keys(colors).map((field) => {
+  const members = Object.keys(subjects).filter((name) => subjects[name].field === field);
+  const cells = eras.map(({ end }, i) =>
+    members
+      .filter(
+        (name) => milestones[name].year <= end && (!i || milestones[name].year > eras[i - 1].end),
+      )
+      .sort((a, b) => milestones[a].year - milestones[b].year),
+  );
+  return {
+    field,
+    cells,
+    featured: members.slice(0, 3),
+    height: Math.max(...cells.map((c) => c.length)) * 42 + 12,
+  };
+});
+const height = lanes.reduce((h, lane) => h + lane.height, 0);
+const timeline = lanes.flatMap(({ cells, height, featured }, row) => {
+  const top = lanes.slice(0, row).reduce((h, lane) => h + lane.height, 0);
+  return cells.flatMap((cell, i) =>
+    cell.map((name, k) => ({
+      name,
+      field: lanes[row].field,
+      x: (i + 0.5) * column,
+      y: top + height / 2 + (k - (cell.length - 1) / 2) * 42,
+      featured: featured.includes(name),
+    })),
+  );
+});
 
 type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
   inspected?: string;
@@ -124,17 +80,41 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
   const extra = routes.filter((r) => !subjects[r.subject] || subjects[r.subject].field !== r.field);
+  const indicator = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = viewport.current;
+    const marker = indicator.current;
+    if (!box || !marker) return;
+    const sync = () => {
+      marker.style.left = `${(100 * box.scrollLeft) / (width * zoom)}%`;
+      marker.style.top = `${(100 * box.scrollTop) / (height * zoom)}%`;
+      marker.style.width = `${Math.min(100, (100 * (box.clientWidth - sidebar)) / (width * zoom))}%`;
+      marker.style.height = `${Math.min(100, (100 * (box.clientHeight - header)) / (height * zoom))}%`;
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(box);
+    box.addEventListener("scroll", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", sync);
+    };
+  }, [zoom]);
   const scale = useCallback((factor: number, x?: number, y?: number) => {
     const box = viewport.current;
     if (!box) return;
-    const px = x ?? box.clientWidth / 2,
-      py = y ?? box.clientHeight / 2;
-    const before = box.scrollWidth;
+    if (!factor) {
+      setZoom(1);
+      box.scrollTo(0, 0);
+      return;
+    }
+    const px = Math.max(0, x === undefined ? (box.clientWidth - sidebar) / 2 : x - sidebar);
+    const py = Math.max(0, y === undefined ? (box.clientHeight - header) / 2 : y - header);
+    const before = box.scrollWidth - sidebar;
     const left = box.scrollLeft + px,
       top = box.scrollTop + py;
-
     flushSync(() => setZoom((z) => Math.min(4, Math.max(1, z * factor))));
-    const ratio = box.scrollWidth / before;
+    const ratio = (box.scrollWidth - sidebar) / before;
     box.scrollTo(left * ratio - px, top * ratio - py);
   }, []);
   useEffect(() => {
@@ -142,8 +122,8 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
     if (!box) return;
     function wheel(e: WheelEvent) {
       const bounds = box?.getBoundingClientRect();
-      if (!bounds || !e.deltaY) return;
-      if (e.deltaY > 0 && box && box.scrollWidth === box.clientWidth && !document.fullscreenElement)
+      if (!bounds || !e.deltaY || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.deltaY > 0 && box && box.scrollWidth <= sidebar + width && !document.fullscreenElement)
         return;
       e.preventDefault();
       scale(Math.exp(-e.deltaY / 600), e.clientX - bounds.left, e.clientY - bounds.top);
@@ -159,14 +139,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
     };
   }, [scale]);
   const detailed = showAll || zoom >= 1.4;
-  const nodes = regions.flatMap(({ field, x, y }) => {
-    const names = Object.keys(subjects).filter((name) => subjects[name].field === field);
-    return (detailed ? names : names.slice(0, 3)).map((name, i) => ({
-      name,
-      x: x + (detailed ? (i % 2 ? 58 : -58) : [0, -57, 57][i]),
-      y: y + (detailed ? -43 + Math.floor(i / 2) * 27 : [4, 33, 33][i]),
-    }));
-  });
+  const nodes = timeline.filter((n) => detailed || n.featured);
   const focus = inspected ?? hover;
   const edges = subjectLinks(routes);
   const neighbors = new Map<string, string>();
@@ -186,15 +159,6 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
   const selected = routes.find(
     (r) => r.subject === inspected && r.field === subjects[r.subject]?.field,
   );
-  function showField(x: number, y: number) {
-    const box = viewport.current;
-    if (!box) return;
-    flushSync(() => setZoom(2));
-    box.scrollTo(
-      (box.scrollWidth * x) / 1000 - box.clientWidth / 2,
-      (box.scrollHeight * y) / 480 - box.clientHeight / 2,
-    );
-  }
   return (
     <section className="atlas" aria-label="전체 지식 지도">
       <div
@@ -203,6 +167,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
         onPointerDown={(e) => {
           if (e.button !== 0 || (e.target as Element).closest("button")) return;
           const box = e.currentTarget;
+          if (e.target === box) return;
           box.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY, left: box.scrollLeft, top: box.scrollTop };
         }}
@@ -214,155 +179,206 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
           drag.current = null;
         }}
       >
-        <div className="map-sheet" data-detailed={detailed} style={{ width: `${zoom * 100}%` }}>
-          <svg viewBox="0 0 1000 480" aria-hidden="true" fill="none" stroke="currentColor">
-            <title>분야별 지식 지도</title>
-            {regions.map(({ field, x, y, color, shore, sketch }) => {
-              const emphasis = focus && subjects[focus].field === field;
+        <div
+          className="map-sheet"
+          style={{ width: sidebar + width * zoom, height: header + height * zoom }}
+        >
+          <div className="era-axis" style={{ height: header }}>
+            <strong style={{ width: sidebar }}>대표 사건</strong>
+            {eras.map((era) => (
+              <span key={era.end} style={{ width: column * zoom }}>
+                {era.label}
+              </span>
+            ))}
+          </div>
+          <div className="field-axis" style={{ width: sidebar }}>
+            {lanes.map(({ field, height, cells }) => {
+              const r = routes.find((r) => r.field === field);
               return (
-                <g key={field} style={{ color }}>
-                  <path
-                    d={shore}
-                    strokeWidth={emphasis ? 3 : 1.5}
-                    fill={color}
-                    fillOpacity={emphasis ? 0.17 : 0.08}
-                  />
-                  <path
-                    d={shore}
-                    transform={`translate(${x} ${y}) scale(.91) translate(${-x} ${-y})`}
-                    opacity=".45"
-                  />
-                  <g
-                    visibility={detailed ? "hidden" : undefined}
-                    transform={`translate(${x} ${y - 64}) scale(.65)`}
-                    stroke="var(--ink)"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  >
-                    {sketch}
-                  </g>
-                </g>
-              );
-            })}
-            <defs>
-              {["var(--prior)", "var(--contrast)"].map((color, i) => (
-                <marker
-                  key={color}
-                  id={i ? "application" : "prior"}
-                  viewBox="0 0 8 8"
-                  refX="4"
-                  refY="4"
-                  markerWidth="5"
-                  markerHeight="5"
-                  orient="auto"
-                >
-                  <path fill={color} stroke="none" d="M0 0L8 4L0 8Z" />
-                </marker>
-              ))}
-            </defs>
-            {edges.map(({ from, to, kind }) => {
-              const a = nodes.find((n) => n.name === from),
-                b = nodes.find((n) => n.name === to);
-              if (!a || !b) return null;
-              const shared = kind === "공통 학습 자료",
-                related = kind === "관련 과목",
-                app = kind === "응용 분야";
-              const direct = focus === from || focus === to;
-              const forward = direct ? from === focus : app;
-              const dx = b.x - a.x,
-                dy = b.y - a.y;
-              const bend = Math.min(50, Math.hypot(dx, dy) * 0.15) * (dx < 0 ? -1 : 1);
-              const mx = (a.x + b.x) / 2 + (Math.abs(dx) < Math.abs(dy) ? bend : 0);
-              const my = (a.y + b.y) / 2 - (Math.abs(dx) >= Math.abs(dy) ? bend : 0);
-              const path = `M${a.x} ${a.y} Q${mx - dx / 4} ${my - dy / 4} ${mx} ${my} T${b.x} ${b.y}`;
-              return (
-                <g
-                  key={from + to + kind}
-                  data-kind={kind}
-                  opacity={direct ? 1 : focus ? 0.16 : related ? 0.45 : 0.57}
-                >
-                  <path
-                    d={path}
-                    stroke={
-                      related || shared
-                        ? "var(--muted)"
-                        : forward
-                          ? "var(--contrast)"
-                          : "var(--prior)"
-                    }
-                    strokeWidth={shared ? 3.5 : direct ? 2.3 : 1.15}
-                    strokeDasharray={related ? "4 4" : undefined}
-                    markerMid={
-                      shared || related ? undefined : forward ? "url(#application)" : "url(#prior)"
-                    }
-                  />
-                  {shared && <path d={path} stroke="var(--paper)" strokeWidth="1.6" />}
-                </g>
-              );
-            })}
-          </svg>
-          {regions.map(({ field, x, y }) => {
-            const r = routes.find((r) => r.field === field);
-            const total = Object.values(subjects).filter(
-              (subject) => subject.field === field,
-            ).length;
-            return (
-              <div
-                className="territory"
-                key={field}
-                style={{ left: `${x / 10}%`, top: `${y / 4.8}%` }}
-              >
                 <button
-                  type="button"
+                  key={field}
                   className="region-title"
-                  onClick={() => (r ? select(r.id) : showField(x, y))}
+                  type="button"
+                  style={{ height: height * zoom, borderLeftColor: colors[field] }}
+                  onClick={() => {
+                    if (r) select(r.id);
+                    else {
+                      const i = cells.findIndex((cell) => cell.length > 0);
+                      const box = viewport.current;
+                      if (box)
+                        box.scrollLeft =
+                          (i + 0.5) * column * zoom - (box.clientWidth - sidebar) / 2;
+                    }
+                  }}
                 >
                   {field}
                 </button>
-                {!detailed && (
-                  <button type="button" className="region-count" onClick={() => showField(x, y)}>
-                    {total}개 과목 보기
+              );
+            })}
+          </div>
+          <div
+            className="history-grid"
+            style={{
+              left: sidebar,
+              top: header,
+              width: width * zoom,
+              height: height * zoom,
+              backgroundSize: `${column * zoom}px 100%`,
+            }}
+          >
+            {lanes.map((lane) => (
+              <div
+                key={lane.field}
+                className="time-band"
+                style={{ height: lane.height * zoom, backgroundColor: `${colors[lane.field]}0d` }}
+              />
+            ))}
+            <svg
+              viewBox={`0 0 ${width} ${height}`}
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+            >
+              <title>학습 관계</title>
+              <defs>
+                {["var(--prior)", "var(--contrast)"].map((color, i) => (
+                  <marker
+                    key={color}
+                    id={i ? "application" : "prior"}
+                    viewBox="0 0 8 8"
+                    refX="4"
+                    refY="4"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto"
+                  >
+                    <path fill={color} stroke="none" d="M0 0L8 4L0 8Z" />
+                  </marker>
+                ))}
+              </defs>
+              {edges.map(({ from, to, kind }) => {
+                const a = nodes.find((n) => n.name === from),
+                  b = nodes.find((n) => n.name === to);
+                if (!a || !b) return null;
+                const shared = kind === "공통 학습 자료",
+                  related = kind === "관련 과목",
+                  app = kind === "응용 분야";
+                const direct = focus === from || focus === to;
+                const forward = direct ? from === focus : app;
+                const dx = b.x - a.x,
+                  dy = b.y - a.y;
+                const bend =
+                  (dx === 0 ? 71 : Math.min(72, Math.hypot(dx, dy) * 0.18)) * (dx < 0 ? -1 : 1);
+                const mx = (a.x + b.x) / 2 + (Math.abs(dx) < Math.abs(dy) ? bend : 0);
+                const my = Math.max(
+                  8,
+                  Math.min(height - 8, (a.y + b.y) / 2 - (Math.abs(dx) >= Math.abs(dy) ? bend : 0)),
+                );
+                const path = `M${a.x} ${a.y} Q${mx - dx / 4} ${my - dy / 4} ${mx} ${my} T${b.x} ${b.y}`;
+                return (
+                  <g
+                    key={from + to + kind}
+                    data-kind={kind}
+                    opacity={direct ? 1 : focus ? 0.16 : related ? 0.45 : 0.57}
+                  >
+                    <path
+                      d={path}
+                      stroke={
+                        related || shared
+                          ? "var(--muted)"
+                          : forward
+                            ? "var(--contrast)"
+                            : "var(--prior)"
+                      }
+                      strokeWidth={shared ? 3.5 : direct ? 2.3 : 1.15}
+                      strokeDasharray={related ? "4 4" : undefined}
+                      markerMid={
+                        shared || related
+                          ? undefined
+                          : forward
+                            ? "url(#application)"
+                            : "url(#prior)"
+                      }
+                    />
+                    {shared && <path d={path} stroke="var(--paper)" strokeWidth="1.6" />}
+                  </g>
+                );
+              })}
+            </svg>
+            {nodes.map(({ name, x, y }) => {
+              const r = zoom >= 2 && routes.find((r) => r.subject === name);
+              return (
+                <div className="time-point" key={name} style={{ left: x * zoom, top: y * zoom }}>
+                  <button
+                    type="button"
+                    className="map-subject"
+                    aria-label={name}
+                    data-relation={focus === name ? "current" : neighbors.get(name)}
+                    onMouseMove={() => highlight(name)}
+                    onMouseLeave={() =>
+                      highlight((current) => (current === name ? undefined : current))
+                    }
+                    onFocus={() => highlight(name)}
+                    onBlur={() => highlight(undefined)}
+                    onClick={() => inspect(name)}
+                  >
+                    <small>{dateLabel(milestones[name].year)}</small>
+                    {name}
                   </button>
-                )}
-                {r && zoom >= 2 && (
-                  <div className="map-concepts">
-                    <small>{r.chapter}</small>
-                    {r.lesson.blocks.map(
-                      (b) =>
-                        b.concept &&
-                        concepts[b.concept] && (
-                          <button key={b.id} type="button" onClick={() => open(r.id, b.id)}>
-                            {concepts[b.concept].name}
-                          </button>
-                        ),
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          {nodes.map(({ name, x, y }) => {
-            return (
-              <button
-                type="button"
-                className="map-subject"
-                key={name}
-                style={{ left: `${x / 10}%`, top: `${y / 4.8}%` }}
-                data-relation={focus === name ? "current" : neighbors.get(name)}
-                onMouseMove={() => highlight(name)}
-                onMouseLeave={() =>
-                  highlight((current) => (current === name ? undefined : current))
-                }
-                onFocus={() => highlight(name)}
-                onBlur={() => highlight(undefined)}
-                onClick={() => inspect(name)}
-              >
-                {name}
-              </button>
-            );
-          })}
+                  {r && (
+                    <div className="map-concepts">
+                      <small>{r.chapter}</small>
+                      {r.lesson.blocks.map(
+                        (b) =>
+                          b.concept &&
+                          concepts[b.concept] && (
+                            <button key={b.id} type="button" onClick={() => open(r.id, b.id)}>
+                              {concepts[b.concept].name}
+                            </button>
+                          ),
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
+      </div>
+      <div className="overview">
+        <small>
+          전체 연표
+          <br />
+          시대별 축척 다름
+        </small>
+        <button
+          className="minimap"
+          aria-label="미니맵에서 시대로 이동"
+          type="button"
+          onClick={(e) => {
+            const box = viewport.current;
+            if (!box) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const fraction = e.detail ? (e.clientX - rect.left) / rect.width : 0.5;
+            const vertical = e.detail ? (e.clientY - rect.top) / rect.height : 0.5;
+            box.scrollTo(
+              fraction * width * zoom - (box.clientWidth - sidebar) / 2,
+              vertical * height * zoom - (box.clientHeight - header) / 2,
+            );
+          }}
+        >
+          {nodes.map((n) => (
+            <i
+              key={n.name}
+              style={{
+                left: `${(100 * n.x) / width}%`,
+                top: `${(100 * n.y) / height}%`,
+                backgroundColor: colors[n.field],
+              }}
+            />
+          ))}
+          <span ref={indicator} />
+        </button>
       </div>
       {inspected && (
         <SubjectInfo

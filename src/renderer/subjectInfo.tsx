@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { type Link, relation, subjects } from "../core/subjects";
+import { dateLabel, milestones } from "../core/timeline";
 
 export function SubjectInfo({
   name,
@@ -77,6 +78,9 @@ export function SubjectInfo({
           )}
         </div>
       </div>
+      <p className="milestone">
+        <strong>{dateLabel(milestones[name].year)} · 대표 사건</strong> {milestones[name].event}
+      </p>
       {group("관련 과목")}
       {group("공통 학습 자료")}
       <hr />

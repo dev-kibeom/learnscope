@@ -89,6 +89,21 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await shot("-atlas");
   const map = page.locator(".map-window");
   assert.equal(await map.locator(".map-subject").count(), 45);
+  const geo = map.getByRole("button", { name: "기하학", exact: true });
+  const math = map.getByRole("button", { name: "선형대수", exact: true });
+  const rl = map.getByRole("button", { name: "강화학습", exact: true });
+  const xs = await Promise.all(
+    [geo, math, rl].map(async (node) => (await node.boundingBox())?.x ?? -1),
+  );
+  assert.ok(xs[0] < xs[1] && xs[1] < xs[2]);
+  const start = await map.locator(".field-axis").boundingBox();
+  await click("미니맵에서 시대로 이동");
+  assert.ok(await map.evaluate((el) => el.scrollLeft > 0));
+  assert.equal((await map.locator(".field-axis").boundingBox())?.x, start?.x);
+  await shot("-middle");
+  await map.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  await shot("-modern");
+  await click("지도 초기화");
   await map.hover();
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
@@ -100,6 +115,11 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
   await click("확대");
   await map.getByRole("button", { name: "Q-Learning" }).waitFor();
+  const axis = map.locator(".era-axis");
+  const top = (await axis.boundingBox())?.y;
+  await map.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  assert.ok(await map.evaluate((el) => el.scrollTop > 0));
+  assert.equal((await axis.boundingBox())?.y, top);
   await shot("-zoom");
   await click("지도 초기화");
   assert.equal(await map.evaluate((el) => el.scrollLeft), 0);
@@ -125,28 +145,30 @@ desktop(
       ),
       1,
     );
+    const names = async (side: string) =>
+      page
+        .locator(`[data-relation="${side}"]`)
+        .evaluateAll((items) => items.map((i) => i.getAttribute("aria-label")));
     const lines = page.locator(".atlas [data-kind]");
     const count = await lines.count();
     assert.equal(count, 84);
     await page.getByRole("button", { name: "강화학습", exact: true }).hover();
     assert.equal(await lines.count(), count);
-    assert.deepEqual(
-      (await page.locator('[data-relation="before"]').allInnerTexts()).sort(),
-      ["선형대수", "최적화", "확률론"].sort(),
-    );
-    assert.deepEqual(await page.locator('[data-relation="after"]').allInnerTexts(), ["로봇 지능"]);
+    assert.deepEqual((await names("before")).sort(), ["선형대수", "최적화", "확률론"].sort());
+    assert.deepEqual(await names("after"), ["로봇 지능"]);
     await shot("-focus");
     await page.getByRole("button", { name: "강화학습", exact: true }).click();
     const flow = page.locator(".learning-flow");
     await flow.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
     await flow.getByRole("button", { name: "최적화" }).waitFor();
     await flow.getByRole("button", { name: "로봇 지능" }).waitFor();
+    await page.getByText("1989년 · 대표 사건").waitFor();
     await shot("-rl");
     await page.keyboard.press("Escape");
     await flow.waitFor({ state: "detached" });
     await page.keyboard.press("Tab");
-    await page.locator("button:focus").filter({ hasText: "머신러닝" }).waitFor();
-    await page.locator('[data-relation="after"]').filter({ hasText: "딥러닝" }).waitFor();
+    await page.locator("button:focus").filter({ hasText: "생성형 AI" }).waitFor();
+    await page.locator('[data-relation="before"]').filter({ hasText: "딥러닝" }).waitFor();
     await page.getByRole("searchbox").focus();
     await page.mouse.move(0, 0);
     await shot("-all");
