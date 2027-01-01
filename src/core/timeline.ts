@@ -194,7 +194,3 @@ for (const name of Object.keys(events).sort((a, b) => events[a].year - events[b]
   histories[subject] ??= [];
   histories[subject].push(name);
 }
-
-export const historyEdges = Object.values(histories).flatMap((names) =>
-  names.slice(1).map((to, i) => ({ from: names[i], to })),
-);

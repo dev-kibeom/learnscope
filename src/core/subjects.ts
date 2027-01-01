@@ -83,7 +83,8 @@ export const subjects: Record<
   "소프트웨어 공학": {
     field: "컴퓨터 과학",
     summary: "요구사항을 설계로 옮기고 테스트와 변경 관리로 품질을 유지합니다.",
-    related: ["데이터베이스", "로봇 운영체제"],
+    related: ["데이터베이스"],
+    applications: ["로봇 운영체제"],
   },
 
   강화학습: {
@@ -162,6 +163,7 @@ export const subjects: Record<
   "영상 추적": {
     field: "컴퓨터 비전",
     summary: "연속된 프레임에서 같은 대상의 위치와 움직임을 추정합니다.",
+    before: ["디지털 영상처리"],
     related: ["객체 인식", "센서 융합"],
   },
 
@@ -189,6 +191,7 @@ export const subjects: Record<
     field: "네트워크",
     summary: "전파로 신호를 전송하고 여러 장치가 채널을 공유하는 방법을 배웁니다.",
     related: ["네트워크 기초"],
+    applications: ["산업용 네트워크"],
   },
   "네트워크 보안": {
     field: "네트워크",

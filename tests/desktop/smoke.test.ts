@@ -89,7 +89,40 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await shot("-atlas");
   const map = page.locator(".map-window");
   assert.equal(await map.locator(".map-subject").count(), 155);
-  assert.equal(await map.locator(".history-link").count(), 110);
+  const paths = map.locator("path[data-from]");
+  assert.equal(
+    await paths.evaluateAll(
+      (lines) =>
+        new Set(
+          lines.map((l) =>
+            [
+              l.getAttribute("stroke"),
+              l.getAttribute("stroke-width"),
+              l.getAttribute("stroke-dasharray"),
+            ].join(),
+          ),
+        ).size,
+    ),
+    1,
+  );
+  const chain = ["기하학", "해석기하학", "미분기하학", "리만 기하학"];
+  const heights = await Promise.all(
+    chain.map((name) =>
+      map.getByRole("button", { name, exact: true }).evaluate((el) => el.getBoundingClientRect().y),
+    ),
+  );
+  assert.ok(Math.max(...heights) - Math.min(...heights) < 2);
+  await map.getByRole("button", { name: "해석기하학", exact: true }).focus();
+  assert.equal(
+    await map.locator('[data-from="기하학"][data-to="해석기하학"]').getAttribute("stroke"),
+    "var(--prior)",
+  );
+  assert.equal(
+    await map.locator('[data-from="해석기하학"][data-to="미분기하학"]').getAttribute("stroke"),
+    "var(--contrast)",
+  );
+  await shot("-branch");
+  await page.getByRole("searchbox").focus();
   const geo = map.getByRole("button", { name: "기하학", exact: true });
   const math = map.getByRole("button", { name: "선형대수", exact: true });
   const rl = map.getByRole("button", { name: "강화학습", exact: true });
@@ -170,9 +203,9 @@ desktop(
       page
         .locator(`[data-relation="${side}"]`)
         .evaluateAll((items) => items.map((i) => i.getAttribute("aria-label")));
-    const lines = page.locator(".atlas [data-kind]");
+    const lines = page.locator(".atlas path[data-from]");
     const count = await lines.count();
-    assert.equal(count, 84);
+    assert.equal(count, 60);
     await page.getByRole("button", { name: "강화학습", exact: true }).hover();
     assert.equal(await lines.count(), count);
     assert.deepEqual((await names("before")).sort(), ["선형대수", "최적화", "확률론"].sort());
@@ -215,7 +248,7 @@ desktop(
     await click("45개 과목");
     const slam = page.getByRole("button", { name: "SLAM", exact: true });
     await slam.hover();
-    await page.locator('[data-kind="선수 지식"]').first().waitFor();
+    await page.locator('[data-to="SLAM"]').first().waitFor();
     await shot("-linked");
     await slam.click();
     const info = page.getByRole("dialog");

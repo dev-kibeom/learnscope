@@ -1,5 +1,4 @@
 .atlas {
-  --history: light-dark(#804398, #e3aff9);
   --prior: light-dark(#4254a2, #a6bcff);
   padding: 0;
   overflow: hidden;
@@ -144,10 +143,6 @@
 .map-subject[data-relation="after"] {
   color: var(--contrast);
 }
-.map-subject[data-relation="related"] {
-  color: var(--muted);
-  border-style: dashed;
-}
 .map-subject[data-relation] {
   border-color: currentColor;
   box-shadow: 0 0 0 1px currentColor;
@@ -230,14 +225,6 @@
     grid-template-columns: 1fr;
   }
 }
-.history-link {
-  stroke: var(--history);
-  stroke-dasharray: 9 3 2 3;
-}
-.history-key,
-.map-subject[data-relation="history"] {
-  color: var(--history);
-}
 .map-subject[data-detail="true"] {
   font-size: 13px;
   border-radius: 18px;
@@ -251,7 +238,7 @@
   margin: 12px 0 20px;
 }
 .history-list h3 {
-  color: var(--history);
+  color: var(--muted);
 }
 .history-list button {
   font-size: 13px;

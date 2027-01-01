@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { library } from "../core/content";
-import { applications } from "../core/developments";
-import { subjectLinks, subjects } from "../core/subjects";
-import { dateLabel, events, historyEdges } from "../core/timeline";
+import { extensions, paths } from "../core/developments";
+import { links, subjectLinks, subjects } from "../core/subjects";
+import { dateLabel, events } from "../core/timeline";
 import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
 
@@ -23,10 +23,13 @@ const subjectPeriods = [
 ];
 // 사건이 몰린 구간은 더 잘게 나눠 같은 칸의 항목이 지나치게 길어지지 않게 한다.
 const detailPeriods = [
-  1600, 1660, 1700, 1750, 1800, 1824, 1849, 1870, 1900, 1929, 1946, 1949, 1956, 1958, 1959, 1963,
-  1967, 1969, 1973, 1979, 1981, 1986, 1989, 1998, 1999, 2006, 2009, 2013, 2014, 2015, 2016, 2017,
-  2019, 2022, 2023,
+  1600, 1660, 1675, 1700, 1750, 1800, 1824, 1849, 1870, 1900, 1929, 1946, 1949, 1956, 1958, 1959,
+  1963, 1967, 1969, 1973, 1979, 1981, 1986, 1989, 1998, 1999, 2006, 2009, 2013, 2014, 2015, 2016,
+  2017, 2019, 2022, 2023,
 ];
+const courseEdges = links.filter((link) => link.kind === "선수 지식" || link.kind === "응용 분야");
+const allEdges = [...courseEdges, ...extensions];
+
 function layout(detail: boolean) {
   const periods = detail ? detailPeriods : subjectPeriods;
   const eras = periods.map((end, i) => {
@@ -51,18 +54,44 @@ function layout(detail: boolean) {
         .filter((name) => events[name].year <= end && (!i || events[name].year > periods[i - 1]))
         .sort((a, b) => events[a].year - events[b].year),
     );
-    return { field, cells, height: Math.max(...cells.map((c) => c.length)) * 44 + 12 };
+    // 가장 붐비는 시대에 필요한 줄 수 안에서 같은 흐름을 나란히 놓는다.
+    const columns = Object.fromEntries(cells.flatMap((cell, i) => cell.map((name) => [name, i])));
+    const rows: Record<string, number> = {};
+    const count = Math.max(...cells.map((cell) => cell.length));
+    const occupied = Array.from({ length: count }, () => new Set<number>());
+    const reserved = occupied.map(() => new Set<number>());
+    function place(path: string[]) {
+      const pending = path.filter((name) => name in columns && !(name in rows));
+      if (!pending.length) return;
+      const indices = pending.map((name) => columns[name]);
+      const start = Math.min(...indices),
+        end = Math.max(...indices);
+      let row = reserved.findIndex((used) => ![...used].some((i) => i >= start && i <= end));
+      if (row < 0) row = occupied.findIndex((used) => indices.every((i) => !used.has(i)));
+      for (const name of pending) {
+        const col = columns[name];
+        if (row < 0 || occupied[row].has(col)) row = occupied.findIndex((used) => !used.has(col));
+        rows[name] = row;
+        occupied[row].add(col);
+        reserved[row].add(col);
+      }
+      if (rows[pending[0]] === row) for (let i = start; i <= end; i++) reserved[row].add(i);
+    }
+    if (detail) for (const path of paths) place(path);
+    for (const { from, to } of courseEdges) place([from, to]);
+    for (const name of members) place([name]);
+    return { field, cells, rows, height: count * 50 + 12 };
   });
-  const timeline = lanes.flatMap(({ cells, height, field }, row) => {
+  const timeline = lanes.flatMap(({ cells, rows, field }, row) => {
     const top = lanes.slice(0, row).reduce((h, lane) => h + lane.height, 0);
     const featured = Object.keys(subjects)
       .filter((name) => subjects[name].field === field)
       .slice(0, 3);
     return cells.flatMap((cell, i) =>
-      cell.map((name, k) => ({
+      cell.map((name) => ({
         name,
         x: (i + 0.5) * column,
-        y: top + height / 2 + (k - (cell.length - 1) / 2) * 44,
+        y: top + 31 + rows[name] * 50,
         featured: featured.includes(name),
       })),
     );
@@ -77,6 +106,29 @@ function layout(detail: boolean) {
 }
 const fullMap = layout(true);
 const courseMap = layout(false);
+
+type Point = { x: number; y: number };
+
+function connection(a: Point, b: Point, nodes: Point[]) {
+  const mx = (a.x + b.x) / 2,
+    my = (a.y + b.y) / 2;
+  if (a.x === b.x) return `M${a.x} ${a.y} Q${mx + 82} ${a.y} ${mx + 82} ${my} T${b.x} ${b.y}`;
+  // 긴 선은 중간 열의 카드 위아래로 통과시킨다.
+  const steps = Math.abs(b.x - a.x) / column;
+  const dx = (b.x - a.x) / steps;
+  if (steps === 1) return `M${a.x} ${a.y} Q${mx} ${a.y} ${mx} ${my} T${b.x} ${b.y}`;
+  let path = `M${a.x} ${a.y}`;
+  let prev = a.y;
+  for (let i = 1; i <= steps; i++) {
+    const x = a.x + dx * i;
+    let y = a.y + ((b.y - a.y) * i) / steps;
+    const obstacle = nodes.find((n) => n.x === x && Math.abs(n.y - y) < 25 && n !== b);
+    if (obstacle) y = obstacle.y + (y < obstacle.y ? -25 : 25);
+    path += ` C${x - dx * 0.15} ${prev} ${x - dx * 0.85} ${y} ${x} ${y}`;
+    prev = y;
+  }
+  return path;
+}
 
 type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
   inspected?: string;
@@ -150,21 +202,14 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
     );
   }, [inspected, level, timeline, zoom]);
   const focus = inspected ?? hover;
-  const edges = subjectLinks(routes);
-  if (detail) edges.push(...applications);
+  const edges = detail ? allEdges : courseEdges;
   const owner = inspected && events[inspected].subject;
   const neighbors = new Map<string, string>();
   if (focus) {
-    for (const { from, to, kind } of edges) {
-      if (from !== focus && to !== focus) continue;
-      const other = from === focus ? to : from;
-      const side =
-        kind === "관련 과목" || kind === "공통 학습 자료"
-          ? "related"
-          : from === focus
-            ? "after"
-            : "before";
-      neighbors.set(other, side);
+    for (const { from, to } of edges) {
+      if (!positions.has(from) || !positions.has(to)) continue;
+      if (from === focus) neighbors.set(to, "after");
+      if (to === focus) neighbors.set(from, "before");
     }
   }
   const selected = routes.find(
@@ -267,74 +312,27 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                   </marker>
                 ))}
               </defs>
-              {detail &&
-                historyEdges.map(({ from, to }) => {
-                  const a = positions.get(from),
-                    b = positions.get(to);
-                  if (!a || !b) return null;
-                  const active = focus && events[focus].subject === events[from].subject;
-                  const sameColumn = a.x === b.x;
-                  const mx = (a.x + b.x) / 2,
-                    my = (a.y + b.y) / 2;
-                  const path = sameColumn
-                    ? `M${a.x} ${a.y} C${a.x + 104} ${a.y},${b.x + 104} ${b.y},${b.x} ${b.y}`
-                    : `M${a.x} ${a.y} Q${mx} ${my + 54} ${b.x} ${b.y}`;
-                  return (
-                    <path
-                      key={to}
-                      d={path}
-                      className="history-link"
-                      opacity={active ? 1 : focus ? 0.12 : 0.62}
-                      strokeWidth={active ? 3 : 1.6}
-                    />
-                  );
-                })}
-              {edges.map(({ from, to, kind }) => {
+              {edges.map(({ from, to }) => {
                 const a = positions.get(from),
                   b = positions.get(to);
                 if (!a || !b) return null;
-                const shared = kind === "공통 학습 자료",
-                  related = kind === "관련 과목",
-                  app = kind === "응용 분야";
                 const direct = focus === from || focus === to;
-                const forward = direct ? from === focus : app;
-                const dx = b.x - a.x,
-                  dy = b.y - a.y;
-                const bend =
-                  (dx === 0 ? 71 : Math.min(72, Math.hypot(dx, dy) * 0.18)) * (dx < 0 ? -1 : 1);
-                const mx = (a.x + b.x) / 2 + (Math.abs(dx) < Math.abs(dy) ? bend : 0);
-                const my = Math.max(
-                  8,
-                  Math.min(height - 8, (a.y + b.y) / 2 - (Math.abs(dx) >= Math.abs(dy) ? bend : 0)),
-                );
-                const path = `M${a.x} ${a.y} Q${mx - dx / 4} ${my - dy / 4} ${mx} ${my} T${b.x} ${b.y}`;
+                const forward = from === focus;
+                const path = connection(a, b, nodes);
                 return (
-                  <g
-                    key={from + to + kind}
-                    data-kind={kind}
-                    opacity={direct ? 1 : focus ? 0.16 : related ? 0.45 : 0.57}
-                  >
-                    <path
-                      d={path}
-                      stroke={
-                        related || shared
-                          ? "var(--muted)"
-                          : forward
-                            ? "var(--contrast)"
-                            : "var(--prior)"
-                      }
-                      strokeWidth={shared ? 3.5 : direct ? 2.3 : 1.15}
-                      strokeDasharray={related ? "4 4" : undefined}
-                      markerMid={
-                        shared || related
-                          ? undefined
-                          : forward
-                            ? "url(#application)"
-                            : "url(#prior)"
-                      }
-                    />
-                    {shared && <path d={path} stroke="var(--paper)" strokeWidth="1.6" />}
-                  </g>
+                  <path
+                    key={from + to}
+                    data-from={from}
+                    data-to={to}
+                    d={path}
+                    opacity={direct ? 1 : focus ? 0.11 : 0.55}
+                    stroke={
+                      direct ? (forward ? "var(--contrast)" : "var(--prior)") : "var(--muted)"
+                    }
+                    strokeWidth="1.6"
+                    vectorEffect="non-scaling-stroke"
+                    markerMid={direct ? (forward ? "url(#application)" : "url(#prior)") : undefined}
+                  />
                 );
               })}
             </svg>
@@ -347,14 +345,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                     className="map-subject"
                     aria-label={name}
                     data-detail={events[name].subject !== name}
-                    data-relation={
-                      focus === name
-                        ? "current"
-                        : (neighbors.get(name) ??
-                          (focus && events[focus].subject === events[name].subject
-                            ? "history"
-                            : undefined))
-                    }
+                    data-relation={focus === name ? "current" : neighbors.get(name)}
                     onMouseMove={() => highlight(name)}
                     onMouseLeave={() =>
                       highlight((current) => (current === name ? undefined : current))
@@ -390,7 +381,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
         <SubjectInfo
           name={inspected}
           inspect={inspect}
-          links={edges}
+          links={subjectLinks(routes)}
           enter={
             selected
               ? () => {
@@ -403,18 +394,13 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
       )}
       <div className="row map-tools">
         <small className="map-key">
-          {focus ? (
+          {focus && (
             <>
-              <strong>선수·기반 지식 → </strong>
+              <strong>기반 지식 → </strong>
               {focus}
-              <b> → 후속·응용 과목</b>
-            </>
-          ) : (
-            <>
-              <strong>선수 지식 → 후속 과목</strong>　<b>→ 응용</b>
+              <b> → 이어지는 지식</b>
             </>
           )}
-          　┄ 관련　═ 공통 자료{detail && <span className="history-key">　┅ 발전 과정</span>}
         </small>
         {extra.map((r) => (
           <button type="button" key={r.id} onClick={() => select(r.id)}>

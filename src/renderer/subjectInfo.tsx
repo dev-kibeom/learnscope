@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { extensions } from "../core/developments";
 import { type Link, relation, subjects } from "../core/subjects";
 import { dateLabel, events, histories } from "../core/timeline";
 
@@ -88,21 +89,17 @@ export function SubjectInfo({
         </strong>{" "}
         {item.event}
       </p>
-      {name !== subject && (
-        <>
-          {group(
-            "이 항목에서 활용하는 지식",
-            new Set(links.filter((l) => l.to === name).map((l) => l.from)),
-          )}
-          {group(
-            "이 항목의 응용 분야",
-            new Set(links.filter((l) => l.from === name).map((l) => l.to)),
-          )}
-        </>
+      {group(
+        "이 항목에서 활용하는 지식",
+        new Set(extensions.filter((l) => l.to === name).map((l) => l.from)),
+      )}
+      {group(
+        "이 항목에서 이어지는 지식",
+        new Set(extensions.filter((l) => l.from === name).map((l) => l.to)),
       )}
       {history.length > 1 && (
         <div className="history-list">
-          <h3>{subject}의 발전 과정</h3>
+          <h3>{subject}의 시대별 사례</h3>
           <div className="row">
             {history.map((title) => (
               <button
