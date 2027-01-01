@@ -291,7 +291,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                           ? "var(--contrast)"
                           : "var(--prior)"
                     }
-                    strokeWidth={shared ? 3.5 : direct ? 2.3 : app ? 1.7 : 1.15}
+                    strokeWidth={shared ? 3.5 : direct ? 2.3 : 1.15}
                     strokeDasharray={related ? "4 4" : undefined}
                     markerMid={
                       shared || related ? undefined : forward ? "url(#application)" : "url(#prior)"
@@ -380,7 +380,6 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
         />
       )}
       <div className="row map-tools">
-        <small>휠로 확대 · 드래그로 이동</small>
         <small className="map-key">
           {focus ? (
             <>
@@ -390,7 +389,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
             </>
           ) : (
             <>
-              <strong>선수 지식 → 후속 과목</strong>　<b>➜ 응용</b>
+              <strong>선수 지식 → 후속 과목</strong>　<b>→ 응용</b>
             </>
           )}
           　┄ 관련　═ 공통 자료
