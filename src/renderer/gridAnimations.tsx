@@ -249,6 +249,110 @@ const squares = Array.from({ length: world.size ** 2 }, (_, i) => i);
 const x = (s: number) => (s % world.size) * 40 + 20;
 const y = (s: number) => Math.floor(s / world.size) * 40 + 20;
 
+function RouteMap({
+  route,
+  progress,
+  description,
+}: {
+  route: number[];
+  progress: number;
+  description: string;
+}) {
+  const i = Math.floor(progress);
+  const interpolate = (f: (s: number) => number) =>
+    f(route[i]) + (progress - i) * (f(route[i + 1] ?? route[i]) - f(route[i]));
+  return (
+    <svg viewBox="0 0 200 200" role="img" aria-label={description}>
+      {squares.map((s) => {
+        const label = s === world.start ? "" : tile(world, s);
+        return (
+          <g key={s} transform={`translate(${x(s)} ${y(s)})`}>
+            <rect
+              x="-18"
+              y="-18"
+              width="36"
+              height="36"
+              rx="5"
+              stroke={s === route[0] ? "var(--accent)" : "var(--line)"}
+              fill={
+                label === "벽" ? "var(--line)" : label === "목표" ? "var(--tint)" : "var(--paper)"
+              }
+            />
+            <text
+              textAnchor="middle"
+              y={
+                label === "벽"
+                  ? 4
+                  : s === world.start && route[0] === s && progress >= 0.5
+                    ? 13
+                    : -6
+              }
+              fontSize="10"
+              fill={label === "위험" ? "var(--contrast)" : "var(--ink)"}
+            >
+              {s === route[0] ? (s === world.start ? "출발" : "평가") : label}
+            </text>
+          </g>
+        );
+      })}
+      <polyline
+        points={`${route
+          .slice(0, i + 1)
+          .map((s) => `${x(s)},${y(s)}`)
+          .join(" ")} ${interpolate(x)},${interpolate(y)}`}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        opacity="0.7"
+      />
+      <g transform={`translate(${interpolate(x) - 10} ${interpolate(y) - 6}) scale(0.59)`}>
+        <Robot />
+      </g>
+    </svg>
+  );
+}
+
+const approach = [0, 0, 1].reduce(
+  (path, action) => takeStep(path, action, true),
+  begin(world.start),
+);
+const waypoints = [world.start, ...approach.history.map((step) => step.next)];
+
+export function JourneyFilm({ caption }: { caption: string }) {
+  const end = approach.history.length;
+  return (
+    <Player caption={caption} end={end} duration={950}>
+      {(progress) => {
+        const step = Math.floor(progress);
+        const cell = waypoints[step];
+        const here = `(${Math.floor(cell / world.size) + 1}, ${(cell % world.size) + 1})`;
+        return (
+          <div className="start-comparison film-samples">
+            <RouteMap
+              route={waypoints}
+              progress={progress}
+              description="출발점 (5, 1)에서 위로 두 번, 오른쪽으로 한 번 이동해 (3, 2)에 도착하는 경로"
+            />
+            <div>
+              <b>출발점 (5, 1) · ↑ ↑ →</b>
+              <p>
+                현재 위치 {here} · {step}걸음
+              </p>
+              <p>지금까지 받은 보상의 합 {approach.history[step - 1]?.total ?? 0}점</p>
+              <output>
+                {step === end
+                  ? "이제 (3, 2)에서 다음 행동을 고릅니다. 이 칸의 가치는 다음 보상부터 계산합니다."
+                  : "로봇이 (3, 2)에 도착하면 잠시 멈춰 볼게요."}
+              </output>
+            </div>
+          </div>
+        );
+      }}
+    </Player>
+  );
+}
+
 function samplePaths(first: number) {
   let rng = defaults.seed;
   let total = 0;
@@ -285,9 +389,6 @@ export function EstimateFilm({ caption }: { caption: string }) {
         const { route } = current;
         const t = position === 0 ? 0 : position - Math.ceil(position) + 1;
         const progress = (route.length - 1) * Math.min(t * 1.25, 1);
-        const i = Math.floor(progress);
-        const interpolate = (f: (s: number) => number) =>
-          f(route[i]) + (progress - i) * (f(route[i + 1] ?? route[i]) - f(route[i]));
         const completed = samples[n - 1];
         return (
           <>
@@ -307,61 +408,14 @@ export function EstimateFilm({ caption }: { caption: string }) {
               </select>
             </label>
             <small>
-              별도 표본 · (1, 4)에서 출발 · 두 번째부터 네 방향 균등 · γ = 0.9 · 6회부터 빠르게 재생
+              별도 표본 · (1, 4)부터 평가 · 두 번째부터 네 방향 균등 · γ = 0.9 · 6회부터 빠르게 재생
             </small>
             <div className="start-comparison film-samples">
-              <svg
-                viewBox="0 0 200 200"
-                role="img"
-                aria-label={`(1, 4)에서 출발한 ${Math.max(1, Math.ceil(position))}번째 경로`}
-              >
-                {squares.map((s) => {
-                  const label = s === world.start ? "" : tile(world, s);
-                  return (
-                    <g key={s} transform={`translate(${x(s)} ${y(s)})`}>
-                      <rect
-                        x="-18"
-                        y="-18"
-                        width="36"
-                        height="36"
-                        rx="5"
-                        stroke={s === origin ? "var(--accent)" : "var(--line)"}
-                        fill={
-                          label === "벽"
-                            ? "var(--line)"
-                            : label === "목표"
-                              ? "var(--tint)"
-                              : "var(--paper)"
-                        }
-                      />
-                      <text
-                        textAnchor="middle"
-                        y={label === "벽" ? 4 : -6}
-                        fontSize="10"
-                        fill={label === "위험" ? "var(--contrast)" : "var(--ink)"}
-                      >
-                        {s === origin ? "출발" : label}
-                      </text>
-                    </g>
-                  );
-                })}
-                <polyline
-                  points={`${route
-                    .slice(0, i + 1)
-                    .map((s) => `${x(s)},${y(s)}`)
-                    .join(" ")} ${interpolate(x)},${interpolate(y)}`}
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                  opacity="0.7"
-                />
-                <g
-                  transform={`translate(${interpolate(x) - 10} ${interpolate(y) - 6}) scale(0.59)`}
-                >
-                  <Robot />
-                </g>
-              </svg>
+              <RouteMap
+                route={route}
+                progress={progress}
+                description={`(1, 4)부터 평가한 ${Math.max(1, Math.ceil(position))}번째 경로`}
+              />
               <div>
                 <b>누적 평균 · {n}회 완료</b>
                 <svg

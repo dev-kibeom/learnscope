@@ -29,6 +29,7 @@ import {
   walking,
 } from "./demoControls";
 import { fmt } from "./gridView";
+import { PolicyComparison } from "./policyComparison";
 import { PolicyControls, PolicyResults, rate, WallTrials } from "./policyControls";
 import { useGridKeys } from "./useGridKeys";
 import { usePolicyBatch } from "./usePolicyBatch";
@@ -207,8 +208,8 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
             {first === undefined
               ? "첫 행동부터 정책이 선택합니다."
               : `첫 행동만 ${arrows[first]}로 고정하고 두 번째부터 정책을 따릅니다.`}{" "}
-            전체 지도 평가로 (1, 4)와 (3, 2)의 V를 비교하고, 두 칸을 눌러 →의 Q가 어떻게 다른지
-            확인하세요.
+            지도에서 고른 칸은 V와 Q를 추정할 위치입니다. 마지막 정책 비교는 항상 (5, 1)에서
+            시작합니다.
           </p>
         </>
       )}
@@ -563,7 +564,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           {values && (
             <>
               <small>
-                ↓로 선택한 출발 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표 도착 또는
+                ↓로 선택한 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표 도착 또는
                 100걸음에서 끝납니다. 정책은 자동으로 바뀌지 않습니다.
               </small>
               {invalid !== undefined && (
@@ -595,6 +596,13 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
             }}
           />
         </>
+      )}
+      {values && (
+        <PolicyComparison
+          caption="바꾼 정책은 원래 출발점에서도 더 좋을까요?"
+          current={{ weights, local }}
+          gamma={gamma}
+        />
       )}
       {returns && history.length > 0 && (
         <Discount terms={history} gamma={gamma} discounted={terms} />

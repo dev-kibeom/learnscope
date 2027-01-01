@@ -24,7 +24,7 @@ export function ValueResults({
   return (
     <div className="value-results" aria-live="polite">
       <h3>
-        {coord({ w: original }, start)} 출발 ·{" "}
+        {coord({ w: original }, start)} 평가 ·{" "}
         {first === undefined ? "상태 가치 V" : `행동 가치 Q · 첫 행동 ${arrows[first]}`} · {n}회
       </h3>
       <div className="row">

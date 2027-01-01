@@ -357,6 +357,46 @@ desktop("상태별 정책 변경 후 행동 가치와 다시 비교", async (app
   assert.match(await estimates.innerText(), /직접 추정 V ≈ 100/);
   assert.equal(await estimates.locator("tbody tr").nth(1).locator("td").last().innerText(), "0");
 });
+desktop(
+  "정책 변경 전후에는 선택한 평가 칸과 첫 행동에 관계없이 (5, 1)에서 비교한다",
+  async (app) => {
+    await app.open("AI / 강화학습");
+    await app.section("values");
+    const { demo, slide, click } = controls(app);
+    const review = demo.locator("figure:has-text('출발점에서 100회씩 비교')");
+    const compare = () => click("출발점에서 100회씩 비교");
+    await click("행동 가치 Q");
+    await demo.getByRole("checkbox").check();
+    await slide("→ 비중", "10");
+    await demo.locator('.demo-map [data-cell="11"]').click();
+    await compare();
+    const policies: Record<number, number[]>[] = [{}, { 3: [1, 10, 1, 1] }];
+    const expected = policies.map((local) => {
+      const batch = evaluatePolicy(20, [1, 1, 1, 1], local, 0.9);
+      return `${((batch.score ?? NaN) / 100).toFixed(2)}점`;
+    });
+    assert.deepEqual(await review.locator("tbody td:last-child").allInnerTexts(), expected);
+    assert.match(await review.innerText(), /더 높습니다/);
+    await click("현재 정책을 기준으로 지정");
+    assert.equal(await review.locator("table").count(), 0);
+    await compare();
+    assert.match(await review.innerText(), /평균 리턴이 같습니다/);
+    await click("균등 무작위");
+    await compare();
+    assert.deepEqual(
+      await review.locator("tbody td:last-child").allInnerTexts(),
+      expected.toReversed(),
+    );
+    await slide("할인율 γ", "0");
+    assert.equal(await review.locator("table").count(), 0);
+    await compare();
+    assert.deepEqual(await review.locator("tbody td:last-child").allInnerTexts(), [
+      "-1.00점",
+      "-1.00점",
+    ]);
+  },
+);
+
 demoTest("bellman", async ({ slide, result, click, demo }) => {
   const path = () => demo.locator(".value-path strong").allInnerTexts();
   assert.deepEqual(await path(), ["?", "?", "?", "0"]);

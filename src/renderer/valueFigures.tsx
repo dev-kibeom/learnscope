@@ -51,10 +51,10 @@ export function StartComparison({
         <div
           className="start-grid"
           role="img"
-          aria-label="5행 5열 지도. A 오른쪽은 목표, B 오른쪽은 위험입니다."
+          aria-label="5행 5열 지도. 출발은 (5, 1)입니다. A 오른쪽은 목표, B 오른쪽은 위험입니다."
         >
           {squares.map((i) => {
-            const label = i === world.start ? "" : tile(world, i);
+            const label = tile(world, i);
             return (
               <span key={i} data-tile={label} data-origin={starts.includes(i)}>
                 {["A", "B"][starts.indexOf(i)] ?? label}
@@ -77,7 +77,9 @@ export function StartComparison({
               </button>
             ))}
           </div>
-          <small>각 칸에서 100회 출발 · 평균 할인 리턴(근삿값) · γ = 0.9</small>
+          <small>
+            각 칸에 도착한 뒤의 선택을 100회씩 모의 실행 · 평균 할인 리턴(근삿값) · γ = 0.9
+          </small>
           <div aria-live="polite">
             {starts.map((s, i) => {
               const estimate = cells?.[s];
@@ -166,7 +168,7 @@ export function ActionComparison({
       </figcaption>
       <div className="row">
         <label>
-          출발 칸{" "}
+          현재 칸{" "}
           <select value={start} onChange={(e) => setStart(Number(e.target.value))}>
             <option value={starts[0]}>A (1, 4)</option>
             <option value={starts[1]}>B (3, 2)</option>

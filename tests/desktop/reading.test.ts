@@ -211,7 +211,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
 });
 
 desktop(
-  "상태 가치 질문에서 두 출발 칸과 첫 행동의 확률을 비교한다",
+  "같은 출발점에서 정책을 비교한 뒤 현재 위치와 첫 행동의 영향을 살핀다",
   async ({ page, open, section, click }) => {
     await open("AI / 강화학습");
     await section("values");
@@ -225,7 +225,7 @@ desktop(
     const actions = page.locator("article figure:has-text('첫 방향을 정하면')");
     assert.equal(await page.locator("article .code-reading").count(), 1);
     assert.equal(await page.locator("article .demo + blockquote + .meaning").count(), 1);
-    const diagram = page.locator("article blockquote:has-text('목표 바로 왼쪽') + figure");
+    const diagram = page.locator("article figure:has-text('A와 B에 도착한 뒤')");
     const cells = diagram.locator(".start-grid span");
     assert.equal(await cells.count(), 25);
     for (const [cell, name] of [
@@ -233,6 +233,7 @@ desktop(
       [4, "목표"],
       [11, "B"],
       [12, "위험"],
+      [20, "출발"],
     ] as const)
       assert.equal(await cells.nth(cell).innerText(), name);
     const scores = () => diagram.locator(".start-score b").allInnerTexts();
@@ -264,7 +265,7 @@ desktop(
   "본문 애니메이션 재생과 할인, 표본 평균, 역순 가치 계산",
   async ({ page, open, section }) => {
     await open("AI / 강화학습");
-    const film = page.locator("article .lesson-film");
+    const film = page.locator("article .lesson-film").last();
     const position = film.getByLabel("설명 재생 위치");
     const button = (name: string) => film.getByRole("button", { name, exact: true });
     const result = () => film.locator("output").innerText();
@@ -283,6 +284,13 @@ desktop(
     await button("처음으로").click();
     assert.equal(await position.inputValue(), "0");
     await section("values");
+    const journey = page.locator("article .lesson-film").first();
+    assert.match(await journey.innerText(), /현재 위치 \(5, 1\) · 0걸음/);
+    await journey.getByLabel("설명 재생 위치").fill("3");
+    assert.match(await journey.innerText(), /현재 위치 \(3, 2\) · 3걸음/);
+    assert.match(await journey.innerText(), /보상의 합 -3점/);
+    await journey.getByRole("button", { name: "처음으로" }).click();
+    assert.match(await journey.innerText(), /현재 위치 \(5, 1\)/);
     await button("다음 단계").click();
     const first = await result();
     await button("다음 단계").click();
