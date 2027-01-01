@@ -30,7 +30,11 @@ import { PolicyControls, PolicyResults, rate, WallTrials } from "./policyControl
 import { useGridKeys } from "./useGridKeys";
 import { usePolicyBatch } from "./usePolicyBatch";
 import { ValueResults } from "./valueResults";
+
+const introductoryWorld = { ...world, cost: 0 };
+
 export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; title?: string }) {
+  const initialWorld = kind === "interaction" ? introductoryWorld : world;
   const mdp = kind === "markov";
   const values = kind === "values";
   const policy = kind === "policy" || values;
@@ -42,7 +46,10 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
   const [chance, setChance] = useState(50);
   const panel = useRef<HTMLDivElement>(null);
   const [state, setWalk] = useState(() =>
-    begin(values ? (saved?.start ?? 3) : mdp ? 21 : kind === "return" ? 2 : world.start),
+    begin(
+      values ? (saved?.start ?? 3) : mdp ? 21 : kind === "return" ? 2 : world.start,
+      initialWorld,
+    ),
   );
   const { position, last, history } = state;
   const [prior] = useState(() =>
@@ -114,7 +121,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
     return () => window.clearInterval(timer);
   }, [running, canPlay]);
   function restart() {
-    start(begin(state.start), true);
+    start(begin(state.start, initialWorld), true);
     panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
   }
@@ -196,8 +203,12 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
             type="button"
             onClick={() => {
               const [, route] = prior;
-              const last = route.history.at(-1);
-              if (last) start({ ...route, last, position: last.next });
+              start(
+                route.history.reduce(
+                  (walk, step) => takeStep(walk, step.action, true),
+                  begin(route.start),
+                ),
+              );
             }}
           >
             앞 절 경로 가져오기
@@ -205,6 +216,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           <small>
             1.{walking.indexOf(prior[0]) + 1} · {point(prior[1].start)}부터{" "}
             {prior[1].history.length}걸음
+            {prior[0] === "interaction" && " · 일반 이동과 충돌을 −0.1점으로 다시 계산합니다."}
           </small>
         </div>
       )}
@@ -470,7 +482,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
               <small>
                 {returns
                   ? "첫 보상은 그대로, 두 번째부터는 이동 비용과 위험 감점도 매 걸음 γ를 곱해 반영합니다."
-                  : "막혀도 한 스텝입니다. 이동 기록에는 실제로 받은 점수를 표시합니다."}
+                  : "일반 이동과 충돌은 0점입니다. 제자리에 머물러도 한 스텝으로 셉니다."}
               </small>
             )}
           </div>

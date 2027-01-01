@@ -12,6 +12,10 @@ for (const [id, expected] of Object.entries(outputs)) {
     await code.click();
     const text = await run();
     assert.ok(text.includes(expected), text);
+    if (id === "interaction") {
+      await editor.fill((await editor.inputValue()).replace('action = "오른쪽"', 'action = "위"'));
+      assert.match(await run(), /위 \(1, 4\) 0/);
+    }
     if (id === "policy") assert.equal(await page.locator(".python meter").count(), 4);
   });
 }

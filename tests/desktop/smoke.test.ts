@@ -11,9 +11,9 @@ desktop("오프라인 홈에서 행렬과 강화학습을 연다", async ({ page
   await page.keyboard.press("ArrowRight");
   assert.deepEqual(await page.locator(".scoreboard b").allInnerTexts(), [
     "1회",
-    "-0.1점",
     "0점",
-    "-0.1점",
+    "0점",
+    "0점",
   ]);
 });
 

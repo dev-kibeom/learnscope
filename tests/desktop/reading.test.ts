@@ -166,7 +166,7 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     ["정의", "강화학습", "보상"],
   );
   assert.equal(await page.locator("article tbody tr").count(), 4);
-  await click("(5, 2)에서 2스텝, −0.2점");
+  await click("(5, 2)에서 2스텝, 0점");
   await page.getByText("맞습니다.").waitFor();
   assert.ok(await blocks.count());
   for (const block of await blocks.all()) {

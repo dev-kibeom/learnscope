@@ -22,9 +22,9 @@ export type WalkState = {
   rng: number;
 };
 
-export function begin(start: number): WalkState {
+export function begin(start: number, world = original): WalkState {
   return {
-    world: original,
+    world,
     attempts: 0,
     broken: 0,
     start,

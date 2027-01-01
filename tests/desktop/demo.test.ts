@@ -40,39 +40,40 @@ demoTest("interaction", async ({ page, click, demo, result, scores, editor, code
   await page.keyboard.down("ArrowRight");
   await page.keyboard.down("ArrowRight");
   await page.keyboard.up("ArrowRight");
-  assert.deepEqual(await scores(), ["1회", "-0.1점", "0점", "-0.1점"]);
+  assert.deepEqual(await scores(), ["1회", "0점", "0점", "0점"]);
   assert.match(await result(), /5, 2/);
+  assert.equal(await demo.locator(".walk-reward").textContent(), "0");
   await page.keyboard.press("ArrowUp");
   assert.match(await result(), /제자리/);
-  assert.deepEqual(await scores(), ["2회", "-0.2점", "0점", "-0.2점"]);
+  assert.deepEqual(await scores(), ["2회", "0점", "0점", "0점"]);
   await click("다시 시작");
   assert.deepEqual(await scores(), ["0회", "0점", "0점", "0점"]);
   for (const d of ["오른쪽으로 이동", "오른쪽으로 이동", "위로 이동", "위로 이동"]) await click(d);
   assert.match(await result(), /위험 도착/);
   await page.keyboard.press("ArrowRight");
-  assert.deepEqual(await scores(), ["4회", "-10.3점", "0점", "-10.3점"]);
+  assert.deepEqual(await scores(), ["4회", "-10점", "0점", "-10점"]);
   await click("다시 시작");
   for (const key of ["ArrowUp", "ArrowRight"])
     for (let n = 0; n < 4; n++) await page.keyboard.press(key);
   assert.match(await result(), /목표 도착/);
-  assert.deepEqual(await scores(), ["8회", "-0.7점", "+10점", "9.3점"]);
+  assert.deepEqual(await scores(), ["8회", "0점", "+10점", "10점"]);
   assert.equal(await demo.locator(".walk-reward").textContent(), "+10");
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowLeft");
   await click("오른쪽으로 이동");
-  assert.deepEqual(await scores(), ["2회", "-0.2점", "0점", "-0.2점"]);
+  assert.deepEqual(await scores(), ["2회", "0점", "0점", "0점"]);
   assert.deepEqual(await demo.locator(".walk-log tbody tr").first().locator("td").allInnerTexts(), [
     "2",
     "(5, 1)",
     "→",
-    "-0.1",
+    "0",
     "(5, 2)",
-    "-0.2",
+    "0",
   ]);
   assert.match(await demo.locator(".walk-log tbody tr").last().innerText(), /충돌/);
   for (let n = 2; n < 100; n++) await page.keyboard.press("ArrowUp");
   assert.match(await result(), /이동 한도/);
-  assert.deepEqual(await scores(), ["100회", "-10점", "0점", "-10점"]);
+  assert.deepEqual(await scores(), ["100회", "0점", "0점", "0점"]);
   await click("다시 시작");
   assert.equal(await demo.locator(".walk-log tbody tr").count(), 0);
   await code.click();
