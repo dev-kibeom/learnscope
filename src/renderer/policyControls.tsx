@@ -5,6 +5,40 @@ import { type evaluatePolicy, tryWall, type WalkStep } from "../core/walk";
 import { directions, MapView, point, RowEdit, signed } from "./demoControls";
 import { fmt } from "./gridView";
 
+export function StateAction({ caption }: { caption: string }) {
+  const [position, select] = useState(3);
+  const result = move(original, position, 1);
+  return (
+    <figure className="value-figure state-action">
+      <figcaption>{caption}</figcaption>
+      <div className="start-comparison">
+        <MapView position={position} select={select} landing={result.next} />
+        <div>
+          <p>
+            지도에서 (3, 2)와 (1, 1)을 차례로 눌러 보세요. 로봇이 그곳에서 오른쪽으로 가면 어떻게
+            될까요?
+          </p>
+          <b>현재 상태 {point(position)} · 행동 →</b>
+          <div>
+            <output>
+              다음 상태 {point(result.next)} · 보상 {signed(result.reward)}점
+            </output>
+          </div>
+          <small>
+            {result.blocked
+              ? "벽이나 경계에 막혀 제자리에 머뭅니다."
+              : result.success
+                ? "목표에 도착해 배달을 마칩니다."
+                : result.danger
+                  ? "위험에 들어갑니다. 다음 행동을 고를 수 있습니다."
+                  : "오른쪽으로 한 칸 이동합니다."}
+          </small>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 // 목표와 벽에는 행동이 없다.
 const guide = ["→→→→ ", "↑  ↑↑", "↑←←↑↑", "↑ ↓→↑", "↑←←→↑"].join("").split("");
 export function StatePolicy({ caption }: { caption: string }) {

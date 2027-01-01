@@ -117,6 +117,7 @@ const slot = z.enum([
 ]);
 const practice = z.enum([
   ...demo.options,
+  "state-action",
   "state-policy",
   "compare-policies",
   "starts",

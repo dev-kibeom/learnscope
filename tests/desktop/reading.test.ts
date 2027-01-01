@@ -176,14 +176,22 @@ desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click 
     const id = await block.getAttribute("data-block");
     assert.equal(await page.locator(".q-lab").count(), id && id in outputs ? 0 : 1);
     assert.deepEqual(await page.locator(".body mark, .body > pre").allInnerTexts(), []);
-    await checkQuestions(
-      page,
-      id === "values"
-        ? "Q 어떤 정책이 좋은 정책일까요?"
-        : id === "cost"
-          ? "Q 로봇이 한 걸음마다 배터리를 쓴다면, 마지막에 받은 점수만으로 두 경로를 비교해도 될까요?"
-          : undefined,
-    );
+    const openings: Record<string, string> = {
+      cost: "Q 로봇이 한 걸음마다 배터리를 쓴다면, 마지막에 받은 점수만으로 두 경로를 비교해도 될까요?",
+      state: "Q 같은 행동을 했는데 왜 결과가 다를까요?",
+      values: "Q 어떤 정책이 좋은 정책일까요?",
+      markov: "Q 서로 다른 경로로 같은 위치에 도착했는데, Q-Table의 같은 행을 사용해도 될까요?",
+    };
+    await checkQuestions(page, openings[id ?? ""]);
+    if (id === "state") {
+      const figure = page.locator(".state-action");
+      const result = figure.locator("output");
+      assert.equal(await result.innerText(), "다음 상태 (1, 5) · 보상 +100점");
+      await figure.locator('[data-cell="11"]').click();
+      assert.equal(await result.innerText(), "다음 상태 (3, 3) · 보상 -10점");
+      await figure.locator('[data-cell="5"]').click();
+      assert.equal(await result.innerText(), "다음 상태 (2, 1) · 보상 -1점");
+    }
     assert.ok(
       (await page
         .locator('article > p:first-of-type b, article > [data-note="정의"] p b:nth-child(2)')

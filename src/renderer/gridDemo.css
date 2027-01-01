@@ -80,7 +80,7 @@
   margin: 10px 0;
   overflow-wrap: anywhere;
 }
-.state-policy .demo-map,
+.value-figure .demo-map,
 .demo .demo-map {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   max-width: 360px;

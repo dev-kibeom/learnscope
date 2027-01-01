@@ -43,12 +43,22 @@ test("학습 경로와 판본, 절 구성, 잘못된 격자 장면을 검사한�
   assert.ok(lesson.blocks.every((b) => b.text && b.meaning));
   assert.equal(lesson.blocks.at(-1)?.number, "8.5");
   assert.equal(lesson.blocks.length, 50);
-  assert.equal(grid.blocks.length, 23);
+  assert.equal(grid.blocks.length, 24);
   assert.deepEqual(
-    grid.blocks.slice(0, 8).map((b) => b.number),
-    ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8"],
+    grid.blocks.slice(0, 10).map((b) => [b.number, b.id]),
+    [
+      ["1.1", "interaction"],
+      ["1.2", "return"],
+      ["1.3", "cost"],
+      ["1.4", "state"],
+      ["1.5", "policy"],
+      ["1.6", "values"],
+      ["1.7", "table"],
+      ["1.8", "markov"],
+      ["1.9", "world-practice"],
+      ["2.1", "bellman"],
+    ],
   );
-  assert.equal(grid.blocks[2].id, "cost");
 });
 test("행과 열, 선형성, 선형결합을 먼저 익히고 기저와 변환에 적용한다", () => {
   const numbers = Object.fromEntries(lesson.blocks.map((b) => [b.id, b.number]));
