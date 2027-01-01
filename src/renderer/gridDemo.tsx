@@ -65,7 +65,7 @@ export function GridDemo({
 
 function BellmanPath() {
   const [gamma, setGamma] = useState(0.9);
-  const [prize, setPrize] = useState(10);
+  const [prize, setPrize] = useState(world.prize);
   const [count, setCount] = useState(0);
   const { rewards, values } = bellmanPath(prize, gamma);
   return (
@@ -75,7 +75,7 @@ function BellmanPath() {
       </p>
       <div className="row">
         <Slider name="경로 할인율 γ" value={gamma} set={setGamma} />
-        <Slider name="목표 보상" min={0} max={20} step={1} value={prize} set={setPrize} />
+        <Slider name="목표 보상" min={0} max={200} step={1} value={prize} set={setPrize} />
       </div>
       <div className="value-path">
         {["A", "B", "C", "목표"].map((name, i) => (
@@ -100,7 +100,7 @@ function BellmanPath() {
       )}
       {count === 3 && (
         <p>
-          출발점에서 직접 합해도 −0.1 − 0.1 × {gamma} + {prize} × {gamma}² ≈ {fmt(values[3])}입니다.
+          출발점에서 직접 합해도 −1 − 1 × {gamma} + {prize} × {gamma}² ≈ {fmt(values[3])}입니다.
         </p>
       )}
       <h3>다음 행동을 어떻게 고를까요?</h3>
@@ -129,19 +129,19 @@ function Actions({ kind }: { kind: Kind }) {
       {kind === "bellman" ? (
         <div className="branches">
           <b>
-            즉시 보상 −0.1
+            즉시 보상 −1
             <br />γ = 0.9
           </b>
           <div>
             <output>
               균등 선택 · 평균 {fmt(mean)}
               <br />
-              −0.1 + 0.9 × ({fmt(mean)}) ≈ {fmt(-0.1 + 0.9 * mean)}
+              −1 + 0.9 × ({fmt(mean)}) ≈ {fmt(-1 + 0.9 * mean)}
             </output>
             <output>
               최대 선택 {maxActions(q)} · 최댓값 {Math.max(...q)}
               <br />
-              −0.1 + 0.9 × ({Math.max(...q)}) ≈ {fmt(-0.1 + 0.9 * Math.max(...q))}
+              −1 + 0.9 × ({Math.max(...q)}) ≈ {fmt(-1 + 0.9 * Math.max(...q))}
             </output>
           </div>
         </div>
@@ -211,7 +211,7 @@ function Samples({
 }
 function Difference() {
   const [alpha, set] = useState(0.2);
-  const [target, setTarget] = useState(3.5);
+  const [target, setTarget] = useState(2.6);
   const delta = target - 2;
   const value = 2 + alpha * delta;
   return (
@@ -314,7 +314,9 @@ function UpdateDemo() {
         {point(scenario.s)}에서 {arrows[scenario.a]}를 선택하는 예입니다.{" "}
         {scenario.s === 20
           ? "다음 칸의 행동 가치는 [4, 2, 0, −2]로 가정합니다."
-          : "종료 칸으로 이동합니다."}
+          : scenario.s === 17
+            ? "위험 칸의 네 행동 가치는 아직 모두 0입니다. 다음 행동을 고를 수 있습니다."
+            : "목표에 도착하면 종료합니다."}
       </p>
       <div className="row">
         <button
@@ -344,21 +346,21 @@ function Convergence() {
   function series(rate: number) {
     let value = 0;
     return Array.from({ length: n + 1 }, (_, i) => {
-      if (i) value += rate * (10 - value);
+      if (i) value += rate * (world.prize - value);
       return value;
     });
   }
   const selected = series(alpha),
     reference = series(0.1);
   const points = (values: number[]) =>
-    values.map((v, i) => `${40 + (420 * i) / n},${160 - 13 * v}`).join(" ");
+    values.map((v, i) => `${40 + (420 * i) / n},${160 - (130 * v) / world.prize}`).join(" ");
   return (
     <>
       <div className="row">
         <Slider name="학습률 α" value={alpha} set={set} />
         <Slider name="갱신 횟수" value={n} set={steps} min={1} max={50} step={1} />
       </div>
-      <p>같은 행동으로 매번 목표에 도착해 +10을 받는 경우입니다. 시작값은 0입니다.</p>
+      <p>같은 행동으로 매번 목표에 도착해 +100을 받는 경우입니다. 시작값은 0입니다.</p>
       <svg
         className="plot"
         viewBox="0 0 500 200"
@@ -367,11 +369,11 @@ function Convergence() {
       >
         <title>학습률 비교</title>
         <path d="M40 30V160H460M40 95H460M40 30H460" stroke="var(--line)" fill="none" />
-        <text x="20" y="35">
-          10
+        <text x="4" y="35">
+          100
         </text>
-        <text x="20" y="100">
-          5
+        <text x="12" y="100">
+          50
         </text>
         <text x="20" y="165">
           0

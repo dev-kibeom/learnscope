@@ -281,7 +281,7 @@ export function Board({
       >
         {q.map((row, i) => {
           const kind = tile(w, i);
-          const closed = kind && kind !== "출발";
+          const closed = kind === "목표" || kind === "벽";
           const val = layer === "방문" ? r.visits[i] : Math.max(...row);
           return (
             <button

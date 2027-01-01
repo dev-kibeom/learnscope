@@ -63,12 +63,12 @@ export function MapView({
         const tag = tile(map, i);
         const cell = estimates?.[i];
         const value = cell && cell.policy.sum / cell.n;
-        const closed = tag === "목표" || tag === "위험" || tag === "벽";
+        const closed = tag === "목표" || tag === "벽";
         const label = (
           <>
             <span>
               {tag}
-              {tag === "목표" ? " +10" : tag === "위험" ? " −10" : ""}
+              {tag === "목표" ? ` +${map.prize}` : tag === "위험" ? ` ${map.loss}` : ""}
             </span>
             {!closed && policy?.[i]}
             {value !== undefined && (!feedback || position !== i) && (
@@ -85,7 +85,7 @@ export function MapView({
         );
         const attrs = {
           "data-cell": i,
-          style: value === undefined ? undefined : { background: heat(value, 10) },
+          style: value === undefined ? undefined : { background: heat(value, map.prize) },
           title: cell && value !== undefined ? `V ≈ ${fmt(value)} · ${cell.n}회` : undefined,
           "data-kind": tag,
           "data-source": i === previous,
@@ -116,7 +116,7 @@ export function MapView({
             top: `${Math.floor(position / 5) * 20 + 12}%`,
           }}
         >
-          {feedback && (
+          {feedback && feedback.reward !== 0 && (
             <span
               aria-hidden="true"
               className="walk-reward"

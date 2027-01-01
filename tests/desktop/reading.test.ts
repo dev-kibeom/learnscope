@@ -232,15 +232,15 @@ desktop(
     const uniform = await scores();
     assert.ok(Number.parseFloat(uniform[0]) > Number.parseFloat(uniform[1]));
     await click("항상 오른쪽");
-    assert.deepEqual(await scores(), ["10점", "-10점"]);
-    assert.match(await actions.innerText(), /V ≈ 10점.*Q ≈ 10점/);
+    assert.deepEqual(await scores(), ["100점", "-19점"]);
+    assert.match(await actions.innerText(), /V ≈ 100점.*Q ≈ 100점/);
     await actions.locator("select").selectOption("11");
-    assert.match(await actions.innerText(), /V ≈ -10점.*Q ≈ -10점/);
+    assert.match(await actions.innerText(), /V ≈ -19점.*Q ≈ -19점/);
     await click("첫 걸음 ↑");
-    assert.match(await actions.innerText(), /Q ≈ -9.1점/);
+    assert.match(await actions.innerText(), /Q ≈ -18.1점/);
     await click("항상 위쪽");
-    assert.deepEqual(await scores(), ["-1점", "-1점"]);
-    assert.match(await actions.innerText(), /V ≈ -1점.*Q ≈ -1점/);
+    assert.deepEqual(await scores(), ["-10점", "-10점"]);
+    assert.match(await actions.innerText(), /V ≈ -10점.*Q ≈ -10점/);
     await click("네 방향 균등");
     assert.deepEqual(await scores(), uniform);
     const mean = page.locator("article figure:has(.choice-bars) output");
@@ -268,11 +268,11 @@ desktop(
     await film.getByText("1 / 5", { exact: true }).waitFor();
     await button("일시정지").click();
     await button("다음 단계").click();
-    assert.match(await result(), /8\.1점/);
+    assert.match(await result(), /81점/);
     await button("이전 단계").click();
-    assert.match(await result(), /9점/);
+    assert.match(await result(), /90점/);
     await film.getByLabel("설명 할인율").fill("0.5");
-    assert.match(await result(), /5점/);
+    assert.match(await result(), /50점/);
     await button("처음으로").click();
     assert.equal(await position.inputValue(), "0");
     await section("values");
@@ -285,7 +285,7 @@ desktop(
     await film.getByLabel("설명 첫 행동").selectOption("1");
     assert.equal(await position.inputValue(), "0");
     await position.fill("100");
-    assert.match(await result(), /100번째 리턴 10점 · Q\(→\) ≈ 10점/);
+    assert.match(await result(), /100번째 리턴 100점 · Q\(→\) ≈ 100점/);
     assert.equal(await page.locator(".value-results").count(), 0);
     await section("bellman");
     await position.fill("3");
@@ -293,10 +293,10 @@ desktop(
     await position.fill("5");
     await button("재생").click();
     await film.getByText("6 / 6", { exact: true }).waitFor();
-    assert.match(await result(), /7\.91/);
+    assert.match(await result(), /79\.1/);
     await film.getByLabel("설명 목표 보상").fill("6");
     await film.getByLabel("설명 할인율").fill("0.5");
-    assert.match(await result(), /1\.35/);
+    assert.match(await result(), /≈ 0$/);
     assert.deepEqual(await page.locator(".value-path strong").allInnerTexts(), [
       "?",
       "?",

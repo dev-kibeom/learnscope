@@ -24,11 +24,11 @@ export function validateSettings(w: World, p: Params) {
   if (p.floor > p.epsilon) throw Error("최소 ε를 초기 ε 이하로 설정하세요.");
   if (![w.cost, w.prize, w.loss].every(Number.isFinite))
     throw Error("목표·위험·이동 보상에 유한한 숫자를 입력하세요.");
-  const prior = w.cost * (p.limit - 1);
+  const rewards = w.risks.length ? [w.cost, w.loss] : [w.cost];
   if (
-    !Number.isFinite(Math.abs(w.cost) * p.limit) ||
-    !Number.isFinite(prior + w.prize) ||
-    !Number.isFinite(prior + w.loss)
+    rewards.some(
+      (r) => !Number.isFinite(r * p.limit) || !Number.isFinite(r * (p.limit - 1) + w.prize),
+    )
   )
     throw Error("이동 한도에서 누적 보상을 표현할 수 없습니다. 보상 크기나 최대 이동을 줄이세요.");
 }
@@ -122,9 +122,7 @@ export function create(w = original, p = defaults, source?: Run, evaluating = fa
   const visits = Array(w.size ** 2).fill(0);
   visits[w.start] = 1;
   const q = visits.map((_, i) =>
-    source && !w.walls.includes(i) && !w.risks.includes(i) && i !== w.goal
-      ? source.q[i].slice()
-      : [0, 0, 0, 0],
+    source && !w.walls.includes(i) && i !== w.goal ? source.q[i].slice() : [0, 0, 0, 0],
   );
   return {
     w,

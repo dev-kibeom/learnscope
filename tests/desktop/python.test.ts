@@ -36,7 +36,7 @@ desktop(
       "—",
       "—",
       "—",
-      "[-0.1, 10]",
+      "[-1, 100]",
     ]);
     await click("한 줄 실행");
     await page.getByText(/일시정지 · 2행/).waitFor();
@@ -44,10 +44,10 @@ desktop(
     assert.equal(await page.locator(".python [data-active=true]").count(), 1);
     await click("끝까지 실행");
     await page.getByText(/실행 완료/).waitFor();
-    assert.match(await output.innerText(), /8.9/);
+    assert.match(await output.innerText(), /89/);
     assert.equal(await variables.locator("[data-active=true]").count(), 0);
-    await editor.fill(original.replace("[-0.1, 10]", "[-0.1, -0.1, 10]"));
-    assert.match(await run(), /7\.91\s*$/);
+    await editor.fill(original.replace("[-1, 100]", "[-1, -1, 100]"));
+    assert.match(await run(), /79\.1\s*$/);
     await editor.fill("print(missing)");
     assert.match(await output.innerText(), /실행하면/);
     await run("오류");
@@ -60,7 +60,7 @@ desktop(
     await click("예제 초기화");
     assert.equal(await editor.inputValue(), original);
     await editor.fill(original.replace("gamma = 0.9", "gamma = 0"));
-    assert.match(await run(), /10 0 -0.1/);
+    assert.match(await run(), /100 0 -1/);
     await section("learning-practice");
     await code.click();
     assert.match(await run(), /출발 행 ↑ → ↓ ←/);

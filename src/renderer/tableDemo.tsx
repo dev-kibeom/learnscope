@@ -83,7 +83,7 @@ export function TableDemo({ session }: { session?: ValueSession }) {
                 <Slider
                   name={`${arrows[a]} Q`}
                   value={v}
-                  min={world.loss + (defaults.limit - 1) * world.cost}
+                  min={defaults.limit * Math.min(world.loss, world.cost)}
                   max={world.prize}
                   step="any"
                   set={(n) => edit({ ...edits, [i]: row.with(a, n) })}

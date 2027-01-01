@@ -150,6 +150,12 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           다시 시작
         </button>
       </div>
+      {kind === "interaction" && (
+        <p className="practice-goal">
+          <b>실습 목표</b> 위험을 피해 가능한 한 높은 점수로 목표에 도착하세요. 최고 점수는
+          100점입니다.
+        </p>
+      )}
       {values && (
         <>
           <div className="row">
@@ -216,7 +222,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           <small>
             1.{walking.indexOf(prior[0]) + 1} · {point(prior[1].start)}부터{" "}
             {prior[1].history.length}걸음
-            {prior[0] === "interaction" && " · 일반 이동과 충돌을 −0.1점으로 다시 계산합니다."}
+            {prior[0] === "interaction" && " · 일반 이동과 충돌을 −1점으로 다시 계산합니다."}
           </small>
         </div>
       )}
@@ -226,14 +232,18 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
             이동 횟수 <b>{last?.step ?? 0}회</b>
             {detailed && <small>한도 {defaults.limit}회</small>}
           </div>
+          {kind !== "interaction" && (
+            <>
+              <div>
+                감점 <b className="penalty">{fmt(result - gain)}점</b>
+              </div>
+              <div>
+                득점 <b className="gain">{signed(gain)}점</b>
+              </div>
+            </>
+          )}
           <div>
-            감점 <b className="penalty">{fmt(result - gain)}점</b>
-          </div>
-          <div>
-            득점 <b className="gain">{signed(gain)}점</b>
-          </div>
-          <div>
-            결과 <b className="score">{fmt(result)}점</b>
+            {kind === "interaction" ? "획득 점수" : "결과"} <b className="score">{fmt(result)}점</b>
           </div>
         </div>
         <div className="demo-split">
@@ -405,9 +415,11 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
                     ? `${tile(world, position)} 도착 · 종료`
                     : finished
                       ? "이동 한도 도달"
-                      : last.blocked
-                        ? "막혀서 제자리"
-                        : "이동 성공"}{" "}
+                      : last.danger
+                        ? "위험 진입 · 계속 이동"
+                        : last.blocked
+                          ? "막혀서 제자리"
+                          : "이동 성공"}{" "}
                   · 보상 {signed(last.reward)}점
                 </>
               ) : (
@@ -482,7 +494,11 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
               <small>
                 {returns
                   ? "첫 보상은 그대로, 두 번째부터는 이동 비용과 위험 감점도 매 걸음 γ를 곱해 반영합니다."
-                  : "일반 이동과 충돌은 0점입니다. 제자리에 머물러도 한 스텝으로 셉니다."}
+                  : last?.success
+                    ? result === world.prize
+                      ? "최고 점수로 도착했습니다. 다른 길로 가도 같은 점수를 받을 수 있을까요?"
+                      : "목표에 도착했습니다. 위험을 피해 더 높은 점수에 도전해 보세요."
+                    : "위험 칸에 들어갈 때마다 10점을 잃습니다. 계속 움직여 목표까지 가 보세요."}
               </small>
             )}
           </div>
@@ -495,7 +511,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
           {values && (
             <>
               <small>
-                ↓로 선택한 출발 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표, 위험 또는
+                ↓로 선택한 출발 칸의 V와 네 방향의 Q를 각각 100회 더 평가합니다. 목표 도착 또는
                 100걸음에서 끝납니다. 정책은 자동으로 바뀌지 않습니다.
               </small>
               {invalid !== undefined && (
@@ -582,27 +598,28 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
 }
 
 function RewardChoice({ gamma }: { gamma: number }) {
-  const far = 10 * weightFor(5, gamma);
+  const far = 100 * weightFor(5, gamma);
   return (
     <div className="goal-delay">
       <b>두 목표 비교 · 이동 비용이 없는 별도 예시</b>
       <p>위의 할인율을 0.8에서 0.9로 바꿔 보세요. 어느 길의 리턴이 더 클까요?</p>
       <div className="goal-bar">
-        <span>첫 걸음에 +5</span>
+        <span>첫 걸음에 +50</span>
         <div>
           <i style={{ width: "50%" }} />
         </div>
-        <b>5</b>
+        <b>50</b>
       </div>
       <div className="goal-bar">
-        <span>다섯째에 +10</span>
+        <span>다섯째에 +100</span>
         <div>
-          <i style={{ width: `${far * 10}%` }} />
+          <i style={{ width: `${far}%` }} />
         </div>
         <b>{fmt(far)}</b>
       </div>
       <output>
-        10 × {gamma}⁴ ≈ {fmt(far)} · {far > 5 ? "먼 목표가 유리합니다" : "가까운 목표가 유리합니다"}
+        100 × {gamma}⁴ ≈ {fmt(far)} ·{" "}
+        {far > 50 ? "먼 목표가 유리합니다" : "가까운 목표가 유리합니다"}
       </output>
     </div>
   );
@@ -618,14 +635,7 @@ function GoalDelay({
   walk: (a: number) => void;
 }) {
   const timing = goalTiming(state, gamma);
-  if (!timing)
-    return (
-      <p>
-        {state.last?.terminal
-          ? "위험에 도착해 목표 보상을 받지 못했습니다."
-          : "남은 걸음으로는 목표에 닿을 수 없습니다."}
-      </p>
-    );
+  if (!timing) return <p>남은 걸음으로는 목표에 닿을 수 없습니다.</p>;
   const { earliest, arrival, direct, current } = timing;
   const delay = arrival - earliest;
   const done = state.last?.success;
@@ -664,7 +674,7 @@ function GoalDelay({
           {arrows[blocked]} 부딪혀 한 걸음 늦추기
         </button>
       )}
-      {done && <small>이동 비용까지 합한 값이 점수판의 결과입니다.</small>}
+      {done && <small>이동 비용과 위험 감점까지 합한 값이 점수판의 결과입니다.</small>}
     </div>
   );
 }
@@ -684,7 +694,7 @@ function Discount({
     if (el && terms.length) el.scrollLeft = el.scrollWidth;
   }, [terms]);
   const zero = terms.at(-1)?.success ? 120 : 0;
-  const scale = terms.at(-1)?.terminal ? 12 : 1200;
+  const scale = 120 / Math.max(1, ...terms.map((step) => Math.abs(step.reward)));
   return (
     <>
       <small>

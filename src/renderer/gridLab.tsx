@@ -247,8 +247,7 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
           ))}
         {r.ended && (
           <b>
-            {e?.success ? "목표 도착" : e?.terminal ? "위험 진입" : "이동 한도"} · 다음 ε{" "}
-            {fmt(r.epsilon)}
+            {e?.success ? "목표 도착" : "이동 한도"} · 다음 ε {fmt(r.epsilon)}
           </b>
         )}
         <button type="button" onClick={() => replace(r.evaluating ? train : create(w, p, r, true))}>
@@ -505,8 +504,9 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
         <summary>이동과 기록 규칙</summary>
         <p>
           좌표는 위에서부터 행, 왼쪽부터 열입니다. 벽과 경계는 제자리에서 이동 보상 {w.cost}을
-          받습니다. 목표 {w.prize}와 위험 {w.loss}은 즉시 종료합니다. 한도만 닿으면 다음 최대값을
-          포함합니다. 재생은 에피소드 끝에서 멈추며 실행 횟수에는 진행 중인 회차가 포함됩니다.
+          받습니다. 위험에 들어가면 {w.loss}점을 받고 계속 이동합니다. 목표에 도착하면 {w.prize}점을
+          받고 종료합니다. 한도만 닿으면 다음 최대값을 포함합니다. 재생은 에피소드 끝에서 멈추며
+          실행 횟수에는 진행 중인 회차가 포함됩니다.
         </p>
         <p>
           완료 통계는 실행별 {capacity.episodes}회까지 남깁니다. 방문은 출발과 충돌을 포함합니다.

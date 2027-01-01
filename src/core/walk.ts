@@ -116,7 +116,7 @@ export function contributions(history: WalkStep[], gamma: number) {
   return history.map((step) => step.reward * weightFor(step.step, gamma));
 }
 
-// The fixed map has reversible moves between safe cells. Count backwards from the goal.
+// The fixed map has reversible moves between traversable cells. Count backwards from the goal.
 function distancesToGoal() {
   const distances = Array(original.size ** 2).fill(Infinity) as number[];
   const queue = [original.goal];
@@ -184,7 +184,7 @@ export function evaluatePolicy(
     }
     rng = state.rng;
     if (state.last?.success) goals++;
-    else if (state.last?.terminal) risks++;
+    if (state.history.some((step) => step.danger)) risks++;
     moves += state.history.length;
     for (const step of state.history) counts[step.action]++;
     score += contributions(state.history, gamma).reduce((a, b) => a + b, 0);

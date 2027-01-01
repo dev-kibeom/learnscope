@@ -143,13 +143,13 @@ export function PolicyResults({
         {point(start)} 출발 · {episodes}개 에피소드
       </h3>
       <small>
-        현재 경로와 별도로 실행합니다. 매회 같은 정책으로 목표·위험 도착 또는 {defaults.limit}
-        걸음까지 이동합니다.
+        현재 경로와 별도로 실행합니다. 매회 같은 정책으로 목표 도착 또는 {defaults.limit}
+        걸음까지 이동합니다. 위험 진입은 한 번이라도 위험을 거친 회차의 비율입니다.
       </small>
       <div className="row">
         <b>목표 도달 {rate(goals, episodes)}</b>
         <b>위험 진입 {rate(risks, episodes)}</b>
-        <b>한도 도달 {rate(episodes - goals - risks, episodes)}</b>
+        <b>한도 도달 {rate(episodes - goals, episodes)}</b>
       </div>
       <div className="row">
         <b>평균 이동 {fmt(moves / episodes)}회</b>

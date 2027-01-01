@@ -15,9 +15,9 @@ export const original: World = {
   goal: 4,
   walls: [6, 7, 16],
   risks: [12, 18],
-  prize: 10,
+  prize: 100,
   loss: -10,
-  cost: -0.1,
+  cost: -1,
 };
 export function tile(w: World, s: number) {
   if (s === w.goal) return "목표";
@@ -47,12 +47,13 @@ export function move(w: World, s: number, a: number) {
   const blocked = row < 0 || row >= n || col < 0 || col >= n || w.walls.includes(row * n + col);
   const next = blocked ? s : row * n + col;
   const success = next === w.goal,
-    danger = w.risks.includes(next);
+    danger = !blocked && w.risks.includes(next);
   return {
     next,
     blocked,
     success,
-    terminal: success || danger,
+    danger,
+    terminal: success,
     reward: success ? w.prize : danger ? w.loss : w.cost,
   };
 }

@@ -412,6 +412,16 @@
     transform: translate(-50%, -65%);
   }
 }
+.practice-goal {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+.practice-goal b {
+  margin-right: 8px;
+  color: var(--accent);
+}
 .scoreboard {
   display: flex;
   justify-content: space-evenly;

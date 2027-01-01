@@ -15,7 +15,7 @@ const policies = [
   {
     label: "항상 오른쪽",
     weights: [0, 1, 0, 0],
-    note: "A는 목표, B는 위험에 한 걸음 만에 도착합니다.",
+    note: "A는 한 걸음에 목표에 도착합니다. B는 위험을 지나 오른쪽 경계에 머뭅니다.",
   },
   {
     label: "항상 위쪽",
@@ -89,8 +89,8 @@ export function StartComparison({
                   <div aria-hidden="true">
                     <i
                       style={{
-                        left: `${50 + Math.min(0, mean) * 5}%`,
-                        width: `${Math.abs(mean) * 5}%`,
+                        left: `${50 + Math.min(0, mean) * 0.5}%`,
+                        width: `${Math.abs(mean) * 0.5}%`,
                         background: mean < 0 ? "var(--contrast)" : "var(--accent)",
                       }}
                     />

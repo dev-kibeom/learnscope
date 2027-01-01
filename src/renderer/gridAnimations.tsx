@@ -135,7 +135,7 @@ function Settings({
           aria-label="설명 목표 보상"
           type="range"
           min={0}
-          max={20}
+          max={200}
           value={prize}
           onChange={(e) => setPrize(e.target.valueAsNumber)}
         />
@@ -196,7 +196,7 @@ export function RouteFilm({ caption, reverse = false }: { caption: string; rever
                         <div className="film-column">
                           <i
                             style={{
-                              height: `${value * 5}%`,
+                              height: `${value / 2}%`,
                               opacity: Math.max(0, Math.min(1, position + 2 - k)),
                             }}
                           />
@@ -371,14 +371,14 @@ export function EstimateFilm({ caption }: { caption: string }) {
                 >
                   <path d="M30 10V110H330M30 60H330" fill="none" stroke="var(--muted)" />
                   <g fontSize="11" fill="var(--muted)">
-                    <text x="4" y="14">
-                      +10
+                    <text x="0" y="14">
+                      +100
                     </text>
                     <text x="14" y="64">
                       0
                     </text>
-                    <text x="4" y="114">
-                      −10
+                    <text x="0" y="114">
+                      −100
                     </text>
                     <text x="30" y="128">
                       1회
@@ -393,13 +393,13 @@ export function EstimateFilm({ caption }: { caption: string }) {
                     strokeWidth="2"
                     points={samples
                       .slice(0, n)
-                      .map((s, j) => `${30 + (300 * j) / 99},${60 - s.mean * 5}`)
+                      .map((s, j) => `${30 + (300 * j) / 99},${60 - s.mean / 2}`)
                       .join(" ")}
                   />
                   {completed && (
                     <circle
                       cx={30 + (300 * (n - 1)) / 99}
-                      cy={60 - completed.mean * 5}
+                      cy={60 - completed.mean / 2}
                       r="4"
                       fill="var(--contrast)"
                     />

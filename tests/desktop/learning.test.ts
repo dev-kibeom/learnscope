@@ -37,7 +37,7 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
       await lab.locator("tr[data-current=true]").getAttribute("data-cell"),
       phase < 4 ? "20" : "21",
     );
-    assert.ok((await status.innerText()).includes(phase < 5 ? "누적 0" : "누적 -0.1"));
+    assert.ok((await status.innerText()).includes(phase < 5 ? "누적 0" : "누적 -1"));
     assert.equal(
       await grid.locator("[aria-pressed=true]").getAttribute("data-cell"),
       phase >= 4 && phase <= 7 ? "21" : "20",
@@ -52,7 +52,7 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
         /^Q\(/,
         /직접 선택한 방향 →/,
         /→ s′/,
-        /r = -0.1/,
+        /r = -1/,
         /^max /,
         /^y =/,
         /^δ =/,
@@ -65,10 +65,10 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
       "선택한 칸",
       "(5, 1) →",
       "s′ (5, 2)",
-      "r -0.1",
+      "r -1",
       "갱신 전 max 0",
-      "y = -0.1",
-      "δ = -0.1",
+      "y = -1",
+      "δ = -1",
       "Q 이전 → 이후",
       "⇒",
     ].entries()) {
@@ -79,7 +79,7 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
       await lab
         .locator(".q-grid [data-cell='21']")
         .innerText()
-        .then((v) => v.includes("-0.1")),
+        .then((v) => v.includes("-1")),
       phase >= 5,
     );
     const expected = [0, 0, 4, 1, 0, 0, 4, 4, 1, 1, 3][phase];
@@ -115,7 +115,7 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
       assert.deepEqual(await snapshot(), data);
     }
     if (phase >= 9) {
-      assert.match(display, /Q 이전 → 이후 · 0 → -0.03/);
+      assert.match(display, /Q 이전 → 이후 · 0 → -0.3/);
       await click("정책");
       const text = await lab.locator(".q-grid [data-cell='20']").innerText();
       assert.equal(text.includes("↑→↓←"), phase === 9);
@@ -142,7 +142,7 @@ desktop("수동 학습과 단계별 계산 표시", async ({ open, page, click, 
   await click("한 행동");
   assert.equal(await grid.locator("[data-cell='20'][data-next=true]").count(), 1);
   assert.match(await formula.innerText(), /갱신 전 max 0/);
-  assert.match(await formula.innerText(), /Q 이전 → 이후 · 0 → -0.03/);
+  assert.match(await formula.innerText(), /Q 이전 → 이후 · 0 → -0.3/);
 });
 desktop(
   "자동 학습, 설정, 평가와 저장 복원",
@@ -158,8 +158,8 @@ desktop(
       await click("계산 단계");
       await phaseIs(i);
       if (i === 9) {
-        assert.match(await formula.innerText(), /0 \+ 0.3 × \(-0.1\) ≈ -0.03/);
-        assert.equal(await tableCells.getAttribute("title"), "-0.03");
+        assert.match(await formula.innerText(), /0 \+ 0.3 × \(-1\) ≈ -0.3/);
+        assert.equal(await tableCells.getAttribute("title"), "-0.3");
       }
     }
     await shot("-grid");
