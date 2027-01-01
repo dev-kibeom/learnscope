@@ -115,7 +115,14 @@ const slot = z.enum([
   "meaning",
   "scene",
 ]);
-const practice = z.enum([...demo.options, "compare-policies", "starts", "actions", "first-choice"]);
+const practice = z.enum([
+  ...demo.options,
+  "state-policy",
+  "compare-policies",
+  "starts",
+  "actions",
+  "first-choice",
+]);
 export type Slot = z.infer<typeof slot>;
 export type ReadingPart =
   | { type: "markdown"; offset: number; tokens: Token[] }

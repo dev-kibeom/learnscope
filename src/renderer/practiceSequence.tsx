@@ -2,6 +2,7 @@ import { Fragment, type ReactNode, useState } from "react";
 import type { ReadingPart, Slot } from "../core/content";
 import { GridDemo, type GridMemory } from "./gridDemo";
 import { PolicyComparison } from "./policyComparison";
+import { StatePolicy } from "./policyControls";
 import { Article } from "./text";
 import { ActionComparison, compareStarts, FirstChoice, StartComparison } from "./valueFigures";
 
@@ -26,6 +27,8 @@ export function PracticeSequence({
     if (part.type === "markdown") return <Article key={part.offset} text={part.tokens} go={go} />;
     const props = { caption: part.title };
     switch (part.name) {
+      case "state-policy":
+        return <StatePolicy key={part.offset} {...props} />;
       case "compare-policies":
         return <PolicyComparison key={part.offset} {...props} />;
       case "starts":

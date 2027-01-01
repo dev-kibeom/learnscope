@@ -1,9 +1,57 @@
 import { useEffect, useRef, useState } from "react";
-import { arrows } from "../core/grid";
+import { arrows, move, original } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import { type evaluatePolicy, tryWall, type WalkStep } from "../core/walk";
-import { point, RowEdit } from "./demoControls";
+import { directions, MapView, point, RowEdit, signed } from "./demoControls";
 import { fmt } from "./gridView";
+
+// 목표와 벽에는 행동이 없다.
+const guide = ["→→→→ ", "↑  ↑↑", "↑←←↑↑", "↑ ↓→↑", "↑←←→↑"].join("").split("");
+export function StatePolicy({ caption }: { caption: string }) {
+  const [position, select] = useState(11);
+  const [policy, change] = useState(guide);
+  const action = arrows.indexOf(policy[position]);
+  const result = move(original, position, action);
+  return (
+    <figure className="value-figure state-policy">
+      <figcaption>{caption}</figcaption>
+      <div className="start-comparison">
+        <MapView policy={policy} position={position} select={select} />
+        <div>
+          <p>
+            화살표 전체가 하나의 정책입니다. (3, 2)의 화살표를 →로 바꿔 보세요. (1, 4)의 화살표도
+            바뀌나요?
+          </p>
+          <b>{point(position)}에서 선택할 행동</b>
+          <div className="row">
+            {arrows.map((arrow, i) => (
+              <button
+                type="button"
+                key={arrow}
+                aria-label={directions[i]}
+                aria-pressed={action === i}
+                onClick={() => change(policy.with(position, arrow))}
+              >
+                {arrow}
+              </button>
+            ))}
+          </div>
+          <output>
+            {directions[action]} 이동하면 {result.blocked ? "제자리" : point(result.next)} ·{" "}
+            {signed(result.reward)}점
+          </output>
+          <p>
+            <small>지도에서 다른 칸을 눌러 그곳의 행동도 바꿔 보세요.</small>
+          </p>
+          <button type="button" onClick={() => change(guide)}>
+            처음 화살표로 복원
+          </button>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 export function PolicyControls({
   values,
   position,

@@ -197,6 +197,19 @@ demoTest("markov", async ({ page, click, demo, slide, result, scores }) => {
   assert.equal(await demo.locator(".branches").count(), 0);
 });
 demoTest("policy", async ({ page, click, demo, slide, result, scores }) => {
+  const guide = page.locator(".state-policy");
+  const cell = (index: number) => guide.locator(`[data-cell="${index}"]`);
+  assert.equal(await cell(11).innerText(), "←");
+  await guide.getByRole("button", { name: "오른쪽으로" }).click();
+  assert.match(await guide.locator("output").innerText(), /-10점/);
+  await cell(3).click();
+  assert.match(await guide.locator("output").innerText(), /[+]100점/);
+  await guide.getByRole("button", { name: "왼쪽으로" }).click();
+  assert.equal(await cell(11).innerText(), "→");
+  assert.equal(await cell(3).innerText(), "←");
+  await guide.getByText("처음 화살표로 복원").click();
+  assert.equal(await cell(11).innerText(), "←");
+  assert.equal(await cell(3).innerText(), "→");
   const summary = demo.locator(".policy-results");
   assert.equal(await demo.locator(".walk-directions").count(), 0);
   await page.keyboard.press("ArrowRight");
