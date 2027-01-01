@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse, stringify } from "yaml";
 import { library, readUnit } from "../src/core/content.ts";
+import { applications, developments } from "../src/core/developments.ts";
 import { calculate } from "../src/core/matrix.ts";
 import { matrixTimeline } from "../src/core/matrixScene.ts";
 import { relation, subjectLinks, subjects } from "../src/core/subjects.ts";
-import { dateLabel, milestones } from "../src/core/timeline.ts";
+import { dateLabel, events, histories, historyEdges, milestones } from "../src/core/timeline.ts";
 import { files } from "./content.ts";
 
 const path = "transform/unit.yaml";
@@ -307,4 +308,25 @@ test("과목별 대표 사건은 기원전과 현대의 시점을 구분하며 �
   assert.equal(dateLabel(milestones.강화학습.year), "1989년");
   assert.ok(milestones["카메라 모델"].year > milestones["3D 비전"].year);
   assert.ok(subjects["3D 비전"].before?.includes("카메라 모델"));
+});
+
+test("여섯 분야의 세부 항목을 과목별 연대순으로 연결하고 응용 관계를 구분한다", () => {
+  const fields = new Set(Object.values(developments).map((d) => subjects[d.subject].field));
+  assert.deepEqual(fields, new Set(Object.values(subjects).map((s) => s.field)));
+  assert.deepEqual(histories.기하학, [
+    "기하학",
+    "해석기하학",
+    "사영기하학",
+    "미분기하학",
+    "비유클리드 기하학",
+    "리만 기하학",
+    "변환 기하학",
+  ]);
+  for (const { from, to } of historyEdges) {
+    assert.equal(events[from].subject, events[to].subject);
+    assert.ok(events[from].year <= events[to].year);
+  }
+  for (const { from, to } of applications) {
+    assert.notEqual(developments[from].subject, developments[to].subject);
+  }
 });

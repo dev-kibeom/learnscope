@@ -88,7 +88,8 @@ desktop(
 desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
   await shot("-atlas");
   const map = page.locator(".map-window");
-  assert.equal(await map.locator(".map-subject").count(), 45);
+  assert.equal(await map.locator(".map-subject").count(), 155);
+  assert.equal(await map.locator(".history-link").count(), 110);
   const geo = map.getByRole("button", { name: "기하학", exact: true });
   const math = map.getByRole("button", { name: "선형대수", exact: true });
   const rl = map.getByRole("button", { name: "강화학습", exact: true });
@@ -97,7 +98,9 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   );
   assert.ok(xs[0] < xs[1] && xs[1] < xs[2]);
   const start = await map.locator(".field-axis").boundingBox();
-  await click("미니맵에서 시대로 이동");
+  await map.locator(".era-axis").getByText("분야", { exact: true }).waitFor();
+  assert.equal(await page.getByText("전체 연표").count(), 0);
+  await map.evaluate((el) => (el.scrollLeft = el.scrollWidth / 2));
   assert.ok(await map.evaluate((el) => el.scrollLeft > 0));
   assert.equal((await map.locator(".field-axis").boundingBox())?.x, start?.x);
   await shot("-middle");
@@ -138,6 +141,7 @@ desktop(
   "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
   async ({ page, click, shot }) => {
     const nodes = page.locator(".map-subject");
+    await click("45개 과목");
     assert.equal(await nodes.count(), 45);
     assert.equal(
       await nodes.evaluateAll(
@@ -173,6 +177,7 @@ desktop(
     await page.mouse.move(0, 0);
     await shot("-all");
     await page.setViewportSize({ width: 760, height: 700 });
+    await click("세부 포함");
     assert.equal(
       await nodes.evaluateAll((items) => {
         const boxes = items.map((node) => node.getBoundingClientRect());
@@ -213,3 +218,24 @@ desktop(
     assert.equal(await page.locator(".gallery").count(), 0);
   },
 );
+
+desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", async ({ page, click, shot }) => {
+  await click("기하학");
+  const info = page.getByRole("dialog");
+  await info.getByRole("button", { name: /1637년.*해석기하학/ }).click();
+  await info.getByText("1637년 · 해석기하학").waitFor();
+  await info.getByRole("button", { name: /리만 기하학/ }).click();
+  await info.getByText("1854년 · 리만 기하학").waitFor();
+  await shot("-geometry");
+  await info.getByRole("button", { name: /사영기하학/ }).click();
+  await info.getByRole("button", { name: "신경 복사장" }).click();
+  await info.getByRole("heading", { name: "3D 비전", exact: true }).waitFor();
+  await click("닫기");
+  await click("45개 과목");
+  await page.getByRole("searchbox").fill("시간차 학습");
+  await page.locator(".results button").filter({ hasText: "강화학습" }).first().click();
+  await info.getByText("1988년 · 시간차 학습").waitFor();
+  await info.getByRole("button", { name: "과목 로드맵 보기 →" }).click();
+  await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+  assert.equal(await page.locator(".gallery").count(), 0);
+});

@@ -1,4 +1,5 @@
 .atlas {
+  --history: light-dark(#804398, #e3aff9);
   --prior: light-dark(#4254a2, #a6bcff);
   padding: 0;
   overflow: hidden;
@@ -93,38 +94,9 @@
 .map-subject:where([data-relation="current"]) small {
   color: inherit;
 }
-.map-tools,
-.overview {
+.map-tools {
   padding: 10px 16px;
   border-top: 1px solid var(--line);
-}
-.overview {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.minimap {
-  position: relative;
-  flex: 1;
-  height: 50px;
-  border-radius: 5px;
-  background: var(--surface);
-  overflow: hidden;
-}
-.minimap i {
-  position: absolute;
-  width: 8px;
-  height: 4px;
-  border-radius: 3px;
-  background: var(--muted);
-  transform: translate(-50%, -50%);
-}
-.minimap span {
-  position: absolute;
-  outline: 2px solid var(--prior);
-  outline-offset: -2px;
-  background: color-mix(in srgb, var(--prior) 10%, transparent);
-  border-radius: 4px;
 }
 .atlas:fullscreen .map-window {
   max-height: none;
@@ -257,4 +229,34 @@
   .learning-flow {
     grid-template-columns: 1fr;
   }
+}
+.history-link {
+  stroke: var(--history);
+  stroke-dasharray: 9 3 2 3;
+}
+.history-key,
+.map-subject[data-relation="history"] {
+  color: var(--history);
+}
+.map-subject[data-detail="true"] {
+  font-size: 13px;
+  border-radius: 18px;
+  font-weight: 500;
+}
+.map-subject:where([data-detail="false"]) {
+  box-shadow: 0 2px 3px #10203318;
+  font-weight: 700;
+}
+.history-list {
+  margin: 12px 0 20px;
+}
+.history-list h3 {
+  color: var(--history);
+}
+.history-list button {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+.history-list small {
+  font-size: 11px;
 }

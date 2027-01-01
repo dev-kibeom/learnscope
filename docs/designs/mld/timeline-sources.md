@@ -1,6 +1,6 @@
 # 지식 로드맵의 대표 사건과 자료
 
-[전체 지도](content.md)에서 과목마다 한 가지 역사적 사례를 골랐다. 연도는 해당 사건의 시점이며 과목의 기원이나 학습 순서를 뜻하지 않는다. 사건이 밀집한 시기는 더 잘게 나눴다. 아래 표의 과목 이름은 근거 자료로 연결된다.
+[전체 지도](content.md)에서 과목마다 대표 사례를 하나씩 고르고 아래에 세부 학문과 기술의 발전 사례를 덧붙였다. 연도는 해당 사건의 시점이며 과목의 기원이나 학습 순서를 뜻하지 않는다. 사건이 밀집한 시기는 더 잘게 나눴다. 아래 표의 과목 이름은 근거 자료로 연결된다.
 
 | 시점 | 과목과 참고 자료 | 대표 사건 |
 |---|---|---|
@@ -49,3 +49,120 @@
 | 2007년 | [로봇 운영체제](https://beta.ros.org/imgs/ROSBrandGuide.pdf) | 로봇 소프트웨어 구성 요소를 모듈로 나눠 연결하는 ROS의 개발이 시작됐다. |
 | 2012년 | [객체 인식](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) | 크리제프스키와 수츠케버, 힌턴이 깊은 합성곱 신경망으로 ImageNet 이미지를 분류했다. |
 | 2014년 | [생성형 AI](https://arxiv.org/abs/1406.2661) | 굿펠로와 동료들이 생성기와 판별기를 경쟁시키는 생성적 적대 신경망을 제안했다. |
+
+## 세부 학문과 기술
+
+같은 과목의 사례를 연대순으로 묶었다. 이 순서만으로 직접적인 계승 관계를 추론하지 않는다. 논문은 해당 연구를 처음 공개한 사전 인쇄본이나 표에 연결한 판본의 연도, 표준은 해당 문서의 발행 연도를 사용했다.
+
+| 과목 | 시점 | 세부 항목과 참고 자료 |
+|---|---|---|
+| 3D 비전 | 2016년 | [점군 신경망](https://arxiv.org/abs/1612.00593) |
+| 3D 비전 | 2020년 | [신경 복사장](https://arxiv.org/abs/2003.08934) |
+| 3D 비전 | 2023년 | [가우시안 스플래팅](https://arxiv.org/abs/2308.04079) |
+| 강화학습 | 1957년 | [동적 계획법](https://books.google.com/books/about/Dynamic_Programming.html?id=ZzoS0QEACAAJ) |
+| 강화학습 | 1988년 | [시간차 학습](https://www.cs.utexas.edu/~shivaram/readings/b2hd-Sutton1988.html) |
+| 강화학습 | 2013년 | [심층 Q 신경망](https://arxiv.org/abs/1312.5602) |
+| 강화학습 | 2015년 | [연속 행동 제어](https://arxiv.org/abs/1509.02971) |
+| 강화학습 | 2016년 | [알파고](https://deepmind.google/research/alphago/) |
+| 강화학습 | 2017년 | [알파제로](https://deepmind.google/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/) |
+| 강화학습 | 2017년 | [근접 정책 최적화](https://arxiv.org/abs/1707.06347) |
+| 객체 인식 | 2001년 | [단계식 얼굴 검출](https://visionbook.mit.edu/object_recognition_v3.html) |
+| 객체 인식 | 2013년 | [R-CNN](https://arxiv.org/abs/1311.2524) |
+| 객체 인식 | 2015년 | [Faster R-CNN](https://arxiv.org/abs/1506.01497) |
+| 객체 인식 | 2015년 | [YOLO](https://arxiv.org/abs/1506.02640) |
+| 객체 인식 | 2017년 | [Mask R-CNN](https://arxiv.org/abs/1703.06870) |
+| 경로 계획 | 1996년 | [확률적 로드맵](https://ai.stanford.edu/~latombe/projects/projects-www.html) |
+| 경로 계획 | 1998년 | [무작위 탐색 트리](https://lavalle.pl/papers/Lav98c.pdf) |
+| 경로 계획 | 2004년 | [화성 자율 주행](https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/) |
+| 경로 계획 | 2005년 | [사막 자율 주행](https://cs.stanford.edu/group/roadrunner/stanley.html) |
+| 경로 계획 | 2007년 | [도심 자율 주행](https://www.cs.cmu.edu/news/2007/carnegie-mellon-tartan-racing-wins) |
+| 기구학 | 1969년 | [스탠퍼드 로봇 팔](https://www.computerhistory.org/timeline/ai-robotics/) |
+| 기하학 | 1637년 | [해석기하학](https://mathshistory.st-andrews.ac.uk/Extras/Descartes_La_Geometrie/) |
+| 기하학 | 1639년 | [사영기하학](https://mathshistory.st-andrews.ac.uk/Chronology/10/) |
+| 기하학 | 1827년 | [미분기하학](https://mathshistory.st-andrews.ac.uk/Miller/mathword/g/) |
+| 기하학 | 1829년 | [비유클리드 기하학](https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/) |
+| 기하학 | 1854년 | [리만 기하학](https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/) |
+| 기하학 | 1872년 | [변환 기하학](https://mathshistory.st-andrews.ac.uk/Biographies/Klein/) |
+| 네트워크 기초 | 1964년 | [분산 통신망](https://www.computerhistory.org/internethistory/1960s/) |
+| 네트워크 기초 | 1971년 | [네트워크 전자우편](https://www.computerhistory.org/timeline/1971/) |
+| 네트워크 기초 | 1973년 | [이더넷](https://www.computerhistory.org/tdih/may/22/) |
+| 네트워크 기초 | 1982년 | [ARP 주소 해석](https://www.rfc-editor.org/rfc/rfc826.html) |
+| 네트워크 기초 | 1997년 | [DHCP 자동 설정](https://www.rfc-editor.org/rfc/rfc2131.html) |
+| 네트워크 보안 | 2005년 | [IPsec 구조](https://www.rfc-editor.org/rfc/rfc4301.html) |
+| 네트워크 보안 | 2018년 | [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html) |
+| 데이터베이스 | 1974년 | [관계형 질의 언어](https://research.ibm.com/publications/sequel-a-struciured-english-query-language) |
+| 디지털 영상처리 | 1957년 | [사진의 디지털화](https://www.nist.gov/mathematics-statistics/first-digital-image) |
+| 디지털 영상처리 | 1986년 | [캐니 에지 검출](https://alumni.media.mit.edu/~wad/papers.html) |
+| 디지털 영상처리 | 2014년 | [의미 분할](https://arxiv.org/abs/1411.4038) |
+| 디지털 영상처리 | 2015년 | [U-Net](https://arxiv.org/abs/1505.04597) |
+| 디지털 영상처리 | 2023년 | [프롬프트 분할](https://arxiv.org/abs/2304.02643) |
+| 딥러닝 | 1957년 | [퍼셉트론](https://www.ibm.com/think/topics/history-of-artificial-intelligence) |
+| 딥러닝 | 2017년 | [트랜스포머](https://arxiv.org/abs/1706.03762) |
+| 라우팅 | 1998년 | [OSPF 링크 상태](https://www.rfc-editor.org/rfc/rfc2328.html) |
+| 라우팅 | 2006년 | [BGP 경로 벡터](https://www.rfc-editor.org/rfc/rfc4271.html) |
+| 로봇 지능 | 1961년 | [산업용 로봇 팔](https://www.computerhistory.org/timeline/ai-robotics/) |
+| 로봇 지능 | 1985년 | [계층형 행동 제어](https://people.csail.mit.edu/brooks/papers/AIM-864.pdf) |
+| 로봇 지능 | 1997년 | [소저너 탐사차](https://spaceplace.nasa.gov/mars-sojourner/en/) |
+| 로봇 지능 | 2022년 | [RT-1](https://arxiv.org/abs/2212.06817) |
+| 로봇 지능 | 2023년 | [RT-2](https://arxiv.org/abs/2307.15818) |
+| 로봇 지능 | 2023년 | [확산 정책](https://arxiv.org/abs/2303.04137) |
+| 미분방정식 | 1822년 | [푸리에 급수](https://mathshistory.st-andrews.ac.uk/Chronology/20/) |
+| 미적분학 | 1671년 | [유율법](https://mathshistory.st-andrews.ac.uk/Biographies/Newton/) |
+| 미적분학 | 1821년 | [극한과 연속](https://mathshistory.st-andrews.ac.uk/Miller/mathword/l/) |
+| 미적분학 | 1902년 | [르베그 적분](https://mathshistory.st-andrews.ac.uk/Biographies/Lebesgue/) |
+| 분산 시스템 | 1983년 | [분산 이름 체계](https://www.rfc-editor.org/rfc/rfc882.html) |
+| 분산 시스템 | 1999년 | [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc2616.html) |
+| 분산 시스템 | 2015년 | [HTTP/2](https://www.rfc-editor.org/rfc/rfc7540.html) |
+| 분산 시스템 | 2022년 | [HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html) |
+| 생성형 AI | 2013년 | [변분 오토인코더](https://arxiv.org/abs/1312.6114) |
+| 생성형 AI | 2020년 | [GPT-3](https://arxiv.org/abs/2005.14165) |
+| 생성형 AI | 2020년 | [확산 모델](https://arxiv.org/abs/2006.11239) |
+| 선형대수 | 1750년 | [크라메르 공식](https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/) |
+| 선형대수 | 1844년 | [벡터의 선형결합](https://mathshistory.st-andrews.ac.uk/Extras/Grassmann_1844/) |
+| 선형대수 | 1888년 | [추상 벡터 공간](https://mathshistory.st-andrews.ac.uk/Miller/mathword/v/) |
+| 소프트웨어 공학 | 1967년 | [시뮬라와 클래스](https://www.computerhistory.org/timeline/software-languages/) |
+| 소프트웨어 공학 | 1972년 | [스몰토크](https://computerhistory.org/blog/smalltalk-at-50/) |
+| 소프트웨어 공학 | 1989년 | [월드 와이드 웹](https://home.cern/science/computing/the-birth-of-the-web) |
+| 소프트웨어 공학 | 1995년 | [자바 가상 머신](https://www.computerhistory.org/timeline/1995/) |
+| 영상 추적 | 1981년 | [광류 추정](https://dspace.mit.edu/entities/publication/e7968bf6-651d-4fd0-b4e8-c608756f2bba) |
+| 영상 추적 | 2016년 | [SORT](https://arxiv.org/abs/1602.00763) |
+| 영상 추적 | 2017년 | [Deep SORT](https://arxiv.org/abs/1703.07402) |
+| 운영체제 | 1969년 | [유닉스](https://www.computerhistory.org/timeline/1969/) |
+| 운영체제 | 1984년 | [그래픽 사용자 환경](https://www.computerhistory.org/timeline/1984/) |
+| 운영체제 | 1991년 | [리눅스 커널](https://www.computerhistory.org/timeline/software-languages/) |
+| 이산수학 | 1854년 | [불 대수](https://mathshistory.st-andrews.ac.uk/Biographies/Boole/) |
+| 자료구조 | 1956년 | [디스크 임의 접근](https://www.computerhistory.org/timeline/1956/) |
+| 자연어 처리 | 1966년 | [ELIZA 대화 시스템](https://www.csail.mit.edu/news/eliza-wins-peabody-award) |
+| 자연어 처리 | 2013년 | [단어 임베딩](https://arxiv.org/abs/1301.3781) |
+| 자연어 처리 | 2014년 | [시퀀스 변환](https://arxiv.org/abs/1409.3215) |
+| 자연어 처리 | 2018년 | [BERT](https://arxiv.org/abs/1810.04805) |
+| 제어공학 | 2012년 | [스카이 크레인](https://www.jpl.nasa.gov/missions/mars-science-laboratory-curiosity-rover-msl/) |
+| 제어공학 | 2021년 | [화성 자율 비행](https://www.jpl.nasa.gov/missions/ingenuity/) |
+| 컴파일러 | 1957년 | [포트란](https://www.computerhistory.org/timeline/1957/) |
+| 컴파일러 | 1960년 | [COBOL](https://www.computerhistory.org/timeline/1960/) |
+| 컴파일러 | 1964년 | [BASIC](https://archive.computerhistory.org/resources/access/text/2012/10/102746517-05-01-acc.pdf) |
+| 컴퓨터 구조 | 1946년 | [전자식 계산기](https://www.computerhistory.org/chess/stl-42fa8835902f1/) |
+| 컴퓨터 구조 | 1947년 | [트랜지스터](https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/) |
+| 컴퓨터 구조 | 1948년 | [내장 프로그램 실행](https://www.computerhistory.org/timeline/1948/) |
+| 컴퓨터 구조 | 1958년 | [집적 회로](https://www.computerhistory.org/revolution/story/276) |
+| 컴퓨터 구조 | 1964년 | [호환 명령어 체계](https://www.computerhistory.org/timeline/1964/) |
+| 컴퓨터 구조 | 1971년 | [마이크로프로세서](https://computerhistory.org/events/35th-anniversary-intel-4004-microprocessor/) |
+| 탐색과 추론 | 1956년 | [다트머스 연구 모임](https://www.ibm.com/think/topics/history-of-artificial-intelligence) |
+| 탐색과 추론 | 1997년 | [딥 블루](https://www.ibm.com/history/deep-blue) |
+| 통계학 | 1925년 | [통계적 가설 검정](https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistical_Methods/) |
+| 특징 추출 | 1988년 | [해리스 코너](https://web.stanford.edu/class/cs231m/references/harris-stephens.pdf) |
+| 특징 추출 | 2015년 | [잔차 연결](https://arxiv.org/abs/1512.03385) |
+| 특징 추출 | 2020년 | [비전 트랜스포머](https://arxiv.org/abs/2010.11929) |
+| 확률론 | 1713년 | [큰 수의 법칙](https://mathshistory.st-andrews.ac.uk/SH/bernoulli_jacob_sh.pdf) |
+| 확률론 | 1763년 | [베이즈 추론](https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistics_History/) |
+| 확률론 | 1906년 | [마르코프 연쇄](https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/) |
+| 확률론 | 1933년 | [확률의 공리화](https://mathshistory.st-andrews.ac.uk/BEA/kolmogorov_bea.pdf) |
+| SLAM | 2002년 | [FastSLAM](https://robots.stanford.edu/papers/montemerlo.fastslam-tr.html) |
+| SLAM | 2015년 | [ORB-SLAM](https://arxiv.org/abs/1502.00956) |
+| SLAM | 2016년 | [ORB-SLAM2](https://arxiv.org/abs/1610.06475) |
+| SLAM | 2020년 | [ORB-SLAM3](https://arxiv.org/abs/2007.11898) |
+| TCP/IP | 1980년 | [UDP](https://www.rfc-editor.org/rfc/rfc768.html) |
+| TCP/IP | 1981년 | [IPv4](https://www.rfc-editor.org/rfc/rfc791.html) |
+| TCP/IP | 1981년 | [TCP 바이트 스트림](https://www.rfc-editor.org/rfc/rfc793.html) |
+| TCP/IP | 1998년 | [IPv6 주소 확장](https://www.rfc-editor.org/rfc/rfc2460.html) |
+| TCP/IP | 2021년 | [QUIC](https://www.rfc-editor.org/rfc/rfc9000.html) |

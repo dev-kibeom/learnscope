@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { library } from "../core/content";
+import { applications } from "../core/developments";
 import { subjectLinks, subjects } from "../core/subjects";
-import { dateLabel, milestones } from "../core/timeline";
+import { dateLabel, events, historyEdges } from "../core/timeline";
 import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
 
@@ -14,56 +15,68 @@ const colors: Record<string, string> = {
   네트워크: "#378eac",
   로보틱스: "#c55c73",
 };
-const eras = [
-  { end: 1600, label: "고대 ~ 16세기" },
-  { end: 1700, label: "17세기" },
-  { end: 1800, label: "18세기" },
-  { end: 1900, label: "19세기" },
-  { end: 1949, label: "1901 – 1949" },
-  { end: 1956, label: "1950 – 1956" },
-  { end: 1959, label: "1957 – 1959" },
-  { end: 1965, label: "1960 – 1965" },
-  { end: 1969, label: "1966 – 1969" },
-  { end: 1979, label: "1970년대" },
-  { end: 1985, label: "1980 – 1985" },
-  { end: 1989, label: "1986 – 1989" },
-  { end: 1999, label: "1990년대" },
-  { end: 2009, label: "2000년대" },
-  { end: 2019, label: "2010년대" },
-];
 const sidebar = 118,
   header = 38,
-  column = 166;
-const width = column * eras.length;
-const lanes = Object.keys(colors).map((field) => {
-  const members = Object.keys(subjects).filter((name) => subjects[name].field === field);
-  const cells = eras.map(({ end }, i) =>
-    members
-      .filter(
-        (name) => milestones[name].year <= end && (!i || milestones[name].year > eras[i - 1].end),
-      )
-      .sort((a, b) => milestones[a].year - milestones[b].year),
-  );
+  column = 178;
+const subjectPeriods = [
+  1600, 1700, 1800, 1900, 1949, 1956, 1959, 1965, 1969, 1979, 1985, 1989, 1999, 2009, 2019,
+];
+// 사건이 몰린 구간은 더 잘게 나눠 같은 칸의 항목이 지나치게 길어지지 않게 한다.
+const detailPeriods = [
+  1600, 1660, 1700, 1750, 1800, 1824, 1849, 1870, 1900, 1929, 1946, 1949, 1956, 1958, 1959, 1963,
+  1967, 1969, 1973, 1979, 1981, 1986, 1989, 1998, 1999, 2006, 2009, 2013, 2014, 2015, 2016, 2017,
+  2019, 2022, 2023,
+];
+function layout(detail: boolean) {
+  const periods = detail ? detailPeriods : subjectPeriods;
+  const eras = periods.map((end, i) => {
+    const start = periods[i - 1] + 1;
+    const label =
+      i === 0
+        ? "고대 ~ 16세기"
+        : start === end
+          ? `${end}년`
+          : end - start === 99
+            ? `${end / 100}세기`
+            : `${start} – ${end}`;
+    return { end, label };
+  });
+  const lanes = Object.keys(colors).map((field) => {
+    const members = Object.keys(events).filter((name) => {
+      const parent = events[name].subject;
+      return (detail || parent === name) && subjects[parent].field === field;
+    });
+    const cells = periods.map((end, i) =>
+      members
+        .filter((name) => events[name].year <= end && (!i || events[name].year > periods[i - 1]))
+        .sort((a, b) => events[a].year - events[b].year),
+    );
+    return { field, cells, height: Math.max(...cells.map((c) => c.length)) * 44 + 12 };
+  });
+  const timeline = lanes.flatMap(({ cells, height, field }, row) => {
+    const top = lanes.slice(0, row).reduce((h, lane) => h + lane.height, 0);
+    const featured = Object.keys(subjects)
+      .filter((name) => subjects[name].field === field)
+      .slice(0, 3);
+    return cells.flatMap((cell, i) =>
+      cell.map((name, k) => ({
+        name,
+        x: (i + 0.5) * column,
+        y: top + height / 2 + (k - (cell.length - 1) / 2) * 44,
+        featured: featured.includes(name),
+      })),
+    );
+  });
   return {
-    field,
-    cells,
-    featured: members.slice(0, 3),
-    height: Math.max(...cells.map((c) => c.length)) * 42 + 12,
+    eras,
+    lanes,
+    timeline,
+    width: column * periods.length,
+    height: lanes.reduce((h, l) => h + l.height, 0),
   };
-});
-const height = lanes.reduce((h, lane) => h + lane.height, 0);
-const timeline = lanes.flatMap(({ cells, height, featured }, row) => {
-  const top = lanes.slice(0, row).reduce((h, lane) => h + lane.height, 0);
-  return cells.flatMap((cell, i) =>
-    cell.map((name, k) => ({
-      name,
-      field: lanes[row].field,
-      x: (i + 0.5) * column,
-      y: top + height / 2 + (k - (cell.length - 1) / 2) * 42,
-      featured: featured.includes(name),
-    })),
-  );
-});
+}
+const fullMap = layout(true);
+const courseMap = layout(false);
 
 type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
   inspected?: string;
@@ -75,31 +88,13 @@ type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
 export function Atlas({ inspected, inspect, routes, select, concepts, open }: View) {
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [showAll, setShowAll] = useState(true);
+  const [level, setLevel] = useState("세부 포함");
+  const detail = level === "세부 포함";
+  const { eras, lanes, timeline, width, height } = detail ? fullMap : courseMap;
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
   const extra = routes.filter((r) => !subjects[r.subject] || subjects[r.subject].field !== r.field);
-  const indicator = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const box = viewport.current;
-    const marker = indicator.current;
-    if (!box || !marker) return;
-    const sync = () => {
-      marker.style.left = `${(100 * box.scrollLeft) / (width * zoom)}%`;
-      marker.style.top = `${(100 * box.scrollTop) / (height * zoom)}%`;
-      marker.style.width = `${Math.min(100, (100 * (box.clientWidth - sidebar)) / (width * zoom))}%`;
-      marker.style.height = `${Math.min(100, (100 * (box.clientHeight - header)) / (height * zoom))}%`;
-    };
-    const observer = new ResizeObserver(sync);
-    observer.observe(box);
-    box.addEventListener("scroll", sync);
-    sync();
-    return () => {
-      observer.disconnect();
-      box.removeEventListener("scroll", sync);
-    };
-  }, [zoom]);
   const scale = useCallback((factor: number, x?: number, y?: number) => {
     const box = viewport.current;
     if (!box) return;
@@ -137,11 +132,28 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
       box.removeEventListener("wheel", wheel);
       document.removeEventListener("fullscreenchange", fullscreen);
     };
-  }, [scale]);
-  const detailed = showAll || zoom >= 1.4;
-  const nodes = timeline.filter((n) => detailed || n.featured);
+  }, [scale, width]);
+  const nodes = timeline.filter((n) => level !== "대표 과목" || n.featured);
+  const positions = new Map(nodes.map((n) => [n.name, n]));
+  useLayoutEffect(() => {
+    if (!inspected) return;
+    const box = viewport.current;
+    const point = timeline.find((n) => n.name === inspected);
+    if (!box) return;
+    if (!point) {
+      setLevel("세부 포함");
+      return;
+    }
+    if (level === "대표 과목" && !point.featured) setLevel("과목");
+    box.scrollTo(
+      point.x * zoom - (box.clientWidth - sidebar) / 2,
+      point.y * zoom - (box.clientHeight - header) / 2,
+    );
+  }, [inspected, level, timeline, zoom]);
   const focus = inspected ?? hover;
   const edges = subjectLinks(routes);
+  if (detail) edges.push(...applications);
+  const owner = inspected && events[inspected].subject;
   const neighbors = new Map<string, string>();
   if (focus) {
     for (const { from, to, kind } of edges) {
@@ -157,7 +169,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
     }
   }
   const selected = routes.find(
-    (r) => r.subject === inspected && r.field === subjects[r.subject]?.field,
+    (r) => r.subject === owner && r.field === subjects[r.subject]?.field,
   );
   return (
     <section className="atlas" aria-label="전체 지식 지도">
@@ -184,7 +196,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
           style={{ width: sidebar + width * zoom, height: header + height * zoom }}
         >
           <div className="era-axis" style={{ height: header }}>
-            <strong style={{ width: sidebar }}>대표 사건</strong>
+            <strong style={{ width: sidebar }}>분야</strong>
             {eras.map((era) => (
               <span key={era.end} style={{ width: column * zoom }}>
                 {era.label}
@@ -256,9 +268,31 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                   </marker>
                 ))}
               </defs>
+              {detail &&
+                historyEdges.map(({ from, to }) => {
+                  const a = positions.get(from),
+                    b = positions.get(to);
+                  if (!a || !b) return null;
+                  const active = focus && events[focus].subject === events[from].subject;
+                  const sameColumn = a.x === b.x;
+                  const mx = (a.x + b.x) / 2,
+                    my = (a.y + b.y) / 2;
+                  const path = sameColumn
+                    ? `M${a.x} ${a.y} C${a.x + 104} ${a.y},${b.x + 104} ${b.y},${b.x} ${b.y}`
+                    : `M${a.x} ${a.y} Q${mx} ${my + 54} ${b.x} ${b.y}`;
+                  return (
+                    <path
+                      key={to}
+                      d={path}
+                      className="history-link"
+                      opacity={active ? 1 : focus ? 0.12 : 0.62}
+                      strokeWidth={active ? 3 : 1.6}
+                    />
+                  );
+                })}
               {edges.map(({ from, to, kind }) => {
-                const a = nodes.find((n) => n.name === from),
-                  b = nodes.find((n) => n.name === to);
+                const a = positions.get(from),
+                  b = positions.get(to);
                 if (!a || !b) return null;
                 const shared = kind === "공통 학습 자료",
                   related = kind === "관련 과목",
@@ -313,7 +347,15 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                     type="button"
                     className="map-subject"
                     aria-label={name}
-                    data-relation={focus === name ? "current" : neighbors.get(name)}
+                    data-detail={events[name].subject !== name}
+                    data-relation={
+                      focus === name
+                        ? "current"
+                        : (neighbors.get(name) ??
+                          (focus && events[focus].subject === events[name].subject
+                            ? "history"
+                            : undefined))
+                    }
                     onMouseMove={() => highlight(name)}
                     onMouseLeave={() =>
                       highlight((current) => (current === name ? undefined : current))
@@ -322,7 +364,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
                     onBlur={() => highlight(undefined)}
                     onClick={() => inspect(name)}
                   >
-                    <small>{dateLabel(milestones[name].year)}</small>
+                    <small>{dateLabel(events[name].year)}</small>
                     {name}
                   </button>
                   {r && (
@@ -344,41 +386,6 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
             })}
           </div>
         </div>
-      </div>
-      <div className="overview">
-        <small>
-          전체 연표
-          <br />
-          시대별 축척 다름
-        </small>
-        <button
-          className="minimap"
-          aria-label="미니맵에서 시대로 이동"
-          type="button"
-          onClick={(e) => {
-            const box = viewport.current;
-            if (!box) return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            const fraction = e.detail ? (e.clientX - rect.left) / rect.width : 0.5;
-            const vertical = e.detail ? (e.clientY - rect.top) / rect.height : 0.5;
-            box.scrollTo(
-              fraction * width * zoom - (box.clientWidth - sidebar) / 2,
-              vertical * height * zoom - (box.clientHeight - header) / 2,
-            );
-          }}
-        >
-          {nodes.map((n) => (
-            <i
-              key={n.name}
-              style={{
-                left: `${(100 * n.x) / width}%`,
-                top: `${(100 * n.y) / height}%`,
-                backgroundColor: colors[n.field],
-              }}
-            />
-          ))}
-          <span ref={indicator} />
-        </button>
       </div>
       {inspected && (
         <SubjectInfo
@@ -408,7 +415,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
               <strong>선수 지식 → 후속 과목</strong>　<b>→ 응용</b>
             </>
           )}
-          　┄ 관련　═ 공통 자료
+          　┄ 관련　═ 공통 자료{detail && <span className="history-key">　┅ 발전 과정</span>}
         </small>
         {extra.map((r) => (
           <button type="button" key={r.id} onClick={() => select(r.id)}>
@@ -416,15 +423,19 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
           </button>
         ))}
         <span className="push" />
-        <button
-          type="button"
-          onClick={() => {
-            scale(0);
-            setShowAll(!detailed);
-          }}
-        >
-          {detailed ? "대표 과목" : `${Object.keys(subjects).length}개 과목`}
-        </button>
+        {["대표 과목", "과목", "세부 포함"].map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={level === mode}
+            onClick={() => {
+              scale(0);
+              setLevel(mode);
+            }}
+          >
+            {mode === "과목" ? `${courseMap.timeline.length}개 과목` : mode}
+          </button>
+        ))}
         <button type="button" aria-label="축소" onClick={() => scale(1 / 1.3)}>
           −
         </button>
@@ -432,7 +443,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
           type="button"
           aria-label="지도 초기화"
           onClick={() => {
-            setShowAll(true);
+            setLevel("세부 포함");
             scale(0);
           }}
         >

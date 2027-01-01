@@ -1,3 +1,5 @@
+import { developments } from "./developments.ts";
+
 // 시점은 각 과목에서 고른 대표 사건을 가리킨다.
 export const milestones: Record<string, { year: number; event: string }> = {
   기하학: {
@@ -178,3 +180,21 @@ export const milestones: Record<string, { year: number; event: string }> = {
 export function dateLabel(year: number) {
   return year < 0 ? `기원전 ${-year}년경` : `${year}년`;
 }
+
+// 연표의 상세 항목은 상위 과목의 학습 경로를 공유한다.
+export const events: Record<string, { subject: string; year: number; event: string }> = {
+  ...Object.fromEntries(
+    Object.entries(milestones).map(([subject, m]) => [subject, { ...m, subject }]),
+  ),
+  ...developments,
+};
+export const histories: Record<string, string[]> = {};
+for (const name of Object.keys(events).sort((a, b) => events[a].year - events[b].year)) {
+  const { subject } = events[name];
+  histories[subject] ??= [];
+  histories[subject].push(name);
+}
+
+export const historyEdges = Object.values(histories).flatMap((names) =>
+  names.slice(1).map((to, i) => ({ from: names[i], to })),
+);

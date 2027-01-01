@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { library } from "../core/content";
 import type { Book } from "../core/records";
 import { subjects as directory } from "../core/subjects";
+import { events } from "../core/timeline";
 import { Atlas } from "./atlas";
 
 type Library = ReturnType<typeof library>;
@@ -104,8 +105,13 @@ export function Home({
       ))}
       {matches && (
         <section className="results">
-          {Object.entries(directory)
-            .filter(([name, info]) => [name, info.field].join(" ").toLowerCase().includes(matches))
+          {Object.entries(events)
+            .filter(([name, info]) =>
+              [name, info.subject, directory[info.subject].field]
+                .join(" ")
+                .toLowerCase()
+                .includes(matches),
+            )
             .map(([name, info]) => (
               <button
                 key={name}
@@ -116,7 +122,10 @@ export function Home({
                   inspect(name);
                 }}
               >
-                <small>{info.field} · 과목 소개</small>
+                <small>
+                  {directory[info.subject].field} ·{" "}
+                  {info.subject === name ? "과목 소개" : info.subject}
+                </small>
                 {name}
               </button>
             ))}
