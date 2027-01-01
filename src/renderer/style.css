@@ -117,8 +117,7 @@ button.link {
   border-color: var(--contrast);
 }
 header,
-.row,
-.hero {
+.row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -172,50 +171,114 @@ article {
 }
 .home {
   max-width: 1120px;
-  margin: 5vh auto;
+  margin: 24px auto;
   padding: 0 24px;
 }
-.hero {
-  padding: 40px;
-  justify-content: space-between;
-  background: var(--tint);
-  margin-bottom: 36px;
-  border: 0;
+
+.roadmap,
+.results {
+  margin: 14px 0 20px;
+  padding: clamp(16px, 2vw, 24px);
 }
-.hero svg {
-  width: 30%;
-  color: var(--accent);
+.roadmap h2 {
+  font-size: 30px;
+  margin-right: 12px;
 }
-.hero small,
-.cards small {
-  color: var(--accent);
-  font-weight: bold;
+.roadmap .row + .row {
+  margin-top: 12px;
 }
-.hero h1 {
-  font-size: 32px;
-  margin: 14px 0;
-}
-.home p {
-  margin: 12px 0 24px;
+.roadmap p,
+.roadmap :where(details),
+.gallery span {
   color: var(--muted);
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
-  gap: 24px;
+.roadmap summary {
+  color: var(--accent);
+  margin-top: 6px;
 }
-.cards section {
-  padding: 28px;
+.nodes,
+.gallery,
+.results {
+  display: grid;
+  gap: 16px;
+}
+.nodes {
+  grid-template-columns: repeat(auto-fit, minmax(min(216px, 100%), 1fr));
+  margin: 14px 0;
+  row-gap: 14px;
+}
+.nodes button,
+.results button {
+  width: 100%;
+  text-align: left;
+}
+.nodes button:where(:first-child) {
+  background: var(--surface);
+  font-weight: bold;
+  padding: 12px;
+  border-top: 3px solid var(--line);
+}
+.nodes button:where([aria-current]),
+.nodes button:where(:hover) {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nodes .topic {
+  border: 0;
+  margin-top: 4px;
+  border-left: 2px solid var(--line);
+  border-radius: 0 6px 6px 0;
+}
+.nodes > div:not(:last-child) > button:first-child::after {
+  content: "→";
+  float: right;
+  color: var(--accent);
+}
+.nodes small {
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+.gallery,
+.results {
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+}
+.results {
+  max-height: 38vh;
+  overflow: auto;
+}
+.results p:where(:not(:only-child)) {
+  display: none;
+}
+.gallery button {
   display: flex;
   flex-direction: column;
+  text-align: left;
+  padding: 0 0 18px;
+  overflow: hidden;
+  border-radius: 16px;
 }
-.cards section > .row {
-  margin-top: auto;
-  padding-top: 20px;
+.gallery button > :not(svg) {
+  margin-inline: 20px;
 }
-.cards summary {
-  cursor: pointer;
-  color: var(--muted);
+.gallery strong {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.gallery progress {
+  width: calc(100% - 40px);
+  height: 10px;
+  accent-color: var(--accent);
+  margin-block: 16px 6px;
+}
+.cover {
+  width: 100%;
+  height: 90px;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 14px 14px,
+    var(--tint);
+  color: var(--accent);
+  margin-bottom: 16px;
 }
 .article-table {
   width: 100%;
@@ -557,12 +620,8 @@ details {
     resize: none;
     max-height: none;
   }
-  .hero svg {
-    display: none;
-  }
   .lab,
-  article,
-  .hero {
+  article {
     padding: 12px;
   }
   .plane {

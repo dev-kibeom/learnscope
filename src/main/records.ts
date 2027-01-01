@@ -61,6 +61,7 @@ export function openRecords(path: string) {
         const current = get.get(key)?.value;
         if (
           path.length > 1 &&
+          path[1] !== "openedAt" &&
           current !== seen.get(key) &&
           current !== body &&
           !(overwrite && conflicts.has(key) && current === conflicts.get(key))

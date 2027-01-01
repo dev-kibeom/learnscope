@@ -1,6 +1,7 @@
 import type { Experiment, Position } from "./session.ts";
 
 export type Session = Position & {
+  openedAt?: number;
   done: string[];
   learnedTerms?: string[];
   drafts?: Record<string, string>;
@@ -20,7 +21,7 @@ export function changes(before: Book, after: Book) {
   for (const [id, s] of Object.entries(after.sessions)) {
     const old = before.sessions[id];
     if (s === old) continue;
-    for (const key of ["block", "mode", "saved", "gridReset"] as const) {
+    for (const key of ["openedAt", "block", "mode", "saved", "gridReset"] as const) {
       if (old?.[key] !== s[key]) result.push({ path: [id, key], value: s[key] });
     }
     for (const key of ["drafts", "notes", "answers", "marks", "exp"] as const) {

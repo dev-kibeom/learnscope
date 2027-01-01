@@ -8,8 +8,12 @@ import { _electron, type Page } from "playwright-core";
 function controls(page: Page, profile: string) {
   const click = (name: string) => page.getByRole("button", { name, exact: true }).first().click();
   const section = (id: string) => page.locator(`nav button[data-block="${id}"]`).click();
-  const open = (subject: string) =>
-    page.locator(".cards section").filter({ hasText: subject }).getByRole("button").click();
+  const open = async (category: string) => {
+    const [field, subject] = category.split(" / ");
+    await click(field);
+    await page.getByRole("heading", { name: subject, exact: true }).waitFor();
+    await page.locator(".roadmap .primary").click();
+  };
   const shot = async (name: string, delay = 0) => {
     if (!process.env.SHOT) return;
     if (delay) await page.waitForTimeout(delay);
@@ -50,7 +54,7 @@ export function desktop(name: string, run: Scenario, reopen?: Scenario) {
           page.setDefaultTimeout(5000);
           if (headless) await page.setViewportSize({ width: 1340, height: 920 });
           await page.context().setOffline(true);
-          await page.getByText("학습 경로").waitFor();
+          await page.getByText("지식 로드맵").waitFor();
           await scenario(controls(page, profile));
           assert.deepEqual(errors, []);
           if (reopen) {

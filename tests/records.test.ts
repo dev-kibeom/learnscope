@@ -113,7 +113,9 @@ test("구형 notebook을 보존하고 두 연결의 독립 변경, 충돌 및 �
   assert.deepEqual(a.read().sessions.linear, JSON.parse(JSON.stringify(session)));
   const previous = b.read();
   a.save(changes(book, edit("메모 A", 750)));
+  a.save([{ path: ["linear", "openedAt"], value: 100 }]);
   const next = structuredClone(previous);
+  next.sessions.linear.openedAt = 200;
   next.sessions.linear.notes.dot = "다른 절";
   delete next.sessions.linear.marks.intro;
   next.sessions.linear.done = [];
@@ -132,6 +134,7 @@ test("구형 notebook을 보존하고 두 연결의 독립 변경, 충돌 및 �
   const current = reopened.read();
   assert.equal(current.last, book.last);
   const saved = current.sessions.linear;
+  assert.equal(saved.openedAt, 200);
   assert.deepEqual(saved.notes, { intro: "메모 B", dot: "다른 절" });
   assert.deepEqual(saved.done, []);
   assert.deepEqual(saved.marks, {});
