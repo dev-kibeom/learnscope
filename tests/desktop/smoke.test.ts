@@ -108,8 +108,25 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await shot("-modern");
   await click("지도 초기화");
   await map.hover();
+  const zoom = page.getByRole("button", { name: "지도 초기화" });
+  await page.mouse.wheel(0, 160);
+  await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollTop ?? 0) > 0);
   await page.mouse.wheel(0, -300);
+  await page.waitForFunction(() => document.querySelector(".map-window")?.scrollTop === 0);
+  assert.equal(await zoom.innerText(), "100%");
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -300);
+  await page.keyboard.up("Control");
   await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
+  const enlarged = await zoom.innerText();
+  assert.notEqual(enlarged, "100%");
+  const scrolled = await map.evaluate((el) => el.scrollTop);
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(
+    (y) => (document.querySelector(".map-window")?.scrollTop ?? 0) > y,
+    scrolled,
+  );
+  assert.equal(await zoom.innerText(), enlarged);
   const left = await map.evaluate((el) => el.scrollLeft);
   await page.mouse.move(330, 300);
   await page.mouse.down();

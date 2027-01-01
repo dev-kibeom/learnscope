@@ -116,10 +116,9 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
     const box = viewport.current;
     if (!box) return;
     function wheel(e: WheelEvent) {
+      if (!e.ctrlKey || !e.deltaY || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const bounds = box?.getBoundingClientRect();
-      if (!bounds || !e.deltaY || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (e.deltaY > 0 && box && box.scrollWidth <= sidebar + width && !document.fullscreenElement)
-        return;
+      if (!bounds) return;
       e.preventDefault();
       scale(Math.exp(-e.deltaY / 600), e.clientX - bounds.left, e.clientY - bounds.top);
     }
@@ -132,7 +131,7 @@ export function Atlas({ inspected, inspect, routes, select, concepts, open }: Vi
       box.removeEventListener("wheel", wheel);
       document.removeEventListener("fullscreenchange", fullscreen);
     };
-  }, [scale, width]);
+  }, [scale]);
   const nodes = timeline.filter((n) => level !== "대표 과목" || n.featured);
   const positions = new Map(nodes.map((n) => [n.name, n]));
   useLayoutEffect(() => {
