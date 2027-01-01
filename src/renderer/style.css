@@ -319,7 +319,7 @@ nav {
 }
 article {
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 1.8;
   padding: 22px 32px;
 }
 .history {
@@ -347,6 +347,9 @@ article {
 .body > section + article,
 .inline {
   margin-top: 14px;
+}
+.body article > p + p:not(.meaning) {
+  margin-top: 10px;
 }
 .body article section,
 .inspect,
