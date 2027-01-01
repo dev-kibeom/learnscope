@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { library } from "../core/content";
 import type { Book } from "../core/records";
+import { subjects as directory } from "../core/subjects";
 import { Atlas } from "./atlas";
 
 type Library = ReturnType<typeof library>;
@@ -57,6 +58,7 @@ export function Home({
 }: Library & { book: Book; open: (id: string, target?: string) => void }) {
   const [selection, select] = useState<string>();
   const [expanded, expand] = useState(false);
+  const [inspected, inspect] = useState<string>();
   const [query, search] = useState("");
   const available = routes.filter((r) => !r.archived || book.sessions[r.id]);
   const recent = available
@@ -102,6 +104,22 @@ export function Home({
       ))}
       {matches && (
         <section className="results">
+          {Object.entries(directory)
+            .filter(([name, info]) => [name, info.field].join(" ").toLowerCase().includes(matches))
+            .map(([name, info]) => (
+              <button
+                key={name}
+                type="button"
+                onClick={() => {
+                  search("");
+                  select(undefined);
+                  inspect(name);
+                }}
+              >
+                <small>{info.field} · 과목 소개</small>
+                {name}
+              </button>
+            ))}
           {available.flatMap((r) =>
             r.lesson.blocks
               .filter((b) =>
@@ -130,7 +148,15 @@ export function Home({
         </section>
       )}
       {!selection && (
-        <Atlas concepts={concepts} open={open} routes={available} book={book} select={select} />
+        <Atlas
+          inspected={inspected}
+          inspect={inspect}
+          concepts={concepts}
+          open={open}
+          routes={available}
+          book={book}
+          select={select}
+        />
       )}
       {selection && route && (
         <section className="roadmap">

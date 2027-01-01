@@ -84,7 +84,7 @@ desktop(
 desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
   await shot("-atlas");
   const map = page.locator(".map-window");
-  assert.equal(await map.getByText("확장 예정").count(), 3);
+  assert.equal(await map.locator(".map-subject").count(), 18);
   await map.hover();
   await page.mouse.wheel(0, -300);
   await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
@@ -109,3 +109,51 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await click("Q-Learning");
   await page.getByRole("heading", { name: "표 기반 Q-Learning", exact: true }).waitFor();
 });
+
+desktop(
+  "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
+  async ({ page, click, shot }) => {
+    await click("45개 과목");
+    const nodes = page.locator(".map-subject");
+    assert.equal(await nodes.count(), 45);
+    assert.equal(await page.locator(".map-subject[data-ready=true]").count(), 3);
+    await shot("-all");
+    await page.setViewportSize({ width: 760, height: 700 });
+    assert.equal(
+      await nodes.evaluateAll((items) => {
+        const boxes = items.map((node) => node.getBoundingClientRect());
+        return boxes.some((a, i) =>
+          boxes
+            .slice(i + 1)
+            .some(
+              (b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top,
+            ),
+        );
+      }),
+      false,
+    );
+    await shot("-all-narrow");
+    await page.setViewportSize({ width: 1340, height: 920 });
+    await click("대표 과목");
+    const slam = page.getByRole("button", { name: "SLAM", exact: true });
+    await slam.hover();
+    await page.locator('[data-kind="선수 지식"]').first().waitFor();
+    await shot("-linked");
+    await slam.click();
+    const info = page.getByRole("dialog");
+    await info.getByText("학습 콘텐츠 준비 예정").waitFor();
+    assert.equal(await info.locator(".primary").count(), 0);
+    await shot("-subject");
+    await info.getByRole("button", { name: "선형대수" }).click();
+    await info.getByText("공통 학습 자료").waitFor();
+    await info.getByRole("button", { name: "이미지의 기하" }).click();
+    await click("과목 로드맵 보기 →");
+    await page.getByRole("heading", { name: "이미지의 기하", exact: true }).waitFor();
+    await page.getByRole("searchbox").fill("미분방정식");
+    await page.locator(".results button").first().click();
+    await info.getByRole("heading", { name: "미분방정식", exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await info.waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".gallery").count(), 0);
+  },
+);

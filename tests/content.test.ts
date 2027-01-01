@@ -5,6 +5,7 @@ import { parse, stringify } from "yaml";
 import { library, readUnit } from "../src/core/content.ts";
 import { calculate } from "../src/core/matrix.ts";
 import { matrixTimeline } from "../src/core/matrixScene.ts";
+import { relation, subjectLinks, subjects } from "../src/core/subjects.ts";
 import { files } from "./content.ts";
 
 const path = "transform/unit.yaml";
@@ -270,4 +271,31 @@ test("용어는 최초 설명을 공유하고 잘못된 참조는 해당 절에 
   const { glossary, errors } = readUnit({ [file]: stringify(data) }, file);
   assert.equal(glossary.get("보상")?.section, "1.1 시작");
   assert.deepEqual(errors, ["two · 앞서 정의한 용어 없음 없는 용어", "two · 중복 정의 보상"]);
+});
+
+test("지도 과목과 관계의 양 끝을 확인하고 선수·응용 방향과 공통 자료를 구분한다", () => {
+  const { routes } = library(files);
+  const edges = subjectLinks(routes);
+  const connected = new Set<string>();
+  for (const { from, to } of edges) {
+    assert.notEqual(from, to);
+    connected.add(from);
+    connected.add(to);
+  }
+  assert.deepEqual(connected, new Set(Object.keys(subjects)));
+  for (const r of routes.filter((r) => r.subject)) assert.equal(subjects[r.subject].field, r.field);
+  const prerequisites = edges.filter((e) => e.to === "SLAM" && e.kind === "선수 지식");
+  assert.deepEqual(
+    prerequisites.map((e) => e.from),
+    ["선형대수", "확률론", "3D 비전"],
+  );
+  assert.equal(relation(prerequisites[0], "선형대수"), "후속 과목");
+  const application = edges.find((e) => e.from === "강화학습" && e.to === "로봇 지능");
+  assert.ok(application);
+  assert.equal(relation(application, "강화학습"), "응용 분야");
+  assert.equal(relation(application, "로봇 지능"), "활용하는 지식");
+  assert.deepEqual(
+    edges.filter((e) => e.kind === "공통 학습 자료"),
+    [{ from: "선형대수", to: "이미지의 기하", kind: "공통 학습 자료" }],
+  );
 });

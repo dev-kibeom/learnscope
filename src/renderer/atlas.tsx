@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { library } from "../core/content";
 import type { Book } from "../core/records";
+import { subjectLinks, subjects } from "../core/subjects";
+import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
 
 // 좌표는 1000 × 480 지도 안의 분야 중심이다.
@@ -109,18 +111,21 @@ const regions = [
 ];
 
 type View = Pick<ReturnType<typeof library>, "routes" | "concepts"> & {
+  inspected?: string;
+  inspect: (name?: string) => void;
   book: Book;
   select: (id: string) => void;
   open: (id: string, block: string) => void;
 };
 
-export function Atlas({ routes, book, select, concepts, open }: View) {
+export function Atlas({ inspected, inspect, routes, book, select, concepts, open }: View) {
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [showAll, setShowAll] = useState(false);
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
-  const extra = routes.filter((r) => !regions.some((region) => region.field === r.field));
+  const extra = routes.filter((r) => !subjects[r.subject] || subjects[r.subject].field !== r.field);
   const scale = useCallback((factor: number, x?: number, y?: number) => {
     const box = viewport.current;
     if (!box) return;
@@ -129,6 +134,7 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
     const before = box.scrollWidth;
     const left = box.scrollLeft + px,
       top = box.scrollTop + py;
+    if (!factor) setShowAll(false);
     flushSync(() => setZoom((z) => Math.min(4, Math.max(1, z * factor))));
     const ratio = box.scrollWidth / before;
     box.scrollTo(left * ratio - px, top * ratio - py);
@@ -154,7 +160,46 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
       document.removeEventListener("fullscreenchange", fullscreen);
     };
   }, [scale]);
-  const linked = routes.filter((r) => r.field === hover).map((r) => r.lesson);
+  const detailed = showAll || zoom >= 1.4;
+  const nodes = regions.flatMap(({ field, x, y }) => {
+    const names = Object.keys(subjects).filter((name) => subjects[name].field === field);
+    return (detailed ? names : names.slice(0, 3)).map((name, i) => ({
+      name,
+      field,
+      x: x + (detailed ? (i % 2 ? 58 : -58) : [0, -57, 57][i]),
+      y: y + (detailed ? -43 + Math.floor(i / 2) * 27 : [4, 33, 33][i]),
+    }));
+  });
+  const focus = inspected ?? hover;
+  const edges = subjectLinks(routes);
+  const visible = edges.filter(({ from, to, kind }) =>
+    focus
+      ? from === focus || to === focus
+      : kind === "공통 학습 자료" ||
+        (detailed
+          ? subjects[from].field === subjects[to].field
+          : [
+              "선형대수/강화학습",
+              "자료구조/알고리즘",
+              "운영체제/분산 시스템",
+              "강화학습/로봇 지능",
+              "3D 비전/SLAM",
+              "네트워크 기초/TCP/IP",
+              "머신러닝/딥러닝",
+            ].includes(`${from}/${to}`)),
+  );
+  const selected = routes.find(
+    (r) => r.subject === inspected && r.field === subjects[r.subject]?.field,
+  );
+  function showField(x: number, y: number) {
+    const box = viewport.current;
+    if (!box) return;
+    flushSync(() => setZoom(2));
+    box.scrollTo(
+      (box.scrollWidth * x) / 1000 - box.clientWidth / 2,
+      (box.scrollHeight * y) / 480 - box.clientHeight / 2,
+    );
+  }
   return (
     <section className="atlas" aria-label="전체 지식 지도">
       <div
@@ -174,21 +219,13 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
           drag.current = null;
         }}
       >
-        <div className="map-sheet" style={{ width: `${zoom * 100}%` }}>
+        <div className="map-sheet" data-detailed={detailed} style={{ width: `${zoom * 100}%` }}>
           <svg viewBox="0 0 1000 480" aria-hidden="true" fill="none" stroke="currentColor">
             <title>분야별 지식 지도</title>
-            <g strokeDasharray="4 5" strokeWidth="1.6" opacity=".55">
-              <path d="M242 114Q276 88 345 108M158 208L172 324M231 187L387 303M267 371L409 350M491 165L494 271M600 315L748 207M839 212L837 305M601 362L745 369" />
-            </g>
-            <path
-              d="M570 107Q646 75 748 135"
-              stroke="var(--accent)"
-              strokeWidth={hover === "수학" || hover === "컴퓨터 비전" ? 4 : 2}
-            />
             {regions.map(({ field, x, y, color, shore, sketch }) => {
               const active = routes.filter((r) => r.field === field);
               const visited = active.some((r) => book.sessions[r.id]);
-              const emphasis = hover === field || active.some((r) => linked.includes(r.lesson));
+              const emphasis = focus && subjects[focus].field === field;
               return (
                 <g key={field} style={{ color }} opacity={active.length ? 1 : 0.65}>
                   <path
@@ -204,8 +241,8 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
                     opacity=".45"
                   />
                   <g
-                    visibility={zoom >= 2 && active.length ? "hidden" : undefined}
-                    transform={`translate(${x} ${y - 48})`}
+                    visibility={detailed ? "hidden" : undefined}
+                    transform={`translate(${x} ${y - 64}) scale(.65)`}
                     stroke="var(--ink)"
                     strokeWidth="2"
                     strokeLinejoin="round"
@@ -216,48 +253,81 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
                 </g>
               );
             })}
+            <defs>
+              {["var(--accent)", "var(--contrast)"].map((color, i) => (
+                <marker
+                  key={color}
+                  id={i ? "application" : "prior"}
+                  viewBox="0 0 8 8"
+                  refX="4"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path fill={color} stroke="none" d="M0 0L8 4L0 8Z" />
+                </marker>
+              ))}
+            </defs>
+            {visible.map(({ from, to, kind }) => {
+              const a = nodes.find((n) => n.name === from),
+                b = nodes.find((n) => n.name === to);
+              if (!a || !b) return null;
+              const shared = kind === "공통 학습 자료",
+                related = kind === "관련 과목",
+                app = kind === "응용 분야";
+              const dx = b.x - a.x,
+                dy = b.y - a.y;
+              const bend = Math.min(30, Math.hypot(dx, dy) * 0.13);
+              const mx = (a.x + b.x) / 2 + (Math.abs(dx) < Math.abs(dy) ? bend : 0);
+              const my = (a.y + b.y) / 2 - (Math.abs(dx) >= Math.abs(dy) ? bend : 0);
+              const path = `M${a.x} ${a.y} Q${mx - dx / 4} ${my - dy / 4} ${mx} ${my} T${b.x} ${b.y}`;
+              return (
+                <g key={from + to + kind} data-kind={kind} opacity={focus ? 1 : 0.55}>
+                  <path
+                    d={path}
+                    stroke={app ? "var(--contrast)" : related ? "var(--muted)" : "var(--accent)"}
+                    strokeWidth={shared ? 4 : app ? 2 : 1.45}
+                    strokeDasharray={related ? "4 4" : undefined}
+                    markerMid={
+                      shared || related ? undefined : app ? "url(#application)" : "url(#prior)"
+                    }
+                  />
+                  {shared && <path d={path} stroke="var(--paper)" strokeWidth="1.6" />}
+                </g>
+              );
+            })}
           </svg>
           {regions.map(({ field, x, y }) => {
             const choices = routes.filter((r) => r.field === field);
             const r = choices.find((r) => r.id === book.last) ?? choices[0];
             const s = r && book.sessions[r.id];
-            const count = s?.done.length ?? 0;
+            const total = Object.values(subjects).filter(
+              (subject) => subject.field === field,
+            ).length;
             return (
               <div
                 className="territory"
                 key={field}
                 style={{ left: `${x / 10}%`, top: `${y / 4.8}%` }}
               >
-                {r ? (
-                  <button
-                    type="button"
-                    aria-label={field}
-                    onClick={() => select(r.id)}
-                    onMouseEnter={() => highlight(field)}
-                    onMouseLeave={() => highlight(undefined)}
-                    onFocus={() => highlight(field)}
-                    onBlur={() => highlight(undefined)}
-                  >
-                    <strong>{field}</strong>
-                    <span>{r.subject || r.chapter} →</span>
-                    {zoom >= 1.45 && <small>{r.chapter}</small>}
-                    <small>
-                      {book.last === r.id && "◆ 최근 · "}
-                      {!s
-                        ? "미학습"
-                        : count === r.lesson.blocks.length
-                          ? "✓ 완료"
-                          : `학습 중 ${count}/${r.lesson.blocks.length}`}
-                    </small>
+                <button
+                  type="button"
+                  className="region-title"
+                  onClick={() => (r ? select(r.id) : showField(x, y))}
+                >
+                  {field}
+                </button>
+                {!detailed && (
+                  <button type="button" className="region-count" onClick={() => showField(x, y)}>
+                    {s &&
+                      `${book.last === r.id ? "◆ 최근 · " : ""}${s.done.length === r.lesson.blocks.length ? "완료" : `${s.done.length}/${r.lesson.blocks.length}`} · `}
+                    {total}개 과목 보기
                   </button>
-                ) : (
-                  <>
-                    <strong>{field}</strong>
-                    <small>확장 예정</small>
-                  </>
                 )}
                 {r && zoom >= 2 && (
                   <div className="map-concepts">
+                    <small>{r.chapter}</small>
                     {r.lesson.blocks.map(
                       (b) =>
                         b.concept &&
@@ -273,17 +343,66 @@ export function Atlas({ routes, book, select, concepts, open }: View) {
               </div>
             );
           })}
+          {nodes.map(({ name, field, x, y }) => {
+            const ready = routes.some((r) => r.field === field && r.subject === name);
+            const connected = focus && visible.some((e) => e.from === name || e.to === name);
+            return (
+              <button
+                type="button"
+                className="map-subject"
+                key={name}
+                style={{ left: `${x / 10}%`, top: `${y / 4.8}%` }}
+                aria-description={ready ? "학습 가능" : "준비 중"}
+                data-ready={ready}
+                data-connected={!!connected}
+                onMouseEnter={() => highlight(name)}
+                onMouseLeave={() => highlight(undefined)}
+                onFocus={() => highlight(name)}
+                onBlur={() => highlight(undefined)}
+                onClick={() => inspect(name)}
+              >
+                {name}
+              </button>
+            );
+          })}
         </div>
       </div>
+      {inspected && (
+        <SubjectInfo
+          name={inspected}
+          inspect={inspect}
+          links={edges}
+          enter={
+            selected
+              ? () => {
+                  inspect(undefined);
+                  select(selected.id);
+                }
+              : undefined
+          }
+        />
+      )}
       <div className="row map-tools">
-        <small>휠로 확대 · 드래그로 이동 · 200%부터 개념 선택</small>
-        <small className="map-key">━ 공통 단원　┄ 관련 분야</small>
+        <small>휠로 확대 · 드래그로 이동</small>
+        <small className="map-key">● 학습 가능　○ 준비 중</small>
+        <small className="map-key">
+          → 선수　┄ 관련　<b>➜ 응용</b>　═ 공통 자료
+        </small>
         {extra.map((r) => (
           <button type="button" key={r.id} onClick={() => select(r.id)}>
             {r.field} · {r.subject || r.chapter}
           </button>
         ))}
         <span className="push" />
+        <button
+          type="button"
+          onClick={() => {
+            scale(0);
+            setShowAll(!detailed);
+          }}
+        >
+          {detailed ? "대표 과목" : `${Object.keys(subjects).length}개 과목`}
+        </button>
         <button type="button" aria-label="축소" onClick={() => scale(1 / 1.3)}>
           −
         </button>
