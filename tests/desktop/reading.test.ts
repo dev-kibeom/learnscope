@@ -12,16 +12,14 @@ async function checkQuestions(page: Page) {
 
 desktop("선형대수 본문과 표, 벡터 입력", async ({ page, click, shot, section, open }) => {
   const plane = page.locator("svg.plane").first();
-  await page.getByText("학습 경로").waitFor();
-  const math = page.locator(".cards section").filter({ hasText: "수학 / 선형대수" });
-  assert.equal(await math.locator("h2").innerText(), "01. 벡터, 행렬과 선형변환");
   await shot("-home");
+  await click("수학");
+  await page.getByRole("heading", { name: "선형대수" }).waitFor();
+  await page.getByText("01. 벡터, 행렬과 선형변환", { exact: true }).waitFor();
+  await click("← 전체 지도");
   if (process.env.CHECK_STATIC) {
-    await page
-      .locator(".cards section")
-      .filter({ hasText: "결제 구현" })
-      .getByRole("button")
-      .click();
+    await page.getByRole("button", { name: /결제 구현/ }).click();
+    await page.locator(".roadmap .primary").click();
     await page.getByText(/주문 서비스가 카드/).waitFor();
     assert.equal(await plane.count(), 0);
     await click("LearnScope");
@@ -153,9 +151,9 @@ desktop("선형대수 전체 절 표시와 진도", async ({ page, click, open, 
   await page.getByText(`1 / ${count} 절 완료`).waitFor();
 });
 desktop("강화학습 전체 절 표시와 실습 연결", async ({ page, click }) => {
-  const ai = page.locator(".cards section").filter({ hasText: "AI / 강화학습" });
-  assert.equal(await ai.locator("h2").innerText(), "01. 강화학습의 기초");
-  await ai.getByRole("button").click();
+  await click("AI");
+  await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+  await click("학습 시작 →");
   assert.equal(await page.locator("nav h3").first().innerText(), "01. 강화학습의 기초");
   assert.match(await page.locator("nav small").first().innerText(), /AI \/ 강화학습/);
   const blocks = page.locator("nav button[data-block]");

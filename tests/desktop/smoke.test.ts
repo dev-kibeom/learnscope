@@ -17,7 +17,7 @@ desktop(
   async ({ page, open }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     const toggle = page.getByRole("switch", { name: "야간 모드" });
-    const card = page.locator(".cards section").first();
+    const card = page.locator(".atlas").first();
     assert.equal(
       await card.evaluate((el) => getComputedStyle(el).backgroundColor),
       "rgb(250, 247, 239)",
@@ -42,3 +42,250 @@ desktop(
     );
   },
 );
+
+desktop(
+  "로드맵의 연결 과목과 검색, 최근 열람 순서와 복귀",
+  async ({ page, click, shot }) => {
+    assert.equal(await page.locator(".gallery").count(), 0);
+    await click("수학");
+    await click("연결 과목 · 컴퓨터 비전 / 이미지의 기하 →");
+    await click("학습 시작 →");
+    await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
+    await click("LearnScope");
+    const search = page.getByRole("searchbox");
+    await search.fill("없는검색어");
+    await page.getByText("검색 결과가 없습니다.").waitFor();
+    await search.fill("Q-Learning");
+    await page.locator(".results button").filter({ hasText: "2.8 " }).first().click();
+    await click("LearnScope");
+    await click("수학");
+    await click("전체 절 보기");
+    await page.locator(".topic").first().click();
+    await click("LearnScope");
+    assert.doesNotMatch(
+      await page.locator(".atlas").innerText(),
+      /최근|완료|열람|학습 가능|준비 중/,
+    );
+    await shot("-gallery");
+    await page.locator(".gallery button").last().click();
+    await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
+  },
+  async ({ page, shot }) => {
+    assert.deepEqual(await page.locator(".gallery strong").allInnerTexts(), [
+      "이미지의 기하",
+      "선형대수",
+      "강화학습",
+    ]);
+    await page.setViewportSize({ width: 760, height: 700 });
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    );
+    await shot("-narrow");
+  },
+);
+
+desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
+  await shot("-atlas");
+  const map = page.locator(".map-window");
+  assert.equal(await map.locator(".map-subject").count(), 155);
+  const paths = map.locator("path[data-from]");
+  assert.equal(
+    await paths.evaluateAll(
+      (lines) =>
+        new Set(
+          lines.map((l) =>
+            [
+              l.getAttribute("stroke"),
+              l.getAttribute("stroke-width"),
+              l.getAttribute("stroke-dasharray"),
+            ].join(),
+          ),
+        ).size,
+    ),
+    1,
+  );
+  const chain = ["기하학", "해석기하학", "미분기하학", "리만 기하학"];
+  const heights = await Promise.all(
+    chain.map((name) =>
+      map.getByRole("button", { name, exact: true }).evaluate((el) => el.getBoundingClientRect().y),
+    ),
+  );
+  assert.ok(Math.max(...heights) - Math.min(...heights) < 2);
+  await map.getByRole("button", { name: "해석기하학", exact: true }).focus();
+  assert.equal(
+    await map.locator('[data-from="기하학"][data-to="해석기하학"]').getAttribute("stroke"),
+    "var(--prior)",
+  );
+  assert.equal(
+    await map.locator('[data-from="해석기하학"][data-to="미분기하학"]').getAttribute("stroke"),
+    "var(--contrast)",
+  );
+  await shot("-branch");
+  await page.getByRole("searchbox").focus();
+  const geo = map.getByRole("button", { name: "기하학", exact: true });
+  const math = map.getByRole("button", { name: "선형대수", exact: true });
+  const rl = map.getByRole("button", { name: "강화학습", exact: true });
+  const xs = await Promise.all(
+    [geo, math, rl].map(async (node) => (await node.boundingBox())?.x ?? -1),
+  );
+  assert.ok(xs[0] < xs[1] && xs[1] < xs[2]);
+  const start = await map.locator(".field-axis").boundingBox();
+  await map.locator(".era-axis").getByText("분야", { exact: true }).waitFor();
+  assert.equal(await page.getByText("전체 연표").count(), 0);
+  await map.evaluate((el) => (el.scrollLeft = el.scrollWidth / 2));
+  assert.ok(await map.evaluate((el) => el.scrollLeft > 0));
+  assert.equal((await map.locator(".field-axis").boundingBox())?.x, start?.x);
+  await shot("-middle");
+  await map.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  await shot("-modern");
+  await click("지도 초기화");
+  await map.hover();
+  const zoom = page.getByRole("button", { name: "지도 초기화" });
+  await page.mouse.wheel(0, 160);
+  await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollTop ?? 0) > 0);
+  await page.mouse.wheel(0, -300);
+  await page.waitForFunction(() => document.querySelector(".map-window")?.scrollTop === 0);
+  assert.equal(await zoom.innerText(), "100%");
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -300);
+  await page.keyboard.up("Control");
+  await page.waitForFunction(() => (document.querySelector(".map-window")?.scrollLeft ?? 0) > 0);
+  const enlarged = await zoom.innerText();
+  assert.notEqual(enlarged, "100%");
+  const scrolled = await map.evaluate((el) => el.scrollTop);
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(
+    (y) => (document.querySelector(".map-window")?.scrollTop ?? 0) > y,
+    scrolled,
+  );
+  assert.equal(await zoom.innerText(), enlarged);
+  const left = await map.evaluate((el) => el.scrollLeft);
+  await page.mouse.move(330, 300);
+  await page.mouse.down();
+  await page.mouse.move(280, 300, { steps: 5 });
+  await page.mouse.up();
+  assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
+  await click("확대");
+  await map.getByRole("button", { name: "Q-Learning" }).waitFor();
+  const axis = map.locator(".era-axis");
+  const top = (await axis.boundingBox())?.y;
+  await map.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  assert.ok(await map.evaluate((el) => el.scrollTop > 0));
+  assert.equal((await axis.boundingBox())?.y, top);
+  await shot("-zoom");
+  await click("지도 초기화");
+  assert.equal(await map.evaluate((el) => el.scrollLeft), 0);
+  await click("전체 화면");
+  await page.getByRole("button", { name: "전체 화면 종료" }).waitFor();
+  await click("AI");
+  await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+  await click("← 전체 지도");
+  await page.getByRole("button", { name: "수학", exact: true }).waitFor();
+  for (let step = 0; step < 3; step++) await click("확대");
+  await click("Q-Learning");
+  await page.getByRole("heading", { name: "표 기반 Q-Learning", exact: true }).waitFor();
+});
+
+desktop(
+  "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
+  async ({ page, click, shot }) => {
+    const nodes = page.locator(".map-subject");
+    await click("45개 과목");
+    assert.equal(await nodes.count(), 45);
+    assert.equal(
+      await nodes.evaluateAll(
+        (items) => new Set(items.map((item) => getComputedStyle(item).backgroundColor)).size,
+      ),
+      1,
+    );
+    const names = async (side: string) =>
+      page
+        .locator(`[data-relation="${side}"]`)
+        .evaluateAll((items) => items.map((i) => i.getAttribute("aria-label")));
+    const lines = page.locator(".atlas path[data-from]");
+    const count = await lines.count();
+    assert.equal(count, 60);
+    await page.getByRole("button", { name: "강화학습", exact: true }).hover();
+    assert.equal(await lines.count(), count);
+    assert.deepEqual((await names("before")).sort(), ["선형대수", "최적화", "확률론"].sort());
+    assert.deepEqual(await names("after"), ["로봇 지능"]);
+    await shot("-focus");
+    await page.getByRole("button", { name: "강화학습", exact: true }).click();
+    const flow = page.locator(".learning-flow");
+    await flow.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+    await flow.getByRole("button", { name: "최적화" }).waitFor();
+    await flow.getByRole("button", { name: "로봇 지능" }).waitFor();
+    await page.getByText("1989년 · 대표 사건").waitFor();
+    await shot("-rl");
+    await page.keyboard.press("Escape");
+    await flow.waitFor({ state: "detached" });
+    await page.keyboard.press("Tab");
+    await page.locator("button:focus").filter({ hasText: "생성형 AI" }).waitFor();
+    await page.locator('[data-relation="before"]').filter({ hasText: "딥러닝" }).waitFor();
+    await page.getByRole("searchbox").focus();
+    await page.mouse.move(0, 0);
+    await shot("-all");
+    await page.setViewportSize({ width: 760, height: 700 });
+    await click("세부 포함");
+    assert.equal(
+      await nodes.evaluateAll((items) => {
+        const boxes = items.map((node) => node.getBoundingClientRect());
+        return boxes.some((a, i) =>
+          boxes
+            .slice(i + 1)
+            .some(
+              (b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top,
+            ),
+        );
+      }),
+      false,
+    );
+    await shot("-all-narrow");
+    await page.setViewportSize({ width: 1340, height: 920 });
+    await click("대표 과목");
+    assert.equal(await nodes.count(), 18);
+    await click("45개 과목");
+    const slam = page.getByRole("button", { name: "SLAM", exact: true });
+    await slam.hover();
+    await page.locator('[data-to="SLAM"]').first().waitFor();
+    await shot("-linked");
+    await slam.click();
+    const info = page.getByRole("dialog");
+    await info.getByText("학습 콘텐츠 준비 예정").waitFor();
+    assert.equal(await info.locator(".primary").count(), 0);
+    await shot("-subject");
+    await info.getByRole("button", { name: "선형대수" }).click();
+    await info.getByText("공통 학습 자료").waitFor();
+    await info.getByRole("button", { name: "이미지의 기하" }).click();
+    await click("과목 로드맵 보기 →");
+    await page.getByRole("heading", { name: "이미지의 기하", exact: true }).waitFor();
+    await page.getByRole("searchbox").fill("미분방정식");
+    await page.locator(".results button").first().click();
+    await info.getByRole("heading", { name: "미분방정식", exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await info.waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".gallery").count(), 0);
+  },
+);
+
+desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", async ({ page, click, shot }) => {
+  await click("기하학");
+  const info = page.getByRole("dialog");
+  await info.getByRole("button", { name: /1637년.*해석기하학/ }).click();
+  await info.getByText("1637년 · 해석기하학").waitFor();
+  await info.getByRole("button", { name: /리만 기하학/ }).click();
+  await info.getByText("1854년 · 리만 기하학").waitFor();
+  await shot("-geometry");
+  await info.getByRole("button", { name: /사영기하학/ }).click();
+  await info.getByRole("button", { name: "신경 복사장" }).click();
+  await info.getByRole("heading", { name: "3D 비전", exact: true }).waitFor();
+  await click("닫기");
+  await click("45개 과목");
+  await page.getByRole("searchbox").fill("시간차 학습");
+  await page.locator(".results button").filter({ hasText: "강화학습" }).first().click();
+  await info.getByText("1988년 · 시간차 학습").waitFor();
+  await info.getByRole("button", { name: "과목 로드맵 보기 →" }).click();
+  await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
+  assert.equal(await page.locator(".gallery").count(), 0);
+});

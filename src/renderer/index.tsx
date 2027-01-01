@@ -5,6 +5,7 @@ import { matrixTimeline } from "../core/matrixScene";
 import { type Book, gridAnswerKey, previousSection, type Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
+import { Home } from "./home";
 import { LessonActivity } from "./lessonActivity";
 import logo from "./logo.svg";
 import { PracticeSequence } from "./practiceSequence";
@@ -75,16 +76,16 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const run = active && book.sessions[active.id]?.exp.run;
   const cues = active?.lesson.lab?.cues;
   const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
-  function open(id: string) {
+  function open(id: string, target?: string) {
     const r = routes.find((x) => x.id === id);
     if (!r) return;
     stack.current = [];
     readScroll.current = 0;
     const l = r.lesson;
     const saved = book.sessions[id];
-    const block = l.blocks.find((b) => b.id === (saved?.block ?? r.start)) ?? l.blocks[0];
+    const block = l.blocks.find((b) => b.id === (target ?? saved?.block ?? r.start)) ?? l.blocks[0];
     const session: Session = saved
-      ? { ...saved, block: block.id }
+      ? { ...saved, block: block.id, mode: target ? modes[0] : saved.mode }
       : {
           block: block.id,
           mode: modes[0],
@@ -94,6 +95,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           marks: {},
           answers: {},
         };
+    session.openedAt = Date.now();
     setBook({ ...book, last: id, sessions: { ...book.sessions, [id]: session } });
     setRoute(id);
     setNotes(false);
@@ -114,7 +116,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     </button>
   );
   const category = (r: (typeof routes)[number]) => [r.field, r.subject].filter(Boolean).join(" / ");
-  const recent = routes.find((r) => r.id === book.last);
+
   if (!active)
     return (
       <>
@@ -124,80 +126,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {status}
           <NightMode />
         </header>
-        <main className="home">
-          <section className="hero">
-            <div>
-              <small>LEARN SCOPE　 /　 학습 라이브러리</small>
-              <h1>{recent ? "이어서 탐구해 볼까요?" : "그림으로 이해하는 원리"}</h1>
-              <p>
-                {recent
-                  ? [
-                      category(recent),
-                      recent.chapter,
-                      recent.lesson.blocks.find((b) => b.id === book.sessions[recent.id]?.block)
-                        ?.title,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : "분야와 과목을 살펴보고 관심 있는 챕터를 골라 보세요."}
-              </p>
-              {recent && (
-                <button type="button" className="primary" onClick={() => open(recent.id)}>
-                  최근 학습 이어보기 →
-                </button>
-              )}
-            </div>
-            <svg viewBox="0 0 300 174" aria-hidden="true">
-              <title>한 점의 두 경로</title>
-              <path d="M10 120H290M145 6V168" stroke="currentColor" opacity=".35" />
-              <path d="M145 120H229L201 64Z" fill="#15ae9b33" stroke="currentColor" />
-              <path d="M145 120V8L89 36Z" fill="#15ae9b55" stroke="currentColor" />
-              <path
-                d="M201 64H257Q240 -12 89 36"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeDasharray="5 4"
-                fill="none"
-              />
-              <circle cx="201" cy="64" r="6" fill="currentColor" />
-              <circle cx="89" cy="36" r="6" fill="currentColor" />
-            </svg>
-          </section>
-          <h2>학습 경로</h2>
-          {errors.map((s) => (
-            <pre key={s}>{s}</pre>
-          ))}
-          <div className="cards">
-            {routes.map((r) => {
-              const s = book.sessions[r.id];
-              if (r.archived && !s) return null;
-              return (
-                <section key={r.id}>
-                  <small>{category(r)}</small>
-                  <h2>
-                    {r.archived ? `이전 판본 v${r.lesson.edition} · ` : ""}
-                    {r.chapter}
-                  </h2>
-                  <p>{r.goal}</p>
-                  {r.goal !== r.lesson.goal && (
-                    <details>
-                      <summary>학습 목표</summary>
-                      <p>{r.lesson.goal}</p>
-                    </details>
-                  )}
-                  <div className="row">
-                    <button type="button" className="primary" onClick={() => open(r.id)}>
-                      {s ? "이어보기" : "학습 시작"} →
-                    </button>
-                    <small>
-                      {s?.done.length ?? 0} / {r.lesson.blocks.length} 절 완료
-                    </small>
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        </main>
+        <Home routes={routes} concepts={concepts} errors={errors} book={book} open={open} />
       </>
     );
   const { lesson: l, id } = active;
