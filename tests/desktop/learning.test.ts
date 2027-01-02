@@ -241,7 +241,7 @@ desktop(
   },
   async ({ page, click }) => {
     const { grid, status } = labControls(page);
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     await page.getByText("A · 300회 저장됨").waitFor();
     assert.equal(await grid.locator("[data-cell]").count(), 16);
     await click("A 열기");

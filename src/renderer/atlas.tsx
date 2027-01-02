@@ -64,7 +64,7 @@ export const Atlas = memo(function Atlas({
       }
       const px = Math.max(0, x === undefined ? (box.clientWidth - sidebar) / 2 : x - sidebar);
       const py = Math.max(0, y === undefined ? (box.clientHeight - header) / 2 : y - header);
-      const next = Math.min(4, Math.max(1, zoom * factor));
+      const next = Math.min(4, Math.max(0.5, zoom * factor));
       const left = box.scrollLeft + px,
         top = box.scrollTop + py;
       flushSync(() => setZoom(next));
@@ -193,6 +193,7 @@ export const Atlas = memo(function Atlas({
       >
         <div
           className="map-sheet"
+          data-compact={zoom < 0.85}
           style={{ width: sidebar + width * zoom, height: header + height * zoom }}
         >
           <div className="era-axis" style={{ height: header }}>
@@ -300,6 +301,7 @@ export const Atlas = memo(function Atlas({
                   <button
                     type="button"
                     className="map-subject"
+                    style={zoom < 1 ? { maxWidth: column * zoom - 8 } : undefined}
                     aria-label={item.kind === "concept" ? `${item.name} 소개` : item.name}
                     title={[item.name, item.english].filter(Boolean).join(" · ")}
                     data-detail={item.kind !== "subject"}

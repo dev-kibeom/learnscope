@@ -525,7 +525,7 @@ desktop(
     await page.getByText("로컬 저장됨").waitFor();
   },
   async ({ page, click }) => {
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     const reward = page.getByRole("button", { name: "보상 정의", exact: true }).first();
     const ink = await page.locator("article").evaluate((el) => getComputedStyle(el).color);
     assert.equal(await reward.evaluate((el) => getComputedStyle(el).color), ink);

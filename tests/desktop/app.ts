@@ -54,7 +54,7 @@ export function desktop(name: string, run: Scenario, reopen?: Scenario) {
           page.setDefaultTimeout(5000);
           if (headless) await page.setViewportSize({ width: 1340, height: 920 });
           await page.context().setOffline(true);
-          await page.getByRole("searchbox", { name: "전체 학습 검색" }).waitFor();
+          await page.getByRole("searchbox", { name: "지식 검색" }).waitFor();
           await scenario(controls(page, profile));
           assert.deepEqual(errors, []);
           if (reopen) {

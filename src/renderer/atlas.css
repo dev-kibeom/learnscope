@@ -279,3 +279,20 @@
   max-height: 30vh;
   overflow: auto;
 }
+.map-sheet[data-compact="true"] .map-subject {
+  font-size: 11px;
+  padding: 0 4px;
+  line-height: 1;
+}
+.map-sheet[data-compact="true"] .map-subject small {
+  font-size: 9px;
+}
+.map-sheet[data-compact="true"] .era-axis span {
+  font-size: 11px;
+  text-align: center;
+  word-break: keep-all;
+}
+.map-sheet[data-compact="true"] .region-title {
+  padding: 0 3px;
+  font-size: 12px;
+}

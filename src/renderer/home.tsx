@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { normalize } from "../core/knowledge";
 import { knowledgeSearch } from "../core/knowledgeSearch";
 import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
@@ -87,20 +86,15 @@ export function Home({
     groups[groups.length - 1].push(block);
   }
   const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
-  const matches = normalize(query.trim());
+  const matches = find(query);
   return (
     <main className="home" aria-label="지식 로드맵">
       <div className="row">
         <span className="push" />
-        {!selection && recent[0] && (
-          <button type="button" onClick={() => open(recent[0].id)}>
-            최근 학습 이어보기 →
-          </button>
-        )}
         <input
           type="search"
-          aria-label="전체 학습 검색"
-          placeholder="과목, 개념, 절 검색"
+          aria-label="지식 검색"
+          placeholder="과목, 주제, 개념 검색"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
@@ -108,9 +102,9 @@ export function Home({
       {errors.map((s) => (
         <pre key={s}>{s}</pre>
       ))}
-      {matches && (
+      {query.trim() && (
         <section className="results">
-          {find(matches).map(([id, item]) => (
+          {matches.map(([id, item]) => (
             <button
               key={id}
               type="button"
@@ -129,30 +123,7 @@ export function Home({
               {item.name}
             </button>
           ))}
-          {available.flatMap((r) =>
-            r.lesson.blocks
-              .filter((b) =>
-                normalize(
-                  [
-                    r.field,
-                    r.subject,
-                    r.chapter,
-                    b.title,
-                    b.part,
-                    b.concept && concepts[b.concept]?.name,
-                  ].join("\n"),
-                ).includes(matches),
-              )
-              .map((b) => (
-                <button type="button" key={`${r.id}/${b.id}`} onClick={() => open(r.id, b.id)}>
-                  <small>
-                    {r.field} / {r.subject} · {r.chapter}
-                  </small>
-                  {b.number} {b.title}
-                </button>
-              )),
-          )}
-          <p>검색 결과가 없습니다.</p>
+          {!matches.length && <p>검색 결과가 없습니다.</p>}
         </section>
       )}
       {!selection && (
@@ -212,11 +183,7 @@ export function Home({
             )}
             <span className="push" />
             <button type="button" className="primary" onClick={() => open(route.id)}>
-              {!session
-                ? "학습 시작 →"
-                : route.id === book.last
-                  ? "최근 학습 이어보기 →"
-                  : "이어보기 →"}
+              {session ? "이어보기 →" : "학습 시작 →"}
             </button>
           </div>
           <p>{route.goal}</p>

@@ -64,9 +64,9 @@ desktop(
     await page.getByText("로컬 저장됨").waitFor();
   },
   async (app) => {
-    const { page, click, section } = app;
+    const { page, section } = app;
     const { code } = python(app);
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     await section("cost");
     await code.click();
     assert.match(await page.getByLabel("Python 코드").inputValue(), /gamma = 0\n/);

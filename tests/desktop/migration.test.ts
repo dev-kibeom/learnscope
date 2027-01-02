@@ -35,7 +35,7 @@ desktop(
     db.close();
   },
   async ({ profile, click, page }) => {
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     await page.getByText(/적용된 규칙을 확인/).waitFor();
     await click("확인");
     await page.getByText("이전 확인 문제 응답").click();
@@ -55,7 +55,7 @@ desktop(
     assert.equal(await page.getByText("A 교체").count(), 0);
     await page.getByText("로컬 저장됨").waitFor();
     await page.reload();
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     assert.equal(await page.getByText(/적용된 규칙을 확인/).count(), 0);
     const db = openRecords(join(profile, "learning.sqlite"));
     const session = db.read().sessions[id];

@@ -60,7 +60,15 @@ desktop(
     await page.getByText("검색 결과가 없습니다.").waitFor();
     await page.clock.setFixedTime(new Date(2025, 0, 3, 12));
     await search.fill("Q-Learning");
-    await page.locator(".results button").filter({ hasText: "2.8 " }).first().click();
+    assert.equal(
+      await page.locator(".results button").filter({ hasText: "표 기반 Q-Learning" }).count(),
+      0,
+    );
+    await page.locator(".results button").first().click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /표 기반 Q-Learning/ })
+      .click();
     await click("LearnScope");
     await click("수학");
     await page.clock.setFixedTime(new Date(2025, 0, 4, 12));
@@ -71,7 +79,10 @@ desktop(
       await page.locator(".atlas").innerText(),
       /최근|완료|열람|학습 가능|준비 중/,
     );
-    assert.doesNotMatch(await page.locator("main").innerText(), /지식 로드맵|최근 열람한 학습/);
+    assert.doesNotMatch(
+      await page.locator("main").innerText(),
+      /지식 로드맵|최근 열람한 학습|최근 학습 이어보기/,
+    );
     assert.deepEqual(await page.locator(".gallery time").allTextContents(), [
       "2025년 1월 4일 열람",
       "2025년 1월 3일 열람",
@@ -184,6 +195,25 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await shot("-zoom");
   await click("지도 초기화");
   assert.equal(await map.evaluate((el) => el.scrollLeft), 0);
+  await click("축소");
+  const reduced = Number.parseInt(await zoom.innerText(), 10);
+  assert.ok(reduced < 100);
+  await map.hover();
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, 600);
+  await page.keyboard.up("Control");
+  await page.waitForFunction(
+    (before) =>
+      Number.parseInt(document.querySelector('[aria-label="지도 초기화"]')?.textContent ?? "", 10) <
+      before,
+    reduced,
+  );
+  await shot("-reduced");
+  await map.getByRole("button", { name: "기하학", exact: true }).click();
+  await page.getByRole("dialog").getByRole("heading", { name: "기하학", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await click("지도 초기화");
+  assert.equal(await zoom.innerText(), "100%");
   await click("전체 화면");
   await page.getByRole("button", { name: "전체 화면 종료" }).waitFor();
   await click("AI");
