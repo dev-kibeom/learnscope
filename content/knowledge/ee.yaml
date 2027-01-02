@@ -1,0 +1,128 @@
+nodes:
+  circuits:
+    name: 전기회로
+    english: Electric Circuits
+    kind: subject
+    nature: domain
+    fields: [ee]
+    aliases: [회로이론]
+    summary: 전압과 전류의 관계로 연결된 소자의 응답을 계산합니다. 키르히호프 법칙과 등가 회로로 전원 분배와 과도 응답을 예측합니다.
+    prerequisite: [electronics, power]
+    representative: history.circuits
+  electronics:
+    name: 전자회로
+    english: Electronic Circuits
+    kind: subject
+    nature: domain
+    fields: [ee]
+    summary: 작은 신호를 증폭하거나 원하는 형태로 바꾸는 회로를 설계합니다. 트랜지스터의 바이어스와 증폭기 대역폭을 센서 신호 조절에 적용합니다.
+    application: [instruments]
+    representative: event.transistor
+  digital:
+    name: 디지털 논리회로
+    english: Digital Logic
+    kind: subject
+    nature: domain
+    fields: [ee, embedded]
+    aliases: [논리회로]
+    summary: "두 논리 상태의 조합과 기억으로 연산을 구현합니다. 조합 회로와 순차 회로, 타이밍을 분석해 카운터와 프로세서 제어부를 설계합니다."
+    foundation: [architecture]
+    representative: history.digital
+  semiconductor:
+    name: 반도체 공학
+    english: Semiconductor Engineering
+    kind: subject
+    nature: domain
+    fields: [ee]
+    summary: "물질의 전도성을 조절해 전류를 제어하는 원리를 배웁니다. 도핑과 접합, 전계 효과를 이용해 다이오드와 트랜지스터의 동작을 해석합니다."
+    foundation: [electronics]
+    keywords: [반도체 소자]
+    representative: event.transistor
+  power:
+    name: 전력전자
+    english: Power Electronics
+    kind: subject
+    nature: domain
+    fields: [ee]
+    summary: "손실을 줄이면서 전압과 전류의 형태를 바꿉니다. 스위칭과 에너지 저장, 리플을 분석해 충전기와 모터 인버터를 설계합니다."
+    application: [motors]
+    representative: history.power
+  motors:
+    name: 전기기기 및 전동기
+    english: Electric Machines
+    kind: subject
+    nature: domain
+    fields: [ee]
+    summary: "자기장을 통해 전기와 기계 에너지가 변환되는 과정을 다룹니다. 토크와 속도, 효율 곡선으로 로봇 관절의 구동기를 선정합니다."
+    application: [mechatronics]
+    keywords: [모터, 전동기]
+    representative: history.motors
+  instruments:
+    name: 센서 및 계측
+    english: Sensors and Instrumentation
+    kind: subject
+    nature: domain
+    fields: [ee, automation]
+    summary: "물리량을 읽을 수 있는 전기 신호로 변환합니다. 감도와 교정, 측정 불확실성을 따져 생산 라인의 변위와 온도를 측정합니다."
+    related: [actuation]
+    application: [fusion, mechatronics]
+    representative: history.instruments
+  analog:
+    name: 아날로그 전자공학
+    english: Analog Electronics
+    kind: topic
+    nature: domain
+    fields: [ee]
+    parents: [electronics]
+events:
+  history.circuits:
+    year: 1845
+    stage: development
+    text: 키르히호프가 전기 회로의 전류와 전압을 설명하는 법칙을 정식화하기 시작했다.
+    knowledge: [circuits]
+    sources: [https://mathshistory.st-andrews.ac.uk/SH/kirchhoff_sh.pdf#page=2]
+  history.instruments:
+    year: 1821
+    stage: origin
+    text: 제베크가 열전대 온도 측정의 물리적 기초인 열전 효과를 발견했다.
+    knowledge: [instruments]
+    sources: [https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nbsspecialpublication300v2.pdf#page=225]
+  history.power:
+    year: 1957
+    stage: development
+    text: 제너럴 일렉트릭이 산업용 전력 제어에 쓰이는 실리콘 제어 정류기를 상용화했다.
+    knowledge: [power]
+    sources: [https://technav.ieee.org/topic/thyristors-and-silicon-controlled-rectifiers/]
+  history.motors:
+    year: 1821
+    stage: development
+    text: 패러데이가 전류와 자기장의 상호작용으로 연속 회전을 일으키는 장치를 만들었다.
+    knowledge: [motors]
+    sources: [https://www.rigb.org/explore-science/explore/collection/michael-faradays-electric-magnetic-rotation-apparatus-motor]
+  history.digital:
+    year: 1938
+    stage: development
+    text: 섀넌이 릴레이와 스위칭 회로를 기호 논리로 분석하는 연구를 논문으로 발표했다.
+    knowledge: [digital]
+    sources: [https://tubes.mit.edu/6S917/_static/2025/resources/shannon38.pdf#page=1]
+references:
+  milestone.circuits:
+    text: MIT의 회로와 전자공학 입문 수업이 회로망의 동특성과 트랜지스터 증폭기를 함께 다뤘다.
+    knowledge: [circuits, electronics]
+    sources: [https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/]
+  milestone.digital:
+    text: "MIT 디지털 시스템 실습에서 논리 회로와 상태 기계, FPGA의 타이밍을 다뤘다."
+    knowledge: [digital]
+    sources: [https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/]
+  milestone.power:
+    text: MIT 전력전자 강의에서 전자 회로를 에너지 변환과 제어에 적용했다.
+    knowledge: [power]
+    sources: [https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/]
+  milestone.motors:
+    text: MIT 전기기기 강의에서 전기와 기계 사이의 에너지 변환 시스템을 분석했다.
+    knowledge: [motors]
+    sources: [https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/]
+  milestone.instruments:
+    text: MIT가 측정과 신호를 중심으로 전자공학 실습을 진행했다.
+    knowledge: [instruments]
+    sources: [https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/]

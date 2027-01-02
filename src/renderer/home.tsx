@@ -1,7 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { knowledgeSearch } from "../core/knowledgeSearch";
 import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
 import { Atlas } from "./atlas";
+
+const openedDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" });
 
 function Cover({ route }: { route: Route }) {
   return (
@@ -45,6 +48,66 @@ function Cover({ route }: { route: Route }) {
   );
 }
 
+function KnowledgeSearch({
+  knowledge,
+  onSelect,
+}: {
+  knowledge: Library["knowledge"];
+  onSelect: (id: string) => void;
+}) {
+  const [query, search] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
+  const matches = find(query);
+  return (
+    <search
+      className="knowledge-search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) search("");
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && query) {
+          e.preventDefault();
+          search("");
+          input.current?.focus();
+        }
+      }}
+    >
+      <input
+        ref={input}
+        type="search"
+        aria-label="지식 검색"
+        placeholder="지식 검색"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+      />
+      {query.trim() && (
+        <section className="results" aria-label="지식 검색 결과">
+          {matches.map(([id, item]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                search("");
+                onSelect(id);
+              }}
+            >
+              <small>
+                {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
+                {item.kind === "subject"
+                  ? "과목 소개"
+                  : item.parents.map((p) => knowledge.nodes[p]?.name).join(" · ")}
+              </small>
+              {item.name}
+            </button>
+          ))}
+          {!matches.length && <p>검색 결과가 없습니다.</p>}
+        </section>
+      )}
+    </search>
+  );
+}
+
 export function Home({
   knowledge,
   routes,
@@ -56,7 +119,6 @@ export function Home({
   const [selection, select] = useState<string>();
   const [expanded, expand] = useState(false);
   const [inspected, inspect] = useState<string>();
-  const [query, search] = useState("");
   const available = useMemo(
     () => routes.filter((r) => !r.archived || book.sessions[r.id]),
     [routes, book.sessions],
@@ -65,8 +127,8 @@ export function Home({
     .filter((r) => book.sessions[r.id])
     .sort(
       (a, b) =>
-        Number(b.id === book.last) - Number(a.id === book.last) ||
-        (book.sessions[b.id].openedAt ?? 0) - (book.sessions[a.id].openedAt ?? 0),
+        (book.sessions[b.id].openedAt ?? 0) - (book.sessions[a.id].openedAt ?? 0) ||
+        Number(b.id === book.last) - Number(a.id === book.last),
     );
   const route = available.find((r) => r.id === selection) ?? recent[0] ?? available[0];
 
@@ -82,102 +144,23 @@ export function Home({
     if (block.part || !groups.length) groups.push([]);
     groups[groups.length - 1].push(block);
   }
-  const searchIndex = useMemo(
-    () =>
-      new Map(
-        Object.entries(concepts).map(([id, item]) => [
-          id,
-          [
-            item.name,
-            ...item.aliases,
-            ...item.fields.map((f) => knowledge.fields[f]?.name),
-            ...item.parents.map((p) => concepts[p]?.name),
-            ...knowledge.history[id].map((e) => e.text),
-          ]
-            .join(" ")
-            .toLowerCase(),
-        ]),
-      ),
-    [concepts, knowledge],
+  const searchBox = (
+    <KnowledgeSearch
+      knowledge={knowledge}
+      onSelect={(id) => {
+        select(undefined);
+        inspect(id);
+      }}
+    />
   );
-  const matches = query.trim().toLowerCase();
   return (
-    <main className="home">
-      <div className="row">
-        <h1>지식 로드맵</h1>
-        <span className="push" />
-        {!selection && recent[0] && (
-          <button type="button" onClick={() => open(recent[0].id)}>
-            최근 학습 이어보기 →
-          </button>
-        )}
-        <input
-          type="search"
-          aria-label="전체 학습 검색"
-          placeholder="과목, 개념, 절 검색"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </div>
+    <main className="home" aria-label="지식 로드맵">
       {errors.map((s) => (
         <pre key={s}>{s}</pre>
       ))}
-      {matches && (
-        <section className="results">
-          {Object.entries(concepts)
-            .filter(([id]) => searchIndex.get(id)?.includes(matches))
-            .sort(
-              ([, a], [, b]) =>
-                Number(b.name.toLowerCase() === matches) - Number(a.name.toLowerCase() === matches),
-            )
-            .map(([id, item]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  search("");
-                  select(undefined);
-                  inspect(id);
-                }}
-              >
-                <small>
-                  {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
-                  {item.kind === "subject"
-                    ? "과목 소개"
-                    : item.parents.map((p) => concepts[p]?.name).join(" · ")}
-                </small>
-                {item.name}
-              </button>
-            ))}
-          {available.flatMap((r) =>
-            r.lesson.blocks
-              .filter((b) =>
-                [
-                  r.field,
-                  r.subject,
-                  r.chapter,
-                  b.title,
-                  b.part,
-                  b.concept && concepts[b.concept]?.name,
-                ]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(matches),
-              )
-              .map((b) => (
-                <button type="button" key={`${r.id}/${b.id}`} onClick={() => open(r.id, b.id)}>
-                  <small>
-                    {r.field} / {r.subject} · {r.chapter}
-                  </small>
-                  {b.number} {b.title}
-                </button>
-              )),
-          )}
-          <p>검색 결과가 없습니다.</p>
-        </section>
-      )}
       {!selection && (
         <Atlas
+          searchBox={searchBox}
           inspected={inspected}
           inspect={inspect}
           knowledge={knowledge}
@@ -203,6 +186,7 @@ export function Home({
             <button type="button" aria-expanded={expanded} onClick={() => expand(!expanded)}>
               {expanded ? "지도 접기" : "전체 절 보기"}
             </button>
+            {searchBox}
           </div>
           {subjects.length > 1 && (
             <div className="row">
@@ -233,11 +217,7 @@ export function Home({
             )}
             <span className="push" />
             <button type="button" className="primary" onClick={() => open(route.id)}>
-              {!session
-                ? "학습 시작 →"
-                : route.id === book.last
-                  ? "최근 학습 이어보기 →"
-                  : "이어보기 →"}
+              {session ? "이어보기 →" : "학습 시작 →"}
             </button>
           </div>
           <p>{route.goal}</p>
@@ -306,33 +286,37 @@ export function Home({
         </section>
       )}
       {recent.length > 0 && (
-        <>
-          <h2>최근 열람한 학습</h2>
-          <div className="gallery">
-            {recent.map((r) => {
-              const s = book.sessions[r.id];
-              const block = r.lesson.blocks.find((b) => b.id === s.block);
-              return (
-                <button type="button" key={r.id} onClick={() => open(r.id)}>
-                  <Cover route={r} />
-                  <small>
-                    {r.field}
-                    {r.archived && ` · 이전 판본 v${r.lesson.edition}`}
-                  </small>
-                  <strong>{r.subject || r.chapter}</strong>
-                  {r.subject && <span>{r.chapter}</span>}
-                  <span>
-                    {block?.number} {block?.title}
-                  </span>
-                  <progress value={s.done.length} max={r.lesson.blocks.length} />
-                  <small>
-                    {s.done.length} / {r.lesson.blocks.length} 절 완료　　이어보기 →
-                  </small>
-                </button>
-              );
-            })}
-          </div>
-        </>
+        <section className="gallery" aria-label="최근 열람한 학습">
+          {recent.map((r) => {
+            const s = book.sessions[r.id];
+            const opened = s.openedAt === undefined ? undefined : new Date(s.openedAt);
+            const block = r.lesson.blocks.find((b) => b.id === s.block);
+            return (
+              <button type="button" key={r.id} onClick={() => open(r.id)}>
+                <Cover route={r} />
+                <small>
+                  {r.field}
+                  {r.archived && ` · 이전 판본 v${r.lesson.edition}`}
+                  {" · "}
+                  {opened ? (
+                    <time dateTime={opened.toISOString()}>{openedDate.format(opened)} 열람</time>
+                  ) : (
+                    "열람일 미상"
+                  )}
+                </small>
+                <strong>{r.subject || r.chapter}</strong>
+                {r.subject && <span>{r.chapter}</span>}
+                <span>
+                  {block?.number} {block?.title}
+                </span>
+                <progress value={s.done.length} max={r.lesson.blocks.length} />
+                <small>
+                  {s.done.length} / {r.lesson.blocks.length} 절 완료　　이어보기 →
+                </small>
+              </button>
+            );
+          })}
+        </section>
       )}
     </main>
   );

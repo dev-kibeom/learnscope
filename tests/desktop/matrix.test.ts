@@ -164,7 +164,7 @@ desktop(
   async ({ page, click }) => {
     const range = page.getByLabel("재생 위치");
     const plane = page.locator("svg.plane").first();
-    await click("최근 학습 이어보기 →");
+    await page.locator(".gallery button").first().click();
     await plane.waitFor();
     assert.equal(await range.inputValue(), saved);
     assert.equal(await page.locator(".plane").count(), 2);

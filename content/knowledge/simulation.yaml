@@ -1,0 +1,197 @@
+nodes:
+  system-intro:
+    name: 모델링·시뮬레이션 개론
+    english: Introduction to Modeling and Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    aliases: [모델링 및 시뮬레이션 개론]
+    summary: "현실을 어느 정도로 단순화할지 실험 목적에 맞춰 정합니다. 경계와 가정, 모델 검증과 타당성 확인을 구별해 가상 실험을 계획합니다."
+    related: [system-model, discrete-event]
+    representative: history.numerical-sim
+  numerical-sim:
+    name: 수치 시뮬레이션
+    english: Numerical Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: 연속 모델의 시간과 공간을 나눠 컴퓨터로 근사합니다. 적분법과 간격에 따른 안정성과 오차를 비교해 열 확산과 물체 운동을 모의합니다.
+    foundation: [rigid, deform]
+    representative: history.numerical-sim
+  rigid:
+    name: 강체 시뮬레이션
+    english: Rigid Body Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: 변형이 작은 물체의 위치와 방향을 시간에 따라 계산합니다. 회전 적분과 관절 구속을 물리 엔진에 적용해 링크 운동을 재현합니다.
+    related: [contact]
+    foundation: [robot-sim]
+    keywords: [강체 동역학]
+    representative: history.rigid
+  deform:
+    name: 변형체 시뮬레이션
+    english: Deformable Body Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: 힘을 받을 때 형상이 달라지는 물체를 모의합니다. 재료 모형과 유한요소 메시를 정하고 변위와 응력의 수렴을 따져 구조물을 해석합니다.
+    related: [cad]
+    keywords: [유한요소법, FEM]
+    representative: history.deform
+  contact:
+    name: 충돌과 접촉 모델링
+    english: Collision Detection and Contact Modeling
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: "물체가 만나는 시점과 이후의 운동을 구별해 계산합니다. 경계 상자와 접촉점, 마찰과 반발을 이용해 파지와 미끄러짐을 재현합니다."
+    application: [robot-sim]
+    keywords: [접촉 및 마찰 모델링]
+    representative: history.rigid
+  discrete-event:
+    name: 이산 사건 시뮬레이션
+    english: Discrete-Event Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: 상태가 바뀌는 사건의 시각만 따라가며 대기와 자원 이용을 계산합니다. 이벤트 목록과 대기열로 생산 병목과 창구 수를 평가합니다.
+    related: [processes]
+    application: [production]
+    representative: history.discrete-event
+  stochastic:
+    name: 확률 시뮬레이션
+    english: Stochastic Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation]
+    summary: "입력이 불확실한 모델을 반복 표집해 결과의 분포를 구합니다. 난수와 분산 감소, 신뢰구간을 이용해 수요 변동의 영향을 추정합니다."
+    related: [probability, statistics]
+    keywords: [몬테카를로 시뮬레이션, Monte Carlo]
+    representative: milestone.stochastic
+  robot-sim:
+    name: 로봇 시뮬레이션
+    english: Robot Simulation
+    kind: subject
+    nature: domain
+    fields: [simulation, robotics]
+    summary: 실제 로봇의 동작과 센서를 가상 환경에 재현합니다. 매개변수 식별과 환경 무작위화로 모사 오차를 살펴 학습 정책을 실제 장치로 이전합니다.
+    related: [identification, intelligence]
+    representative: milestone.robot-sim
+  twin:
+    name: 디지털 트윈
+    english: Digital Twin
+    kind: subject
+    nature: domain
+    fields: [simulation, automation]
+    summary: 실제 자산과 가상 모델을 관측 데이터로 연결합니다. 동기화 주기와 모형의 충실도를 비교해 가상 시운전과 설비 상태 분석을 지원합니다.
+    related: [system-model]
+    application: [predictive]
+    representative: history.twin
+  integration-method:
+    name: 수치적분
+    english: Numerical Integration
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [numerical-sim]
+  collision:
+    name: 충돌 검출
+    english: Collision Detection
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [contact]
+  physics-engine:
+    name: 물리 엔진
+    english: Physics Engines
+    kind: topic
+    nature: platform
+    fields: [simulation]
+    parents: [rigid]
+  transfer:
+    name: 시뮬레이션과 현실 간 전이
+    english: Simulation Transfer
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [robot-sim]
+    keywords: [Sim-to-Real, Real-to-Sim, Sim2Real]
+    representative: milestone.robot-sim
+  commissioning:
+    name: 가상 시운전
+    english: Virtual Commissioning
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [twin]
+events:
+  milestone.rigid:
+    year: 2022
+    text: 관절과 접촉이 있는 물리계를 모사하는 MuJoCo의 소스 코드가 공개됐다.
+    knowledge: [rigid, contact]
+    sources: [https://mujoco.readthedocs.io/en/stable/overview.html]
+    stage: development
+  milestone.stochastic:
+    year: 1953
+    text: 메트로폴리스와 동료들이 컴퓨터로 물질의 상태 방정식을 계산한 연구 보고서를 냈다.
+    knowledge: [stochastic, stat-mech]
+    sources: [https://www.osti.gov/biblio/4390578]
+    stage: development
+  milestone.robot-sim:
+    year: 2017
+    text: 도메인 무작위화 연구가 가상 환경에서 훈련한 시각 모델을 실제 로봇으로 이전하는 실험을 보고했다.
+    knowledge: [robot-sim, transfer]
+    sources: [https://arxiv.org/abs/1703.06907]
+    stage: application
+  history.numerical-sim:
+    year: 1950
+    stage: application
+    text: 연구진이 ENIAC으로 대기의 변화를 수치 계산해 일기 예보를 시험했다.
+    knowledge: [numerical-sim, system-intro]
+    sources: [https://vos.noaa.gov/MWL/dec_07/weatherprediction.shtml]
+  history.deform:
+    year: 1956
+    stage: development
+    text: 터너와 동료들이 복잡한 구조물의 강성과 변형을 요소 단위로 계산하는 방법을 발표했다.
+    knowledge: [deform]
+    sources: [https://www.ce.memphis.edu/7117/notes/presentations/papers/Turner%20et%20al%20%281956%29%20Stiffness%20and%20deflection%20analysis%20of%20comlex%20strucutres.pdf#page=2, https://cir.nii.ac.jp/crid/1363107368684136832]
+  history.discrete-event:
+    year: 1966
+    stage: development
+    text: 달과 뉘고르가 이산 사건으로 진행되는 시스템을 기술하기 위한 SIMULA 언어를 논문으로 소개했다.
+    knowledge: [discrete-event]
+    sources: [https://www.cs.tufts.edu/comp/150FP/archive/kristen-nygaard/simula-cacm-1966.pdf#page=1]
+  history.twin:
+    year: 2012
+    stage: development
+    text: NASA와 미 공군 연구진이 미래 비행체의 수명 관리에 디지털 트윈을 적용하는 방안을 제안했다.
+    knowledge: [twin]
+    sources: [https://ntrs.nasa.gov/citations/20120008178]
+  history.rigid:
+    year: 1994
+    stage: development
+    text: 바라프가 서로 관통할 수 없는 강체 사이의 접촉력을 빠르게 계산하는 알고리즘을 발표했다.
+    knowledge: [rigid, contact]
+    sources: [https://publications.ri.cmu.edu/fast-contact-force-computation-for-nonpenetrating-rigid-bodies]
+references:
+  milestone.system-intro:
+    text: 자이글러의 Winter Simulation Conference 발표 자료. 해상도가 다른 시뮬레이션 모델을 짝으로 개발하는 방법을 다룬다.
+    knowledge: [system-intro]
+    sources: [https://www.informs-sim.org/wsc17papers/includes/files/002.pdf]
+  milestone.numerical-sim:
+    text: MIT 수치 시뮬레이션 수업이 공학 시스템의 거동을 계산하는 수치 기법을 다뤘다.
+    knowledge: [numerical-sim]
+    sources: [https://ocw.mit.edu/courses/6-336j-introduction-to-numerical-simulation-sma-5211-fall-2003/]
+  milestone.deform:
+    text: MIT가 고체와 구조물의 선형·비선형 해석에 유한요소법을 적용하는 과정을 가르쳤다.
+    knowledge: [deform]
+    sources: [https://ocw.mit.edu/courses/2-092-finite-element-analysis-of-solids-and-fluids-i-fall-2009/]
+  milestone.twin:
+    text: 미국 NIST가 ISO 23247에 기반한 제조 디지털 트윈 사례로 가상 시운전 등을 설명했다.
+    knowledge: [twin]
+    sources: [https://www.nist.gov/publications/use-case-scenarios-digital-twin-implementation-based-iso-23247, https://nvlpubs.nist.gov/nistpubs/ams/NIST.AMS.400-2.pdf]
+  milestone.discrete-event:
+    text: 이산 사건 시뮬레이션 도구 SimPy의 1.3 배포 자료.
+    knowledge: [discrete-event]
+    sources: [https://simpy.readthedocs.io/en/latest/about/history.html]

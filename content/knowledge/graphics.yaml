@@ -1,0 +1,162 @@
+nodes:
+  graphics-intro:
+    name: 컴퓨터 그래픽스 개론
+    english: Introduction to Computer Graphics
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: "장면의 수치 표현이 화면의 픽셀이 되는 과정을 살핍니다. 좌표 변환과 투영, 색 표현을 이용해 간단한 가상 장면을 구성합니다."
+    related: [linear, rendering]
+    representative: milestone.cad
+  geometry-model:
+    name: 기하 모델링
+    english: Geometric Modeling
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: "복잡한 형상을 수정 가능한 데이터로 표현합니다. 곡선과 곡면, 삼각형 메시의 정밀도와 저장 비용을 비교해 제품 모델을 만듭니다."
+    application: [rendering]
+    keywords: [곡면 모델링]
+    representative: milestone.cad
+  rendering:
+    name: 렌더링 파이프라인
+    english: Rendering Pipeline
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: "기하 정보를 픽셀의 색과 깊이로 바꾸는 절차를 구분합니다. 클리핑과 래스터화, 텍스처 보간을 이용해 가려짐과 표면 무늬를 표현합니다."
+    foundation: [gpu]
+    representative: history.rendering
+  gpu:
+    name: 그래픽스 프로그래밍
+    english: Graphics Programming
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: 장면 데이터를 병렬 그래픽 장치에서 처리하는 코드를 설계합니다. 버퍼와 셰이더의 데이터 흐름을 조절해 대화형 화면을 구현합니다.
+    related: [parallel]
+    foundation: [real-render]
+    keywords: [GPU 프로그래밍]
+    representative: milestone.gpu
+  lighting:
+    name: 조명 및 재질
+    english: Lighting and Materials
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: 같은 모양이라도 빛과 표면에 따라 달라지는 색을 계산합니다. 반사 분포와 광원 모델을 비교해 금속과 거친 표면을 표현합니다.
+    foundation: [physical-render]
+    keywords: [음영, Shading]
+    representative: history.lighting
+  physical-render:
+    name: 물리 기반 렌더링
+    english: Physically Based Rendering
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    aliases: [PBR]
+    summary: 빛의 전달을 모사해 간접 조명과 반사를 합성합니다. 광선 교차와 확률 표본의 분산을 분석해 제품 시각화의 잡음을 줄입니다.
+    related: [stochastic]
+    representative: history.physical-render
+  animation:
+    name: 컴퓨터 애니메이션
+    english: Computer Animation
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: "시간에 따라 물체와 캐릭터의 자세를 생성합니다. 키프레임 보간과 골격 변형, 물리 운동을 결합해 자연스러운 보행을 표현합니다."
+    related: [kinematics, rigid]
+    keywords: [키프레임]
+    representative: milestone.animation
+  real-render:
+    name: 실시간 렌더링
+    english: Real-Time Rendering
+    kind: subject
+    nature: domain
+    fields: [graphics]
+    summary: "정해진 프레임 시간에 장면을 그리도록 계산량을 조절합니다. 가시성 제거와 상세 수준, 조명 근사를 게임 엔진과 훈련 시뮬레이터에 적용합니다."
+    related: [animation]
+    representative: milestone.gpu
+  transforms:
+    name: 좌표계와 기하 변환
+    english: Geometric Transformations
+    kind: topic
+    nature: theory
+    fields: [graphics]
+    parents: [graphics-intro]
+  raster:
+    name: 래스터화
+    english: Rasterization
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [rendering]
+  texture:
+    name: 텍스처 매핑
+    english: Texture Mapping
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [rendering]
+  shader:
+    name: 셰이더
+    english: Shader
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [gpu]
+  ray:
+    name: 광선 추적
+    english: Ray Tracing
+    kind: topic
+    nature: method
+    fields: [graphics]
+    aliases: [레이트레이싱]
+    parents: [physical-render]
+  engines:
+    name: 게임 엔진
+    english: Game Engines
+    kind: topic
+    nature: platform
+    fields: [graphics]
+    parents: [real-render]
+events:
+  milestone.gpu:
+    year: 1999
+    text: 엔비디아가 실시간 3D 그래픽 처리를 담당하는 GeForce 256을 출시하며 GPU라는 표현을 사용했다.
+    knowledge: [gpu, real-render]
+    sources: [https://www.computerhistory.org/timeline/graphics-games/]
+    stage: development
+  milestone.animation:
+    year: 1972
+    text: 캣멀과 파크가 컴퓨터로 형상의 움직임을 합성한 《Halftone Animation》을 제작했다.
+    knowledge: [animation]
+    sources: [https://computerhistory.org/exhibits/technology-art/]
+    stage: development
+  history.physical-render:
+    year: 1986
+    stage: establishment
+    text: 카지야가 장면에서 빛의 전달을 통합적으로 기술하는 렌더링 방정식을 발표했다.
+    knowledge: [physical-render]
+    sources: [https://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S13/papers/kajiya_rendering_equation_86.pdf#page=1, "https://cir.nii.ac.jp/crid/1360011146612130944?lang=en"]
+  history.lighting:
+    year: 1975
+    stage: development
+    text: 퐁이 컴퓨터로 물체의 표면을 표현하는 조명과 음영 계산 방법을 발표했다.
+    knowledge: [lighting]
+    sources: [https://users.cs.northwestern.edu/~ago820/cs395/Papers/Phong_1975.pdf#page=1, https://cir.nii.ac.jp/crid/1363107368440149504]
+  history.rendering:
+    year: 1984
+    stage: development
+    text: 포터와 더프가 디지털 영상의 여러 층을 합성하는 연산 체계를 발표했다.
+    knowledge: [rendering]
+    sources: [https://keithp.com/~keithp/porterduff/p253-porter.pdf#page=1]
+references:
+  milestone.graphics-intro:
+    text: "MIT 컴퓨터 그래픽스 수업에서 변환과 그래픽스 파이프라인, 텍스처 매핑과 애니메이션을 다뤘다."
+    knowledge: [graphics-intro, rendering, animation]
+    sources: [https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/]
+  milestone.lighting:
+    text: "《Physically Based Rendering》 4판이 출간되어 재질과 광원, 빛의 수송을 렌더러 구현과 연결했다."
+    knowledge: [lighting, physical-render]
+    sources: [https://pbr-book.org/, https://pbr-book.org/4ed/contents]

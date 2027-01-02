@@ -1,0 +1,152 @@
+nodes:
+  statics:
+    name: 정역학
+    english: Statics
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    summary: 구조물이 움직이지 않는 조건을 힘과 모멘트의 평형으로 구합니다. 자유물체도와 지점 반력으로 트러스와 보의 하중을 계산합니다.
+    prerequisite: [materials]
+    representative: history.statics
+  materials:
+    name: 재료역학
+    english: Mechanics of Materials
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    summary: "외력을 받는 부품이 얼마나 변형되는지 응력과 변형률로 분석합니다. 인장과 굽힘, 비틀림을 비교해 축과 보의 단면을 정합니다."
+    foundation: [machine, deform]
+    keywords: [고체역학]
+    representative: history.materials
+  machine:
+    name: 기계요소설계
+    english: Machine Element Design
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    summary: 하중과 수명 요구를 만족하는 기계 부품을 설계합니다. 피로와 마찰을 고려해 감속기의 기어와 베어링을 선정합니다.
+    related: [cad]
+    keywords: [기계 설계]
+    representative: history.machine
+  vibration:
+    name: 진동공학
+    english: Mechanical Vibrations
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    summary: "주기적 힘에 의한 과도한 진폭을 예측합니다. 고유진동수와 감쇠, 모드 형상을 구해 회전기계의 방진 구조를 설계합니다."
+    related: [dynamics]
+    representative: milestone.waves.1747
+  thermal:
+    name: 열 및 유체 시스템
+    english: Thermal and Fluid Systems
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    aliases: [열유체 시스템]
+    summary: 열과 유체를 운반하는 장치의 성능을 분석합니다. 열전달과 압력 손실을 함께 계산해 냉각 회로와 열교환기를 선정합니다.
+    related: [fluid-power]
+    representative: milestone.thermo
+  cad:
+    name: 컴퓨터 지원 설계와 해석
+    english: Computer-Aided Design and Engineering
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    summary: 설계 의도를 도면과 디지털 형상에 보존합니다. 치수·공차와 구속 조건을 정의하고 해석 모델로 바꿔 조립 간섭과 강성을 검토합니다.
+    related: [geometry-model]
+    application: [manufacturing]
+    keywords: [CAD, CAE]
+    representative: milestone.cad
+  manufacturing:
+    name: 제조공학
+    english: Manufacturing Engineering
+    kind: subject
+    nature: domain
+    fields: [mechanical]
+    aliases: [생산공학]
+    summary: "재료를 요구 형상으로 가공하는 공정을 선택합니다. 성형과 절삭, 조립의 오차와 원가를 비교해 생산 순서와 검사 지점을 정합니다."
+    foundation: [production]
+    representative: history.production
+  mechatronics:
+    name: 메카트로닉스
+    english: Mechatronics
+    kind: subject
+    nature: domain
+    fields: [mechanical, automation]
+    summary: "기계 구조와 전자 회로, 제어기를 결합해 움직이는 장치를 설계합니다. 구동력과 측정 범위, 주기를 맞춰 자동 위치 결정 장치를 개발합니다."
+    related: [control]
+    application: [integration]
+    representative: history.mechatronics
+  drawing:
+    name: 기계제도
+    english: Mechanical Drawing
+    kind: topic
+    nature: method
+    fields: [mechanical]
+    parents: [cad]
+  actuation:
+    name: 센서와 액추에이터
+    english: Sensors and Actuators
+    kind: topic
+    nature: hardware
+    fields: [mechanical, automation]
+    parents: [mechatronics]
+events:
+  milestone.cad:
+    year: 1963
+    text: 서덜랜드가 MIT에 제출한 박사논문에서 화면 위 도형과 제약을 대화식으로 편집하는 Sketchpad를 설명했다.
+    knowledge: [cad, geometry-model, graphics-intro]
+    sources: [https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf]
+    stage: development
+  archimedes.balance:
+    text: 아르키메데스가 평면의 평형과 지레의 원리를 논증했다. 저술 연도는 특정하지 않았다.
+    knowledge: [statics]
+    sources: [https://mathshistory.st-andrews.ac.uk/Extras/Archimedes_on_statics/]
+    stage: establishment
+  history.mechatronics:
+    year: 1969
+    stage: origin
+    text: 야스카와의 모리 데쓰로가 기계와 전자를 결합한 명칭 Mechatronics의 상표 등록을 출원했다. 상표 등록은 1972년이다.
+    knowledge: [mechatronics]
+    sources: [https://www.yaskawa-global.com/milestones/1960s]
+  history.materials:
+    year: 1678
+    stage: publication
+    text: 훅이 스프링에 관한 강연에서 탄성 변형과 힘의 비례 관계를 설명했다.
+    knowledge: [materials]
+    sources: [https://mathshistory.st-andrews.ac.uk//Biographies/Hooke/]
+  history.machine:
+    year: 1800
+    stage: development
+    text: 모즐리가 정밀한 나사산을 가공하는 나사 절삭 선반을 제작했다.
+    knowledge: [machine, manufacturing]
+    sources: [https://collection.sciencemuseumgroup.org.uk/objects/co46284/]
+    approximate: true
+  history.statics:
+    year: 1687
+    stage: development
+    text: 바리뇽이 여러 힘의 합성을 연구한 《새로운 역학 계획》을 출간했다.
+    knowledge: [statics]
+    sources: [https://mathshistory.st-andrews.ac.uk//Biographies/Varignon/]
+references:
+  milestone.statics:
+    text: MIT의 역학과 재료 수업이 힘과 모멘트의 평형에서 출발해 고체의 거동을 다뤘다.
+    knowledge: [statics, materials]
+    sources: [https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/pages/lecture-notes/, https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/]
+  milestone.machine:
+    text: MIT의 정밀 기계 설계 강의에서 정밀 공학 원리와 설계 경험칙을 다뤘다.
+    knowledge: [machine]
+    sources: [https://ocw.mit.edu/courses/2-75-precision-machine-design-fall-2001/]
+  milestone.vibration:
+    text: MIT가 기계계를 집중 매개변수 모델로 나타내 동역학과 진동을 가르쳤다.
+    knowledge: [vibration]
+    sources: [https://ocw.mit.edu/courses/2-003j-dynamics-and-vibration-13-013j-fall-2002/]
+  milestone.mechatronics:
+    text: MIT 학생들이 전기와 기계를 결합한 현장 로봇을 설계하고 제작해 시험했다.
+    knowledge: [mechatronics, integration]
+    sources: [https://ocw.mit.edu/courses/2-017j-design-of-electromechanical-robotic-systems-fall-2009/]
+  milestone.manufacturing:
+    text: "MIT의 설계·제조 수업이 제조 공정과 장비 제어, 생산 시스템과 제조를 고려한 설계를 연결했다."
+    knowledge: [manufacturing]
+    sources: [https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/]

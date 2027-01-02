@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { dateLabel, type Knowledge, labels } from "../core/knowledge";
+import { dateLabel, type Knowledge, labels, natures, stages } from "../core/knowledge";
 import type { Choices } from "../core/navigation";
 
 export function SubjectInfo({
@@ -21,22 +21,19 @@ export function SubjectInfo({
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  const { nodes, history, adjacent, fields, years, children } = knowledge;
+
+  const { nodes, history, reading, dates, adjacent, fields, years, children } = knowledge;
   const item = nodes[name];
   const subjects = knowledge.subjectsOf(name);
   const owner = subjects.length === 1 ? subjects[0] : name;
   const subject = nodes[owner];
   const { paths, targets, shared } = choices;
   const groups = new Map<string, Set<string>>();
-  for (const id of new Set([owner, name])) {
-    for (const { from, to, kind } of adjacent[id]) {
-      if (id !== name && kind !== "prerequisite" && kind !== "application" && kind !== "related")
-        continue;
-      const label = labels[kind][from === id ? 0 : 1];
-      const group = groups.get(label) ?? new Set<string>();
-      group.add(from === id ? to : from);
-      groups.set(label, group);
-    }
+  for (const { from, to, kind } of adjacent[name]) {
+    const label = labels[kind][from === name ? 0 : 1];
+    const group = groups.get(label) ?? new Set<string>();
+    group.add(from === name ? to : from);
+    groups.set(label, group);
   }
   function group(label: string, ids = groups.get(label)) {
     if (!ids?.size) return null;
@@ -65,7 +62,15 @@ export function SubjectInfo({
     >
       <div className="row">
         <small>
-          {item.fields.map((id) => fields[id]?.name).join(" · ")} / {item.name}
+          {item.fields
+            .map((id) => {
+              const groups = knowledge
+                .subfieldsOf(name, id)
+                .map((key) => fields[id].subfields[key].name);
+              return groups.length ? `${fields[id].name} › ${groups.join(", ")}` : fields[id]?.name;
+            })
+            .join(" · ")}{" "}
+          / {item.name}
         </small>
         <span className="push" />
         <button type="button" onClick={() => dialog.current?.close()}>
@@ -74,7 +79,7 @@ export function SubjectInfo({
       </div>
       <div className="learning-flow">
         <div>
-          <h3>먼저 살펴볼 과목 →</h3>
+          <h3>선수와 활용 지식</h3>
           {group("선수 지식")}
           {group("활용하는 지식")}
           {!groups.has("선수 지식") && !groups.has("활용하는 지식") && (
@@ -85,10 +90,15 @@ export function SubjectInfo({
           <h2 id="subject-name">{subject.name}</h2>
           {subject.summary && <p>{subject.summary}</p>}
           {owner !== name && <strong>{item.name}</strong>}
+          <small>
+            {[item.english, item.nature && natures[item.nature]].filter(Boolean).join(" · ")}
+          </small>
+          {item.aliases.length > 0 && <small>동의어·약어 · {item.aliases.join(" · ")}</small>}
+          {item.keywords.length > 0 && <small>관련 검색어 · {item.keywords.join(" · ")}</small>}
           {owner !== name && item.summary && <p>{item.summary}</p>}
         </div>
         <div>
-          <h3>→ 이어서 배울 과목</h3>
+          <h3>후속과 응용 지식</h3>
           {group("후속 과목")}
           {group("응용 분야")}
           {!groups.has("후속 과목") && !groups.has("응용 분야") && (
@@ -96,15 +106,31 @@ export function SubjectInfo({
           )}
         </div>
       </div>
-      {item.since !== undefined && <p>등장 시기 · {dateLabel(item.since)}</p>}
-      {history[name].map((e, i) => (
+      {[
+        ...labels.foundation,
+        ...labels.implementation,
+        ...labels.development,
+        ...labels.parents,
+      ].map((label) => group(label))}
+      <p>
+        연표 위치 · {dates[name]}{" "}
+        {item.since !== undefined
+          ? "(등장 시기)"
+          : years[name] !== undefined
+            ? "(대표 사건 기준)"
+            : ""}
+      </p>
+      {history[name].length > 0 && <h3>역사적 사건</h3>}
+      {history[name].map((e) => (
         <div className="milestone" key={e.id}>
           <strong>
-            {dateLabel(e.year)} · {item.kind === "subject" && i === 0 ? "대표 사건" : item.name}
+            {dateLabel(e.year, e.endYear, e.approximate)}
+            {item.representative === e.id ? " · 대표 사건" : ""}
+            {e.stage && ` · ${stages[e.stage]}`}
           </strong>
           {e.text}
           <details>
-            <summary>참고 자료</summary>
+            <summary>사건 근거</summary>
             {e.sources.map((url) => (
               <small key={url}>{url}</small>
             ))}
@@ -112,21 +138,27 @@ export function SubjectInfo({
           {group("같은 사건의 지식", new Set(e.knowledge.filter((k) => k !== name && nodes[k])))}
         </div>
       ))}
-      {[
-        "이 항목에서 활용하는 지식",
-        "이 항목에서 이어지는 지식",
-        "발전의 바탕",
-        "파생·발전",
-        "상위 분류",
-        "하위 분류",
-      ].map((label) => group(label))}
+
+      {reading[name].length > 0 && (
+        <details className="milestone">
+          <summary>지식 참고 자료</summary>
+          {reading[name].map((r) => (
+            <div key={r.id}>
+              {r.text}
+              {r.sources.map((url) => (
+                <small key={url}>{url}</small>
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
       {cases.length > 1 && (
         <div className="history-list">
           <h3>{subject.name}의 시대별 사례</h3>
           <div className="row">
             {cases.map((id) => (
               <button key={id} type="button" aria-pressed={id === name} onClick={() => inspect(id)}>
-                <small>{dateLabel(years[id])}</small>
+                <small>{dates[id]}</small>
                 {nodes[id].name}
               </button>
             ))}

@@ -10,7 +10,7 @@
   overflow: auto;
   max-height: min(690px, 74vh);
   scrollbar-color: var(--muted) var(--surface);
-  scroll-padding: 44px 8px 8px 124px;
+  scroll-padding: 44px 8px 8px;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -35,6 +35,16 @@
   font-size: 13px;
   border-right: 1px solid var(--line);
 }
+.era-axis strong,
+.field-block {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+}
+.era-axis strong span:first-child {
+  width: 100%;
+  text-align: center;
+  border-right: 1px solid var(--line);
+}
 .era-axis strong {
   position: sticky;
   left: 0;
@@ -47,22 +57,45 @@
   z-index: 3;
   background: var(--paper);
 }
-.region-title {
+.field-label {
+  border-left: 4px solid;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
+}
+.region-title,
+.subfield-title {
   display: block;
   width: 100%;
+  padding: 0 4px;
   border: 0;
   border-radius: 0;
-  border-left: 4px solid;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.region-title {
+  position: sticky;
+  top: 38px;
+  height: min(100%, 55vh);
+  background: transparent;
+  font-weight: 700;
+}
+.subfield-title {
   border-bottom: 1px solid var(--line);
   border-right: 1px solid var(--line);
-  font-weight: 700;
+  font-size: 13px;
+}
+.subfield-title:last-child {
+  border-bottom-color: var(--muted);
 }
 .history-grid {
   position: absolute;
   background-image: linear-gradient(to left, var(--line) 1px, transparent 1px);
 }
-.time-band {
-  border-bottom: 1px solid var(--line);
+.time-band > div {
+  box-shadow: inset 0 -1px var(--line);
+}
+.time-band > div:where(:last-child) {
+  box-shadow: inset 0 -1px var(--muted);
 }
 .history-grid svg {
   position: absolute;
@@ -258,4 +291,41 @@
 }
 .history-list small {
   font-size: 11px;
+}
+.scope {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.scope > small {
+  margin-top: 8px;
+}
+.subject-list {
+  margin-top: 8px;
+  max-height: 100px;
+  overflow: auto;
+}
+.subject-list button {
+  font-size: 13px;
+  padding: 3px 8px;
+}
+.atlas:has(.knowledge-search .results) {
+  overflow: visible;
+}
+.map-sheet[data-compact="true"] .map-subject {
+  font-size: 11px;
+  padding: 0 4px;
+  line-height: 1;
+}
+.map-sheet[data-compact="true"] .map-subject small {
+  font-size: 9px;
+}
+.map-sheet[data-compact="true"] .era-axis span {
+  font-size: 11px;
+  text-align: center;
+  word-break: keep-all;
+}
+.map-sheet[data-compact="true"] .subfield-title,
+.map-sheet[data-compact="true"] .region-title {
+  padding: 0 3px;
+  font-size: 12px;
 }
