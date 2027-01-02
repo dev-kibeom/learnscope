@@ -54,7 +54,10 @@ export const Atlas = memo(function Atlas({
     [knowledge, level, scope, subfield],
   );
   const subjects = field ? timeline.filter(({ id }) => items[id].kind === "subject") : [];
-  const { chapters, choices } = useMemo(() => navigation(knowledge, routes), [knowledge, routes]);
+  const { chapters, choices, starts } = useMemo(
+    () => navigation(knowledge, routes),
+    [knowledge, routes],
+  );
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
   const drag = useRef<{ x: number; y: number; left: number; top: number }>(null);
@@ -387,14 +390,20 @@ export const Atlas = memo(function Atlas({
                             {r.chapter}
                             {paths.length > 1 && ` · ${r.goal}`}
                           </button>
-                          {r.lesson.blocks.map(
-                            (b) =>
-                              b.concept &&
-                              items[b.concept] && (
-                                <button key={b.id} type="button" onClick={() => open(r.id, b.id)}>
-                                  {items[b.concept].name}
-                                </button>
-                              ),
+                          {r.lesson.blocks.flatMap((b) =>
+                            Object.entries(b.knowledge).map(
+                              ([id, role]) =>
+                                role === "teach" &&
+                                items[id] && (
+                                  <button
+                                    key={`${b.id}/${id}`}
+                                    type="button"
+                                    onClick={() => open(r.id, b.id)}
+                                  >
+                                    {items[id].name}
+                                  </button>
+                                ),
+                            ),
                           )}
                         </div>
                       ))}
@@ -430,6 +439,18 @@ export const Atlas = memo(function Atlas({
             </>
           )}
         </small>
+        {starts.length > 0 && (
+          <select aria-label="커리큘럼 선택" value="" onChange={(e) => select(e.target.value)}>
+            <option value="" disabled>
+              커리큘럼 선택
+            </option>
+            {starts.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.course?.title} · {r.course?.level} {r.course?.goal ?? r.goal}
+              </option>
+            ))}
+          </select>
+        )}
         {extra.map((r) => (
           <button type="button" key={r.id} onClick={() => select(r.id)}>
             {r.field} · {r.subject || r.chapter}

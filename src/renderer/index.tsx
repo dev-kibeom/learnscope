@@ -1,8 +1,9 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Slot } from "../core/content";
+import { roles, type Slot } from "../core/content";
 import { library } from "../core/library";
 import { matrixTimeline } from "../core/matrixScene";
+import { navigation } from "../core/navigation";
 import { type Book, gridAnswerKey, previousSection, type Session } from "../core/records";
 import type { Experiment, Position } from "../core/session";
 import { GridDemo, type GridMemory } from "./gridDemo";
@@ -11,8 +12,10 @@ import { LessonActivity } from "./lessonActivity";
 import logo from "./logo.svg";
 import { PracticeSequence } from "./practiceSequence";
 import { PythonLab } from "./pythonLab";
+import { SubjectInfo } from "./subjectInfo";
 import { Article, MathText, termRenderer } from "./text";
 import { useBook } from "./useBook";
+import { KnowledgeOpen } from "./usePlayback";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
 import "./style.css";
@@ -26,6 +29,10 @@ const { routes, errors, knowledge } = library(
   Object.fromEntries(
     Object.entries(files).map(([path, text]) => [path.slice("../../content/".length), text]),
   ),
+);
+const { choices } = navigation(
+  knowledge,
+  routes.filter((r) => !r.archived),
 );
 const modes = ["개념 학습", "원리 관찰", "자유 실험"];
 
@@ -56,6 +63,8 @@ function NightMode() {
 function App({ initial, readError }: { initial: Book; readError?: string }) {
   const memories = useRef(new Map<string, GridMemory>());
   const [route, setRoute] = useState<string>();
+  const [inspected, setInspected] = useState<string>();
+  const [selection, select] = useState<string>();
   const [playing, play] = useState(false);
 
   const { book, setBook, status } = useBook(initial, readError, routes, playing, play);
@@ -77,9 +86,17 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const run = active && book.sessions[active.id]?.exp.run;
   const cues = active?.lesson.lab?.cues;
   const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
+  function inspect(key?: string) {
+    if (key) play(false);
+    setInspected(key);
+  }
   function open(id: string, target?: string) {
     const r = routes.find((x) => x.id === id);
     if (!r) return;
+    inspect(undefined);
+    select(undefined);
+    play(false);
+    setChoose(undefined);
     if (!memories.current.has(id)) memories.current.set(id, { routes: new Map() });
     stack.current = [];
     readScroll.current = 0;
@@ -128,10 +145,22 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           {status}
           <NightMode />
         </header>
-        <Home knowledge={knowledge} routes={routes} errors={errors} book={book} open={open} />
+        <Home
+          initialSelection={selection}
+          knowledge={knowledge}
+          routes={routes}
+          errors={errors}
+          book={book}
+          open={open}
+        />
       </>
     );
   const { lesson: l, id } = active;
+  const sequence = active.course
+    ? routes.filter((r) => r.course === active.course && !r.archived)
+    : [];
+  const next = !active.archived && sequence[sequence.indexOf(active) + 1];
+  const lessonLinks = l.knowledgeIds.filter((k) => knowledge.nodes[k]);
   const gridMemory = memories.current.get(id) as GridMemory;
   const s = book.sessions[id];
   const b = l.blocks.find((x) => x.id === s.block) ?? l.blocks[0];
@@ -346,7 +375,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     scene: activity,
   };
   return (
-    <>
+    <KnowledgeOpen value={!!inspected}>
       <header>
         {brand}
         <button type="button" onClick={() => setSide(!side)}>
@@ -389,7 +418,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           전체 화면
         </button>
       </header>
-      <main className="workspace">
+      <main className="workspace" key={id}>
         {side && (
           <nav>
             <small>
@@ -417,20 +446,12 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
             ))}
             <hr />
             <h3>선수 · 관련 개념</h3>
-            {[
-              ...new Set([
-                ...l.prerequisites,
-                ...l.concepts,
-                ...l.concepts.flatMap((k) => knowledge.nodes[k]?.related ?? []),
-              ]),
-            ].map((k) => {
-              const target = l.blocks.find((x) => x.concept === k);
+            {lessonLinks.map((k) => {
+              const target = l.blocks.find((x) => x.knowledge[k] === "teach");
               return (
-                target && (
-                  <button type="button" key={k} onClick={() => go(target.id)}>
-                    {l.prerequisites.includes(k) ? "선수" : "관련"}　{knowledge.nodes[k]?.name ?? k}
-                  </button>
-                )
+                <button key={k} type="button" onClick={() => (target ? go(target.id) : inspect(k))}>
+                  {l.prerequisites.includes(k) ? "선수" : "관련"}　{knowledge.nodes[k].name}
+                </button>
               );
             })}
             {Object.entries(s.marks).map(([k, p]) => (
@@ -473,6 +494,29 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               </div>
             )}
           </div>
+          {lessonLinks.length > 0 && (
+            <div className="row knowledge-links">
+              <span>관련 지식</span>
+              {Object.entries(b.knowledge).map(
+                ([key, role]) =>
+                  knowledge.nodes[key] && (
+                    <button type="button" key={key} onClick={() => inspect(key)}>
+                      {roles[role]} · {knowledge.nodes[key].name}
+                    </button>
+                  ),
+              )}
+              <select aria-label="단원 지식" value="" onChange={(e) => inspect(e.target.value)}>
+                <option value="" disabled>
+                  단원 지식 전체
+                </option>
+                {lessonLinks.map((k) => (
+                  <option key={k} value={k}>
+                    {knowledge.nodes[k].name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {s.gridReset && (
             <section role="status">
               위험 칸에서도 이동을 계속하도록 규칙이 바뀌고 기본 보상도 달라졌습니다. 적용된 규칙을
@@ -503,6 +547,24 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
                   onChange={(ev) => patch({ notes: { ...s.notes, [b.id]: ev.target.value } })}
                 />
               </label>
+              {routes
+                .filter((r) => r.lesson === l && r !== active)
+                .map((r) => {
+                  const other = book.sessions[r.id];
+                  const note = other?.notes[b.id],
+                    draft = other?.drafts?.[b.id];
+                  return (
+                    (note || draft !== undefined) && (
+                      <details key={r.id}>
+                        <summary>
+                          다른 경로에서 작성 · {r.course?.title} {r.chapter} · {r.goal}
+                        </summary>
+                        {note && <p>{note}</p>}
+                        {draft !== undefined && <pre>{draft || "빈 코드 초안"}</pre>}
+                      </details>
+                    )
+                  );
+                })}
             </section>
           )}
           {reading && (
@@ -534,6 +596,11 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
               >
                 {done ? "✓ 완료 표시 해제" : "학습 완료 표시"}
               </button>
+              {!l.blocks[i + 1] && next && (
+                <button type="button" className="primary" onClick={() => open(next.id)}>
+                  다음 학습 · {next.chapter} · {next.lesson.title} →
+                </button>
+              )}
               {l.blocks[i + 1] && (
                 <button type="button" className="primary" onClick={() => go(l.blocks[i + 1].id)}>
                   다음 · {l.blocks[i + 1].title} →
@@ -543,7 +610,27 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           )}
         </div>
       </main>
-    </>
+      {inspected && (
+        <SubjectInfo
+          key={inspected}
+          name={inspected}
+          knowledge={knowledge}
+          choices={choices(inspected)}
+          inspect={inspect}
+          select={(key) => {
+            play(false);
+            inspect(undefined);
+            select(key);
+            setRoute(undefined);
+          }}
+          open={(key, target) => {
+            inspect(undefined);
+            if (key !== id) open(key, target);
+            else if (target !== b.id || !reading) go(target);
+          }}
+        />
+      )}
+    </KnowledgeOpen>
   );
 }
 const root = document.getElementById("root");

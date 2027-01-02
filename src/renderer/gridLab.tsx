@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import type { Lesson } from "../core/content";
 import { arrows, original, place, type World } from "../core/grid";
 import { schedule } from "../core/playback";
@@ -189,7 +189,7 @@ export function GridLab({ movementOnly, scene, mode, state, update, playing, pla
   const tick = useEffectEvent((from: Run, byPhase: boolean) => {
     if (playing && r === from) step(byPhase ? "phase" : "action");
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => tick(r, fine), delay / speed);
     return () => clearTimeout(timer);

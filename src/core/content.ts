@@ -43,6 +43,14 @@ const demo = z.enum([
   "update",
   "convergence",
 ]);
+export const roles = {
+  teach: "설명",
+  review: "복습",
+  apply: "응용",
+  prerequisite: "선수",
+  reference: "참고",
+} as const;
+export type Role = keyof typeof roles;
 const block = z.object({
   meaning: str.optional(),
   compareFrom: point.optional(),
@@ -68,7 +76,8 @@ const block = z.object({
   title: str.optional(),
   text: str.optional(),
   markdown: str.optional(),
-  concept: str.optional(),
+  concept: identifier.optional(),
+  knowledge: z.record(identifier, z.enum(Object.keys(roles) as Role[])).default({}),
   scene: str.optional(),
   experiment: str.optional(),
   steps: z
@@ -300,6 +309,11 @@ export function readUnit(files: Record<string, string>, file: string) {
       continue;
     }
     const b = result.data;
+    if (b.concept) {
+      if (Object.hasOwn(b.knowledge, b.concept))
+        errors.push(`${b.id} · 중복 지식 참조 ${b.concept}`);
+      b.knowledge = { [b.concept]: "teach", ...b.knowledge };
+    }
     if (blockIds.has(b.id)) {
       errors.push(`${b.id} 중복 블록`);
       continue;
@@ -401,6 +415,13 @@ export function readUnit(files: Record<string, string>, file: string) {
   return {
     ...raw,
     glossary,
+    knowledgeIds: [
+      ...new Set([
+        ...raw.prerequisites,
+        ...raw.concepts,
+        ...ordered.flatMap((b) => Object.keys(b.knowledge)),
+      ]),
+    ],
     blocks: ordered,
     history,
     lab,

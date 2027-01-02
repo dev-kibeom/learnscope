@@ -329,3 +329,31 @@
   padding: 0 3px;
   font-size: 12px;
 }
+
+.knowledge-detail {
+  padding: 0 16px;
+  border-left: 3px solid var(--accent);
+  overflow-x: auto;
+}
+.knowledge-links {
+  margin-block: 8px;
+  font-size: 14px;
+}
+.knowledge-links button {
+  font-size: inherit;
+  padding: 4px 9px;
+}
+.map-tools select {
+  max-width: 240px;
+}
+body:has(.subject-info[open]) {
+  overflow: hidden;
+}
+.learning-flow[data-kind="concept"] {
+  grid-template-columns: 1fr 2fr 1fr;
+}
+.subject-info > button {
+  display: block;
+  margin: 6px 0;
+  text-align: left;
+}

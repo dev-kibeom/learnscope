@@ -14,6 +14,7 @@ export function useGridKeys(
     function keydown(ev: KeyboardEvent) {
       if (
         ev.defaultPrevented ||
+        document.querySelector("dialog[open]") ||
         ev.altKey ||
         ev.metaKey ||
         ev.ctrlKey ||

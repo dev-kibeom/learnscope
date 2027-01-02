@@ -3,7 +3,6 @@ id: plane.compose
 edition: 7
 title: 선형대수
 goal: 행과 열로 같은 변환을 설명하고 기저의 이동으로 확대와 회전의 순서를 설계한다.
-concepts: [math.vector, math.linearity, math.combination, math.dot, math.basis, math.matrix]
 sources: [{origin: LearnScope 자체 작성, version: 7}]
 blocks:
   - id: intro
@@ -354,6 +353,7 @@ blocks:
     answer: 1
     explanation: 1×2 + 2×(−1) = 0이므로 두 방향은 직각을 이룹니다.
   - id: product
+    knowledge: {math.dot: apply}
     title: 행렬-벡터 곱의 정의
     meaning: 행렬은 여러 계산 규칙을 묶어 둡니다. 수량 벡터 하나만 바꾸면 같은 주문에 대한 모든 합계를 함께 갱신할 수 있습니다.
     text: |
@@ -652,6 +652,7 @@ blocks:
     answer: 1
     explanation: 먼저 돌리면 가로 모서리는 이미 세로가 되어 화면 가로 확대의 영향을 받지 않습니다.
   - id: imaging
+    knowledge: {math.matrix: apply, math.vector: prerequisite}
     title: 컴퓨터 비전과 축척 보정
     meaning: 보정값이 어느 축에 속하는지 알아야 회전 후에도 길이를 정확히 복원할 수 있습니다.
     text: |

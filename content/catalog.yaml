@@ -2,6 +2,9 @@ format: 2
 courses:
   linear:
     subject: linear
+    audience: 좌표로 도형을 표현해 보고 싶은 학습자
+    level: 기초
+    goal: 점의 이동을 행렬로 표현하고 합성 순서에 따른 결과를 비교합니다.
     paths:
       basics:
         goal: 벡터, 행렬과 선형변환
@@ -11,6 +14,9 @@ courses:
             goal: 벡터와 행렬을 이용해 평면의 점을 옮기고 여러 선형변환을 합성하는 원리를 이해합니다.
   imaging:
     subject: imaging
+    level: 응용
+    prerequisites: [math.vector]
+    goal: 이미지 크기를 보정할 때 기준점과 변환 순서를 결정합니다.
     paths:
       logo:
         goal: 로고 꼭짓점의 위치 예측
@@ -21,6 +27,9 @@ courses:
             start: imaging
   learning:
     subject: learning
+    audience: 격자에서 직접 정책을 실험하려는 학습자
+    level: 입문
+    goal: 배달 로봇의 경험에서 가치가 갱신되는 과정을 설명합니다.
     paths:
       tabular:
         goal: 강화학습의 기초

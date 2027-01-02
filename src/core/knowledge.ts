@@ -38,6 +38,7 @@ const node = z.strictObject({
   name: text,
   english: text.optional(),
   nature: z.enum(Object.keys(natures) as (keyof typeof natures)[]).optional(),
+  detail: text.optional(),
   kind: z.enum(["subject", "topic", "concept"]),
   fields: refs,
   summary: text.optional(),
