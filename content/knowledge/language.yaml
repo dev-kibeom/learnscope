@@ -7,6 +7,7 @@ nodes:
     fields: [language]
     summary: "문자열에서 의미 단위와 문법 관계를 찾습니다. 토큰화와 품사 부착, 구문 트리를 비교해 검색어 분석과 정보 추출에 적용합니다."
     application: [retrieval]
+    representative: history.linguistics
   lm:
     name: 언어 모델
     english: Language Modeling
@@ -16,26 +17,30 @@ nodes:
     aliases: [LM]
     summary: 단어 순서에 따른 다음 토큰의 확률을 추정합니다. n-그램과 순환 모형의 문맥 길이와 희소성을 비교해 자동 완성과 음성 인식을 개선합니다.
     foundation: [llm]
+    representative: history.lm
   representations:
     name: 언어 표현 학습
     english: Text Representation Learning
     kind: subject
     nature: domain
     fields: [language]
-    aliases: [단어 및 문장 임베딩, 문장 임베딩]
     summary: "표현이 달라도 뜻이 가까운 문장을 벡터로 비교합니다. 분포 가설과 문맥 표현, 유사도 학습을 문서 군집과 의미 검색에 적용합니다."
     related: [embedding]
     application: [retrieval]
+    keywords: [단어 및 문장 임베딩, 문장 임베딩]
+    representative: event.embedding
   llm:
     name: 대규모 언어 모델
     english: Large Language Models
     kind: subject
     nature: domain
     fields: [language]
-    aliases: [LLM, 언어 모델 학습 및 평가]
+    aliases: [LLM]
     summary: "긴 문맥에서 여러 과제를 처리하는 모델을 학습하고 평가합니다. 어텐션과 사전학습, 지시 조정과 평가셋 오염을 문서 요약 사례로 비교합니다."
     related: [transformer]
     application: [agents]
+    keywords: [언어 모델 학습 및 평가]
+    representative: event.gpt3
   retrieval:
     name: 정보 검색
     english: Information Retrieval
@@ -45,6 +50,7 @@ nodes:
     aliases: [IR]
     summary: "큰 문서 집합에서 질의 의도에 맞는 근거를 찾습니다. 역색인과 벡터 검색, 순위 지표를 비교해 검색 증강 생성의 인용 근거를 점검합니다."
     related: [indexing, llm]
+    representative: history.retrieval
   token:
     name: 토큰화
     english: Tokenization
@@ -58,8 +64,8 @@ nodes:
     kind: topic
     nature: theory
     fields: [language]
-    aliases: [형태소 분석]
     parents: [linguistics]
+    keywords: [형태소 분석]
   sequence:
     name: 시퀀스 모델링
     english: Sequence Modeling
@@ -75,6 +81,7 @@ nodes:
     fields: [language]
     parents: [llm]
     foundation: [transformer]
+    representative: event.transformer
   rag:
     name: 검색 증강 생성
     english: Retrieval-Augmented Generation
@@ -83,14 +90,34 @@ nodes:
     fields: [language]
     aliases: [RAG]
     parents: [retrieval, llm]
+    representative: milestone.retrieval
 events:
-  milestone.linguistics:
-    year: 2026
-    text: "저래프스키와 마틴의 《Speech and Language Processing》 3판 공개 초안이 단어와 토큰, n-그램 언어 모델과 구문 분석을 함께 다뤘다."
-    knowledge: [linguistics, lm]
-    sources: [https://web.stanford.edu/~jurafsky/slp3/]
   milestone.retrieval:
     year: 2020
     text: 검색 증강 생성 논문이 문서 검색과 언어 생성을 결합해 지식 집약적 질의에 답하는 방법을 제시했다.
-    knowledge: [retrieval]
+    knowledge: [rag, retrieval]
     sources: [https://arxiv.org/abs/2005.11401]
+    stage: development
+  history.retrieval:
+    year: 1975
+    stage: development
+    text: 솔턴과 동료들이 자동 색인을 위한 벡터 공간 모형을 학술지에 발표했다.
+    knowledge: [retrieval]
+    sources: [https://dblp.org/rec/journals/cacm/SaltonWY75.html]
+  history.linguistics:
+    year: 1956
+    stage: development
+    text: 촘스키가 언어 구조를 기술하는 세 모형을 비교하고 구 구조 문법을 형식화했다.
+    knowledge: [linguistics]
+    sources: [https://experts.arizona.edu/en/publications/three-models-for-the-description-of-language/]
+  history.lm:
+    year: 1951
+    stage: development
+    text: 섀넌이 인쇄된 영어의 다음 문자를 예측하는 실험으로 언어의 엔트로피를 연구했다.
+    knowledge: [lm]
+    sources: [https://cir.nii.ac.jp/crid/1361699994694900608]
+references:
+  milestone.linguistics:
+    text: "저래프스키와 마틴의 《Speech and Language Processing》 3판 공개 초안이 단어와 토큰, n-그램 언어 모델과 구문 분석을 함께 다뤘다."
+    knowledge: [linguistics, lm]
+    sources: [https://web.stanford.edu/~jurafsky/slp3/]

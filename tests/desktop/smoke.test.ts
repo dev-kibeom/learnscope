@@ -225,7 +225,7 @@ desktop(
     await flow.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
     await flow.getByRole("button", { name: "최적화" }).waitFor();
     await flow.getByRole("button", { name: "로봇 지능" }).waitFor();
-    await page.getByText("1989년 · 대표 사건").waitFor();
+    await page.locator(".milestone strong").filter({ hasText: "대표 사건" }).waitFor();
     await shot("-rl");
     await page.keyboard.press("Escape");
     await flow.waitFor({ state: "detached" });
@@ -289,10 +289,13 @@ desktop(
 desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", async ({ page, click, shot }) => {
   await click("기하학");
   const info = page.getByRole("dialog");
-  await info.getByRole("button", { name: /1637년.*해석기하학/ }).click();
-  await info.getByText("1637년 · 해석기하학").waitFor();
+  await info
+    .locator(".history-list")
+    .getByRole("button", { name: /해석기하학/ })
+    .click();
+  await info.locator(".center-subject").getByText("해석기하학", { exact: true }).waitFor();
   await info.getByRole("button", { name: /리만 기하학/ }).click();
-  await info.getByText("1854년 · 리만 기하학").waitFor();
+  await info.locator(".center-subject").getByText("리만 기하학", { exact: true }).waitFor();
   await shot("-geometry");
   await info.getByRole("button", { name: /사영기하학/ }).click();
   await info.getByRole("button", { name: "신경 복사장" }).click();
@@ -301,7 +304,7 @@ desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", as
   await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
   await page.getByRole("searchbox").fill("시간차 학습");
   await page.locator(".results button").filter({ hasText: "강화학습" }).first().click();
-  await info.getByText("1988년 · 시간차 학습").waitFor();
+  await info.locator(".center-subject").getByText("시간차 학습", { exact: true }).waitFor();
   await info.getByRole("button", { name: "과목 로드맵 보기 →" }).click();
   await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
   assert.equal(await page.locator(".gallery").count(), 0);
@@ -367,3 +370,18 @@ desktop(
     await dialog.getByText(/로봇 조작을 위한 프레임워크/).waitFor();
   },
 );
+
+desktop("과목의 연표와 근거, 참고 자료와 검색어를 구분한다", async ({ page }) => {
+  const search = page.getByRole("searchbox");
+  const info = page.getByRole("dialog");
+  await search.fill("자동화 설비 및 생산 시스템");
+  await page.locator(".results button").first().click();
+  await info.getByText(/관련 검색어.*생산 관리/).waitFor();
+  await info.getByText("사건 근거", { exact: true }).first().click();
+  await info.getByText("지식 참고 자료", { exact: true }).click();
+  await info.getByText(/MIT 제조 시스템 입문/).waitFor();
+  await page.keyboard.press("Escape");
+  await search.fill("임피던스 제어");
+  await page.locator(".results button").first().click();
+  await info.locator(".center-subject").getByText("임피던스 제어").waitFor();
+});

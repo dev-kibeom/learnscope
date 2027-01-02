@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { parse, stringify } from "yaml";
 import { layout } from "../src/core/atlasLayout.ts";
-import { dateLabel, readKnowledge } from "../src/core/knowledge.ts";
+import { readKnowledge } from "../src/core/knowledge.ts";
+import { knowledgeSearch } from "../src/core/knowledgeSearch.ts";
 import { library } from "../src/core/library.ts";
 import { navigation } from "../src/core/navigation.ts";
 import { files } from "./content.ts";
@@ -11,9 +12,6 @@ test("실제 자료의 선수·응용·분기와 합류는 대표 사건의 선�
   const { knowledge: k, routes, errors } = library(files);
   assert.deepEqual(errors, []);
   for (const route of routes) assert.deepEqual(route.lesson.errors, [], route.id);
-  assert.equal(dateLabel(k.years.geometry), "기원전 300년경");
-  assert.equal(k.years.learning, 1989);
-  assert.ok(Number(k.years.camera) > Number(k.years.vision3d));
   assert.ok(k.nodes.camera.prerequisite.includes("vision3d"));
   assert.ok(k.nodes.learning.application.includes("intelligence"));
   const before = k.adjacent.slam
@@ -75,7 +73,7 @@ nodes:
   a: {name: A, kind: subject, fields: [new], application: [b]}
   b: {name: B, kind: subject, fields: [new], application: [a]}
   mid: {name: 중간, kind: topic, parents: [a]}
-  k: {name: 공유, kind: concept, parents: [mid, b], since: -4000}
+  k: {name: 공유, kind: concept, parents: [mid, b], since: -4000, representative: next}
   other: {name: 공유, kind: topic}
 events:
   first: {year: 3000, text: 등장, knowledge: [k, a], sources: [https://example.org/first]}
@@ -213,7 +211,7 @@ test("단원 오류를 표시하면서 유효한 본문과 지식은 남긴다",
   assert.match(lesson.blocks[0].text ?? "", /^본문/);
 });
 
-test("공개된 분류는 소속마다 과목과 대표 항목을 찾을 수 있고 각 과목에는 출처가 있는 사건과 소개가 있다", () => {
+test("공개된 분류는 소속마다 과목과 대표 항목을 찾을 수 있고 각 과목에는 소개가 있다", () => {
   const k = readKnowledge(files, []);
   for (const [area, a] of Object.entries(k.areas)) {
     assert.ok(a.summary && Object.values(k.fields).some((f) => f.areas.includes(area)), area);
@@ -235,14 +233,7 @@ test("공개된 분류는 소속마다 과목과 대표 항목을 찾을 수 있
   }
   for (const [id, n] of Object.entries(k.nodes)) {
     if (n.kind !== "subject") continue;
-    assert.ok(
-      n.english &&
-        n.summary &&
-        n.nature &&
-        n.fields.length &&
-        k.history[id].some((e) => e.sources.length),
-      id,
-    );
+    assert.ok(n.english && n.summary && n.nature && n.fields.length, id);
   }
   assert.ok(k.nodes.linear.foundation.includes("deep-learning"));
   assert.ok(k.nodes.calculus.prerequisite.includes("ode"));
@@ -264,18 +255,19 @@ fields:
   one: {name: 첫, areas: [a,b]}
   two: {name: 둘, featured: [shared]}
 nodes:
-  shared: {name: 공유, kind: subject, fields: [one,two], prerequisite: [next], foundation: [next]}
+  shared: {name: 공유, kind: subject, fields: [one,two], representative: era, prerequisite: [next], foundation: [next]}
   next: {name: 다음, kind: subject, fields: [two]}
 events:
   unknown: {text: 시기 미상, knowledge: [shared,next], sources: [https://example.org]}
-  era: {year: 1800, endYear: 1805, text: 여러 해, knowledge: [shared], sources: [https://example.org]}
+  earlier: {year: 1700, text: 선행 사례, knowledge: [shared,next], sources: [https://example.org]}
+  era: {approximate: true, year: 1800, endYear: 1805, text: 여러 해, knowledge: [shared], sources: [https://example.org]}
 `,
     },
     errors,
   );
   assert.deepEqual(errors, []);
   assert.equal(k.years.next, undefined);
-  assert.equal(dateLabel(k.years.shared, k.history.shared[0].endYear), "1800년 – 1805년");
+  assert.equal(k.dates.shared, "1800년 – 1805년경");
   assert.equal(layout(k, "대표 과목").lanes[0].field, "two");
   assert.deepEqual(
     new Set(k.adjacent.shared.map((l) => l.kind)),
@@ -313,4 +305,114 @@ events:
     "사건 기간",
   ])
     assert.match(errors.join(), new RegExp(expected));
+});
+
+test("참고 자료는 역사에 들어가지 않고 지식에 연결된 사건만 대표로 선택할 수 있다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/sample.yaml": `
+nodes:
+  a: {name: 이름, kind: topic, representative: guide, aliases: [ABC], keywords: [aBc]}
+  b: {name: 다른 지식, kind: topic, representative: fact}
+references:
+  guide: {text: 강의 자료, knowledge: [a,absent], sources: [https://example.org]}
+events:
+  fact: {text: 연구, knowledge: [a], sources: [https://example.org], approximate: true}
+`,
+    },
+    errors,
+  );
+  assert.equal(k.reading.a[0].id, "guide");
+  assert.ok(!k.history.a.some((e) => e.id === "guide"));
+  assert.equal(k.years.a, undefined);
+  for (const msg of [
+    "명칭·별칭·검색어 중복",
+    "대표 사건 guide",
+    "대표 사건 fact",
+    "참고 자료 지식 없음",
+    "사건 기간",
+  ])
+    assert.ok(
+      errors.some((e) => e.includes(msg)),
+      msg,
+    );
+});
+test("동일 검색어를 공식 명칭, 약어, 부분 명칭, 검색어, 설명 순서로 찾고 동음어를 보존한다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/sample.yaml": `
+nodes:
+  context: {name: 설명, kind: subject, summary: 로봇}
+  keyword: {name: 검색어, kind: subject, keywords: [로봇]}
+  part: {name: 로봇 팔, kind: subject}
+  alias: {name: 별칭, kind: topic, aliases: [로봇]}
+  first: {name: 로봇, kind: concept}
+  second: {name: 로봇, kind: topic}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(errors, []);
+  const ids = knowledgeSearch(k)("로 봇").map(([id]) => id);
+  for (const [a, b] of [
+    ["first", "alias"],
+    ["second", "alias"],
+    ["alias", "part"],
+    ["part", "keyword"],
+    ["keyword", "context"],
+  ])
+    assert.ok(ids.includes(a) && ids.indexOf(a) < ids.indexOf(b));
+});
+test("별칭과 하위 주제, 검색어의 의미를 구분한다", () => {
+  const k = readKnowledge(files, []);
+  const search = knowledgeSearch(k);
+  for (const [q, id] of [
+    ["GPIO", "io"],
+    ["생산 관리", "production"],
+    ["언어 모델 학습 및 평가", "llm"],
+  ]) {
+    assert.ok(k.nodes[id].keywords.includes(q));
+    assert.ok(search(q).some(([key]) => key === id));
+  }
+  const ids = search("임피던스 제어").map(([key]) => key);
+  assert.equal(ids[0], "impedance");
+  assert.ok(ids.includes("robot-control"));
+  assert.equal(search("lLm")[0][0], "llm");
+  assert.equal(search("impedance control")[0][0], "impedance");
+});
+
+test("참고 자료만 있어도 탐색하며 사건의 시기를 추측하지 않는다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/source.yaml": `
+nodes:
+  only: {kind: subject, name: 과목}
+references:
+  guide: {text: 제조 입문 강의, knowledge: [only], sources: [https://example.org]}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(errors, []);
+  assert.equal(k.dates.only, "연대 미상");
+  assert.equal(knowledgeSearch(k)("제조")[0][0], "only");
+  assert.ok(layout(k, "과목").timeline.some((item) => item.id === "only"));
+});
+test("참고 자료에 사건 날짜를 부여할 수 없다", () => {
+  const errors: string[] = [];
+  readKnowledge(
+    {
+      "knowledge/source.yaml": `
+nodes:
+  only: {kind: subject, name: 과목}
+references:
+  guide: {year: 2000, text: 강의, knowledge: [only], sources: [https://example.org]}
+`,
+    },
+    errors,
+  );
+  assert.match(errors.join(), /year/);
 });

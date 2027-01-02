@@ -5,27 +5,30 @@ nodes:
     kind: subject
     nature: domain
     fields: [embedded]
-    aliases: [내장형 시스템]
     summary: 전용 장치의 계산과 물리적 동작이 어떻게 상호작용하는지 살핍니다. 전력·시간·메모리 예산을 나눠 휴대형 측정기의 구조를 정합니다.
     related: [mcu, realtime]
+    keywords: [내장형 시스템]
+    representative: milestone.embedded-intro.1974
   mcu:
     name: 마이크로프로세서와 마이크로컨트롤러
     english: Microprocessors and Microcontrollers
     kind: subject
     nature: domain
     fields: [embedded]
-    aliases: [MCU, MPU]
     summary: "장치에 필요한 연산과 주변 기능을 칩 구조에 대응시킵니다. 명령 실행과 메모리 맵, 레지스터를 읽어 제어 보드를 선정합니다."
     foundation: [firmware, interface]
+    keywords: [MCU, MPU]
+    representative: event.microprocessor
   firmware:
     name: 펌웨어 설계
     english: Firmware Design
     kind: subject
     nature: domain
     fields: [embedded]
-    aliases: [펌웨어]
     summary: "전원 인가부터 주기 작업까지 장치 동작을 코드로 제어합니다. 초기화와 인터럽트, 타이머를 구성해 센서 읽기와 펄스 출력을 조율합니다."
     application: [integration]
+    keywords: [펌웨어]
+    representative: milestone.embedded-intro.1974
   interface:
     name: 하드웨어 인터페이스
     english: Hardware Interfacing
@@ -35,6 +38,7 @@ nodes:
     summary: "서로 다른 전압과 속도의 장치가 데이터를 교환하도록 연결합니다. 디지털 입출력과 변환기, 직렬 버스의 타이밍을 분석해 센서를 연동합니다."
     related: [instruments]
     application: [integration]
+    representative: history.interface
   realtime:
     name: 실시간 시스템
     english: Real-Time Systems
@@ -43,6 +47,7 @@ nodes:
     fields: [embedded]
     summary: "결과가 나오는 시점까지 정확성 조건에 포함하는 시스템을 연구합니다. 마감 시간과 우선순위, 최악 응답시간을 따져 제어 작업을 배치합니다."
     related: [os]
+    representative: history.realtime
   embedded-linux:
     name: 임베디드 리눅스
     english: Embedded Linux
@@ -52,6 +57,7 @@ nodes:
     aliases: [임베디드 Linux]
     summary: "제한된 보드에서 운영체제와 응용을 함께 배포합니다. 부트로더와 커널, 장치 트리와 파일 시스템을 구성해 게이트웨이를 구동합니다."
     related: [os, integration]
+    representative: history.embedded-linux
   integration:
     name: 하드웨어·소프트웨어 통합
     english: Hardware-Software Integration
@@ -61,6 +67,7 @@ nodes:
     aliases: [HW/SW 통합]
     summary: "회로와 코드가 만나는 지점에서 생기는 오류를 진단합니다. 인터페이스 계약과 파형, 실행 기록을 대조해 시제품의 입출력 지연을 검증합니다."
     related: [digital]
+    representative: history.integration
   interrupts:
     name: 타이머와 인터럽트
     english: Timers and Interrupts
@@ -82,16 +89,16 @@ nodes:
     kind: topic
     nature: hardware
     fields: [embedded]
-    aliases: [GPIO]
     parents: [interface]
+    keywords: [GPIO, General Purpose Input/Output]
   convert:
     name: ADC 및 DAC
-    english: Analog and Digital Converters
+    english: Analog-to-Digital and Digital-to-Analog Converters
     kind: topic
     nature: hardware
     fields: [embedded]
-    aliases: [ADC, DAC]
     parents: [interface]
+    keywords: [ADC, DAC]
   serial:
     name: 직렬 통신
     english: Serial Communication
@@ -108,28 +115,50 @@ nodes:
     aliases: [RTOS]
     parents: [realtime]
 events:
-  milestone.embedded-intro:
-    year: 2017
-    text: 리와 세시아의 《Introduction to Embedded Systems》 2판이 계산과 물리 과정을 결합하는 관점으로 출간됐다.
-    knowledge: [embedded-intro]
-    sources: [https://ptolemy.berkeley.edu/books/leeseshia/]
-  milestone.firmware:
-    year: 2026
-    text: "RP2040 데이터시트 14판이 타이머와 인터럽트, PWM을 펌웨어에서 설정하는 레지스터를 문서화했다."
-    knowledge: [firmware]
-    sources: [https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]
-  milestone.realtime:
-    year: 2023
-    text: FreeRTOS 커널 11.0.0에서 대칭형 다중 처리 지원이 주 개발 계열에 통합됐다.
-    knowledge: [realtime]
-    sources: [https://github.com/FreeRTOS/FreeRTOS-Kernel/releases/tag/V11.0.0]
-  milestone.embedded-linux:
-    year: 2022
-    text: 임베디드 리눅스 배포판을 구성하는 Yocto Project의 장기 지원판 4.0이 공개됐다.
-    knowledge: [embedded-linux]
-    sources: [https://docs.yoctoproject.org/4.0.1/migration-guides/release-notes-4.0.html]
   milestone.embedded-intro.1974:
     year: 1974
     text: 텍사스 인스트루먼트가 프로그램을 내장하는 범용 4비트 마이크로컨트롤러 TMS1000 계열을 발표했다.
     knowledge: [embedded-intro, firmware]
     sources: [https://www.computerhistory.org/siliconengine/general-purpose-microcontroller-family-is-announced/]
+    stage: development
+  history.realtime:
+    year: 1973
+    stage: establishment
+    text: 류와 레일랜드가 엄격한 시간 제약이 있는 단일 프로세서에서 작업 스케줄링을 분석했다.
+    knowledge: [realtime]
+    sources: [https://igm.univ-mlv.fr/~masson/pdfANDps/liulayland73.pdf#page=1]
+  history.interface:
+    year: 1996
+    stage: establishment
+    text: USB 1.0 규격이 주변 장치를 공통 직렬 인터페이스로 연결하는 방법을 정했다.
+    knowledge: [interface]
+    sources: [https://www.intel.com/content/dam/www/public/us/en/documents/articles/superspeed-usb-and-beyond-article.pdf#page=3]
+  history.embedded-linux:
+    year: 2002
+    stage: development
+    text: 메모리 관리 장치가 없는 시스템용 uClinux가 리눅스 개발 커널 2.5.46에 포함됐다.
+    knowledge: [embedded-linux]
+    sources: [https://lwn.net/Articles/14831/]
+  history.integration:
+    year: 1968
+    stage: application
+    text: 아폴로 8호의 유도 컴퓨터가 집적 회로와 읽기 전용 로프 메모리에 담은 프로그램을 결합해 달 탐사에 쓰였다.
+    knowledge: [integration]
+    sources: [https://www.computerhistory.org/timeline/1968/, https://www.nasa.gov/wp-content/uploads/static/history/computers/Ch2-6.html]
+references:
+  milestone.embedded-intro:
+    text: 리와 세시아의 《Introduction to Embedded Systems》 2판이 계산과 물리 과정을 결합하는 관점으로 출간됐다.
+    knowledge: [embedded-intro]
+    sources: [https://ptolemy.berkeley.edu/books/leeseshia/]
+  milestone.firmware:
+    text: "RP2040 데이터시트 14판이 타이머와 인터럽트, PWM을 펌웨어에서 설정하는 레지스터를 문서화했다."
+    knowledge: [firmware, interrupts, pwm]
+    sources: [https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]
+  milestone.realtime:
+    text: FreeRTOS 커널 11.0.0의 대칭형 다중 처리 지원에 관한 릴리스 기록.
+    knowledge: [realtime, rtos]
+    sources: [https://github.com/FreeRTOS/FreeRTOS-Kernel/releases/tag/V11.0.0]
+  milestone.embedded-linux:
+    text: 임베디드 리눅스 배포판을 구성하는 Yocto Project 장기 지원판 4.0의 릴리스 자료.
+    knowledge: [embedded-linux]
+    sources: [https://docs.yoctoproject.org/4.0.1/migration-guides/release-notes-4.0.html]

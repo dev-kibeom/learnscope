@@ -1,12 +1,9 @@
 import { useMemo, useState } from "react";
-import { natures } from "../core/knowledge";
+import { normalize } from "../core/knowledge";
+import { knowledgeSearch } from "../core/knowledgeSearch";
 import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
 import { Atlas } from "./atlas";
-
-function normalize(value: string) {
-  return value.toLowerCase().replace(/[ \t]+/g, "");
-}
 
 function Cover({ route }: { route: Route }) {
   return (
@@ -87,47 +84,8 @@ export function Home({
     if (block.part || !groups.length) groups.push([]);
     groups[groups.length - 1].push(block);
   }
-  const searchIndex = useMemo(
-    () =>
-      new Map(
-        Object.entries(concepts).map(([id, item]) => [
-          id,
-          normalize(
-            [
-              item.name,
-              item.english,
-              item.nature && natures[item.nature],
-              ...item.aliases,
-              ...item.fields.flatMap((f) => {
-                const field = knowledge.fields[f];
-                return field
-                  ? [
-                      field.name,
-                      field.english,
-                      ...field.aliases,
-                      ...field.areas.flatMap((a) => [
-                        knowledge.areas[a]?.name,
-                        knowledge.areas[a]?.english,
-                      ]),
-                    ]
-                  : [];
-              }),
-              ...item.parents.map((p) => concepts[p]?.name),
-              ...knowledge.history[id].map((e) => e.text),
-            ].join("\n"),
-          ),
-        ]),
-      ),
-    [concepts, knowledge],
-  );
+  const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
   const matches = normalize(query.trim());
-  function score(item: (typeof concepts)[string]) {
-    return [item.name, item.english, ...item.aliases].some((s) => s && normalize(s) === matches)
-      ? 2
-      : item.kind === "subject"
-        ? 1
-        : 0;
-  }
   return (
     <main className="home">
       <div className="row">
@@ -151,28 +109,25 @@ export function Home({
       ))}
       {matches && (
         <section className="results">
-          {Object.entries(concepts)
-            .filter(([id]) => searchIndex.get(id)?.includes(matches))
-            .sort(([, a], [, b]) => score(b) - score(a))
-            .map(([id, item]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  search("");
-                  select(undefined);
-                  inspect(id);
-                }}
-              >
-                <small>
-                  {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
-                  {item.kind === "subject"
-                    ? "과목 소개"
-                    : item.parents.map((p) => concepts[p]?.name).join(" · ")}
-                </small>
-                {item.name}
-              </button>
-            ))}
+          {find(matches).map(([id, item]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                search("");
+                select(undefined);
+                inspect(id);
+              }}
+            >
+              <small>
+                {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
+                {item.kind === "subject"
+                  ? "과목 소개"
+                  : item.parents.map((p) => concepts[p]?.name).join(" · ")}
+              </small>
+              {item.name}
+            </button>
+          ))}
           {available.flatMap((r) =>
             r.lesson.blocks
               .filter((b) =>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { dateLabel, type Knowledge, labels, natures } from "../core/knowledge";
+import { dateLabel, type Knowledge, labels, natures, stages } from "../core/knowledge";
 import type { Choices } from "../core/navigation";
 
 export function SubjectInfo({
@@ -22,7 +22,7 @@ export function SubjectInfo({
     dialog.current?.showModal();
   }, []);
 
-  const { nodes, history, adjacent, fields, years, children } = knowledge;
+  const { nodes, history, reading, dates, adjacent, fields, years, children } = knowledge;
   const item = nodes[name];
   const subjects = knowledge.subjectsOf(name);
   const owner = subjects.length === 1 ? subjects[0] : name;
@@ -85,7 +85,8 @@ export function SubjectInfo({
           <small>
             {[item.english, item.nature && natures[item.nature]].filter(Boolean).join(" · ")}
           </small>
-          {item.aliases.length > 0 && <small>별칭·검색어 · {item.aliases.join(" · ")}</small>}
+          {item.aliases.length > 0 && <small>동의어·약어 · {item.aliases.join(" · ")}</small>}
+          {item.keywords.length > 0 && <small>관련 검색어 · {item.keywords.join(" · ")}</small>}
           {owner !== name && item.summary && <p>{item.summary}</p>}
         </div>
         <div>
@@ -103,16 +104,25 @@ export function SubjectInfo({
         ...labels.development,
         ...labels.parents,
       ].map((label) => group(label))}
-      {item.since !== undefined && <p>등장 시기 · {dateLabel(item.since)}</p>}
-      {history[name].map((e, i) => (
+      <p>
+        연표 위치 · {dates[name]}{" "}
+        {item.since !== undefined
+          ? "(등장 시기)"
+          : years[name] !== undefined
+            ? "(대표 사건 기준)"
+            : ""}
+      </p>
+      {history[name].length > 0 && <h3>역사적 사건</h3>}
+      {history[name].map((e) => (
         <div className="milestone" key={e.id}>
           <strong>
-            {dateLabel(e.year, e.endYear)} ·{" "}
-            {item.kind === "subject" && i === 0 ? "대표 사건" : item.name}
+            {dateLabel(e.year, e.endYear, e.approximate)}
+            {item.representative === e.id ? " · 대표 사건" : ""}
+            {e.stage && ` · ${stages[e.stage]}`}
           </strong>
           {e.text}
           <details>
-            <summary>참고 자료</summary>
+            <summary>사건 근거</summary>
             {e.sources.map((url) => (
               <small key={url}>{url}</small>
             ))}
@@ -121,18 +131,26 @@ export function SubjectInfo({
         </div>
       ))}
 
+      {reading[name].length > 0 && (
+        <details className="milestone">
+          <summary>지식 참고 자료</summary>
+          {reading[name].map((r) => (
+            <div key={r.id}>
+              {r.text}
+              {r.sources.map((url) => (
+                <small key={url}>{url}</small>
+              ))}
+            </div>
+          ))}
+        </details>
+      )}
       {cases.length > 1 && (
         <div className="history-list">
           <h3>{subject.name}의 시대별 사례</h3>
           <div className="row">
             {cases.map((id) => (
               <button key={id} type="button" aria-pressed={id === name} onClick={() => inspect(id)}>
-                <small>
-                  {dateLabel(
-                    years[id],
-                    nodes[id].since === undefined ? history[id][0]?.endYear : undefined,
-                  )}
-                </small>
+                <small>{dates[id]}</small>
                 {nodes[id].name}
               </button>
             ))}

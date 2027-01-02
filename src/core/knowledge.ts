@@ -39,6 +39,8 @@ const node = z.strictObject({
   fields: refs,
   summary: text.optional(),
   aliases: z.array(text).default([]),
+  keywords: z.array(text).default([]),
+  representative: identifier.optional(),
   since: z.int().optional(),
   parents: refs,
   prerequisite: refs,
@@ -48,17 +50,29 @@ const node = z.strictObject({
   development: refs,
   implementation: refs,
 });
-const event = z.strictObject({
-  year: z.int().optional(),
-  endYear: z.int().optional(),
+const reference = z.strictObject({
   text,
   knowledge: z.array(identifier).min(1),
   sources: z.array(z.httpUrl()).min(1),
+});
+export const stages = {
+  origin: "등장·형성",
+  establishment: "정립",
+  development: "발전",
+  application: "실제 응용",
+  publication: "출판·교육",
+} as const;
+const event = reference.extend({
+  stage: z.enum(Object.keys(stages) as (keyof typeof stages)[]).optional(),
+  year: z.int().optional(),
+  endYear: z.int().optional(),
+  approximate: z.boolean().optional(),
 });
 const fragment = z.strictObject({
   areas: z.record(identifier, area).optional(),
   fields: z.record(identifier, field).optional(),
   nodes: z.record(identifier, node).optional(),
+  references: z.record(identifier, reference).optional(),
   events: z.record(identifier, event).optional(),
 });
 export const labels = {
@@ -75,16 +89,23 @@ export type Link = { from: string; to: string; kind: Kind };
 export type Knowledge = ReturnType<typeof readKnowledge>;
 type Event = z.infer<typeof event> & { id: string };
 
-export function dateLabel(year?: number, endYear?: number): string {
+export function normalize(value: string) {
+  return value.toLowerCase().replace(/[ \t]+/g, "");
+}
+
+export function dateLabel(year?: number, endYear?: number, approximate = false): string {
   if (year === undefined) return "연대 미상";
-  if (endYear !== undefined) return `${dateLabel(year)} – ${dateLabel(endYear)}`;
-  return year < 0 ? `기원전 ${-year}년경` : `${year}년`;
+  const start = year < 0 ? `기원전 ${-year}년` : `${year}년`;
+  return (
+    (endYear === undefined ? start : `${start} – ${dateLabel(endYear)}`) + (approximate ? "경" : "")
+  );
 }
 
 export function readKnowledge(files: Record<string, string>, errors: string[]) {
   const areas: Record<string, z.infer<typeof area>> = Object.create(null);
   const fields: Record<string, z.infer<typeof field>> = Object.create(null);
   const nodes: Record<string, z.infer<typeof node>> = Object.create(null);
+  const references: Record<string, z.infer<typeof reference>> = Object.create(null);
   const events: Record<string, z.infer<typeof event>> = Object.create(null);
   function add<T>(file: string, target: Record<string, T>, items?: Record<string, T>) {
     if (items)
@@ -100,12 +121,23 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
       add(file, areas, part.areas);
       add(file, fields, part.fields);
       add(file, nodes, part.nodes);
+      add(file, references, part.references);
       add(file, events, part.events);
     } catch (e) {
       errors.push(`${file} · ${String(e)}`);
     }
   }
+  function checkNames(id: string, item: z.infer<typeof field> | z.infer<typeof node>) {
+    const names = [
+      item.name,
+      ...(item.english ? [item.english] : []),
+      ...item.aliases,
+      ...("keywords" in item ? item.keywords : []),
+    ].map(normalize);
+    if (new Set(names).size !== names.length) errors.push(`${id} · 명칭·별칭·검색어 중복`);
+  }
   for (const [id, f] of Object.entries(fields)) {
+    checkNames(id, f);
     for (const a of f.areas) if (!areas[a]) errors.push(`${id} · 학문 영역 없음 ${a}`);
     for (const key of f.featured)
       if (nodes[key]?.kind !== "subject" || !nodes[key].fields.includes(id))
@@ -115,15 +147,19 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
   }
   const links: Link[] = [];
   const seen = new Set<string>();
+  const reading: Record<string, (z.infer<typeof reference> & { id: string })[]> =
+    Object.create(null);
   const history: Record<string, Event[]> = Object.create(null);
   const adjacent: Record<string, Link[]> = Object.create(null);
   const children: Record<string, string[]> = Object.create(null);
   for (const id of Object.keys(nodes)) {
     history[id] = [];
+    reading[id] = [];
     adjacent[id] = [];
     children[id] = [];
   }
   for (const [from, item] of Object.entries(nodes)) {
+    checkNames(from, item);
     if (new Set(item.fields).size !== item.fields.length) errors.push(`${from} · 중복 분야`);
     for (const id of item.fields) if (!fields[id]) errors.push(`${from} · 분야 없음 ${id}`);
     for (const kind of Object.keys(labels) as Kind[])
@@ -171,21 +207,50 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
     }
     for (const id of Object.keys(nodes)) visit(id);
   }
-  for (const [id, e] of Object.entries(events)) {
-    if (e.endYear !== undefined && (e.year === undefined || e.year >= e.endYear))
-      errors.push(`${id} · 사건 기간 오류`);
-    const targets = new Set(e.knowledge);
-    if (targets.size !== e.knowledge.length || new Set(e.sources).size !== e.sources.length)
-      errors.push(`${id} · 사건 참조 중복`);
-    for (const target of targets) {
-      if (!nodes[target]) errors.push(`${id} · 사건 지식 없음 ${target}`);
-      else history[target].push({ id, ...e });
+  function index<T extends z.infer<typeof reference>>(
+    entries: Record<string, T>,
+    target: Record<string, (T & { id: string })[]>,
+    label: string,
+  ) {
+    for (const [id, entry] of Object.entries(entries)) {
+      const targets = new Set(entry.knowledge);
+      if (
+        targets.size !== entry.knowledge.length ||
+        new Set(entry.sources).size !== entry.sources.length
+      )
+        errors.push(`${id} · ${label} 참조 중복`);
+      const record = { id, ...entry };
+      for (const key of targets) {
+        if (!nodes[key]) errors.push(`${id} · ${label} 지식 없음 ${key}`);
+        else target[key].push(record);
+      }
     }
   }
+  index(references, reading, "참고 자료");
+  index(events, history, "사건");
+  for (const [id, e] of Object.entries(events)) {
+    if (references[id]) errors.push(`${id} · 사건과 참고 자료 ID 중복`);
+    if (
+      (e.endYear !== undefined && (e.year === undefined || e.year >= e.endYear)) ||
+      (e.approximate && e.year === undefined) ||
+      e.year === 0 ||
+      e.endYear === 0
+    )
+      errors.push(`${id} · 사건 기간 오류`);
+  }
   const years: Record<string, number | undefined> = Object.create(null);
+  const dates: Record<string, string> = Object.create(null);
   for (const [id, item] of Object.entries(nodes)) {
     history[id].sort((a, b) => (a.year ?? Infinity) - (b.year ?? Infinity));
-    years[id] = item.since ?? history[id][0]?.year;
+    const chosen = history[id].find((e) => e.id === item.representative);
+    if (item.representative && !chosen)
+      errors.push(`${id} · 연결되지 않은 대표 사건 ${item.representative}`);
+    if (item.since === 0) errors.push(`${id} · 등장 연도 오류`);
+    years[id] = item.since ?? chosen?.year;
+    dates[id] =
+      item.since !== undefined
+        ? dateLabel(item.since)
+        : dateLabel(chosen?.year, chosen?.endYear, chosen?.approximate);
   }
   function subjectsOf(id: string) {
     const result = new Set<string>(),
@@ -197,5 +262,17 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
     }
     return [...result];
   }
-  return { areas, nodes, fields, links, adjacent, children, history, years, subjectsOf };
+  return {
+    areas,
+    nodes,
+    fields,
+    links,
+    adjacent,
+    children,
+    history,
+    reading,
+    dates,
+    years,
+    subjectsOf,
+  };
 }

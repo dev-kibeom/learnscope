@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { column, type Level, layout } from "../core/atlasLayout";
-import { dateLabel } from "../core/knowledge";
 import type { Library } from "../core/library";
 import { navigation } from "../core/navigation";
 import { SubjectInfo } from "./subjectInfo";
@@ -27,7 +26,7 @@ export const Atlas = memo(function Atlas({
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [level, setLevel] = useState<Level>("세부 포함");
-  const { nodes: items, fields, years, areas, history } = knowledge;
+  const { nodes: items, fields, dates, areas } = knowledge;
   const [area, setArea] = useState("");
   const [field, setField] = useState("");
   const options = useMemo(
@@ -313,12 +312,7 @@ export const Atlas = memo(function Atlas({
                     onBlur={() => highlight(undefined)}
                     onClick={() => inspect(name)}
                   >
-                    <small>
-                      {dateLabel(
-                        years[name],
-                        item.since === undefined ? history[name][0]?.endYear : undefined,
-                      )}
-                    </small>
+                    <small>{dates[name]}</small>
                     {item.name}
                   </button>
                   {paths && (

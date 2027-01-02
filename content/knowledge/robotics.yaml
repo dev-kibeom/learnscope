@@ -5,31 +5,36 @@ nodes:
     kind: subject
     nature: method
     fields: [robotics]
-    aliases: [지도 작성 및 SLAM, 동시적 위치 추정 및 지도 작성]
+    aliases: [동시적 위치 추정 및 지도 작성]
     summary: 동시적 위치 추정 및 지도 작성 기법으로 주변 지도를 만들면서 로봇 자신의 위치를 추정합니다. 기준 지도가 없을 때 생기는 위치와 지도의 상호 의존성을 다룹니다. 재방문 탐지와 궤적 보정으로 실내 지도를 구축합니다.
     related: [fusion, planning]
     foundation: [fastslam, orb-slam]
+    keywords: [지도 작성 및 SLAM]
+    representative: event.slam
   control:
     name: 제어공학
     english: Control Engineering
     kind: subject
     nature: domain
     fields: [controls, robotics]
-    aliases: [제어공학 개론, 자동제어]
+    aliases: [자동제어]
     summary: 목표와 측정값의 차이를 이용해 시스템의 움직임을 조절합니다. 외란과 모델 오차가 있을 때 개루프와 폐루프의 차이를 비교합니다. 속도와 온도 조절에서 오차와 안정성을 평가합니다.
     related: [dynamics]
     application: [sky-crane, mars-flight]
     foundation: [classical-control, modern-control]
+    keywords: [제어공학 개론]
+    representative: event.control
   intelligence:
     name: 로봇 지능
     english: Robot Intelligence
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [학습 기반 로봇 제어, 로봇 학습]
     summary: "인지와 계획, 학습을 결합해 상황에 맞는 로봇 행동을 결정합니다. 규칙으로 지정하기 어려운 행동을 시범과 보상에서 학습하는 방법을 비교합니다. 새로운 물체를 다루는 정책의 일반화를 평가합니다."
     related: [slam, planning, control, robot-control]
     foundation: [subsumption, rt1, diffusion-policy]
+    keywords: [학습 기반 로봇 제어, 로봇 학습]
+    representative: event.intelligence
   kinematics:
     name: 기구학
     english: Kinematics
@@ -41,6 +46,7 @@ nodes:
     application: [robot-arm, stanford-arm]
     prerequisite: [dynamics]
     foundation: [robot-kinematics]
+    representative: history.kinematics
   dynamics:
     name: 동역학
     english: Dynamics
@@ -50,6 +56,7 @@ nodes:
     aliases: [공학동역학]
     summary: "힘과 토크가 물체의 가속도와 운동에 미치는 영향을 분석합니다. 병진과 회전, 충격량과 에너지로 기계의 운동을 예측합니다. 링크의 가속도와 필요한 구동력을 구합니다."
     foundation: [robot-dynamics, rigid]
+    representative: event.dynamics
   fusion:
     name: 센서 융합
     english: Sensor Fusion
@@ -60,27 +67,31 @@ nodes:
     summary: 서로 다른 센서의 관측과 불확실성을 결합해 상태를 추정합니다. 갱신 속도와 좌표계가 다른 관측을 정렬합니다. 오차의 상관과 신뢰도를 고려해 관성 센서와 위성 위치를 결합합니다.
     related: [sort]
     application: [localization]
+    representative: event.fusion
   planning:
     name: 모션 플래닝
     english: Motion Planning
     kind: subject
     nature: method
     fields: [robotics]
-    aliases: [경로 계획, 경로 계획법, Path Planning, 운동 계획]
-    summary: 장애물과 이동 제약을 고려해 목표까지의 운동을 계획합니다. 구성 공간에서 그래프 탐색과 표본 기반 계획으로 충돌 없는 경로를 찾고, 거리와 부드러움을 최적화해 로봇 팔의 장애물 회피에 적용합니다.
+    aliases: [운동 계획]
+    summary: "장애물과 이동 제약을 고려해 목표까지의 운동을 계획합니다. 구성 공간에서 그래프 탐색과 표본 기반 계획으로 충돌 없는 경로를 찾고, 거리와 부드러움을 최적화해 로봇 팔의 장애물 회피에 적용합니다."
     related: [kinematics]
     application: [navigation, desert, mars-drive, avoidance]
     foundation: [prm, rrt]
     implementation: [moveit]
+    keywords: [경로 계획, 경로 계획법, Path Planning]
+    representative: milestone.configuration-space
   ros:
     name: 로봇 소프트웨어 및 미들웨어
     english: Robot Software and Middleware
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [ROS, Robot Operating System, 로봇 운영체제, 로봇 미들웨어]
     summary: "로봇의 센서, 인지, 제어 프로그램을 연결하는 소프트웨어 구조를 다룹니다. 여러 장치와 프로세스를 독립적으로 교체할 수 있도록 메시지와 시간 기준을 정합니다. ROS의 노드와 통신을 사용해 인지와 제어를 통합합니다."
     related: [fusion, integration]
+    keywords: [ROS, Robot Operating System, 로봇 운영체제, 로봇 미들웨어]
+    representative: event.ros
   robot-arm:
     name: 산업용 로봇 팔
     english: Industrial Robot Arm
@@ -88,6 +99,7 @@ nodes:
     nature: hardware
     fields: [robotics]
     parents: [intelligence, industrial-robot]
+    representative: event.robot-arm
   stanford-arm:
     name: 스탠퍼드 로봇 팔
     english: Stanford Arm
@@ -95,6 +107,7 @@ nodes:
     nature: hardware
     fields: [robotics]
     parents: [kinematics]
+    representative: event.stanford-arm
   sojourner:
     name: 소저너 탐사차
     english: Sojourner
@@ -103,6 +116,7 @@ nodes:
     fields: [robotics]
     parents: [intelligence]
     related: [mars-drive]
+    representative: event.sojourner
   mars-drive:
     name: 화성 자율 주행
     english: Autonomous Driving on Mars
@@ -110,6 +124,7 @@ nodes:
     nature: problem
     fields: [robotics]
     parents: [planning]
+    representative: event.mars-drive
   sky-crane:
     name: 스카이 크레인
     english: Sky Crane
@@ -117,6 +132,7 @@ nodes:
     nature: hardware
     fields: [robotics]
     parents: [control]
+    representative: event.sky-crane
   mars-flight:
     name: 화성 자율 비행
     english: Autonomous Flight on Mars
@@ -124,6 +140,7 @@ nodes:
     nature: problem
     fields: [robotics]
     parents: [control]
+    representative: event.mars-flight
   desert:
     name: 사막 자율 주행
     english: Desert Autonomous Driving
@@ -132,6 +149,7 @@ nodes:
     fields: [robotics]
     parents: [planning]
     related: [urban]
+    representative: event.desert
   urban:
     name: 도심 자율 주행
     english: Urban Autonomous Driving
@@ -139,6 +157,7 @@ nodes:
     nature: problem
     fields: [robotics]
     parents: [planning]
+    representative: event.urban
   orb-slam:
     name: ORB-SLAM
     kind: topic
@@ -146,6 +165,7 @@ nodes:
     fields: [robotics]
     parents: [slam]
     development: [orb-slam2]
+    representative: event.orb-slam
   orb-slam2:
     name: ORB-SLAM2
     kind: topic
@@ -153,12 +173,14 @@ nodes:
     fields: [robotics]
     parents: [slam]
     development: [orb-slam3]
+    representative: event.orb-slam2
   orb-slam3:
     name: ORB-SLAM3
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
+    representative: event.orb-slam3
   rt1:
     name: RT-1
     english: Robotics Transformer 1
@@ -167,6 +189,7 @@ nodes:
     fields: [robotics]
     parents: [intelligence]
     development: [rt2]
+    representative: event.rt1
   rt2:
     name: RT-2
     english: Robotics Transformer 2
@@ -174,6 +197,7 @@ nodes:
     nature: method
     fields: [robotics]
     parents: [intelligence]
+    representative: event.rt2
   diffusion-policy:
     name: 확산 정책
     english: Diffusion Policy
@@ -181,22 +205,25 @@ nodes:
     nature: method
     fields: [robotics]
     parents: [intelligence]
+    representative: event.diffusion-policy
   fastslam:
     name: FastSLAM
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
+    representative: event.fastslam
   rrt:
-    name: 무작위 탐색 트리
+    name: 급속 탐색 무작위 트리
     english: Rapidly-exploring Random Tree
     kind: topic
     nature: algorithm
     fields: [robotics]
-    aliases: [RRT]
+    aliases: [RRT, 무작위 탐색 트리]
     summary: 무작위 표본에 가까운 정점에서 새 상태를 향해 트리를 확장합니다.
     parents: [planning]
     implementation: [ompl]
+    representative: event.rrt
   prm:
     name: 확률적 로드맵
     english: Probabilistic Roadmap
@@ -205,6 +232,7 @@ nodes:
     fields: [robotics]
     aliases: [PRM]
     parents: [planning]
+    representative: event.prm
   subsumption:
     name: 계층형 행동 제어
     english: Subsumption Architecture
@@ -212,6 +240,7 @@ nodes:
     nature: paradigm
     fields: [robotics]
     parents: [intelligence]
+    representative: event.subsumption
   robot-intro:
     name: 로보틱스 개론 및 역사
     english: Introduction to Robotics
@@ -221,44 +250,48 @@ nodes:
     aliases: [로봇공학 개론]
     summary: 반복 작업 기계에서 자율 로봇으로 기능이 확장된 과정을 살핍니다. 감지·계획·구동의 역할을 비교해 운반과 조립에 필요한 구조를 정합니다.
     related: [intelligence, mechatronics]
+    representative: event.stanford-arm
   robot-kinematics:
     name: 로봇 기구학
     english: Robot Kinematics
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [순기구학, 역기구학]
     summary: "관절값과 작업 공간의 목표 자세를 서로 변환합니다. 좌표계 연결과 야코비안, 특이점을 분석해 로봇 팔의 접근 자세를 결정합니다."
     foundation: [robot-dynamics, manipulation]
+    keywords: [순기구학, 역기구학]
+    representative: milestone.robot-kinematics
   robot-dynamics:
     name: 로봇 동역학
     english: Robot Dynamics
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [역동역학]
     summary: 관절 간 결합과 중력을 고려해 필요한 토크를 계산합니다. 관성 행렬과 순·역동역학으로 하중을 든 팔의 구동기 요구량을 추정합니다.
     foundation: [robot-control]
+    keywords: [역동역학]
+    representative: history.robot-dynamics
   robot-control:
     name: 로봇 제어
     english: Robot Control
     kind: subject
     nature: domain
     fields: [robotics, controls]
-    aliases: [임피던스 제어]
     summary: 모델 오차와 접촉이 있는 상황에서 목표 운동과 힘을 추종합니다. 관절 피드백과 순응성을 조절해 조립과 표면 연마에 적용합니다.
     related: [control]
     application: [manipulation]
+    representative: milestone.robot-control
   trajectory:
     name: 궤적 생성
     english: Trajectory Generation
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [시간 매개화]
     summary: 공간 경로에 시간을 부여해 속도와 가속도의 급변을 줄입니다. 다항식 보간과 시간 스케일링으로 이송 동작의 주기를 정합니다.
     related: [planning]
     application: [robot-control]
+    keywords: [시간 매개화]
+    representative: milestone.trajectory.1972
   manipulation:
     name: 로봇 매니퓰레이션
     english: Robotic Manipulation
@@ -268,15 +301,17 @@ nodes:
     aliases: [로봇 조작]
     summary: 접촉을 이용해 물체를 잡고 옮기거나 원하는 자세로 바꿉니다. 마찰과 파지 안정성을 분석해 조립용 그리퍼와 접촉 위치를 정합니다.
     application: [industrial-robot]
+    representative: milestone.manipulation
   mobile:
     name: 이동 로봇
     english: Mobile Robotics
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [차륜형 로봇]
     summary: "바퀴와 차체의 구조가 허용하는 이동을 다룹니다. 구름 제약과 조향 기하, 주행 거리계를 이용해 운반 로봇의 회전과 주행을 설계합니다."
     foundation: [navigation]
+    keywords: [차륜형 로봇]
+    representative: event.intelligence
   perception:
     name: 로봇 인지
     english: Robot Perception
@@ -287,6 +322,7 @@ nodes:
     summary: "이동하는 센서의 관측을 행동에 필요한 주변 상태로 해석합니다. 좌표 변환과 동기화, 장애물 인식으로 주행 가능 공간을 판별합니다."
     related: [fusion]
     application: [navigation]
+    representative: event.intelligence
   localization:
     name: 위치 추정
     english: Robot Localization
@@ -297,24 +333,27 @@ nodes:
     summary: 주어진 지도나 기준 신호에 대해 로봇의 자세를 구합니다. 오도메트리와 관측 우도를 결합해 실내 이동의 누적 오차를 보정합니다.
     related: [slam]
     application: [navigation]
+    representative: milestone.localization.1999
   navigation:
     name: 자율주행과 내비게이션
     english: Autonomous Navigation
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [Navigation, 자율주행, 경로 추종]
     summary: "변하는 환경에서 목적지까지 주행하는 시스템을 구성합니다. 전역 경로와 국소 회피, 추종 제어를 통합해 배송 로봇의 주행을 평가합니다."
     related: [slam]
+    keywords: [Navigation, 자율주행, 경로 추종]
+    representative: event.desert
   multi:
     name: 다중 로봇 시스템
     english: Multi-Robot Systems
     kind: subject
     nature: domain
     fields: [robotics]
-    aliases: [군집 로봇]
     summary: 여러 로봇이 제한된 공간과 자원을 공유하는 방법을 연구합니다. 작업 할당과 충돌 없는 경로 조정을 이용해 물류 창고의 대기 시간을 줄입니다.
     related: [planning, distributed]
+    keywords: [군집 로봇]
+    representative: milestone.multi.1988
   hri:
     name: 인간·로봇 상호작용
     english: Human-Robot Interaction
@@ -324,6 +363,7 @@ nodes:
     aliases: [HRI, 인간 로봇 상호작용]
     summary: "사람과 로봇이 서로의 의도를 이해하며 협업하는 방법을 연구합니다. 신호와 역할 분담, 사용성 평가를 협동 작업 설계에 적용합니다."
     related: [manipulation]
+    representative: milestone.hri
   frames:
     name: 로봇 구조와 좌표계
     english: Robot Structure and Coordinate Frames
@@ -331,6 +371,7 @@ nodes:
     nature: theory
     fields: [robotics]
     parents: [robot-kinematics]
+    representative: milestone.robot-kinematics
   grasp:
     name: 파지 및 그리퍼
     english: Grasping and Grippers
@@ -338,6 +379,7 @@ nodes:
     nature: method
     fields: [robotics]
     parents: [manipulation]
+    representative: milestone.manipulation
   force:
     name: 힘 제어 및 접촉 제어
     english: Force and Contact Control
@@ -345,6 +387,7 @@ nodes:
     nature: method
     fields: [robotics]
     parents: [robot-control]
+    representative: milestone.robot-control
   configuration-space:
     name: 구성 공간
     english: Configuration Space
@@ -355,15 +398,17 @@ nodes:
     summary: 가능한 관절값 등 로봇의 배치 하나를 한 점으로 나타내는 공간입니다.
     parents: [planning, robot-kinematics]
     foundation: [rrt, prm]
+    representative: milestone.configuration-space
   astar:
     name: A* 탐색
     english: A* Search
     kind: topic
     nature: algorithm
     fields: [robotics, ai]
-    aliases: [A*, 에이스타]
+    aliases: [A*, 에이스타, A-star]
     summary: 시작점에서 온 비용과 목표까지의 추정 비용을 합쳐 탐색할 후보를 고릅니다.
     parents: [planning, search]
+    representative: event.planning
   ompl:
     name: OMPL
     english: Open Motion Planning Library
@@ -388,6 +433,7 @@ nodes:
     fields: [robotics]
     summary: 관절 한계와 주변 물체를 고려해 충돌 없이 목표 자세로 이동하는 문제입니다.
     parents: [planning]
+    representative: milestone.configuration-space
   dds:
     name: DDS
     english: Data Distribution Service
@@ -397,6 +443,7 @@ nodes:
     summary: 분산 노드가 데이터를 발행하고 구독하는 표준입니다. ROS 2의 DDS 기반 미들웨어에서 통신을 담당합니다.
     parents: [ros]
     foundation: [ros2]
+    representative: milestone.dds
   ros2:
     name: ROS 2
     english: Robot Operating System 2
@@ -405,208 +452,272 @@ nodes:
     fields: [robotics]
     summary: 로봇 소프트웨어를 노드로 구성하는 프레임워크입니다. 미들웨어 추상화 계층을 통해 DDS 구현 등을 선택합니다.
     parents: [ros]
+    representative: milestone.dds
+  impedance:
+    name: 임피던스 제어
+    english: Impedance Control
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-control]
+    related: [force]
+    summary: 로봇이 환경과 접촉할 때 변위와 속도에 따라 어떤 힘으로 반응할지 질량·감쇠·강성으로 설계합니다.
+    representative: history.impedance
 events:
   event.slam:
     year: 1986
     text: 스미스와 치즈먼이 위치 관계의 불확실성을 표현하고 추정하는 방법을 연구해 확률적 지도 작성의 토대를 놓았다.
     knowledge: [slam]
     sources: [https://people.csail.mit.edu/brooks/idocs/Smith_Cheeseman.pdf]
+    stage: development
   event.control:
     year: 1868
     text: 맥스웰이 회전 속도를 일정하게 유지하는 조속기의 안정성을 수학적으로 분석했다.
     knowledge: [control]
     sources: [https://www.damtp.cam.ac.uk/user/gold/pdfs/teaching/old_literature/Maxwell1868.pdf]
+    stage: development
   event.intelligence:
     year: 1966
     text: SRI가 주변을 인식하고 이동과 작업을 계획하는 로봇 셰이키의 연구를 시작했다.
-    knowledge: [intelligence]
+    knowledge: [intelligence, mobile, perception]
     sources: [https://www.sri.com/hoi/shakey-the.robot/]
+    stage: development
   event.kinematics:
     year: 1876
     text: 기계의 운동을 기구의 구조로 분석한 뢸로의 저서가 영어로 출간됐다.
     knowledge: [kinematics]
     sources: [https://ecommons.cornell.edu/entities/publication/b73fdd59-3cf4-4c33-9da6-c01bae29c4a1]
+    stage: publication
   event.dynamics:
     year: 1687
     text: 뉴턴이 《프린키피아》에서 운동 법칙과 중력으로 지상과 천체의 운동을 설명했다.
     knowledge: [dynamics, classical]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Science_17C/]
+    stage: development
   event.fusion:
     year: 1960
     text: 칼만이 잡음이 있는 관측과 모델의 예측을 결합해 상태를 추정하는 필터를 발표했다.
     knowledge: [fusion, estimation, kalman]
     sources: [https://cs-www.cs.yale.edu/homes/yry/readings/general/Kalman1960.pdf, https://lavalle.pl/planning/book.pdf]
+    stage: establishment
   event.planning:
     year: 1968
     text: "하트와 닐손, 라파엘이 목표까지의 예상 비용으로 경로 탐색을 안내하는 A*를 발표했다."
     knowledge: [planning, astar]
     sources: [https://cir.nii.ac.jp/crid/1363388844102264832]
+    stage: development
   event.ros:
     year: 2007
     text: 로봇 소프트웨어 구성 요소를 모듈로 나눠 연결하는 ROS의 개발이 시작됐다.
     knowledge: [ros]
     sources: [https://beta.ros.org/imgs/ROSBrandGuide.pdf]
+    stage: origin
   event.robot-arm:
     year: 1961
     text: 유니메이트가 제너럴모터스 공장에서 뜨거운 주조 부품을 옮기는 반복 작업을 맡았다.
     knowledge: [robot-arm, industrial-robot]
     sources: [https://www.computerhistory.org/timeline/ai-robotics/]
+    stage: application
   event.stanford-arm:
     year: 1969
     text: 샤인먼이 전기 모터로 관절을 움직이고 컴퓨터로 제어할 수 있는 로봇 팔을 제작했다.
     knowledge: [stanford-arm, robot-intro]
     sources: [https://www.computerhistory.org/timeline/ai-robotics/]
+    stage: application
   event.sojourner:
     year: 1997
     text: 소저너가 화성 표면을 이동하며 암석을 조사했다. 지구와의 통신 지연은 현장에서 장애물을 판단해야 하는 이유가 됐다.
     knowledge: [sojourner]
     sources: [https://spaceplace.nasa.gov/mars-sojourner/en/]
+    stage: application
   event.mars-drive:
     year: 2004
     text: 스피릿과 오퍼튜니티가 화성에 착륙해 지형을 관측하며 바퀴로 이동하는 탐사를 수행했다.
     knowledge: [mars-drive]
     sources: [https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/]
+    stage: application
   event.sky-crane:
     year: 2012
     text: 화성 착륙 단계에서 추진기로 하강 속도를 제어하며 줄에 매단 큐리오시티를 지면에 내려놓았다.
     knowledge: [sky-crane]
     sources: [https://science.nasa.gov/photojournal/dissecting-the-scene-of-sky-crane-crash/]
+    stage: application
   event.mars-flight:
     year: 2021
     text: 인저뉴어티는 지구에서 실시간으로 조종할 수 없는 환경에서 스스로 자세를 제어해 화성에서 비행했다.
     knowledge: [mars-flight]
     sources: [https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/]
+    stage: application
   event.desert:
     year: 2005
     text: 스탠퍼드의 스탠리가 사막 지형을 인식하고 이동 경로를 결정하며 DARPA 그랜드 챌린지에서 우승했다.
     knowledge: [desert, navigation, perception]
     sources: [https://cs.stanford.edu/group/roadrunner/stanley.html]
+    stage: application
   event.urban:
     year: 2007
     text: 카네기멜런대의 보스가 다른 차량과 교통 규칙을 고려해 이동하는 DARPA 어번 챌린지에서 우승했다.
     knowledge: [urban]
     sources: [https://www.cs.cmu.edu/news/2007/carnegie-mellon-tartan-racing-wins]
+    stage: application
   event.orb-slam:
     year: 2015
     text: "한 대의 카메라로 얻은 특징점을 위치 추정과 지도 작성, 재방문 검출에 함께 사용했다."
     knowledge: [orb-slam]
     sources: [https://arxiv.org/abs/1502.00956]
+    stage: development
   event.orb-slam2:
     year: 2016
     text: 스테레오 및 깊이 카메라를 지원해 실제 크기를 반영하는 지도를 만들 수 있게 했다.
     knowledge: [orb-slam2]
     sources: [https://arxiv.org/abs/1610.06475]
+    stage: development
   event.orb-slam3:
     year: 2020
     text: 카메라와 관성 센서의 정보를 함께 사용하고 여러 시점에 만든 지도를 통합했다.
     knowledge: [orb-slam3]
     sources: [https://arxiv.org/abs/2007.11898]
+    stage: development
   event.rt1:
     year: 2022
     text: 여러 작업의 시연 데이터를 이용해 영상과 언어 지시에서 로봇의 동작을 예측했다.
     knowledge: [rt1]
     sources: [https://arxiv.org/abs/2212.06817]
+    stage: development
   event.rt2:
     year: 2023
     text: 웹에서 학습한 시각·언어 지식을 로봇의 행동 선택으로 옮기는 연구가 발표됐다.
     knowledge: [rt2]
     sources: [https://arxiv.org/abs/2307.15818]
+    stage: development
   event.diffusion-policy:
     year: 2023
     text: 시연한 동작에 잡음을 더했다가 제거하는 과정을 학습해 로봇의 연속적인 행동을 생성했다.
     knowledge: [diffusion-policy]
     sources: [https://arxiv.org/abs/2303.04137]
+    stage: development
   event.fastslam:
     year: 2002
     text: 로봇 경로 후보별로 랜드마크의 위치를 따로 추정하도록 동시 위치 추정과 지도 작성 문제를 분해했다.
     knowledge: [fastslam]
     sources: [https://robots.stanford.edu/papers/montemerlo.fastslam-tr.html]
+    stage: development
   event.rrt:
     year: 1998
     text: 라발은 임의의 표본을 향해 트리를 확장하며 넓은 공간에서 경로를 찾는 RRT를 제안했다.
     knowledge: [rrt, configuration-space]
     sources: [https://lavalle.pl/papers/Lav98c.pdf, https://lavalle.pl/planning/book.pdf]
+    stage: development
   event.prm:
     year: 1996
     text: 충돌하지 않는 로봇 자세를 표본으로 뽑아 연결한 뒤 여러 출발점과 목표점 사이의 경로를 탐색했다.
     knowledge: [prm]
     sources: [https://ai.stanford.edu/~latombe/projects/projects-www.html]
+    stage: development
   event.subsumption:
     year: 1985
     text: 브룩스는 장애물 회피 같은 기본 행동 위에 복잡한 행동을 겹쳐 이동 로봇을 제어하는 구조를 제안했다.
     knowledge: [subsumption]
     sources: [https://dspace.mit.edu/entities/publication/362a32d0-a821-4a9d-a5ff-9e2b71c5539d]
-  milestone.robot-intro:
-    year: 2005
-    text: MIT 로봇공학 입문 강의에서 공간 기구학과 다물체 동역학을 매니퓰레이터 및 이동 로봇 설계와 연결했다.
-    knowledge: [robot-intro, robot-kinematics, robot-dynamics, mobile]
-    sources: [https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/]
-  milestone.trajectory:
-    year: 2017
-    text: "린치와 박의 《Modern Robotics》 공개 원고가 구성 공간에서 궤적 생성과 힘 제어, 파지와 조작까지 연결했다."
-    knowledge: [trajectory, robot-control, manipulation, configuration-space]
-    sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf, https://modernrobotics.northwestern.edu/]
+    stage: development
   milestone.perception:
     year: 2019
     text: ClearGrasp 연구진이 로봇 조작을 위해 한 장의 RGB-D 영상에서 투명 물체의 3차원 형상을 추정하는 방법을 공개했다.
     knowledge: [perception]
     sources: [https://arxiv.org/abs/1910.02550]
-  milestone.localization:
-    year: 2006
-    text: 라발의 《Planning Algorithms》가 불완전한 관측을 다루는 계획 문제로 위치 추정과 내비게이션을 설명했다.
-    knowledge: [localization, navigation]
-    sources: [https://lavalle.pl/planning/, https://lavalle.pl/planning/book.pdf]
+    stage: application
   milestone.multi:
     year: 2019
     text: "스턴과 동료들이 여러 이동 주체의 경로 계획에서 충돌 조건과 목표, 비교용 문제를 정리했다."
     knowledge: [multi]
     sources: [https://arxiv.org/abs/1906.08291]
+    stage: establishment
   milestone.hri:
     year: 2006
     text: 솔트레이크시티에서 인간과 로봇의 상호작용을 주제로 첫 연례 HRI 학술대회가 열렸다.
     knowledge: [hri]
     sources: [https://humanrobotinteraction.org/2006/]
+    stage: publication
   milestone.dds:
     year: 2014
     text: 《ROS on DDS》 설계 문서가 DDS를 ROS 미들웨어로 사용하는 방안을 제안했다. 이후 ROS 2에서 DDS 기반 구현을 지원한다.
     knowledge: [dds, ros2, ros]
     sources: [https://design.ros2.org/articles/ros_on_dds.html, https://docs.ros.org/en/humble/Concepts/Intermediate/About-Different-Middleware-Vendors.html]
+    stage: development
   milestone.robot-kinematics:
     year: 1955
     text: 데나빗과 하텐버그가 기구의 운동 관계를 행렬로 기술하는 표기법을 발표했다.
     knowledge: [robot-kinematics, frames]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
+    stage: development
   milestone.trajectory.1972:
     year: 1972
     text: "폴이 컴퓨터로 제어하는 로봇 팔의 모델링과 궤적 계산, 서보 제어를 다룬 스탠퍼드 연구 메모를 발표했다."
-    knowledge: [trajectory]
+    knowledge: [trajectory, robot-dynamics]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
+    stage: development
   milestone.robot-control:
     year: 1981
     text: 레이버트와 크레이그가 매니퓰레이터의 위치와 힘을 결합한 제어 방법을 발표했다.
     knowledge: [robot-control, force]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
+    stage: development
   milestone.manipulation:
     year: 1996
     text: 리몬과 버딕이 다중 손가락 파지에서 힘과 형상에 의한 구속을 연구했다.
     knowledge: [manipulation, grasp]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
+    stage: development
   milestone.configuration-space:
     year: 1983
     text: 로사노페레스가 구성 공간을 이용해 공간 경로를 계획하는 접근을 발표했다.
-    knowledge: [configuration-space, avoidance]
+    knowledge: [configuration-space, avoidance, planning]
     sources: [https://lavalle.pl/planning/book.pdf]
+    stage: development
   milestone.localization.1999:
     year: 1999
     text: 이동 로봇의 위치를 몬테카를로 방법으로 추정하는 연구가 ICRA에서 발표됐다.
     knowledge: [localization, mobile]
     sources: [https://lavalle.pl/planning/book.pdf]
+    stage: development
   milestone.multi.1988:
     year: 1988
     text: 프로인트와 호이어가 장애물 회피를 포함한 다중 로봇의 경로 탐색을 연구했다.
     knowledge: [multi]
     sources: [https://lavalle.pl/planning/book.pdf]
+    stage: development
+  history.impedance:
+    year: 1985
+    stage: development
+    text: "호건이 로봇 조작을 위한 임피던스 제어의 이론과 구현, 응용을 세 편의 논문으로 다뤘다."
+    knowledge: [impedance, robot-control]
+    sources: [https://cir.nii.ac.jp/crid/1571417125720509184]
+  history.robot-dynamics:
+    year: 1980
+    stage: development
+    text: "루와 워커, 폴이 로봇 팔의 컴퓨터 제어에 뉴턴·오일러 동역학을 적용하는 방법을 발표했다."
+    knowledge: [robot-dynamics]
+    sources: [https://www.sciencedirect.com/science/article/pii/B9780080244525500230]
+  history.kinematics:
+    year: 1875
+    stage: publication
+    text: 뢸로가 기계의 구조와 운동을 체계화한 독일어 저서 《이론 기구학》을 출간했다.
+    knowledge: [kinematics]
+    sources: [https://ecommons.cornell.edu/entities/publication/51459559-1cc3-4142-b201-6e38804c46a9]
+references:
+  milestone.robot-intro:
+    text: MIT 로봇공학 입문 강의에서 공간 기구학과 다물체 동역학을 매니퓰레이터 및 이동 로봇 설계와 연결했다.
+    knowledge: [robot-intro, robot-kinematics, robot-dynamics, mobile]
+    sources: [https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/]
+  milestone.trajectory:
+    text: "린치와 박의 《Modern Robotics》 공개 원고가 구성 공간에서 궤적 생성과 힘 제어, 파지와 조작까지 연결했다."
+    knowledge: [trajectory, robot-control, manipulation, configuration-space]
+    sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf, https://modernrobotics.northwestern.edu/]
+  milestone.localization:
+    text: 라발의 《Planning Algorithms》가 불완전한 관측을 다루는 계획 문제로 위치 추정과 내비게이션을 설명했다.
+    knowledge: [localization, navigation]
+    sources: [https://lavalle.pl/planning/, https://lavalle.pl/planning/book.pdf]
   ompl.integration:
-    text: MoveIt 2가 모션 플래닝에 OMPL을 연동한다. OMPL의 계획기 목록에서 RRT 계열을 확인할 수 있다. 연동 시점은 특정하지 않았다.
+    text: MoveIt 2의 OMPL 연동 안내와 OMPL의 RRT 계열 계획기 목록.
     knowledge: [moveit, ompl, rrt]
     sources: [https://ompl.kavrakilab.org/planners.html, https://moveit.picknik.ai/main/doc/examples/ompl_interface/ompl_interface_tutorial.html]

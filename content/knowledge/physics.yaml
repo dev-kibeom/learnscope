@@ -5,19 +5,21 @@ nodes:
     kind: subject
     nature: domain
     fields: [physics]
-    aliases: [뉴턴역학]
     summary: 물체가 힘을 받을 때의 운동을 뉴턴 법칙과 보존량으로 설명합니다. 질점과 강체의 궤도를 계산해 위성의 운동과 충돌을 예측합니다.
     foundation: [dynamics, statics]
+    keywords: [뉴턴역학]
+    representative: event.dynamics
   analytical:
     name: 해석역학
     english: Analytical Mechanics
     kind: subject
     nature: domain
     fields: [physics]
-    aliases: [라그랑주 역학]
     summary: 구속력이 복잡한 계의 운동을 일반화 좌표와 에너지로 기술합니다. 라그랑주와 해밀턴 형식을 비교하고 다관절 운동 방정식을 유도합니다.
     related: [classical]
     application: [robot-dynamics]
+    keywords: [라그랑주 역학]
+    representative: milestone.analytical
   fluids:
     name: 유체역학
     english: Fluid Mechanics
@@ -26,6 +28,7 @@ nodes:
     fields: [physics, mechanical]
     summary: 기체와 액체가 흐를 때 속도와 압력이 변하는 원리를 연구합니다. 질량과 운동량 수지로 관로 손실과 날개의 양력을 추정합니다.
     foundation: [thermal]
+    representative: milestone.fluids.1738
   thermo:
     name: 열역학
     english: Thermodynamics
@@ -34,6 +37,7 @@ nodes:
     fields: [physics]
     summary: 열이 얼마나 일로 바뀔 수 있는지 상태량과 과정으로 분석합니다. 에너지 수지와 엔트로피를 이용해 발전과 냉동 사이클을 비교합니다.
     foundation: [thermal]
+    representative: milestone.thermo
   stat-mech:
     name: 통계역학
     english: Statistical Mechanics
@@ -43,6 +47,7 @@ nodes:
     aliases: [통계물리학]
     summary: 많은 입자의 미시 상태에서 온도와 압력 같은 거시량을 구합니다. 앙상블과 분배함수로 물질의 열용량과 상전이를 해석합니다.
     related: [thermo, probability]
+    representative: history.stat-mech
   waves:
     name: 진동 및 파동
     english: Oscillations and Waves
@@ -51,15 +56,17 @@ nodes:
     fields: [physics]
     summary: "국소 진동이 공간에 퍼지는 과정을 파동 방정식으로 기술합니다. 중첩과 공명, 간섭을 이용해 악기의 소리와 광학 무늬를 예측합니다."
     foundation: [vibration, optics]
+    representative: milestone.waves.1747
   electromagnetism:
     name: 전자기학
     english: Electromagnetism
     kind: subject
     nature: domain
     fields: [physics]
-    aliases: [전자기 응용]
     summary: 전하와 전류가 만드는 장과 유도 현상을 다룹니다. 맥스웰 방정식과 경계 조건을 전동기와 안테나의 에너지 전달에 적용합니다.
     foundation: [motors, circuits]
+    keywords: [전자기 응용]
+    representative: milestone.electromagnetism
   optics:
     name: 광학
     english: Optics
@@ -68,15 +75,17 @@ nodes:
     fields: [physics]
     summary: 빛이 경계를 통과하며 만드는 상과 무늬를 설명합니다. 굴절과 회절을 비교해 렌즈 초점과 현미경의 분해능을 결정합니다.
     application: [camera, lighting]
+    representative: milestone.optics
   relativity:
     name: 상대성이론
     english: Relativity
     kind: subject
     nature: domain
     fields: [physics]
-    aliases: [특수상대성이론, 일반상대성이론]
     summary: 관측자의 운동과 중력이 시간과 거리 측정에 미치는 영향을 설명합니다. 시공간 간격과 시간 지연을 위성 시계 보정에 적용합니다.
     related: [classical]
+    keywords: [특수상대성이론, 일반상대성이론]
+    representative: milestone.relativity
   quantum:
     name: 양자역학
     english: Quantum Mechanics
@@ -85,59 +94,72 @@ nodes:
     fields: [physics]
     summary: 원자 스펙트럼처럼 불연속적인 관측을 상태와 연산자로 설명합니다. 파동함수와 에너지 준위를 이용해 반도체의 전자 거동을 해석합니다.
     foundation: [semiconductor]
+    representative: milestone.quantum
 events:
   milestone.analytical:
     year: 1788
     text: 라그랑주의 《해석역학》이 출간되어 역학 문제를 해석적 방법으로 정리했다.
     knowledge: [analytical]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Lagrange/]
-  milestone.fluids:
-    year: 2013
-    text: MIT 기계공학의 유체 동역학 강의에서 유체 운동을 분석하는 원리를 가르쳤다.
-    knowledge: [fluids]
-    sources: [https://ocw.mit.edu/courses/2-06-fluid-dynamics-spring-2013/]
+    stage: publication
   milestone.thermo:
     year: 1824
     text: 카르노는 열로 일을 얻는 기관의 동력을 분석한 저서를 출판했다.
     knowledge: [thermo, thermal]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Carnot_Sadi/]
-  milestone.stat-mech:
-    year: 2005
-    text: MIT 통계물리학 강의에서 고전계와 양자계의 확률분포를 비교했다.
-    knowledge: [stat-mech]
-    sources: [https://ocw.mit.edu/courses/8-08-statistical-physics-ii-spring-2005/]
-  milestone.waves:
-    year: 2016
-    text: MIT 물리학의 진동과 파동 강의에서 흔들리는 계와 파동 전파를 다뤘다.
-    knowledge: [waves]
-    sources: [https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/]
+    stage: establishment
   milestone.electromagnetism:
     year: 1873
     text: 맥스웰이 《전기와 자기》에서 전기장과 자기장의 이론을 정리했다.
     knowledge: [electromagnetism]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Maxwell/]
+    stage: publication
   milestone.optics:
     year: 1704
     text: 뉴턴의 《광학》이 출간되어 빛과 색에 관한 실험과 이론을 소개했다.
     knowledge: [optics]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Newton/]
+    stage: publication
   milestone.relativity:
     year: 1905
     text: 아인슈타인이 특수상대성이론을 발표해 서로 다른 관성계에서 시간과 공간을 비교하는 방법을 제시했다.
     knowledge: [relativity]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Einstein/, https://ocw.mit.edu/courses/8-20-introduction-to-special-relativity-january-iap-2021/]
+    stage: development
   milestone.quantum:
     year: 1925
     text: 하이젠베르크가 양자역학의 한 형식인 행렬역학을 고안했다.
     knowledge: [quantum]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Heisenberg/]
+    stage: establishment
   milestone.fluids.1738:
     year: 1738
     text: 다니엘 베르누이가 유체의 운동을 다룬 《Hydrodynamica》를 출간했다.
     knowledge: [fluids]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Johann/]
+    stage: development
   milestone.waves.1747:
     year: 1747
     text: 달랑베르가 진동하는 현에 관한 논문에서 파동 방정식을 다뤘다.
     knowledge: [waves, vibration]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/DAlembert/]
+    stage: development
+  history.stat-mech:
+    year: 1877
+    stage: development
+    text: 볼츠만이 엔트로피와 확률의 관계를 논문으로 다뤘다.
+    knowledge: [stat-mech]
+    sources: [https://www.aps.org/apsnews/2002/12/letters]
+references:
+  milestone.fluids:
+    text: MIT 기계공학의 유체 동역학 강의에서 유체 운동을 분석하는 원리를 가르쳤다.
+    knowledge: [fluids]
+    sources: [https://ocw.mit.edu/courses/2-06-fluid-dynamics-spring-2013/]
+  milestone.stat-mech:
+    text: MIT 통계물리학 강의에서 고전계와 양자계의 확률분포를 비교했다.
+    knowledge: [stat-mech]
+    sources: [https://ocw.mit.edu/courses/8-08-statistical-physics-ii-spring-2005/]
+  milestone.waves:
+    text: MIT 물리학의 진동과 파동 강의에서 흔들리는 계와 파동 전파를 다뤘다.
+    knowledge: [waves]
+    sources: [https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/]

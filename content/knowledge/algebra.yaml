@@ -10,6 +10,7 @@ nodes:
     application: [kinematics]
     prerequisite: [numerical, optimization, learning, ml, vision3d, camera, slam, fusion]
     foundation: [deep-learning, regression]
+    representative: event.linear
   calculus:
     name: 미적분학
     english: Calculus
@@ -20,16 +21,18 @@ nodes:
     summary: 변화율과 누적량으로 함수의 움직임과 넓이를 설명합니다. 짧은 구간의 속도로 이동 거리를 복원하며 미분과 적분의 관계를 익힙니다. 운동 예측과 비용 최소화에 씁니다.
     prerequisite: [numerical, optimization, ode]
     foundation: [differential, classical, ode]
+    representative: event.calculus
   probability:
     name: 확률론
     english: Probability Theory
     kind: subject
     nature: domain
     fields: [algebra, stats]
-    aliases: [확률]
     summary: 불확실한 사건을 확률변수와 분포로 나타내고 관측에 따라 예측을 갱신합니다. 독립성과 조건부 확률을 구별해 반복 측정이 얼마나 믿을 만한지 판단합니다. 통신 오류와 센서 잡음을 모델링합니다.
     prerequisite: [statistics, learning, ml, generative, slam, fusion]
     foundation: [large-numbers, bayes, markov-chain, axioms, processes]
+    keywords: [확률]
+    representative: event.probability
   statistics:
     name: 통계학
     english: Introductory Statistics
@@ -40,6 +43,7 @@ nodes:
     summary: 표본으로 모집단의 특성을 추정하고 가설을 검토합니다. 전체를 조사하기 어려울 때 표본의 중심과 산포를 요약하고 신뢰구간을 해석합니다. 여론 조사와 품질 검사에 사용합니다.
     application: [ml]
     foundation: [hypotheses, experiment]
+    representative: event.statistics
   discrete:
     name: 이산수학
     english: Discrete Mathematics
@@ -50,6 +54,7 @@ nodes:
     application: [routing]
     prerequisite: [structures, representation]
     foundation: [boolean, combinatorics]
+    representative: event.discrete
   numerical:
     name: 수치해석
     english: Numerical Analysis
@@ -59,38 +64,42 @@ nodes:
     summary: 컴퓨터로 방정식의 근과 적분값을 근사하고 오차를 평가합니다. 유한한 정밀도로 반복할 때 오차가 줄어드는 조건을 살핍니다. 대규모 연립방정식과 공학 시뮬레이션에 적용합니다.
     related: [optimization]
     foundation: [numerical-sim]
+    representative: event.numerical
   optimization:
     name: 최적화
     english: Optimization
     kind: subject
     nature: method
     fields: [algebra, controls]
-    aliases: [수리계획법]
     summary: 목적함수와 제약으로 가능한 해와 좋은 해를 구별합니다. 국소해와 전역해의 차이를 살펴 생산 일정의 대기 시간이나 로봇 궤적의 에너지 비용을 줄입니다.
     application: [ml, planning]
     prerequisite: [learning]
     foundation: [optimal-control]
+    keywords: [수리계획법]
+    representative: event.optimization
   ode:
     name: 미분방정식
     english: Differential Equations
     kind: subject
     nature: domain
     fields: [algebra]
-    aliases: [ODE, PDE, 상미분방정식, 편미분방정식]
     summary: 미지의 함수와 그 도함수가 만족하는 관계식을 연구합니다. 초기값과 경계 조건에 따라 해가 달라지는 원리를 이용해 기계 진동과 물체 내부의 열전달을 예측합니다.
     related: [numerical, fourier]
     prerequisite: [control, dynamics]
     foundation: [system-model]
+    keywords: [ODE, PDE, 상미분방정식, 편미분방정식]
+    representative: event.ode
   geometry:
     name: 기하학
     english: Geometry
     kind: subject
     nature: domain
     fields: [algebra]
-    summary: 점과 직선, 곡면 사이의 관계를 연구합니다. 변환의 종류에 따라 길이와 각, 점과 직선의 결합 관계 중 무엇이 보존되는지 구별해 도면 작성과 카메라 투영에 씁니다.
+    summary: "점과 직선, 곡면 사이의 관계를 연구합니다. 변환의 종류에 따라 길이와 각, 점과 직선의 결합 관계 중 무엇이 보존되는지 구별해 도면 작성과 카메라 투영에 씁니다."
     related: [linear]
     prerequisite: [imaging, kinematics]
     foundation: [analytic, projective, non-euclidean, geometry-model]
+    representative: event.geometry
   analytic:
     name: 해석기하학
     english: Analytic Geometry
@@ -100,6 +109,7 @@ nodes:
     parents: [geometry]
     related: [math.combination]
     foundation: [differential]
+    representative: event.analytic
   projective:
     name: 사영기하학
     english: Projective Geometry
@@ -108,6 +118,7 @@ nodes:
     fields: [algebra]
     parents: [geometry]
     foundation: [transformations, nerf]
+    representative: event.projective
   differential:
     name: 미분기하학
     english: Differential Geometry
@@ -116,6 +127,7 @@ nodes:
     fields: [algebra]
     parents: [geometry]
     foundation: [riemann]
+    representative: event.differential
   non-euclidean:
     name: 비유클리드 기하학
     english: Non-Euclidean Geometry
@@ -123,6 +135,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [geometry]
+    representative: event.non-euclidean
   riemann:
     name: 리만 기하학
     english: Riemannian Geometry
@@ -130,6 +143,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [geometry]
+    representative: event.riemann
   transformations:
     name: 변환 기하학
     english: Transformation Geometry
@@ -137,6 +151,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [geometry]
+    representative: event.transformations
   cramer:
     name: 크라메르 공식
     english: Cramer's Rule
@@ -144,6 +159,7 @@ nodes:
     nature: principle
     fields: [algebra]
     parents: [linear]
+    representative: event.cramer
   math.combination:
     name: 선형결합
     english: Linear Combination
@@ -154,6 +170,7 @@ nodes:
     parents: [linear]
     related: [math.linearity]
     foundation: [linear]
+    representative: event.math.combination
   vector-space:
     name: 추상 벡터 공간
     foundation: [linear]
@@ -162,6 +179,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [linear]
+    representative: event.vector-space
   large-numbers:
     name: 큰 수의 법칙
     english: Law of Large Numbers
@@ -170,6 +188,7 @@ nodes:
     fields: [algebra]
     aliases: [LLN]
     parents: [probability]
+    representative: event.large-numbers
   bayes:
     name: 베이즈 추론
     english: Bayesian Inference
@@ -178,6 +197,7 @@ nodes:
     fields: [algebra, stats]
     parents: [probability, bayesian]
     foundation: [fastslam]
+    representative: event.bayes
   markov-chain:
     name: 마르코프 연쇄
     english: Markov Chain
@@ -186,6 +206,7 @@ nodes:
     fields: [algebra]
     parents: [probability, processes]
     foundation: [td]
+    representative: event.markov-chain
   axioms:
     name: 확률의 공리화
     english: Axioms of Probability
@@ -193,6 +214,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [probability]
+    representative: event.axioms
   fluxions:
     name: 유율법
     english: Method of Fluxions
@@ -200,6 +222,7 @@ nodes:
     nature: method
     fields: [algebra]
     parents: [calculus]
+    representative: event.fluxions
   limits:
     name: 극한과 연속
     english: Limits and Continuity
@@ -209,6 +232,7 @@ nodes:
     parents: [calculus, analysis]
     foundation: [calculus]
     related: [lebesgue]
+    representative: event.limits
   lebesgue:
     name: 르베그 적분
     english: Lebesgue Integral
@@ -216,6 +240,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [calculus]
+    representative: event.lebesgue
   boolean:
     name: 불 대수
     english: Boolean Algebra
@@ -225,6 +250,7 @@ nodes:
     parents: [discrete]
     related: [ic]
     foundation: [digital]
+    representative: event.boolean
   fourier:
     name: 푸리에 급수
     english: Fourier Series
@@ -232,6 +258,7 @@ nodes:
     nature: principle
     fields: [algebra, signal]
     parents: [ode, spectral]
+    representative: event.fourier
   hypotheses:
     name: 통계적 가설 검정
     english: Hypothesis Testing
@@ -239,6 +266,7 @@ nodes:
     nature: theory
     fields: [algebra]
     parents: [statistics]
+    representative: event.hypotheses
   math.vector:
     name: 벡터와 좌표
     english: Vectors and Coordinates
@@ -289,6 +317,7 @@ nodes:
     summary: 어떤 가정에서 결론이 따라오는지 증명 규칙과 모형으로 따집니다. 명제와 술어의 참 조건을 분리해 자동 추론의 타당성을 검사합니다.
     related: [sets]
     foundation: [representation]
+    representative: event.boolean
   sets:
     name: 집합론
     english: Set Theory
@@ -297,6 +326,7 @@ nodes:
     fields: [algebra]
     summary: 무한한 모음끼리도 크기를 비교하기 위해 대응과 순서를 정의합니다. 포함 관계와 기수를 이용해 함수의 정의역과 계산 가능한 대상의 범위를 기술합니다.
     foundation: [analysis]
+    representative: milestone.sets
   abstract:
     name: 추상대수학
     english: Abstract Algebra
@@ -306,6 +336,7 @@ nodes:
     aliases: [현대대수학]
     summary: 다른 대상에서 반복되는 연산 규칙을 군·환·체로 추상화합니다. 준동형과 대칭을 이용해 결정 구조와 회전의 합성을 분석합니다.
     related: [linear]
+    representative: milestone.abstract
   number:
     name: 정수론
     english: Number Theory
@@ -314,15 +345,17 @@ nodes:
     fields: [algebra]
     summary: 정수 해가 존재하는지 나눗셈과 합동으로 판별합니다. 소인수와 나머지의 주기성을 조사해 순환 일정과 정수 방정식을 풉니다.
     related: [abstract]
+    representative: milestone.number
   analysis:
     name: 해석학
     english: Mathematical Analysis
     kind: subject
     nature: domain
     fields: [algebra]
-    aliases: [실해석학, 실수론]
     summary: 실수의 완비성을 바탕으로 무한히 가까워진다는 말을 극한으로 정의합니다. 수열과 함수의 수렴 조건을 따져 근사식이 성립하는 범위를 확인합니다.
     foundation: [calculus, spectral]
+    keywords: [실해석학, 실수론]
+    representative: event.limits
   topology:
     name: 위상수학
     english: Topology
@@ -333,6 +366,7 @@ nodes:
     summary: 연속 변형으로 바뀌지 않는 성질을 연구합니다. 열린집합과 연결성을 이용해 로봇의 이동 공간이 나뉘는 조건을 분석합니다.
     related: [geometry]
     application: [planning]
+    representative: milestone.topology
   graph:
     name: 그래프 이론
     english: Graph Theory
@@ -343,6 +377,7 @@ nodes:
     summary: "연결망을 정점과 간선으로 나타내 도달 가능한 경로를 조사합니다. 트리와 연결 성분, 흐름으로 통신망의 우회 경로를 설계합니다."
     related: [discrete]
     foundation: [routing, algorithms]
+    representative: event.discrete
   combinatorics:
     name: 조합론
     english: Combinatorics
@@ -351,6 +386,7 @@ nodes:
     fields: [algebra]
     summary: 모든 후보를 열거하기 어려울 때 배열과 선택의 수를 셉니다. 포함배제와 생성함수로 배치 문제와 알고리즘의 경우 수를 구합니다.
     related: [graph]
+    representative: history.combinatorics
   numbers:
     name: 수 체계
     english: Number Systems
@@ -378,164 +414,203 @@ events:
     text: 케일리가 행렬 연산을 독립적인 대수 체계로 다룬 논문을 발표했다.
     knowledge: [linear]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/]
+    stage: development
   event.calculus:
     year: 1684
     text: 라이프니츠가 접선과 극값을 구하는 미분법을 발표했다.
     knowledge: [calculus]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/]
+    stage: development
   event.probability:
     year: 1654
     text: 파스칼과 페르마가 중단된 게임의 상금을 어떻게 나눌지 편지로 논의했다.
     knowledge: [probability]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/p/]
+    stage: development
   event.statistics:
     year: 1805
     text: 르장드르가 천체 궤도 계산에서 관측 오차를 다루는 최소제곱법을 발표했다.
     knowledge: [statistics, regression]
     sources: [https://mathshistory.st-andrews.ac.uk/BEA/legendre_bea.pdf]
+    stage: development
   event.discrete:
     year: 1736
     text: 오일러가 쾨니히스베르크의 다리를 한 번씩 건널 수 있는지 연결 구조만으로 분석했다.
     knowledge: [discrete, graph]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Topology_in_mathematics/]
+    stage: development
   event.numerical:
     year: 1768
     text: 오일러가 미분방정식의 해를 작은 간격으로 전진하며 근사하는 방법을 설명했다.
     knowledge: [numerical]
     sources: [https://www.cfm.brown.edu/people/dobrush/am33/Mathematica/ch3/euler.html]
+    stage: development
   event.optimization:
     year: 1947
     text: 단치그가 선형 제약 아래에서 최적해를 구하는 심플렉스법을 고안했다.
     knowledge: [optimization]
     sources: [https://mathshistory.st-andrews.ac.uk/Strick/dantzig.pdf]
+    stage: development
   event.ode:
     year: 1695
     text: 야코프 베르누이가 미지의 함수와 그 도함수를 포함한 방정식의 풀이 문제를 제시했다.
     knowledge: [ode]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/b/]
+    stage: development
   event.geometry:
     year: -300
     text: 유클리드가 《원론》에서 도형의 성질을 공리와 증명의 체계로 묶었다.
     knowledge: [geometry]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/]
+    approximate: true
+    stage: publication
   event.analytic:
     year: 1637
     text: 데카르트는 도형의 문제를 좌표와 방정식으로 옮겨 대수적으로 풀었다.
     knowledge: [analytic]
     sources: [https://mathshistory.st-andrews.ac.uk/Extras/Descartes_La_Geometrie/]
+    stage: development
   event.projective:
     year: 1639
     text: 데자르그는 그림을 다른 평면에 투영해도 유지되는 점과 직선의 관계를 연구했다.
     knowledge: [projective]
     sources: [https://mathshistory.st-andrews.ac.uk/Chronology/10/]
+    stage: development
   event.differential:
     year: 1827
     text: 가우스는 곡면 안에서 측정한 거리만으로도 곡률을 알아낼 수 있음을 보였다.
     knowledge: [differential]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/g/]
+    stage: development
   event.non-euclidean:
     year: 1829
     text: 로바쳅스키는 유클리드의 평행선 공리를 바꾼 기하학 연구를 발표했다.
     knowledge: [non-euclidean]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Non-Euclidean_geometry/]
+    stage: development
   event.riemann:
     year: 1854
     text: 리만은 강연에서 고차원 공간의 각 지점에 거리 측정 규칙을 부여하는 관점을 제시했다.
     knowledge: [riemann]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Riemann/]
+    stage: development
   event.transformations:
     year: 1872
     text: 클라인은 에를랑겐 프로그램에서 변환 아래 보존되는 성질로 기하학을 분류했다.
     knowledge: [transformations]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Klein/]
+    stage: development
   event.cramer:
     year: 1750
     text: 크라메르는 연립일차방정식의 해를 행렬식의 비로 나타내는 규칙을 설명했다.
     knowledge: [cramer]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Matrices_and_determinants/]
+    stage: development
   event.math.combination:
     year: 1844
     text: 그라스만은 방향을 가진 양을 더하고 배수로 늘려 공간을 구성하는 이론을 전개했다.
     knowledge: [math.combination]
     sources: [https://mathshistory.st-andrews.ac.uk/Extras/Grassmann_1844/]
+    stage: development
   event.vector-space:
     year: 1888
     text: 페아노는 덧셈과 스칼라 곱의 공통 규칙으로 벡터 공간을 기술했다.
     knowledge: [vector-space]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/v/]
+    stage: development
   event.large-numbers:
     year: 1713
     text: 야코프 베르누이의 유고에서 시행을 반복할수록 관측 비율이 확률에 가까워지는 원리를 다뤘다.
     knowledge: [large-numbers]
     sources: [https://mathshistory.st-andrews.ac.uk/SH/bernoulli_jacob_sh.pdf]
+    stage: development
   event.bayes:
     year: 1763
     text: 베이즈의 사후에 발표된 논문은 관측 결과에서 사건의 미지 확률을 역으로 추정하는 문제를 다뤘다.
     knowledge: [bayes, bayesian]
     sources: [https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistics_History/]
+    stage: development
   event.markov-chain:
     year: 1906
     text: 마르코프는 다음 상태가 현재 상태에 의존하는 시행으로 큰 수의 법칙 연구를 넓혔다.
     knowledge: [markov-chain, processes]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/m/]
+    stage: development
   event.axioms:
     year: 1933
     text: 콜모고로프는 사건에 확률을 부여하는 규칙을 측도론에 기반한 공리로 정리했다.
     knowledge: [axioms]
     sources: [https://mathshistory.st-andrews.ac.uk/BEA/kolmogorov_bea.pdf]
+    stage: establishment
   event.fluxions:
     year: 1671
     text: 뉴턴은 시간에 따라 변하는 양과 순간 변화율의 관계를 다룬 원고를 썼다.
     knowledge: [fluxions]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Newton/]
+    stage: development
   event.limits:
     year: 1821
     text: 코시는 변수가 일정한 값에 가까워지는 극한을 바탕으로 연속성을 설명했다.
     knowledge: [limits, analysis]
     sources: [https://mathshistory.st-andrews.ac.uk/Miller/mathword/l/]
+    stage: establishment
   event.lebesgue:
     year: 1902
     text: 르베그는 함수값에 따라 영역을 모아 더하는 방식으로 적분할 수 있는 함수의 범위를 넓혔다.
     knowledge: [lebesgue]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Lebesgue/]
+    stage: development
   event.boolean:
     year: 1854
     text: 불은 논리적 판단을 기호와 대수 연산으로 다루는 체계를 제시했다.
     knowledge: [boolean, logic]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Boole/]
+    stage: development
   event.fourier:
     year: 1822
     text: 푸리에는 열이 퍼지는 과정을 분석하기 위해 복잡한 온도 분포를 삼각함수의 합으로 표현했다.
-    knowledge: [fourier, spectral]
+    knowledge: [fourier, spectral, signals]
     sources: [https://mathshistory.st-andrews.ac.uk/Chronology/20/, https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/]
+    stage: development
   event.hypotheses:
     year: 1925
     text: 피셔는 실험 결과와 가설이 얼마나 양립하는지 평가하는 통계적 방법을 연구자용 저서에 정리했다.
-    knowledge: [hypotheses]
+    knowledge: [hypotheses, math-stats]
     sources: [https://mathshistory.st-andrews.ac.uk/Extras/Fisher_Statistical_Methods/]
+    stage: development
   milestone.sets:
     year: 1874
     text: 칸토어가 수의 집합 사이에 크기 차이가 있음을 보이는 논문을 발표했다.
     knowledge: [sets]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Beginnings_of_set_theory/]
+    stage: development
   milestone.abstract:
     year: 1865
     endYear: 1870
     text: 조르당은 이 시기의 여러 논문에서 치환군의 구조를 연구했다.
     knowledge: [abstract]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Development_group_theory/]
+    stage: development
   milestone.number:
     year: 1801
     text: 가우스의 《산술 연구》가 출간되어 합동을 비롯한 정수의 성질을 체계적으로 다뤘다.
     knowledge: [number]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/]
+    stage: publication
   milestone.topology:
     year: 1895
     text: 푸앵카레가 《Analysis situs》에서 호몰로지 개념을 도입했다.
     knowledge: [topology]
     sources: [https://mathshistory.st-andrews.ac.uk/HistTopics/Topology_in_mathematics/]
+    stage: development
+  history.combinatorics:
+    year: 1654
+    stage: development
+    text: 파스칼이 산술삼각형에 관한 논고에서 이항계수의 성질을 다뤘다.
+    knowledge: [combinatorics]
+    sources: [https://mathshistory.st-andrews.ac.uk/SH/pascal_sh.pdf#page=3]
+references:
   milestone.combinatorics:
-    year: 2014
     text: MIT의 조합 분석 강의에서 계수 문제와 풀이 방법을 다뤘다.
     knowledge: [combinatorics]
     sources: [https://ocw.mit.edu/courses/18-314-combinatorial-analysis-fall-2014/]

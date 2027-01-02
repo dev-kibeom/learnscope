@@ -10,6 +10,7 @@ nodes:
     related: [ml, control]
     application: [intelligence, alphago]
     foundation: [dqn, ppo]
+    representative: event.learning
   ml:
     name: 머신러닝
     english: Machine Learning
@@ -17,9 +18,10 @@ nodes:
     nature: domain
     fields: [ai]
     aliases: [ML, 기계학습]
-    summary: 자료에서 규칙을 학습해 새 사례를 예측하는 방법을 연구합니다. 정답이 있는 분류와 정답 없이 유사한 사례를 묶는 군집화, 입력에서 학습 신호를 만드는 자기지도학습을 비교합니다. 수요 예측과 이상 탐지에서 과적합을 점검합니다.
+    summary: "자료에서 규칙을 학습해 새 사례를 예측하는 방법을 연구합니다. 정답이 있는 분류와 정답 없이 유사한 사례를 묶는 군집화, 입력에서 학습 신호를 만드는 자기지도학습을 비교합니다. 수요 예측과 이상 탐지에서 과적합을 점검합니다."
     related: [evaluation]
     prerequisite: [deep-learning]
+    representative: event.ml
   deep-learning:
     name: 딥러닝
     english: Deep Learning
@@ -31,26 +33,30 @@ nodes:
     application: [recognition, nlp]
     prerequisite: [generative]
     foundation: [transformer, dqn, vae, multimodal]
+    representative: event.deep-learning
   nlp:
     name: 자연어 처리
     english: Natural Language Processing
     kind: subject
     nature: domain
     fields: [language, ai]
-    aliases: [NLP, 자연어 처리 개론]
+    aliases: [NLP]
     summary: 문장을 토큰과 벡터로 표현하고 의미를 분석하거나 문장을 생성합니다. 형태와 문맥에 따른 모호성을 분리하고 분석 단계별 오류를 비교합니다. 번역과 문서 분류를 설계합니다.
     related: [generative, linguistics, lm]
     foundation: [eliza, embedding]
+    keywords: [자연어 처리 개론]
+    representative: event.nlp
   generative:
     name: 생성형 AI
     english: Generative AI
     kind: subject
     nature: domain
     fields: [ai]
-    aliases: [생성 모델, Generative Models]
     summary: 데이터 분포를 학습한 모델로 새로운 글이나 이미지를 생성합니다. 다양성과 충실도를 함께 얻기 위해 잠재변수와 표본 생성 과정을 비교합니다. 합성 이미지와 텍스트의 품질을 살핍니다.
     related: [llm]
     foundation: [diffusion, gpt3]
+    keywords: [생성 모델, Generative Models]
+    representative: event.generative
   representation:
     name: 지식 표현
     english: Knowledge Representation
@@ -60,23 +66,26 @@ nodes:
     aliases: [KR]
     summary: "개체와 관계, 규칙을 논리식이나 지식 그래프로 표현합니다. 문장으로만 적힌 사실을 기계가 질의할 수 있도록 정리합니다. 관계와 제약, 예외를 구별해 지식 기반 질의응답에 적용합니다."
     application: [agents]
+    representative: event.representation
   search:
     name: 탐색과 추론
     english: Search and Reasoning
     kind: subject
     nature: domain
     fields: [ai]
-    aliases: [탐색과 문제 해결, 논리 및 확률적 추론]
     summary: 가능한 상태를 탐색하거나 알려진 사실과 규칙에서 결론을 도출합니다. 상태 수가 커지거나 정보가 불완전할 때 휴리스틱과 확률적 추론을 사용합니다. 퍼즐 풀이와 진단에서 탐색 비용을 비교합니다.
     related: [representation]
     application: [planning, deep-blue, alphago]
     foundation: [decision]
+    keywords: [탐색과 문제 해결, 논리 및 확률적 추론]
+    representative: event.search
   dartmouth:
     name: 다트머스 연구 모임
     english: Dartmouth Summer Research Project on Artificial Intelligence
     kind: topic
     fields: [ai]
     parents: [search]
+    representative: event.dartmouth
   perceptron:
     name: 퍼셉트론
     english: Perceptron
@@ -85,6 +94,7 @@ nodes:
     fields: [ai]
     parents: [deep-learning]
     foundation: [deep-learning]
+    representative: event.perceptron
   eliza:
     name: ELIZA 대화 시스템
     english: ELIZA
@@ -92,6 +102,7 @@ nodes:
     nature: platform
     fields: [ai]
     parents: [nlp]
+    representative: event.eliza
   deep-blue:
     name: 딥 블루
     english: Deep Blue
@@ -99,6 +110,7 @@ nodes:
     nature: platform
     fields: [ai]
     parents: [search]
+    representative: event.deep-blue
   alphago:
     name: 알파고
     english: AlphaGo
@@ -107,6 +119,7 @@ nodes:
     fields: [ai]
     parents: [learning]
     development: [alphazero]
+    representative: event.alphago
   alphazero:
     name: 알파제로
     english: AlphaZero
@@ -114,6 +127,7 @@ nodes:
     nature: platform
     fields: [ai]
     parents: [learning]
+    representative: event.alphazero
   td:
     name: 시간차 학습
     english: Temporal Difference Learning
@@ -123,6 +137,7 @@ nodes:
     aliases: [TD]
     parents: [learning]
     foundation: [learning]
+    representative: event.td
   dp:
     name: 동적 계획법
     english: Dynamic Programming
@@ -132,6 +147,7 @@ nodes:
     aliases: [DP]
     parents: [learning]
     foundation: [td]
+    representative: event.dp
   dqn:
     name: 심층 Q 신경망
     english: Deep Q-Network
@@ -141,15 +157,17 @@ nodes:
     aliases: [DQN]
     parents: [learning]
     related: [continuous]
+    representative: event.dqn
   transformer:
     name: 트랜스포머
     english: Transformer
     kind: topic
     nature: method
     fields: [ai, language]
-    aliases: [Attention과 Transformer]
     parents: [deep-learning, llm]
     foundation: [bert, gpt3, vit, rt1]
+    keywords: [Attention과 Transformer]
+    representative: event.transformer
   bert:
     name: BERT
     english: Bidirectional Encoder Representations from Transformers
@@ -157,6 +175,7 @@ nodes:
     nature: method
     fields: [ai, language]
     parents: [nlp]
+    representative: event.bert
   gpt3:
     name: GPT-3
     english: Generative Pre-trained Transformer 3
@@ -164,6 +183,7 @@ nodes:
     nature: method
     fields: [ai, language]
     parents: [generative]
+    representative: event.gpt3
   diffusion:
     name: 확산 모델
     english: Diffusion Models
@@ -172,6 +192,7 @@ nodes:
     fields: [ai]
     parents: [generative]
     foundation: [diffusion-policy]
+    representative: event.diffusion
   vae:
     name: 변분 오토인코더
     english: Variational Autoencoder
@@ -180,6 +201,7 @@ nodes:
     fields: [ai]
     aliases: [VAE]
     parents: [generative]
+    representative: event.vae
   embedding:
     name: 단어 임베딩
     english: Word Embeddings
@@ -188,6 +210,7 @@ nodes:
     fields: [ai, language]
     parents: [nlp, representations]
     foundation: [seq2seq]
+    representative: event.embedding
   seq2seq:
     name: 시퀀스 변환
     english: Sequence to Sequence Learning
@@ -197,6 +220,7 @@ nodes:
     aliases: [Seq2Seq]
     parents: [nlp, sequence]
     development: [transformer]
+    representative: event.seq2seq
   ppo:
     name: 근접 정책 최적화
     english: Proximal Policy Optimization
@@ -205,6 +229,7 @@ nodes:
     fields: [ai]
     aliases: [PPO]
     parents: [learning]
+    representative: event.ppo
   continuous:
     name: 연속 행동 제어
     english: Continuous Control
@@ -212,6 +237,7 @@ nodes:
     nature: problem
     fields: [ai]
     parents: [learning]
+    representative: event.continuous
   rl.mdp:
     name: 마르코프 결정 과정
     english: Markov Decision Process
@@ -229,6 +255,7 @@ nodes:
     parents: [learning]
     related: [rl.mdp]
     development: [dqn]
+    representative: event.learning
   ai-intro:
     name: 인공지능 개론 및 역사
     english: Introduction to Artificial Intelligence
@@ -238,16 +265,18 @@ nodes:
     aliases: [AI 개론]
     summary: 지능적 행동을 어떤 문제로 정의해 왔는지 연구 흐름을 따라 살펴봅니다. 기호 추론과 데이터 기반 학습의 가정을 비교해 게임과 대화 시스템의 해법을 선택합니다.
     related: [ml, search]
+    representative: event.dartmouth
   decision:
     name: 계획과 의사결정
     english: Planning and Decision Making
     kind: subject
     nature: domain
     fields: [ai, robotics]
-    aliases: [AI Planning]
     summary: "목표와 불확실한 결과를 고려해 행동 순서를 선택합니다. 상태 전이와 효용, 정책을 비교해 작업 배정과 게임 전략을 구성합니다."
     related: [rl.mdp, planning]
     application: [agents]
+    keywords: [AI Planning]
+    representative: event.dp
   multimodal:
     name: 멀티모달 AI
     english: Multimodal AI
@@ -257,6 +286,7 @@ nodes:
     aliases: [다중모달 학습]
     summary: 서로 다른 감각 자료에서 대응하는 의미를 찾습니다. 이미지와 문장의 정렬 및 특징 결합을 이용해 문장으로 사진을 검색합니다.
     related: [recognition, embedding]
+    representative: milestone.multimodal
   agents:
     name: 에이전트 시스템
     english: Agent Systems
@@ -266,15 +296,17 @@ nodes:
     aliases: [AI 에이전트]
     summary: "관측과 행동을 반복해 여러 단계의 목표를 달성하는 시스템을 설계합니다. 계획과 도구 선택, 결과 검증으로 정보 조사 작업을 구성합니다."
     related: [intelligence]
+    representative: milestone.agents
   evaluation:
     name: 모델 평가 및 최적화
     english: Model Evaluation and Tuning
     kind: subject
     nature: domain
     fields: [ai]
-    aliases: [교차 검증, 하이퍼파라미터 최적화]
     summary: "새 데이터에서 어떤 모델을 채택할지 결정합니다. 자료 분할과 교차 검증, 비용별 지표를 비교해 분류기의 임계값과 설정을 고릅니다."
     related: [statistics, optimization]
+    keywords: [교차 검증, 하이퍼파라미터 최적화]
+    representative: history.evaluation
   supervised:
     name: 지도학습
     english: Supervised Learning
@@ -296,152 +328,187 @@ nodes:
     nature: method
     fields: [ai]
     parents: [ml]
+    representative: event.bert
   neural:
     name: 신경망
     english: Neural Networks
     kind: topic
     nature: theory
     fields: [ai]
-    aliases: [ANN]
     parents: [deep-learning]
+    keywords: [ANN, 인공 신경망]
+    representative: event.perceptron
 events:
   event.learning:
     year: 1989
     text: 왓킨스가 환경 모델 없이 행동의 가치를 경험으로 학습하는 Q-Learning을 제시했다.
     knowledge: [learning, rl.q]
     sources: [https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs-lecture.pdf]
+    stage: development
   event.ml:
     year: 1959
     text: 아서 새뮤얼이 체커 게임 경험으로 실력을 개선하는 프로그램을 논문으로 소개했다.
     knowledge: [ml]
     sources: [https://www.ibm.com/think/topics/machine-learning]
+    stage: development
   event.deep-learning:
     year: 1986
     text: "루멜하트와 힌턴, 윌리엄스가 오차를 역전파해 신경망의 내부 표현을 학습하는 방법을 보였다."
     knowledge: [deep-learning]
     sources: [https://www.nature.com/articles/323533a0]
+    stage: development
   event.nlp:
     year: 1954
     text: 조지타운대와 IBM이 러시아어 문장을 영어로 옮기는 기계 번역을 시연했다.
     knowledge: [nlp]
     sources: [https://developer.ibm.com/learningpaths/get-started-artificial-intelligence/next-steps/beginner-natural-language-processing/]
+    stage: development
   event.generative:
     year: 2014
     text: 굿펠로와 동료들이 생성기와 판별기를 경쟁시키는 생성적 적대 신경망을 제안했다.
     knowledge: [generative]
     sources: [https://arxiv.org/abs/1406.2661]
+    stage: development
   event.representation:
     year: 1959
     text: 매카시가 상식을 논리식으로 기록하고 추론하는 프로그램을 제안했다.
     knowledge: [representation]
     sources: [https://www-formal.stanford.edu/jmc/mcc59.pdf]
+    stage: development
   event.search:
     year: 1956
     text: "뉴얼과 사이먼, 쇼가 논리 정리의 증명을 탐색하는 Logic Theorist를 개발했다."
     knowledge: [search]
     sources: [https://www.cs.cmu.edu/scs25/history]
+    stage: development
   event.dartmouth:
     year: 1956
     text: 매카시와 동료들이 기계가 학습하고 추론하는 방법을 함께 연구하기 위해 모였다.
     knowledge: [dartmouth, ai-intro]
     sources: [https://www.ibm.com/think/topics/history-of-artificial-intelligence]
+    stage: origin
   event.perceptron:
     year: 1957
     text: 로젠블랫이 입력에 곱하는 가중치를 조정해 패턴을 분류하는 신경망 모형을 개발했다.
     knowledge: [perceptron, neural]
     sources: [https://www.ibm.com/think/topics/history-of-artificial-intelligence]
+    stage: development
   event.eliza:
     year: 1966
     text: 바이젠바움은 문장에 나타난 단서에 따라 질문을 되돌려 주는 대화 프로그램을 선보였다.
     knowledge: [eliza]
     sources: [https://web.stanford.edu/class/linguist238/p36-weizenabaum.pdf]
+    stage: development
   event.deep-blue:
     year: 1997
     text: IBM의 체스 컴퓨터가 수많은 수를 탐색하고 국면을 평가해 세계 챔피언 카스파로프에게 대국 시리즈에서 승리했다.
     knowledge: [deep-blue]
     sources: [https://www.ibm.com/history/deep-blue]
+    stage: application
   event.alphago:
     year: 2016
     text: 알파고가 신경망의 수 평가와 트리 탐색을 결합해 이세돌과의 바둑 대국에서 승리했다.
-    knowledge: [alphago, agents]
+    knowledge: [alphago]
     sources: [https://deepmind.google/research/alphago/]
+    stage: application
   event.alphazero:
     year: 2017
     text: "하나의 자기 대국 학습 방식으로 체스와 쇼기, 바둑을 익힌 결과가 공개됐다."
     knowledge: [alphazero]
     sources: [https://deepmind.google/blog/alphazero-shedding-new-light-on-chess-shogi-and-go/]
+    stage: development
   event.td:
     year: 1988
     text: 서튼은 결과가 나오기 전에도 연속된 두 예측의 차이로 앞선 예측을 개선하는 방법을 정리했다.
     knowledge: [td]
     sources: [https://www.cs.utexas.edu/~shivaram/readings/b2hd-Sutton1988.html]
+    stage: development
   event.dp:
     year: 1957
     text: 벨만은 여러 단계에 걸친 선택을 작은 최적화 문제로 나눠 푸는 방법을 저서로 정리했다.
     knowledge: [dp, decision]
     sources: ["https://books.google.com/books/about/Dynamic_Programming.html?id=ZzoS0QEACAAJ"]
+    stage: development
   event.dqn:
     year: 2013
     text: 딥마인드 연구팀이 아타리 게임 화면에서 행동 가치를 추정하는 신경망 연구를 공개했다.
     knowledge: [dqn]
     sources: [https://arxiv.org/abs/1312.5602]
+    stage: development
   event.transformer:
     year: 2017
     text: 바스와니와 동료들은 순환 구조를 쓰지 않고 어텐션으로 문장 속 단어들의 관계를 계산했다.
     knowledge: [transformer, attention]
     sources: [https://arxiv.org/abs/1706.03762]
+    stage: development
   event.bert:
     year: 2018
     text: 문장 속 일부 단어를 가리고 양쪽 문맥으로 복원하는 언어 모델 사전 학습 방법이 공개됐다.
     knowledge: [bert, lm, self-supervised]
     sources: [https://arxiv.org/abs/1810.04805]
+    stage: development
   event.gpt3:
     year: 2020
     text: 큰 언어 모델에 소수의 예시를 입력해 매번 매개변수를 바꾸지 않고 여러 과제를 수행하는 연구가 발표됐다.
     knowledge: [gpt3, llm]
     sources: [https://arxiv.org/abs/2005.14165]
+    stage: development
   event.diffusion:
     year: 2020
     text: 호와 동료들은 잡음이 섞이는 과정을 거꾸로 학습해 이미지를 생성하는 DDPM을 발표했다.
     knowledge: [diffusion]
     sources: [https://arxiv.org/abs/2006.11239]
+    stage: development
   event.vae:
     year: 2013
     text: 킹마와 웰링은 관측 데이터의 잠재변수를 근사하고 표본을 생성하는 학습 방법을 제안했다.
     knowledge: [vae]
     sources: [https://arxiv.org/abs/1312.6114]
+    stage: development
   event.embedding:
     year: 2013
     text: 미콜로프와 동료들이 주변 단어의 출현을 이용해 단어의 의미를 벡터로 학습하는 방법을 소개했다.
     knowledge: [embedding, representations]
     sources: [https://arxiv.org/abs/1301.3781]
+    stage: development
   event.seq2seq:
     year: 2014
     text: 수츠케버와 동료들이 입력 문장을 읽는 신경망과 출력 문장을 쓰는 신경망으로 기계 번역을 수행했다.
     knowledge: [seq2seq]
     sources: [https://arxiv.org/abs/1409.3215]
+    stage: development
   event.ppo:
     year: 2017
     text: 슐먼과 동료들은 정책을 갱신할 때 행동 확률의 변화가 학습 목표에 미치는 영향을 제한하는 PPO를 제안했다.
     knowledge: [ppo]
     sources: [https://arxiv.org/abs/1707.06347]
+    stage: development
   event.continuous:
     year: 2015
     text: 릴리크랩과 동료들이 연속적인 제어값을 직접 출력하는 정책과 그 가치를 평가하는 신경망을 함께 학습했다.
     knowledge: [continuous]
     sources: [https://arxiv.org/abs/1509.02971]
-  milestone.decision:
-    year: 2010
-    text: "MIT의 자율성과 의사결정 강의에서 계획 실행, 제약 탐색과 마르코프 결정 과정을 비교했다."
-    knowledge: [decision]
-    sources: [https://ocw.mit.edu/courses/16-410-principles-of-autonomy-and-decision-making-fall-2010/]
+    stage: development
   milestone.multimodal:
     year: 2021
     text: CLIP 연구진이 자연어 설명과 이미지를 함께 학습한 모델의 시각 분류 전이를 보고했다.
     knowledge: [multimodal]
     sources: [https://arxiv.org/abs/2103.00020]
+    stage: development
   milestone.agents:
     year: 2022
     text: ReAct 연구진이 언어 모델의 추론과 외부 행동을 번갈아 수행하는 방식을 공개했다.
     knowledge: [agents]
     sources: [https://arxiv.org/abs/2210.03629]
+    stage: development
+  history.evaluation:
+    year: 1974
+    stage: development
+    text: 스톤이 교차 검증으로 통계적 예측 방법을 선택하고 평가하는 절차를 일반화했다.
+    knowledge: [evaluation]
+    sources: [https://rss.onlinelibrary.wiley.com/doi/10.1111/j.2517-6161.1974.tb00994.x]
+references:
+  milestone.decision:
+    text: "MIT의 자율성과 의사결정 강의에서 계획 실행, 제약 탐색과 마르코프 결정 과정을 비교했다."
+    knowledge: [decision]
+    sources: [https://ocw.mit.edu/courses/16-410-principles-of-autonomy-and-decision-making-fall-2010/]

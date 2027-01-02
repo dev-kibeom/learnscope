@@ -5,9 +5,10 @@ nodes:
     kind: subject
     nature: domain
     fields: [controls, simulation]
-    aliases: [시스템 모델링]
     summary: 물리 법칙으로 입력과 출력의 시간 관계를 기술합니다. 상태변수와 전달함수 표현을 비교해 기계·회로의 응답을 모의합니다.
     foundation: [control, identification]
+    keywords: [시스템 모델링]
+    representative: history.identification
   classical-control:
     name: 고전제어
     english: Classical Control
@@ -17,16 +18,18 @@ nodes:
     summary: "단일 피드백 회로가 발산하는 조건을 전달함수로 분석합니다. 근궤적과 주파수 응답, 안정 여유를 이용해 PID 이득을 조정합니다."
     related: [signals]
     application: [digital-control]
+    representative: milestone.classical-control.1932
   modern-control:
     name: 현대제어
     english: Modern Control
     kind: subject
     nature: domain
     fields: [controls]
-    aliases: [상태공간 제어]
     summary: 여러 입력과 출력이 얽힌 시스템의 내부 상태를 기술합니다. 가제어성과 가관측성을 판별해 상태 피드백과 관측기를 설계합니다.
     related: [linear]
     foundation: [optimal-control, estimation]
+    keywords: [상태공간 제어]
+    representative: milestone.optimal-control.1960
   identification:
     name: 시스템 식별
     english: System Identification
@@ -35,6 +38,7 @@ nodes:
     fields: [controls]
     summary: "물리 매개변수를 직접 측정하기 어려울 때 입출력 기록에서 모델을 추정합니다. 자극 신호와 모델 차수, 잔차를 분석해 설비 응답을 재현합니다."
     related: [regression]
+    representative: history.identification
   estimation:
     name: 상태 추정
     english: State Estimation
@@ -44,6 +48,7 @@ nodes:
     summary: 직접 볼 수 없는 상태를 모델 예측과 관측으로 복원합니다. 잡음 공분산에 따른 추정 오차를 분석해 이동체의 속도와 자세를 구합니다.
     application: [sort]
     foundation: [fusion, localization]
+    representative: event.fusion
   optimal-control:
     name: 최적제어
     english: Optimal Control
@@ -53,6 +58,7 @@ nodes:
     summary: 시간 전체의 오차와 입력 비용을 줄이는 제어를 계산합니다. 동적 계획법과 이차 비용을 이용해 연료와 추종 성능을 조율합니다.
     application: [trajectory]
     foundation: [mpc]
+    representative: milestone.optimal-control.1960
   nonlinear:
     name: 비선형제어
     english: Nonlinear Control
@@ -62,6 +68,7 @@ nodes:
     summary: "선형 근사에서 벗어난 운동의 안정성을 분석합니다. 평형점과 위상면, 리아푸노프 함수를 이용해 큰 각도의 진자 운동을 제어합니다."
     related: [ode]
     application: [robot-control]
+    representative: milestone.nonlinear.1892
   adaptive:
     name: 적응제어
     english: Adaptive Control
@@ -70,6 +77,7 @@ nodes:
     fields: [controls]
     summary: 운전 중 달라지는 매개변수에 맞춰 제어 법칙을 조정합니다. 온라인 추정과 안정 조건을 비교해 하중이 변하는 구동계를 다룹니다.
     related: [identification, robust]
+    representative: history.adaptive
   robust:
     name: 강인제어
     english: Robust Control
@@ -79,6 +87,7 @@ nodes:
     aliases: [로버스트 제어]
     summary: "모델이 부정확한 범위에서도 성능을 유지하도록 피드백을 설계합니다. 불확실성과 민감도, 안정 여유를 분석해 외란 영향을 줄입니다."
     related: [classical-control]
+    representative: history.robust
   mpc:
     name: 모델 예측 제어
     english: Model Predictive Control
@@ -88,15 +97,17 @@ nodes:
     aliases: [MPC]
     summary: 입력과 상태의 제한을 고려해 유한한 미래를 반복 최적화합니다. 예측 구간과 계산 비용을 조절해 공정 온도와 차량 경로를 제어합니다.
     application: [process-opt]
+    representative: history.mpc
   digital-control:
     name: 디지털 제어
     english: Digital Control
     kind: subject
     nature: domain
     fields: [controls]
-    aliases: [이산시간 제어]
     summary: 연속 장치를 주기적으로 측정하고 제어할 때의 변화를 분석합니다. 이산화와 계산 지연을 고려해 마이크로제어기의 제어 주기를 정합니다.
     related: [realtime]
+    keywords: [이산시간 제어]
+    representative: history.digital-control
   response:
     name: 주파수 응답과 안정성
     english: Frequency Response and Stability
@@ -104,6 +115,7 @@ nodes:
     nature: theory
     fields: [controls]
     parents: [classical-control]
+    representative: milestone.classical-control.1932
   pid:
     name: PID 제어
     english: Proportional-Integral-Derivative Control
@@ -112,6 +124,7 @@ nodes:
     fields: [controls]
     aliases: [PID]
     parents: [classical-control]
+    representative: milestone.pid
   state-space:
     name: 상태공간 모델
     english: State-Space Models
@@ -128,6 +141,7 @@ nodes:
     fields: [controls, robotics]
     parents: [estimation, fusion]
     application: [sort]
+    representative: event.fusion
   lqr:
     name: 선형 이차 조절기
     english: Linear Quadratic Regulator
@@ -137,93 +151,116 @@ nodes:
     fields: [controls]
     parents: [optimal-control]
 events:
-  milestone.system-model:
-    year: 2006
-    text: "MIT의 동적 시스템 모델링 강의가 기구와 전자 회로, 열·유체의 거동을 하나의 모델링 과정에서 다뤘다."
-    knowledge: [system-model]
-    sources: [https://ocw.mit.edu/courses/2-141-modeling-and-simulation-of-dynamic-systems-fall-2006/]
-  milestone.classical-control:
-    year: 2014
-    text: MIT 피드백 제어 강의에서 전달함수의 근궤적 설계와 주파수 영역의 루프 형상 설계를 비교했다.
-    knowledge: [classical-control]
-    sources: [https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/]
-  milestone.modern-control:
-    year: 2011
-    text: MIT 동적 시스템과 제어 강의에서 상태공간 표현과 해를 전달함수 및 안정성 분석과 연결했다.
-    knowledge: [modern-control]
-    sources: [https://ocw.mit.edu/courses/6-241j-dynamic-systems-and-control-spring-2011/pages/lecture-notes/]
-  milestone.identification:
-    year: 2006
-    text: MIT의 식별·추정·학습 강의에서 모델 식별과 이산·연속 칼만 필터를 함께 가르쳤다.
-    knowledge: [identification, estimation]
-    sources: [https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/, https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/pages/lecture-notes/]
-  milestone.optimal-control:
-    year: 2008
-    text: MIT 항공우주공학 강의에서 최적화 원리를 시간에 따라 변하는 계의 제어에 적용했다.
-    knowledge: [optimal-control]
-    sources: [https://ocw.mit.edu/courses/16-323-principles-of-optimal-control-spring-2008/]
-  milestone.nonlinear:
-    year: 2003
-    text: MIT 비선형 시스템 강의에서 리아푸노프 안정성 판별과 피드백 선형화를 다뤘다.
-    knowledge: [nonlinear]
-    sources: [https://ocw.mit.edu/courses/6-243j-dynamics-of-nonlinear-systems-fall-2003/]
-  milestone.adaptive:
-    year: 2024
-    text: 테드레이크의 《Underactuated Robotics》 강의 노트가 모델 불확실성에 대처하는 방법으로 적응제어를 설명했다.
-    knowledge: [adaptive]
-    sources: [https://underactuated.mit.edu/robust.html]
-  milestone.robust:
-    year: 2004
-    text: MIT 다변수 제어 수업이 컴퓨터 지원 설계에서 성능과 강인성의 상충을 다뤘다.
-    knowledge: [robust]
-    sources: [https://ocw.mit.edu/courses/6-245-multivariable-control-systems-spring-2004/]
-  milestone.mpc:
-    year: 2024
-    text: 《Underactuated Robotics》의 궤적 최적화 장이 계획을 반복 계산하는 모델 예측 제어를 다뤘다.
-    knowledge: [mpc]
-    sources: [https://underactuated.mit.edu/trajopt.html]
-  milestone.digital-control:
-    year: 2006
-    text: "MIT 디지털 제어 실습에서 컴퓨터 기반 제어 설계와 입출력 인터페이스, 데이터 변환기를 함께 다뤘다."
-    knowledge: [digital-control, interface]
-    sources: [https://ocw.mit.edu/courses/2-171-analysis-and-design-of-digital-control-systems-fall-2006/]
   milestone.nonlinear.1892:
     year: 1892
     text: 리아푸노프가 운동의 안정성에 관한 연구를 출판했다.
     knowledge: [nonlinear]
     sources: [https://mathshistory.st-andrews.ac.uk/DSB/Lyapunov.pdf]
+    stage: development
   milestone.classical-control.1932:
     year: 1932
     text: 나이퀴스트가 피드백 안정성 분석의 토대가 된 《Regeneration Theory》를 발표했다.
     knowledge: [classical-control, response]
     sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    stage: establishment
   milestone.pid:
     year: 1942
     text: 지글러와 니컬스가 실험 응답을 이용하는 자동 제어기 조정 규칙을 발표했다.
     knowledge: [pid, classical-control]
     sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    stage: development
   milestone.optimal-control.1960:
     year: 1960
     text: 칼만이 최적제어 이론에 관한 논문 《Contributions to the Theory of Optimal Control》을 발표했다.
     knowledge: [optimal-control, modern-control]
     sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
-  milestone.adaptive.1980:
-    year: 1980
-    text: 적응제어의 응용 사례를 모은 《Applications of Adaptive Control》이 출간됐다.
-    knowledge: [adaptive]
-    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
-  milestone.robust.1990:
-    year: 1990
-    text: 맥팔레인과 글로버가 정규화 서로소 분해에 기반한 강인 제어기 설계서를 출간했다.
-    knowledge: [robust]
-    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
-  milestone.identification.1999:
-    year: 1999
-    text: "융의 《System Identification: Theory for the User》 2판이 출간됐다."
-    knowledge: [identification]
-    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    stage: establishment
   milestone.mpc.2013:
     year: 2013
     text: 베케트가 폐루프 인공 췌장의 제어 알고리즘으로 모델 예측 제어를 논의했다.
     knowledge: [mpc]
+    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    stage: development
+  history.identification:
+    year: 1965
+    stage: development
+    text: 호와 칼만이 입출력 데이터에서 선형 상태 변수 모델을 구성하는 방법을 연구했다.
+    knowledge: [identification, system-model]
+    sources: [https://ntrs.nasa.gov/citations/19660046794]
+  history.robust:
+    year: 1989
+    stage: establishment
+    text: 도일과 동료들이 표준 H₂ 및 H∞ 제어 문제의 상태공간 해를 제시했다.
+    knowledge: [robust]
+    sources: [https://authors.library.caltech.edu/records/rbvpc-rrb04]
+  history.digital-control:
+    year: 1959
+    stage: application
+    text: 텍사코와 라모울드리지가 정유 공정의 폐루프 제어에 컴퓨터를 사용했다.
+    knowledge: [digital-control]
+    sources: [https://www.computerhistory.org/revolution/real-time-computing/6/130]
+  history.adaptive:
+    year: 1958
+    stage: development
+    text: 휘태커와 동료들이 기준 모형의 응답을 따르도록 제어기를 조정하는 모형 기준 적응제어를 제안했다.
+    knowledge: [adaptive]
+    sources: [https://aaclab.mit.edu/resources/talks/RobustAdaptiveControl_MIT_Lavretsky_05-03-12.pdf#page=3]
+  history.mpc:
+    year: 1978
+    stage: application
+    text: 리샬레와 동료들이 모형을 이용해 공정의 미래 출력을 예측하고 제어하는 방법의 산업 적용을 보고했다.
+    knowledge: [mpc]
+    sources: [https://skoge.folk.ntnu.no/npc/richalet.pdf#page=84, https://users.encs.concordia.ca/~raojw/crd/reference/reference004500.html]
+references:
+  milestone.system-model:
+    text: "MIT의 동적 시스템 모델링 강의가 기구와 전자 회로, 열·유체의 거동을 하나의 모델링 과정에서 다뤘다."
+    knowledge: [system-model]
+    sources: [https://ocw.mit.edu/courses/2-141-modeling-and-simulation-of-dynamic-systems-fall-2006/]
+  milestone.classical-control:
+    text: MIT 피드백 제어 강의에서 전달함수의 근궤적 설계와 주파수 영역의 루프 형상 설계를 비교했다.
+    knowledge: [classical-control]
+    sources: [https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/]
+  milestone.modern-control:
+    text: MIT 동적 시스템과 제어 강의에서 상태공간 표현과 해를 전달함수 및 안정성 분석과 연결했다.
+    knowledge: [modern-control]
+    sources: [https://ocw.mit.edu/courses/6-241j-dynamic-systems-and-control-spring-2011/pages/lecture-notes/]
+  milestone.identification:
+    text: MIT의 식별·추정·학습 강의에서 모델 식별과 이산·연속 칼만 필터를 함께 가르쳤다.
+    knowledge: [identification, estimation]
+    sources: [https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/, https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/pages/lecture-notes/]
+  milestone.optimal-control:
+    text: MIT 항공우주공학 강의에서 최적화 원리를 시간에 따라 변하는 계의 제어에 적용했다.
+    knowledge: [optimal-control]
+    sources: [https://ocw.mit.edu/courses/16-323-principles-of-optimal-control-spring-2008/]
+  milestone.nonlinear:
+    text: MIT 비선형 시스템 강의에서 리아푸노프 안정성 판별과 피드백 선형화를 다뤘다.
+    knowledge: [nonlinear]
+    sources: [https://ocw.mit.edu/courses/6-243j-dynamics-of-nonlinear-systems-fall-2003/]
+  milestone.adaptive:
+    text: 테드레이크의 《Underactuated Robotics》 강의 노트가 모델 불확실성에 대처하는 방법으로 적응제어를 설명했다.
+    knowledge: [adaptive]
+    sources: [https://underactuated.mit.edu/robust.html]
+  milestone.robust:
+    text: MIT 다변수 제어 수업이 컴퓨터 지원 설계에서 성능과 강인성의 상충을 다뤘다.
+    knowledge: [robust]
+    sources: [https://ocw.mit.edu/courses/6-245-multivariable-control-systems-spring-2004/]
+  milestone.mpc:
+    text: 《Underactuated Robotics》의 궤적 최적화 장이 계획을 반복 계산하는 모델 예측 제어를 다뤘다.
+    knowledge: [mpc]
+    sources: [https://underactuated.mit.edu/trajopt.html]
+  milestone.digital-control:
+    text: "MIT 디지털 제어 실습에서 컴퓨터 기반 제어 설계와 입출력 인터페이스, 데이터 변환기를 함께 다뤘다."
+    knowledge: [digital-control, interface]
+    sources: [https://ocw.mit.edu/courses/2-171-analysis-and-design-of-digital-control-systems-fall-2006/]
+  milestone.adaptive.1980:
+    text: 적응제어 응용 사례를 모은 《Applications of Adaptive Control》.
+    knowledge: [adaptive]
+    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+  milestone.robust.1990:
+    text: 맥팔레인과 글로버가 정규화 서로소 분해에 기반한 강인 제어기 설계서를 출간했다.
+    knowledge: [robust]
+    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+  milestone.identification.1999:
+    text: "융의 《System Identification: Theory for the User》 2판."
+    knowledge: [identification]
     sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
