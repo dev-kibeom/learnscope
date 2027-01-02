@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { arrows, tile, original as world } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import { begin, bellmanPath, contributions, takeStep, weightFor } from "../core/walk";
+import { usePlayback } from "./usePlayback";
 import "./gridAnimations.css";
 
 function Player({
@@ -16,9 +17,9 @@ function Player({
   children: (position: number) => ReactNode;
 }) {
   const [position, seek] = useState(0);
-  const [playing, play] = useState(false);
+  const [playing, play] = usePlayback();
   const [speed, setSpeed] = useState(1);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!playing) return;
     let previous = performance.now();
     let handle: number;
@@ -39,7 +40,7 @@ function Player({
   }, [playing, end, speed, duration]);
   useEffect(() => {
     if (position === end) play(false);
-  }, [position, end]);
+  }, [position, end, play]);
   function stopAt(step: number) {
     play(false);
     seek(step);

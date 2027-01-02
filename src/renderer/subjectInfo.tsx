@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { roles } from "../core/content";
 import { dateLabel, type Knowledge, labels, natures, stages } from "../core/knowledge";
 import type { Choices } from "../core/navigation";
@@ -20,7 +20,7 @@ export function SubjectInfo({
   open: (id: string, block: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     dialog.current?.showModal();
   }, []);
 
@@ -126,7 +126,7 @@ export function SubjectInfo({
         <button
           type="button"
           key={`${route.id}/${block}`}
-          onClick={() => (block ? open(route.id, block) : select(route.id))}
+          onClick={() => open(route.id, block ?? route.start ?? route.lesson.blocks[0].id)}
         >
           {roles[role]} · {route.course?.title ?? "독립 자료"} · {route.chapter} →{" "}
           {block ? (route.lesson.blocks.find((b) => b.id === block)?.title ?? block) : route.goal}

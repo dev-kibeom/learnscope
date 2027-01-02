@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Activity, Block } from "../core/content";
 import { column, type Inputs, type Matrix, type Point, type Run, rotation } from "../core/matrix";
 import source from "../core/matrix.ts?raw";
@@ -219,8 +219,7 @@ export function Lab({
   useEffect(() => {
     if (!expanded) return;
     function exit(ev: KeyboardEvent) {
-      if (ev.key === "Escape" && !(ev.target instanceof Element && ev.target.closest("dialog")))
-        setExpanded(false);
+      if (ev.key === "Escape" && !document.querySelector("dialog[open]")) setExpanded(false);
     }
     window.addEventListener("keydown", exit);
     return () => window.removeEventListener("keydown", exit);
@@ -237,7 +236,7 @@ export function Lab({
       consume({ ...initial, ...cases[choose].set });
     }
   }, [choose, initial, cases]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!playing || !line) return;
     const starts = line.starts;
     let last = performance.now(),

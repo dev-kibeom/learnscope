@@ -15,6 +15,7 @@ import { PythonLab } from "./pythonLab";
 import { SubjectInfo } from "./subjectInfo";
 import { Article, MathText, termRenderer } from "./text";
 import { useBook } from "./useBook";
+import { KnowledgeOpen } from "./usePlayback";
 import { VectorTable } from "./vectorTable";
 import "katex/dist/katex.min.css";
 import "./style.css";
@@ -62,7 +63,7 @@ function NightMode() {
 function App({ initial, readError }: { initial: Book; readError?: string }) {
   const memories = useRef(new Map<string, GridMemory>());
   const [route, setRoute] = useState<string>();
-  const [inspected, inspect] = useState<string>();
+  const [inspected, setInspected] = useState<string>();
   const [selection, select] = useState<string>();
   const [playing, play] = useState(false);
 
@@ -85,6 +86,10 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
   const run = active && book.sessions[active.id]?.exp.run;
   const cues = active?.lesson.lab?.cues;
   const line = useMemo(() => (run && cues ? matrixTimeline(run, cues) : undefined), [run, cues]);
+  function inspect(key?: string) {
+    if (key) play(false);
+    setInspected(key);
+  }
   function open(id: string, target?: string) {
     const r = routes.find((x) => x.id === id);
     if (!r) return;
@@ -370,7 +375,7 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
     scene: activity,
   };
   return (
-    <>
+    <KnowledgeOpen value={!!inspected}>
       <header>
         {brand}
         <button type="button" onClick={() => setSide(!side)}>
@@ -621,11 +626,11 @@ function App({ initial, readError }: { initial: Book; readError?: string }) {
           open={(key, target) => {
             inspect(undefined);
             if (key !== id) open(key, target);
-            else if (target !== b.id) go(target);
+            else if (target !== b.id || !reading) go(target);
           }}
         />
       )}
-    </>
+    </KnowledgeOpen>
   );
 }
 const root = document.getElementById("root");

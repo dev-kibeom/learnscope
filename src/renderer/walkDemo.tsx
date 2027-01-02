@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { arrows, move, tile, original as world } from "../core/grid";
 import { defaults } from "../core/qLearning";
 import {
@@ -32,6 +32,7 @@ import { fmt } from "./gridView";
 import { PolicyComparison } from "./policyComparison";
 import { PolicyControls, PolicyResults, rate, WallTrials } from "./policyControls";
 import { useGridKeys } from "./useGridKeys";
+import { usePlayback } from "./usePlayback";
 import { usePolicyBatch } from "./usePolicyBatch";
 import { ValueResults } from "./valueResults";
 
@@ -63,7 +64,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
   const [gamma, setGamma] = useState(choice ? 0.9 : 1);
   const [weights, setWeights] = useState(saved?.weights ?? [1, 1, 1, 1]);
   const [local, setLocal] = useState<Record<number, number[]>>(saved?.local ?? {});
-  const [running, play] = useState(false);
+  const [running, play] = usePlayback();
 
   const { cells, batch, invalid, valuePanel, estimate, clearBatch, resetBatch } = usePolicyBatch(
     values,
@@ -112,7 +113,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
     if (command === "batch") estimate(false);
   }
   const tick = useEffectEvent(stepPolicy);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!running) return;
     if (!canPlay) {
       play(false);
@@ -120,7 +121,7 @@ export function Walk({ kind, memory, title }: { kind: Kind; memory: GridMemory; 
     }
     const timer = window.setInterval(tick, 650);
     return () => window.clearInterval(timer);
-  }, [running, canPlay]);
+  }, [running, canPlay, play]);
   function restart() {
     start(begin(state.start, cost ? state.world : initialWorld), true);
     panel.current?.focus({ preventScroll: true });
