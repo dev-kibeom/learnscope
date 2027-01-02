@@ -1,9 +1,55 @@
 import type { Knowledge } from "./knowledge.ts";
-import { dateLabel } from "./knowledge.ts";
 
 export const column = 178;
 export const levels = ["전체 과목", "세부 지식"] as const;
 export type Level = (typeof levels)[number];
+// 분류·선수 관계와 독립적으로 전체 지식망에서 깊이를 구한다.
+function developmentDepth(nodes: Knowledge["nodes"], links: Knowledge["links"]) {
+  const inputs = new Map<string, Set<string>>();
+  function dependsOn(id: string, target: string, seen = new Set<string>()): boolean {
+    if (id === target) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    for (const source of inputs.get(id) ?? []) if (dependsOn(source, target, seen)) return true;
+    return false;
+  }
+  for (const kinds of [["foundation"], ["development"], ["application", "implementation"]]) {
+    const tier = links.filter((l) => kinds.includes(l.kind));
+    for (const { from, to } of tier) {
+      if (!inputs.has(from)) inputs.set(from, new Set());
+      if (!inputs.has(to)) inputs.set(to, new Set());
+    }
+    // 같은 우선순위의 순환은 입력 순서로 방향을 정하지 않는다. 선 자체는 보존한다.
+    const added = tier.filter(({ from, to }) => !inputs.get(to)?.has(from));
+    for (const { from, to } of added) inputs.get(to)?.add(from);
+    const feedback = added.filter(({ from, to }) => dependsOn(from, to));
+    for (const { from, to } of feedback) inputs.get(to)?.delete(from);
+  }
+  const depths = new Map<string, number>();
+  function depth(id: string): number {
+    const known = depths.get(id);
+    if (known !== undefined) return known;
+    let value = 0;
+    for (const source of inputs.get(id) ?? []) value = Math.max(value, depth(source) + 1);
+    depths.set(id, value);
+    return value;
+  }
+  for (const id of inputs.keys()) depth(id);
+  // 방향 관계가 없으면 가장 가까운 상위 항목과 같은 구간에 둔다.
+  for (const [id, node] of Object.entries(nodes)) {
+    if (inputs.has(id)) continue;
+    const ancestors = new Set(node.parents);
+    for (const parent of ancestors) {
+      if (inputs.has(parent)) {
+        depths.set(id, depth(parent));
+        break;
+      }
+      for (const next of nodes[parent]?.parents ?? []) ancestors.add(next);
+    }
+  }
+  return depths;
+}
+
 export function layout(
   { fields, nodes, years, links, adjacent, subfieldsOf }: Knowledge,
   level: Level,
@@ -11,7 +57,7 @@ export function layout(
   subfield?: string,
 ) {
   const byField = new Map<string, Map<string, string[]>>();
-  const dated: { id: string; lane: string[] }[] = [];
+  const depths = developmentDepth(nodes, links);
   for (const id of Object.keys(nodes)) {
     const node = nodes[id];
     if (level === "전체 과목" && node.kind !== "subject") continue;
@@ -26,41 +72,39 @@ export function layout(
     const lane = rows.get(key) ?? [];
     lane.push(id);
     rows.set(key, lane);
-    if (years[id] !== undefined) dated.push({ id, lane });
   }
   const columns = new Map<string, number>();
-  const eras: { id: string; start?: number; end?: number }[] = [];
-  // 같은 시대의 여러 분야를 묶되 한 세부 분야에 카드가 몰리면 다음 열로 넘긴다.
-  const depth = new Map<string[], number>();
-  const capacity = 12;
-  let used = 0;
-  dated.sort((a, b) => Number(years[a.id]) - Number(years[b.id]));
-  for (const { id, lane } of dated) {
-    const year = years[id];
-    let era = eras.at(-1);
-    if (!era || used === capacity || depth.get(lane) === 3) {
-      era = { id, start: year };
-      eras.push(era);
-      depth.clear();
-      used = 0;
-    }
-    era.end = year;
-    used++;
-    depth.set(lane, (depth.get(lane) ?? 0) + 1);
-    columns.set(id, eras.length - 1);
-  }
-  // 미상 항목은 세부 분야별로 마지막 열들을 공유한다.
-  const undated = eras.length;
+  const widths = new Map<number, number>();
+  const rank = (id: string) => depths.get(id) ?? 0;
   for (const rows of byField.values())
     for (const members of rows.values()) {
-      let index = 0;
+      members.sort(
+        (a, b) =>
+          rank(a) - rank(b) ||
+          (years[a] ?? Infinity) - (years[b] ?? Infinity) ||
+          a.localeCompare(b),
+      );
+      const counts = new Map<number, number>();
       for (const id of members) {
-        if (years[id] !== undefined) continue;
-        const col = undated + Math.floor(index++ / 3);
-        eras[col] ??= { id };
-        columns.set(id, col);
+        const stage = rank(id);
+        const index = counts.get(stage) ?? 0;
+        counts.set(stage, index + 1);
+        const offset = Math.floor(index / 7);
+        columns.set(id, offset);
+        widths.set(stage, Math.max(widths.get(stage) ?? 0, offset + 1));
       }
     }
+  let total = 0;
+  const starts = new Map<number, number>();
+  const stages = Array.from(widths.keys())
+    .sort((a, b) => a - b)
+    .map((stage) => {
+      const span = widths.get(stage) as number;
+      starts.set(stage, total);
+      total += span;
+      return { stage, span };
+    });
+  for (const [id, offset] of columns) columns.set(id, (starts.get(rank(id)) as number) + offset);
   const timeline: { id: string; x: number; y: number }[] = [];
   type Row = { key: string; height: number; first: number };
   const lanes: { field: string; height: number; first: number; groups: Row[] }[] = [];
@@ -83,7 +127,7 @@ export function layout(
       const rows = new Map<string, number>();
       const occupied = new Map<number, Set<number>>();
       let count = 0,
-        first = eras.length;
+        first = total;
       for (const id of members) {
         const col = columns.get(id) as number;
         const used = occupied.get(col) ?? new Set<number>();
@@ -124,14 +168,11 @@ export function layout(
     return { from, to, path: connection(a, b, obstacles) };
   });
   return {
-    eras: eras.map(({ id, start, end }) => ({
-      id,
-      label: start === end ? dateLabel(start) : `${dateLabel(start)} – ${dateLabel(end)}`,
-    })),
+    stages,
     lanes,
     timeline,
     edges,
-    width: eras.length * column,
+    width: total * column,
     height,
   };
 }

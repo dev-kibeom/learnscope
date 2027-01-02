@@ -50,7 +50,7 @@ nodes:
     fields: [physics]
     aliases: [통계물리학]
     summary: 많은 입자의 미시 상태에서 온도와 압력 같은 거시량을 구합니다. 앙상블과 분배함수로 물질의 열용량과 상전이를 해석합니다.
-    related: [thermo, probability]
+    related: [thermo]
     representative: history.stat-mech
   waves:
     detail: '한 점의 진동만 측정하면 진행파와 정상파를 구별하기 어렵다. 여러 위치에서 위상과 진폭을 비교하면 마루가 이동하는지 마디의 위치가 고정되는지 알 수 있다.'

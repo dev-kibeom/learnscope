@@ -10,7 +10,7 @@ nodes:
     summary: 벡터와 행렬로 공간의 변환을 표현하고 연립방정식을 풉니다. 좌표가 달라도 같은 변환인지 기저와 계수로 판별합니다. 영상 정합과 신경망의 층 계산에 쓰입니다.
     application: [kinematics]
     prerequisite: [numerical, optimization, learning, ml, vision3d, camera, slam, fusion]
-    foundation: [deep-learning, regression]
+    foundation: [deep-learning, regression, multivariate, ml]
     representative: event.linear
   calculus:
     detail: '위치를 미분하면 속도가 되지만 속도를 적분한 값만으로는 출발 위치를 알 수 없다. 서로 상수만큼 다른 함수들의 도함수가 같아서, 위치를 복원하려면 한 시점의 값도 필요하다.'
@@ -33,7 +33,7 @@ nodes:
     fields: [algebra, stats]
     summary: 불확실한 사건을 확률변수와 분포로 나타내고 관측에 따라 예측을 갱신합니다. 독립성과 조건부 확률을 구별해 반복 측정이 얼마나 믿을 만한지 판단합니다. 통신 오류와 센서 잡음을 모델링합니다.
     prerequisite: [statistics, learning, ml, generative, slam, fusion]
-    foundation: [large-numbers, bayes, markov-chain, axioms, processes]
+    foundation: [large-numbers, bayes, markov-chain, axioms, processes, math-stats, stat-mech, statistics, learning]
     keywords: [확률]
     representative: event.probability
   statistics:
@@ -106,7 +106,7 @@ nodes:
     summary: "점과 직선, 곡면 사이의 관계를 연구합니다. 변환의 종류에 따라 길이와 각, 점과 직선의 결합 관계 중 무엇이 보존되는지 구별해 도면 작성과 카메라 투영에 씁니다."
     related: [linear]
     prerequisite: [imaging, kinematics]
-    foundation: [analytic, projective, non-euclidean, geometry-model]
+    foundation: [analytic, projective, non-euclidean, geometry-model, imaging]
     representative: event.geometry
   analytic:
     name: 해석기하학
@@ -186,7 +186,7 @@ nodes:
     aliases: [벡터의 선형결합]
     parents: [linear]
     related: [math.linearity]
-    foundation: [linear, math.span]
+    foundation: [linear, math.span, math.independence]
     representative: event.math.combination
   vector-space:
     aliases: [벡터 공간]
@@ -308,6 +308,7 @@ nodes:
     nature: theory
     fields: [algebra, graphics]
     parents: [linear]
+    foundation: [math.combination]
   math.linearity:
     foundation: [math.map]
     summary: 벡터를 더하거나 수를 곱한 뒤 변환해도 각각 변환한 뒤 같은 연산을 한 결과와 일치하는 성질입니다.
@@ -330,7 +331,7 @@ nodes:
     parents: [linear, imaging]
     related: [math.vector]
   math.matrix:
-    application: [neural, rob.se3]
+    application: [neural, rob.se3, rot.matrix]
     representative: event.linear
     summary: 왼쪽 행렬의 각 행과 오른쪽 행렬의 각 열에서 대응하는 성분끼리 곱해 더합니다. 두 선형변환의 합성을 하나의 행렬로 나타낼 때 사용합니다.
     name: 행렬 곱셈

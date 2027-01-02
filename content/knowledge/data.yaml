@@ -9,6 +9,7 @@ nodes:
     related: [relational]
     representative: history.modeling
     detail: 주문 하나에 상품이 여러 개이고 상품도 여러 주문에 속할 수 있습니다. 이때 주문별 수량과 가격은 상품 자체보다 주문과 상품을 잇는 항목에 두는 것이 맞습니다.
+    application: [warehouse]
   relational:
     name: 관계형 데이터베이스
     english: Relational Databases
@@ -57,7 +58,6 @@ nodes:
     fields: [data]
     aliases: [DW]
     summary: "여러 운영 시스템의 이력을 공통 기준으로 모아 분석합니다. 차원과 사실 테이블, 집계를 설계해 기간별 매출을 비교합니다."
-    related: [modeling]
     representative: history.warehouse
     detail: 매장별 매출은 합할 수 있지만 같은 매장의 일별 재고를 더한 값은 월말 재고가 아닙니다. 측정값마다 어느 차원으로 집계할 수 있는지 따져야 합니다.
   pipeline:
@@ -77,10 +77,10 @@ nodes:
     nature: domain
     fields: [data]
     summary: "끝없이 도착하는 이벤트를 시간 구간별로 계산합니다. 사건 시각과 처리 시각, 늦은 입력을 구분해 실시간 이상 징후를 집계합니다."
-    related: [pipeline]
     keywords: [실시간 데이터 처리]
     representative: milestone.pipeline
     detail: 전날 발생한 주문이 오늘 도착할 수 있습니다. 주문 시각으로 매출을 묶고 늦은 주문을 언제까지 반영할지 정해야 중간 결과의 의미가 분명해집니다.
+    application: [pipeline]
   bigdata:
     name: 대규모 데이터 처리
     english: Large-Scale Data Processing

@@ -80,6 +80,7 @@ nodes:
     summary: 주어진 벡터들의 유한 선형결합으로 도달하는 모든 점을 모은다. 기존 범위 안의 벡터를 추가해도 생성공간은 커지지 않는다.
     aliases: [생성, 생성 공간, 스팬, span]
     related: [math.subspace]
+    foundation: [math.basis]
   math.independence:
     name: 선형독립
     english: Linear Independence

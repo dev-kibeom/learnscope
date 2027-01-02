@@ -23,7 +23,7 @@ nodes:
     summary: 목표와 측정값의 차이를 이용해 시스템의 움직임을 조절합니다. 외란과 모델 오차가 있을 때 개루프와 폐루프의 차이를 비교합니다. 속도와 온도 조절에서 오차와 안정성을 평가합니다.
     related: [dynamics]
     application: [sky-crane, mars-flight]
-    foundation: [classical-control, modern-control]
+    foundation: [classical-control, modern-control, robust]
     keywords: [제어공학 개론]
     representative: event.control
     detail: |-
@@ -49,7 +49,7 @@ nodes:
     fields: [mechanical, robotics]
     aliases: [기계운동학]
     summary: 물체에 작용하는 힘과 무관하게 위치와 자세의 변화를 기술합니다. 링크와 관절이 허용하는 자유도와 속도 관계를 구합니다. 왕복 기구와 로봇 팔의 도달 범위를 평가합니다.
-    application: [robot-arm, stanford-arm]
+    application: [robot-arm, stanford-arm, animation]
     prerequisite: [dynamics]
     foundation: [robot-kinematics]
     representative: history.kinematics

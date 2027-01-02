@@ -17,9 +17,9 @@ nodes:
     nature: domain
     fields: [se]
     summary: "변경이 다른 모듈로 퍼지지 않도록 책임과 인터페이스를 나눕니다. 구조·행동 모형에 결합도와 응집도, 설계 패턴을 적용해 업무 규칙을 분리합니다."
-    related: [sw-architecture]
     representative: milestone.design
     detail: 세금 계산 규칙을 바꿀 때 화면과 저장 코드를 함께 고쳐야 한다면 책임 경계를 다시 살핍니다. 설계 원칙은 판단 기준을 주고 패턴은 반복되는 문제에서 역할을 나누는 방법을 제시합니다.
+    foundation: [sw-architecture]
   sw-architecture:
     name: 소프트웨어 아키텍처
     english: Software Architecture
@@ -72,6 +72,7 @@ nodes:
     foundation: [devops]
     representative: history.configuration
     detail: '소스 판본이 같아도 의존 패키지나 빌드 설정이 다르면 산출물이 달라질 수 있습니다. 특정 배포본을 구성한 입력과 도구, 생성 절차를 함께 식별합니다.'
+    application: [maintenance]
   devops:
     name: 개발과 운영
     english: DevOps
@@ -89,7 +90,6 @@ nodes:
     nature: domain
     fields: [se]
     summary: "기존 이용자의 동작을 보존하면서 소프트웨어 구조를 개선합니다. 영향 분석과 리팩토링, 호환성 검사를 통해 오래된 서비스를 이전합니다."
-    related: [configuration]
     representative: milestone.maintenance
     detail: 외부 동작을 유지하는 내부 개선과 사용자가 관찰할 수 있는 기능 변경을 구분합니다. 데이터 형식이 바뀌는 경우에는 이미 저장된 기록과 이전 클라이언트의 해석도 점검합니다.
   principles:

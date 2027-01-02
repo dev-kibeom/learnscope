@@ -43,7 +43,7 @@ nodes:
     fields: [cs]
     summary: 프로세서가 명령을 실행하고 메모리와 데이터를 주고받는 과정을 살펴봅니다. 명령 실행에서 지연이 발생하는 지점을 추적합니다. 파이프라인과 캐시를 비교해 처리량과 전력의 균형을 정합니다.
     prerequisite: [os, compilers]
-    foundation: [stored-program, isa, mcu]
+    foundation: [stored-program, isa, mcu, parallel]
     representative: event.architecture
     detail: '같은 명령어 집합이라도 캐시와 파이프라인 설계에 따라 실행 시간이 다릅니다. 명령 수 $I$, 명령당 평균 사이클 $c$, 클록 주파수 $f$ Hz일 때 해당 구간의 CPU 시간은 $Ic/f$초입니다.'
   databases:
@@ -138,6 +138,7 @@ nodes:
     parents: [os, embedded-linux]
     representative: event.linux
     summary: '프로세스, 메모리와 장치를 관리하고 시스템 호출을 제공하는 커널입니다. 사용자 공간의 도구와 라이브러리를 조합하면 서버나 임베디드 장치용 운영 환경을 구성할 수 있습니다.'
+    foundation: [embedded-linux]
   sql:
     name: 관계형 질의 언어
     english: Structured Query Language
@@ -289,10 +290,11 @@ nodes:
     nature: domain
     fields: [cs, programming]
     summary: 많은 연산을 여러 처리기에 분배하는 구조를 연구합니다. 통신량과 순차 구간의 영향을 따져 행렬 계산과 시뮬레이션을 가속합니다.
-    related: [architecture, concurrency]
+    related: [concurrency]
     keywords: [HPC, 고성능 컴퓨팅]
     representative: history.parallel
     detail: '데이터 병렬화는 여러 조각에 같은 연산을 배치하고, 작업 병렬화는 독립된 연산을 나눕니다. 병목을 찾을 때에는 가장 오래 걸리는 의존 경로와 전체 연산량을 함께 봅니다.'
+    application: [gpu]
   information:
     name: 정보이론
     english: Information Theory

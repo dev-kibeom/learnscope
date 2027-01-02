@@ -23,6 +23,7 @@ nodes:
     summary: "자료에서 규칙을 학습해 새 사례를 예측하는 방법을 연구합니다. 정답이 있는 분류와 정답 없이 유사한 사례를 묶는 군집화, 입력에서 학습 신호를 만드는 자기지도학습을 비교합니다. 수요 예측과 이상 탐지에서 과적합을 점검합니다."
     related: [evaluation]
     prerequisite: [deep-learning]
+    foundation: [deep-learning]
     representative: event.ml
     detail: |-
       자료가 $n$쌍일 때 입력 $x_i$에 대한 모형 $f_\theta$의 예측과 정답 $y_i$를 손실 $\ell$로 비교합니다. 평균 손실 $\frac1n\sum_i\ell(f_\theta(x_i),y_i)$을 줄인 뒤에도 새 표본의 오차는 따로 추정합니다.
@@ -160,6 +161,8 @@ nodes:
     representative: event.td
     detail: |-
       예측 오차의 일부만 반영하는 TD(0)에서는 상태 $s$의 추정치 $V(s)$를 $V(s)+\alpha\delta$로 바꿉니다. $\delta$는 한 단계 시간차 오차이고 학습률 $\alpha$가 클수록 최근 관측의 영향이 큽니다.
+    application: [rl.evaluation]
+    foundation: [rl.q, rl.sarsa]
   dp:
     summary: 작은 문제의 풀이를 저장해 더 큰 문제를 풀 때 재사용합니다. 강화학습에서는 환경 모형으로 상태별 가치를 반복해서 계산할 수 있습니다.
     name: 동적 계획법
@@ -333,7 +336,8 @@ nodes:
       $V^\pi(s)=\mathbb{E}_\pi[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s]$
 
       상태 $s$에서 정책 $\pi$를 따를 때의 기대 리턴이 $V^\pi(s)$입니다. 다음 보상 $R_{t+1}$과 다음 상태 $S_{t+1}$에 대해 행동 선택과 환경의 불확실성을 함께 평균합니다. $\gamma$는 미래 가치의 할인율입니다.
-    related: [rl.mdp, rl.q, dp]
+    related: [rl.q, dp]
+    foundation: [rl.evaluation, rl.error]
   rl.mdp:
     name: 마르코프 결정 과정
     english: Markov Decision Process
@@ -344,6 +348,7 @@ nodes:
     summary: 현재 상태와 행동에 따라 다음 상태와 보상의 분포가 정해지는 순차 의사결정 모형입니다.
     parents: [learning]
     development: [ai.pomdp]
+    foundation: [rl.bellman, rl.optimality]
   rl.q:
     name: Q-Learning
     english: Q-learning Algorithm
@@ -454,6 +459,7 @@ nodes:
     keywords: [ANN, 인공 신경망]
     representative: event.perceptron
     summary: 여러 계산 단위를 연결하고 가중치를 조정해 입력과 출력의 대응을 학습합니다. 단위가 연결되는 방식에 따라 영상의 이웃 관계나 시간 순서를 반영합니다.
+    foundation: [deep-learning]
 events:
   event.learning:
     year: 1989

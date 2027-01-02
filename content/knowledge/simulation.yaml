@@ -35,6 +35,7 @@ nodes:
     representative: history.rigid
     detail: |-
       회전하는 물체의 모든 점을 독립적으로 적분하면 점 사이 거리가 변할 수 있습니다. 대표 위치와 방향을 갱신하고 각 점을 강체 변환으로 얻으면 형상을 보존하기 쉽습니다.
+    application: [animation]
   deform:
     name: 변형체 시뮬레이션
     english: Deformable Body Simulation

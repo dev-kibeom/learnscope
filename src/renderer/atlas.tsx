@@ -37,7 +37,7 @@ export const Atlas = memo(function Atlas({
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [level, setLevel] = useState<Level>("세부 지식");
-  const { nodes: items, fields, dates, areas } = knowledge;
+  const { nodes: items, fields, dates, years, areas } = knowledge;
   const [area, setArea] = useState("");
   const [field, setField] = useState("");
   const [subfield, setSubfield] = useState("");
@@ -49,7 +49,7 @@ export const Atlas = memo(function Atlas({
     () => (field ? new Set([field]) : area ? new Set(options) : undefined),
     [field, area, options],
   );
-  const { eras, lanes, timeline, width, height, edges } = useMemo(
+  const { stages, lanes, timeline, width, height, edges } = useMemo(
     () => layout(knowledge, level, scope, subfield),
     [knowledge, level, scope, subfield],
   );
@@ -224,14 +224,19 @@ export const Atlas = memo(function Atlas({
           data-compact={zoom < 0.85}
           style={{ width: sidebar + width * zoom, height: header + height * zoom }}
         >
-          <div className="era-axis" style={{ height: header }}>
+          <div className="flow-axis" style={{ height: header }}>
             <strong style={{ width: sidebar }}>
               <span>분야</span>
               <span>세부 분야</span>
             </strong>
-            {eras.map((era) => (
-              <span key={era.id} style={{ width: column * zoom }}>
-                {era.label}
+            {stages.map(({ stage, span }) => (
+              <span key={stage} style={{ width: span * column * zoom }}>
+                <span
+                  style={{ left: sidebar }}
+                  title="기반에서 발전·응용·구현으로 이어지는 관계의 깊이입니다. 같은 구간 안의 위치는 학습 순서나 시기를 뜻하지 않습니다."
+                >
+                  흐름 {stage + 1}
+                </span>
               </span>
             ))}
           </div>
@@ -287,7 +292,7 @@ export const Atlas = memo(function Atlas({
             })}
           </div>
           <div
-            className="history-grid"
+            className="flow-grid"
             style={{
               left: sidebar,
               top: header,
@@ -299,7 +304,7 @@ export const Atlas = memo(function Atlas({
             {lanes.map((lane) => (
               <div
                 key={lane.field}
-                className="time-band"
+                className="field-band"
                 style={{
                   height: lane.height * zoom,
                   backgroundColor: `${fields[lane.field]?.color ?? "#4382cc"}0d`,
@@ -316,7 +321,7 @@ export const Atlas = memo(function Atlas({
               fill="none"
               stroke="currentColor"
             >
-              <title>학습 관계</title>
+              <title>지식 관계</title>
               <defs>
                 {["var(--prior)", "var(--contrast)"].map((color, i) => (
                   <marker
@@ -358,7 +363,7 @@ export const Atlas = memo(function Atlas({
               const paths = zoom >= 2 ? chapters.get(name) : undefined;
               const item = items[name];
               return (
-                <div className="time-point" key={name} style={{ left: x * zoom, top: y * zoom }}>
+                <div className="flow-point" key={name} style={{ left: x * zoom, top: y * zoom }}>
                   <button
                     type="button"
                     className="map-subject"
@@ -375,7 +380,7 @@ export const Atlas = memo(function Atlas({
                     onBlur={() => highlight(undefined)}
                     onClick={() => inspect(name)}
                   >
-                    <small>{dates[name]}</small>
+                    {years[name] !== undefined && <small>{dates[name]}</small>}
                     {item.name}
                   </button>
                   {paths && (
@@ -432,6 +437,7 @@ export const Atlas = memo(function Atlas({
       )}
       <div className="row map-tools">
         <small className="map-key">
+          {!focus && "학문 발전 흐름 · 기반 → 발전·응용·구현"}
           {focus && (
             <>
               <strong>들어오는 관계 → </strong>

@@ -8,8 +8,9 @@ nodes:
     fields: [stats]
     aliases: [수리통계]
     summary: "추정값이 반복 표집에서 얼마나 흔들리는지 확률 모형으로 평가합니다. 충분성과 우도, 검정력을 이용해 추정량과 검정법을 선택합니다."
-    related: [probability, statistics]
+    related: [statistics]
     representative: event.hypotheses
+    foundation: [nonparam]
   processes:
     application: [kalman]
     detail: '어느 시각에서나 동전 앞면의 확률이 절반이어도 매번 새로 던지는 과정과 첫 결과를 계속 복사하는 과정은 다르다. 한 시점의 분포만으로는 시간 의존성을 정할 수 없다.'
@@ -51,7 +52,7 @@ nodes:
     nature: domain
     fields: [stats]
     summary: 서로 연관된 측정값을 함께 다뤄 중복 정보를 줄입니다. 공분산과 주성분으로 제품 치수의 변화와 이상 군집을 찾습니다.
-    related: [linear, regression]
+    related: [regression]
     representative: history.multivariate
   timeseries:
     detail: '미래 시점의 관측이 앞 시점의 예측에 섞이지 않도록 기준일을 이동하면서 검증한다. 하루 앞 예측과 한 달 앞 예측은 이용 가능한 관측과 오차의 누적 방식이 다르다.'
@@ -82,7 +83,6 @@ nodes:
     nature: domain
     fields: [stats]
     summary: 특정 분포 가정이 어려운 자료에서 차이와 형태를 추정합니다. 순위 검정과 커널 추정을 이용해 치우친 대기 시간과 성능을 비교합니다.
-    related: [math-stats]
     representative: history.nonparam
   pca:
     name: 주성분 분석

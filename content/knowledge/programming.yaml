@@ -81,10 +81,11 @@ nodes:
     nature: domain
     fields: [programming]
     summary: "입력을 기다리는 동안 다른 요청을 처리하도록 실행 흐름을 설계합니다. 이벤트 루프와 콜백, 비동기 작업으로 반응성 높은 UI와 서버를 만듭니다."
-    related: [concurrency, socket]
+    related: [concurrency]
     keywords: [비동기 프로그래밍]
     representative: milestone.async
     detail: 긴 계산이 이벤트 루프를 독점하면 대기 중인 다른 작업이 준비돼도 콜백이 실행되지 못합니다. 작업이 어디에서 실행권을 내놓고 취소될 때 어떤 자원을 정리할지 추적합니다.
+    application: [socket]
   procedural:
     name: 절차적 프로그래밍
     english: Procedural Programming

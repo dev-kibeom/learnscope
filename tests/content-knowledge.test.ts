@@ -616,3 +616,50 @@ test("전체 세부 지도의 카드 위치는 고유하고 관계선은 유효�
   assert.equal(new Set(timeline.map((p) => [p.x, p.y].join())).size, Object.keys(k.nodes).length);
   for (const e of edges) assert.doesNotMatch(e.path, /NaN|Infinity|undefined/);
 });
+
+test("발전 흐름은 시기와 선수 순서에서 독립적이고 상호 응용도 보존한다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/flow.yaml": `
+nodes:
+  a: {name: A, kind: subject, foundation: [b], since: 2000}
+  b: {name: B, kind: topic, development: [c], since: 1900}
+  c: {name: C, kind: subject, application: [a], prerequisite: [a]}
+  d: {name: D, kind: concept, parents: [c]}
+  e: {name: E, kind: topic, application: [f]}
+  f: {name: F, kind: topic, application: [e]}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(errors, []);
+  const { timeline, edges } = layout(k, "세부 지식");
+  const x = Object.fromEntries(timeline.map((p) => [p.id, p.x]));
+  assert.ok(x.a < x.b && x.b < x.c);
+  assert.equal(x.c, x.d);
+  assert.equal(x.e, x.f);
+  assert.equal(edges.length, 5);
+  const subjects = layout(k, "전체 과목");
+  assert.deepEqual(
+    subjects.stages.map((s) => s.stage),
+    [0, 2],
+  );
+  assert.equal(k.dates.c, "연대 미상");
+});
+
+test("전체 지도에서 기반과 응용의 방향을 보존하고 두 갈래의 지식이 합류한다", () => {
+  const k = readKnowledge(files, []);
+  const { timeline } = layout(k, "세부 지식");
+  const x = Object.fromEntries(timeline.map((p) => [p.id, p.x]));
+  for (const path of [
+    ["math.matrix", "rot.matrix", "rob.se3", "rob.fk", "rob.jacobian"],
+    ["rl.mdp", "rl.bellman", "rl.error", "rl.q", "dqn"],
+    ["neural", "deep-learning", "dqn"],
+    ["rl.mc", "rl.evaluation"],
+    ["td", "rl.evaluation"],
+    ["dds", "ros2", "rob.nav2"],
+    ["math.svd", "prog.numpy"],
+  ])
+    for (const [i, id] of path.entries()) if (i) assert.ok(x[path[i - 1]] < x[id], id);
+});

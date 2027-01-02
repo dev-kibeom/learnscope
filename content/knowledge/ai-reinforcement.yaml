@@ -182,6 +182,7 @@ nodes:
     detail: |-
       고정 정책에서 상태 $s$의 에피소드별 첫 방문 이후 리턴을 $G_i$라 하면 $n$회 표본 평균은 $\hat V(s)=\frac{1}{n}\sum_{i=1}^n G_i$입니다.
     related: [td]
+    application: [rl.evaluation]
   rl.bootstrap:
     name: 부트스트래핑
     english: Bootstrapping in RL
