@@ -9,6 +9,7 @@ nodes:
     summary: "이해관계자의 상충하는 요구를 확인 가능한 조건으로 바꿉니다. 시나리오와 제약, 추적 관계로 납품 범위와 인수 검사를 정합니다."
     application: [design, testing]
     representative: history.requirements
+    detail: '예를 들어 빠른 검색이라는 표현만으로는 인수 여부를 정하기 어렵습니다. 자료량과 동시 사용자 수, 응답 시간의 측정 시작점과 적용 백분위수를 함께 합의하면 검증 가능한 조건이 됩니다.'
   design:
     name: 소프트웨어 설계
     english: Software Design
@@ -16,8 +17,9 @@ nodes:
     nature: domain
     fields: [se]
     summary: "변경이 다른 모듈로 퍼지지 않도록 책임과 인터페이스를 나눕니다. 구조·행동 모형에 결합도와 응집도, 설계 패턴을 적용해 업무 규칙을 분리합니다."
-    related: [sw-architecture]
     representative: milestone.design
+    detail: 세금 계산 규칙을 바꿀 때 화면과 저장 코드를 함께 고쳐야 한다면 책임 경계를 다시 살핍니다. 설계 원칙은 판단 기준을 주고 패턴은 반복되는 문제에서 역할을 나누는 방법을 제시합니다.
+    foundation: [sw-architecture]
   sw-architecture:
     name: 소프트웨어 아키텍처
     english: Software Architecture
@@ -27,6 +29,7 @@ nodes:
     summary: "전체 시스템이 품질 목표를 만족하도록 구성 요소와 배포 구조를 정합니다. 장애 격리와 지연, 확장성의 상충을 분석해 서비스 경계를 선택합니다."
     related: [distributed]
     representative: milestone.sw-architecture
+    detail: 독립 배포를 위해 서비스 경계를 늘리면 호출 지연과 부분 장애도 늘어날 수 있습니다. 구성 요소의 정적 분해와 실제 요청이 거치는 실행 경로를 함께 검토합니다.
   methodology:
     name: 소프트웨어 개발 방법론
     english: Software Development Methods
@@ -35,8 +38,8 @@ nodes:
     fields: [se]
     summary: 요구가 바뀌는 환경에서 작업을 계획하고 피드백을 수용하는 방법을 비교합니다. 단계적 개발과 반복 개발의 비용을 따져 출시 주기를 정합니다.
     related: [devops]
-    keywords: [Agile, 애자일]
     representative: milestone.methodology
+    detail: 일정한 주기로 제품 일부를 제공하는 일과 같은 기능을 검토 결과에 따라 여러 번 다듬는 일은 구분됩니다. 요구의 불확실성과 실제 사용자에게서 피드백을 받는 비용을 비교합니다.
   testing:
     name: 소프트웨어 테스팅
     english: Software Testing
@@ -47,6 +50,7 @@ nodes:
     summary: 결함을 재현하고 변경 후 동작을 확인할 입력과 기대 결과를 설계합니다. 경계값과 커버리지로 단위·통합·회귀 검사를 구성합니다.
     foundation: [sw-quality]
     representative: history.testing
+    detail: '구현을 그대로 옮긴 기대값은 구현의 오류까지 반복할 수 있습니다. 요구 조건이나 별개의 계산 근거에서 기대값을 얻고, 실패한 검사가 실제로 어느 가정을 반박했는지 확인합니다.'
   sw-quality:
     name: 소프트웨어 품질 관리
     english: Software Quality Management
@@ -55,8 +59,8 @@ nodes:
     fields: [se]
     summary: 제품이 목표 수준을 만족하는지 검토 절차와 지표로 평가합니다. 신뢰성·성능 측정과 결함 분석으로 배포 위험을 설명합니다.
     related: [maintenance]
-    keywords: [SQA, 품질 보증]
     representative: history.sw-quality
+    detail: 검사 통과율을 높여도 중요 경로가 검사 대상에서 빠지면 실제 위험은 남습니다. 사용 빈도와 장애 영향을 고려해 품질 지표가 무엇을 관측하며 무엇을 놓치는지 해석합니다.
   configuration:
     name: 형상관리
     english: Software Configuration Management
@@ -66,8 +70,9 @@ nodes:
     aliases: [SCM]
     summary: "여러 사람이 수정한 소스와 설정에서 특정 제품을 재현하는 방법을 배웁니다. 기준선과 버전, 변경 이력으로 릴리스 산출물을 추적합니다."
     foundation: [devops]
-    keywords: [버전 관리]
     representative: history.configuration
+    detail: '소스 판본이 같아도 의존 패키지나 빌드 설정이 다르면 산출물이 달라질 수 있습니다. 특정 배포본을 구성한 입력과 도구, 생성 절차를 함께 식별합니다.'
+    application: [maintenance]
   devops:
     name: 개발과 운영
     english: DevOps
@@ -77,6 +82,7 @@ nodes:
     summary: 개발과 운영 사이의 전달 지연을 줄이도록 자동화와 관측 절차를 설계합니다. 지속적 통합·배포와 장애 피드백으로 서비스 변경을 평가합니다.
     related: [testing]
     representative: history.devops
+    detail: '작은 변경을 자주 전달하면 문제를 일으킨 구간을 좁히기 쉬워집니다. 배포 횟수와 함께 실패 후 복구 시간, 실제 서비스 결과를 관찰해야 전달 속도와 안정성을 함께 평가할 수 있습니다.'
   maintenance:
     name: 소프트웨어 유지보수 및 진화
     english: Software Maintenance and Evolution
@@ -84,8 +90,8 @@ nodes:
     nature: domain
     fields: [se]
     summary: "기존 이용자의 동작을 보존하면서 소프트웨어 구조를 개선합니다. 영향 분석과 리팩토링, 호환성 검사를 통해 오래된 서비스를 이전합니다."
-    related: [configuration]
     representative: milestone.maintenance
+    detail: 외부 동작을 유지하는 내부 개선과 사용자가 관찰할 수 있는 기능 변경을 구분합니다. 데이터 형식이 바뀌는 경우에는 이미 저장된 기록과 이전 클라이언트의 해석도 점검합니다.
   principles:
     name: 설계 원칙
     english: Design Principles
@@ -93,6 +99,7 @@ nodes:
     nature: paradigm
     fields: [se]
     parents: [design]
+    summary: 역할 분배와 변경 영향을 평가하는 판단 기준입니다. 예를 들어 자주 함께 바뀌는 코드는 모으고 서로 다른 이유로 바뀌는 코드는 경계를 나눌 수 있습니다.
   patterns:
     name: 디자인 패턴
     english: Design Patterns
@@ -100,6 +107,7 @@ nodes:
     nature: paradigm
     fields: [se]
     parents: [design]
+    summary: '반복되는 설계 문제의 맥락과 참여자, 협력 방식과 그에 따른 비용을 설명합니다. 같은 클래스 배치도 알고리즘 교체를 위한 것인지 상태 전이를 위한 것인지에 따라 다른 패턴으로 읽힙니다.'
   uml:
     name: 소프트웨어 모델링
     english: Software Modeling
@@ -107,7 +115,7 @@ nodes:
     nature: method
     fields: [se]
     parents: [design]
-    keywords: [UML]
+    summary: '시스템의 구조, 행위와 협력을 목적에 맞게 추려 표현합니다. 모델에서 생략한 정보도 실제 구현에는 영향을 주므로 모델이 답하려는 질문을 먼저 정합니다.'
   refactor:
     name: 리팩토링
     english: Refactoring
@@ -115,6 +123,7 @@ nodes:
     nature: method
     fields: [se]
     parents: [maintenance]
+    summary: 외부에서 관찰되는 동작을 보존하며 내부 구조를 개선합니다. 긴 계산을 함수로 추출할 때 평가 순서나 예외 발생 시점이 바뀌지 않는지 확인합니다.
   ci:
     name: 지속적 통합과 배포
     english: Continuous Integration and Delivery
@@ -123,19 +132,20 @@ nodes:
     fields: [se]
     aliases: [CI/CD]
     parents: [devops]
+    summary: '변경을 합칠 때 빌드와 검사를 수행하고 검증한 산출물을 전달하는 흐름입니다. 통합, 출시 가능한 상태의 유지, 실제 운영 배포는 서로 다른 단계입니다.'
 events:
   milestone.methodology:
     year: 2001
     text: 소프트웨어 개발자들이 스노버드에서 만나 애자일 소프트웨어 개발 선언을 작성했다.
-    knowledge: [methodology]
     sources: [https://agilemanifesto.org/history.html]
     stage: development
+    knowledge: [methodology, se.agile]
   milestone.design:
     year: 1972
-    text: 파나스가 시스템을 모듈로 나누는 기준을 논문에서 논의했다.
-    knowledge: [design]
-    sources: [https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf]
+    text: 파나스가 처리 단계를 따라 모듈을 나누는 방법과 각 모듈이 숨겨야 할 설계 결정에 따라 나누는 방법을 비교했다.
+    sources: [https://john.cs.olemiss.edu/~hcc/csci658/notes/localcopy/Parnas_Criteria_Decomposing.pdf]
     stage: development
+    knowledge: [design, se.hiding]
   milestone.sw-architecture:
     year: 1996
     text: 쇼와 갈런이 소프트웨어 아키텍처를 독자적인 연구 분야로 조명한 저서를 출간했다.
@@ -170,8 +180,8 @@ events:
     year: 1985
     stage: development
     text: 티히가 소스 파일의 변경 이력을 관리하는 RCS의 설계를 논문으로 소개했다.
-    knowledge: [configuration]
-    sources: [https://onlinelibrary.wiley.com/doi/10.1002/spe.4380150703, https://www.gnu.org/software/rcs/tichy-paper.pdf#page=1]
+    sources: [https://onlinelibrary.wiley.com/doi/10.1002/spe.4380150703]
+    knowledge: [configuration, se.version]
   history.sw-quality:
     year: 1977
     stage: establishment
@@ -184,11 +194,11 @@ references:
     knowledge: [requirements, sw-architecture, sw-quality, configuration, maintenance]
     sources: [https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf]
   milestone.configuration:
-    text: 하스의 《Configuration Management Principles and Practices》에서 설명하는 형상관리 원칙과 실무.
+    text: SWEBOK 4.0에서 형상 항목 식별과 기준선, 형상 변경 통제의 실무를 정리한다.
     knowledge: [configuration]
     sources: [https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf]
   milestone.sw-quality:
-    text: 칸의 《Metrics and Models in Software Quality Engineering》 2판. 소프트웨어 품질 측정과 모형을 다룬다.
+    text: SWEBOK 4.0의 소프트웨어 품질 측정과 품질 보증 활동을 다룬다.
     knowledge: [sw-quality]
     sources: [https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf]
   milestone.devops:

@@ -1,0 +1,474 @@
+nodes:
+  io.cps:
+    name: 사이버 물리 시스템
+    english: Cyber-Physical System
+    kind: topic
+    nature: theory
+    fields: [embedded]
+    parents: [embedded-intro]
+    summary: 계산 결과가 구동기를 거쳐 실제 운동을 바꾸고 센서가 다시 계산에 자료를 제공합니다. 코드 순서뿐 아니라 두 측정 사이에도 계속되는 물리적 변화를 모델링합니다.
+    aliases: [CPS]
+    application: [smart]
+  io.energy:
+    name: 임베디드 에너지 예산
+    english: Embedded Energy Budget
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [embedded-intro]
+    summary: 깨어 있는 동안과 잠든 동안의 소비를 나누어 한 측정 주기에 필요한 에너지를 계산합니다. 기동과 무선 송신의 순간 전력도 따로 봅니다.
+    detail: '각 구간의 평균 전력 $P_i$ W와 시간 $t_i$초에 대해 총에너지는 $E=\sum_iP_it_i$ J입니다. 평균 전력은 이 값을 총시간으로 나눈 값입니다.'
+  io.memory:
+    name: 정적 메모리 배치
+    english: Static Memory Allocation
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [embedded-intro]
+    summary: 크기와 수명이 알려진 버퍼의 공간을 실행 전에 확보합니다. 최대 사용량을 따지기 편하지만 사용하지 않는 동안에도 공간이 다른 용도로 돌아가지 않을 수 있습니다.
+  io.partition:
+    name: 하드웨어·소프트웨어 기능 분할
+    english: Hardware-Software Partitioning
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [embedded-intro]
+    summary: 반복 계산을 전용 회로로 옮길지 프로세서 프로그램으로 남길지 정합니다. 연산이 빨라져도 입출력 복사와 동기화 비용이 크면 전체 지연은 줄지 않습니다.
+    application: [integration]
+  io.mcu:
+    name: 마이크로컨트롤러
+    english: Microcontroller
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [mcu]
+    summary: '프로세서 코어에 작업 메모리와 타이머, 입출력 장치 등을 통합한 제어용 칩입니다. 프로그램 저장용 플래시가 외장인 제품도 있어 칩과 보드를 구별합니다.'
+    aliases: [MCU]
+    implementation: [io.rp2040]
+    representative: milestone.embedded-intro.1974
+  io.map:
+    name: 메모리 맵
+    english: Memory Map
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [mcu]
+    summary: 프로세서 주소 범위를 코드·데이터 메모리와 주변 장치에 대응시키는 표입니다. 같은 읽기 명령도 대상 주소에 따라 저장값 조회나 장치 상태 확인이 됩니다.
+  io.mmio:
+    name: 메모리 매핑 입출력
+    english: Memory-Mapped I/O
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [mcu]
+    summary: 일반 메모리 접근 명령으로 주변 장치의 레지스터를 읽고 씁니다. 읽기만 해도 상태가 바뀌는 레지스터는 메모리 복제처럼 반복해서 읽을 수 없습니다.
+    aliases: [MMIO]
+  io.reg:
+    name: 주변 장치 레지스터
+    english: Peripheral Register
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [mcu]
+    summary: '장치의 제어와 상태, 송수신 데이터를 비트 단위로 노출합니다. 상태 비트 중에는 1을 써서 지우는 종류도 있어 필드별 읽기·쓰기 의미를 확인합니다.'
+    related: [cs.register]
+  io.dma:
+    name: 직접 메모리 접근
+    english: Direct Memory Access
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [mcu]
+    summary: 제어기가 정해진 주소 사이의 전송을 맡아 프로세서의 표본별 복사 부담을 줄입니다. 읽는 쪽과 채우는 쪽이 같은 버퍼를 동시에 쓰지 않도록 완료 시점을 맞춥니다.
+    aliases: [DMA]
+    application: [io.adc]
+  io.sram:
+    name: 정적 램
+    english: Static Random-Access Memory
+    kind: concept
+    nature: hardware
+    fields: [embedded]
+    parents: [mcu]
+    summary: 전원이 유지되는 동안 주기적인 재충전 없이 비트를 보존합니다. MCU에서 실행 스택과 센서 버퍼로 쓰이며 전원을 끄면 내용이 사라집니다.
+    aliases: [SRAM]
+  io.flash:
+    name: 플래시 메모리
+    english: Flash Memory
+    kind: concept
+    nature: hardware
+    fields: [embedded]
+    parents: [mcu]
+    summary: 전원 없이 프로그램을 유지하고 전기적으로 다시 기록할 수 있습니다. 보통 지우는 단위가 쓰는 단위보다 커서 작은 설정값을 자주 바꿀 때 비용이 듭니다.
+  io.boot:
+    name: 부트로더
+    english: Bootloader
+    kind: topic
+    nature: method
+    fields: [embedded]
+    parents: [firmware]
+    summary: 리셋 뒤 저장 장치에서 다음 프로그램을 찾고 실행을 넘깁니다. 작은 초기 코드가 외부 메모리를 준비하면 더 큰 프로그램을 그곳에서 실행할 수 있습니다.
+  io.poll:
+    name: 폴링
+    english: Polling
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [firmware]
+    summary: 코드가 장치 상태를 반복해서 확인합니다. 단순한 루프에는 편리하지만 확인 간격보다 짧은 신호는 하드웨어가 보존하지 않으면 놓칠 수 있습니다.
+  io.timer:
+    name: 하드웨어 타이머
+    english: Hardware Timer
+    kind: concept
+    nature: hardware
+    fields: [embedded]
+    parents: [interrupts]
+    summary: 기준 클록을 세어 목표 카운트와 일치할 때 사건을 만듭니다. 프로그램이 직접 기다리지 않아도 일정한 간격을 만들 수 있습니다.
+    detail: '분주 후 클록 $f$ Hz에서 $N$번 증가하는 데 필요한 시간은 $T=N/f$초입니다. 0부터 마지막 값까지 모두 세는지 구별합니다.'
+    foundation: [pwm]
+  io.irq:
+    name: 인터럽트 요청
+    english: Interrupt Request
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [interrupts]
+    summary: 장치가 처리가 필요하다는 신호를 보내면 프로세서가 허용 상태와 우선순위에 따라 처리기로 분기합니다. 요청이 발생해도 즉시 실행된다는 보장은 없습니다.
+    aliases: [IRQ]
+    related: [io.poll]
+  io.isr:
+    name: 인터럽트 서비스 루틴
+    english: Interrupt Service Routine
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [interrupts]
+    summary: 사건의 원인을 확인하고 필요한 데이터를 보관한 뒤 중단된 작업으로 돌아갑니다. 긴 계산을 다른 작업에 넘기면 후속 사건의 대기 시간을 줄일 수 있습니다.
+    aliases: [ISR]
+  io.gpio:
+    name: 범용 입출력
+    english: General-Purpose Input/Output
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [io]
+    summary: 프로그램으로 입력이나 출력을 선택할 수 있는 디지털 단자입니다. 입력에서는 전압을 논릿값으로 읽고 출력에서는 연결 장치에 논리 신호를 보냅니다.
+    aliases: [GPIO, General Purpose Input/Output]
+  io.pull:
+    name: 풀업·풀다운 저항
+    english: Pull-Up and Pull-Down Resistors
+    kind: concept
+    nature: hardware
+    fields: [embedded]
+    parents: [io]
+    summary: 다른 소자가 선을 구동하지 않을 때 약하게 전원이나 접지 쪽으로 연결해 입력이 떠 있는 상태를 막습니다. 저항값은 전류와 신호 전환 시간에 영향을 줍니다.
+  io.uart:
+    name: 범용 비동기 송수신기
+    english: Universal Asynchronous Receiver/Transmitter
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [serial]
+    summary: 시작 비트와 정지 비트를 붙여 독립된 클록을 가진 양쪽이 문자 경계를 찾도록 합니다. 전송률과 프레임 형식을 맞춰야 하며 외부 선로 전압 규격은 별개입니다.
+    aliases: [UART]
+    related: [io.rs232, io.rs485]
+  io.spi:
+    name: 직렬 주변 장치 인터페이스
+    english: Serial Peripheral Interface
+    kind: topic
+    nature: protocol
+    fields: [embedded]
+    parents: [serial]
+    summary: 공통 클록과 장치 선택선으로 전송 대상을 고릅니다. 송수신 선이 나뉜 구성에서는 양방향으로 동시에 비트를 옮기며 클록 극성과 표본 경계를 맞춰야 합니다.
+    aliases: [SPI]
+  io.i2c:
+    name: 집적 회로 간 버스
+    english: Inter-Integrated Circuit
+    kind: topic
+    nature: protocol
+    fields: [embedded]
+    parents: [serial]
+    summary: 클록과 데이터 두 선을 여러 장치가 공유하고 주소로 대상을 고릅니다. 일반적인 오픈 드레인 구성에서는 풀업 저항과 배선 용량에 따라 상승 시간이 달라집니다.
+    aliases: [I²C, I2C]
+  io.rs232:
+    name: RS-232
+    english: Recommended Standard 232
+    kind: topic
+    nature: protocol
+    fields: [embedded]
+    parents: [serial]
+    summary: 기준선에 대한 전압으로 상태를 전달하는 점대점 직렬 인터페이스입니다. MCU의 논리 수준 UART와 전압 범위 및 극성이 달라 송수신 변환기를 거칩니다.
+    aliases: [RS232]
+  io.rs485:
+    name: RS-485
+    english: Recommended Standard 485
+    kind: topic
+    nature: protocol
+    fields: [embedded]
+    parents: [serial]
+    summary: 두 선 사이의 전압차로 신호를 구별하며 여러 장치를 하나의 버스에 연결할 수 있습니다. 어느 장치가 응답할지는 Modbus RTU 같은 상위 규약에서 정합니다.
+    aliases: [RS485]
+    application: [auto.rtu]
+  io.can:
+    name: 제어기 영역 네트워크
+    english: Controller Area Network
+    kind: topic
+    nature: protocol
+    fields: [embedded]
+    parents: [serial]
+    summary: '여러 제어기가 식별자를 붙인 프레임을 공유 매체로 보냅니다. 수신기는 관심 있는 메시지를 골라 처리하며, 송신이 겹치면 비트 단위로 우선권을 가립니다.'
+    aliases: [CAN]
+    representative: history.can
+    application: [industrial]
+  io.arb:
+    name: CAN 비파괴 중재
+    english: CAN Non-Destructive Arbitration
+    kind: concept
+    nature: principle
+    fields: [embedded]
+    parents: [io.can]
+    summary: 지배 비트와 열성 비트가 겹치면 지배 비트가 관측됩니다. 중재 중 열성을 보냈는데 지배가 보인 송신기는 물러나므로 우선권을 얻은 프레임은 그대로 이어집니다.
+  io.adc:
+    name: 아날로그 디지털 변환기
+    english: Analog-to-Digital Converter
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [convert]
+    summary: 입력 전압을 읽어 정해진 구간에 해당하는 코드로 냅니다. 기준 전압이 변하면 같은 입력도 다른 값으로 읽을 수 있습니다.
+    aliases: [ADC, A/D 변환기]
+    detail: '전체 폭 $V$ V를 $N$비트로 균일하게 나눈 이상적 코드 간격은 $\Delta=V/2^N$ V입니다. 잡음이 있으면 실제로 구별할 수 있는 변화는 더 클 수 있습니다.'
+    application: [instruments]
+    implementation: [io.rp2040]
+  io.dac:
+    name: 디지털 아날로그 변환기
+    english: Digital-to-Analog Converter
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [convert]
+    summary: 입력 코드에 비례한 전압이나 전류를 출력합니다. 코드가 바뀐 직후에는 지정 오차 안에 들어올 때까지 정착 시간이 걸립니다.
+    aliases: [DAC, D/A 변환기]
+    related: [ctl.hold]
+  io.lsb:
+    name: 변환기 최소 코드 간격
+    english: Least Significant Bit Weight
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [convert]
+    summary: 인접한 이상적 코드 사이의 아날로그 크기 차이입니다. 한 단계가 작아도 기준 전압 오차나 비선형성 때문에 전체 정확도가 그만큼 높아지지는 않습니다.
+    aliases: [LSB]
+  io.deadline:
+    name: 실시간 마감 시한
+    english: Real-Time Deadline
+    kind: concept
+    nature: principle
+    fields: [embedded]
+    parents: [realtime]
+    summary: 작업 결과가 나와야 하는 마지막 시점입니다. 경성 실시간에서는 위반 자체가 요구 실패이고 연성 실시간에서는 늦어질수록 결과의 효용이 떨어집니다.
+  io.wcet:
+    name: 최악 실행 시간
+    english: Worst-Case Execution Time
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [realtime]
+    summary: 정해진 장치와 입력 조건에서 작업 자체가 프로세서를 점유할 수 있는 가장 긴 시간입니다. 몇 번 측정한 최댓값과 모든 경로를 포괄하는 상한을 구분합니다.
+    aliases: [WCET]
+  io.rm:
+    name: 주기 단조 스케줄링
+    english: Rate-Monotonic Scheduling
+    kind: topic
+    nature: algorithm
+    fields: [embedded]
+    parents: [realtime]
+    summary: 주기가 짧은 작업에 더 높은 고정 우선순위를 부여합니다. 독립적이며 선점 가능한 주기 작업의 마감이 각 주기와 같을 때 단일 프로세서의 고정 우선순위 방식 중 최적입니다.
+    aliases: [RMS]
+    related: [cs.scheduling]
+    representative: history.realtime
+  io.edf:
+    name: 최단 마감 우선 스케줄링
+    english: Earliest Deadline First Scheduling
+    kind: topic
+    nature: algorithm
+    fields: [embedded]
+    parents: [realtime]
+    summary: 준비된 작업 중 절대 마감 시각이 가장 이른 작업부터 실행합니다. 새 작업이 도착하면 현재 작업의 우선도가 바뀔 수 있습니다.
+    aliases: [EDF]
+    detail: '단일 프로세서, 선점 가능, 독립 주기 작업, 주기와 같은 상대 마감, 오버헤드 없음에서 $\sum_i C_i/T_i\le1$이면 가능합니다. $C_i,T_i$는 같은 단위의 최악 실행 시간과 주기입니다.'
+    related: [io.rm]
+    representative: history.realtime
+  io.inversion:
+    name: 우선순위 역전
+    english: Priority Inversion
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [realtime]
+    summary: 낮은 우선순위 작업이 가진 자원을 높은 작업이 기다리는 동안 중간 작업이 실행돼 지연을 키웁니다. 자원 소유자에게 대기자의 우선순위를 일시 상속하는 방법이 있습니다.
+  io.freertos:
+    name: 프리RTOS
+    english: FreeRTOS
+    kind: topic
+    nature: platform
+    fields: [embedded]
+    parents: [rtos]
+    summary: 소형 제어기에서 준비된 태스크를 스케줄하고 큐와 알림으로 사건을 전달하는 커널입니다. 포트가 아키텍처에 맞는 문맥 전환을 담당합니다.
+  io.dt:
+    name: 장치 트리
+    english: Device Tree
+    kind: topic
+    nature: method
+    fields: [embedded]
+    parents: [embedded-linux]
+    summary: 하드웨어 구성과 연결 관계를 노드와 속성으로 기술합니다. 커널은 이 설명에서 스스로 탐색하기 어려운 장치의 주소와 인터럽트 정보를 얻습니다.
+    aliases: [DT]
+  io.driver:
+    name: 리눅스 장치 드라이버
+    english: Linux Device Driver
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [embedded-linux]
+    summary: 커널이 장치에 맞는 코드를 연결해 레지스터 접근과 인터럽트 처리를 맡깁니다. 같은 종류의 다른 칩도 공통 서브시스템을 통해 응용에 노출할 수 있습니다.
+  io.rootfs:
+    name: 루트 파일 시스템
+    english: Root File System
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [embedded-linux]
+    summary: '커널이 사용자 공간을 시작할 때 기준이 되는 디렉터리 트리입니다. 초기 프로세스와 실행 파일, 필요한 공유 라이브러리가 맞아야 응용이 시작됩니다.'
+    aliases: [rootfs]
+  io.cross:
+    name: 교차 컴파일
+    english: Cross Compilation
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [embedded-linux]
+    summary: 빌드하는 호스트와 다른 대상 환경에서 실행할 코드를 만듭니다. 프로세서 명령뿐 아니라 대상의 바이너리 호출 규약과 라이브러리도 맞춥니다.
+  io.yocto:
+    name: 욕토 프로젝트
+    english: Yocto Project
+    kind: topic
+    nature: platform
+    fields: [embedded]
+    parents: [embedded-linux]
+    summary: 보드 지원과 응용 빌드 규칙을 계층으로 모아 맞춤형 리눅스 이미지를 구성하는 도구와 문서를 제공합니다. 레시피에서 소스와 의존성을 추적합니다.
+  io.logic:
+    name: 로직 분석기
+    english: Logic Analyzer
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [integration]
+    summary: '여러 선을 논리 상태로 기록해 클록과 선택선, 데이터 사이의 순서를 비교합니다. 문턱 부근의 전압 모양은 아날로그 파형으로 따로 살펴야 합니다.'
+  io.scope:
+    name: 오실로스코프
+    english: Oscilloscope
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [integration]
+    summary: 전압의 시간 변화를 표시해 상승 시간이나 순간적인 초과 전압을 읽습니다. 대역폭과 프로브 부하가 관측하는 가장자리 모양을 바꿀 수 있습니다.
+    related: [io.logic]
+  io.trigger:
+    name: 계측 트리거
+    english: Measurement Trigger
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [integration]
+    summary: 특정 신호 전환이나 패턴을 기준으로 기록 구간을 정렬합니다. 간헐적으로 누락되는 펄스 앞뒤의 데이터 흐름을 비교할 때 유용합니다.
+  io.pinmux:
+    name: 핀 기능 선택
+    english: Pin Multiplexing
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [integration]
+    summary: 물리 단자를 범용 입출력이나 직렬 제어기 등 내부 기능 중 하나에 연결합니다. 보드 배선과 칩 기능표가 일치해야 의도한 장치까지 신호가 이어집니다.
+  io.watchdog:
+    name: 워치독 타이머
+    english: Watchdog Timer
+    kind: concept
+    nature: hardware
+    fields: [embedded]
+    parents: [firmware]
+    summary: 프로그램이 정한 시간 안에 갱신하지 않으면 리셋 등의 응답을 일으키는 주변 장치입니다. 단순히 주기 인터럽트가 살아 있다는 사실만으로는 주 작업의 진행 여부가 드러나지 않습니다.
+    aliases: [WDT]
+  io.clock:
+    name: 클록 트리
+    english: Clock Tree
+    kind: concept
+    nature: theory
+    fields: [embedded]
+    parents: [mcu]
+    summary: 기준 발진기에서 나온 신호를 배율기와 분주기로 나누어 코어와 주변 장치에 공급합니다. 기준 클록을 바꾸면 직렬 통신 속도나 타이머 간격도 달라질 수 있습니다.
+  io.swd:
+    name: 직렬 와이어 디버그
+    english: Serial Wire Debug
+    kind: concept
+    nature: method
+    fields: [embedded]
+    parents: [integration]
+    summary: 클록과 데이터 선으로 프로세서의 디버그 인터페이스에 연결해 실행 지점과 메모리 상태를 관찰합니다. 코어를 멈춰도 외부 센서의 시간은 계속 흐를 수 있습니다.
+    aliases: [SWD]
+  io.rp2040:
+    name: 라즈베리 파이 RP2040
+    english: Raspberry Pi RP2040
+    kind: topic
+    nature: hardware
+    fields: [embedded]
+    parents: [io.mcu]
+    summary: '두 Cortex-M0+ 코어와 SRAM, ADC, 프로그래머블 입출력을 통합한 마이크로컨트롤러입니다. 입출력 상태 머신에 핀 타이밍을 맡기면 코어에서 매 전환 시점을 맞추지 않아도 됩니다.'
+    aliases: [RP2040]
+events:
+  history.can:
+    year: 1986
+    stage: development
+    text: 보쉬가 차량 제어기 사이에 쓸 CAN 직렬 버스를 디트로이트 SAE 회의에서 공개했다. 전용 칩 공급과 국제 표준화는 이후에 진행됐다.
+    knowledge: [io.can, serial]
+    sources: [https://www.can-cia.org/can-knowledge/history-of-can-technology]
+references:
+  guide.edge:
+    text: '리와 세시아의 Introduction to Embedded Systems에서 다루는 물리계와 계산 모델, 자원 분석.'
+    knowledge: [embedded-intro, io.cps, io.energy, io.memory, io.partition]
+    sources: [https://ptolemy.berkeley.edu/books/leeseshia/]
+  guide.mcu:
+    text: 'RP2040 데이터시트의 칩 구조, 주소 공간과 주변 장치 제어.'
+    knowledge: [mcu, io.mcu, io.map, io.mmio, io.reg, io.dma, io.sram, io.flash, firmware, interrupts, pwm, io.boot, io.poll, io.timer, io.irq, io.isr, interface, io, io.gpio, io.pull, serial, io.uart, io.spi]
+    sources: [https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]
+  guide.wire:
+    text: NXP의 I²C 버스 규격과 Analog Devices의 단일 종단 및 차동 직렬 인터페이스 해설.
+    knowledge: [io.i2c, io.rs232, io.rs485]
+    sources: [https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/other/25158/1/UM10204%20Rev.7.pdf, https://web.pa.msu.edu/hep/atlas/l1calo/hub/hardware/components/i2c_bus/philips_i2c_bus_specification_4_apr_2014.pdf, https://www.analog.com/en/resources/app-notes/an-960.html, https://www.analog.com/en/resources/app-notes/an-740.html]
+  guide.can:
+    text: CAN in Automation이 정리한 프레임 중재와 차량 밖으로의 확산.
+    knowledge: [io.can, io.arb]
+    sources: [https://www.can-cia.org/can-knowledge/can-cc, https://www.can-cia.org/can-knowledge/history-of-can-technology]
+  guide.converter:
+    text: Analog Devices MT-010에서 설명하는 데이터 변환기의 코드와 분해능.
+    knowledge: [convert, io.adc, io.dac, io.lsb]
+    sources: [https://www.analog.com/media/en/training-seminars/tutorials/mt-010.pdf]
+  guide.rt:
+    text: '실시간 작업의 시간 모형, 류와 레일랜드의 스케줄링 연구와 FreeRTOS 커널 구현.'
+    knowledge: [realtime, rtos, io.deadline, io.wcet, io.rm, io.edf, io.inversion, io.freertos]
+    sources: [https://ptolemy.berkeley.edu/books/leeseshia/, https://ntrs.nasa.gov/citations/19730036159, https://github.com/FreeRTOS/FreeRTOS-Kernel]
+  guide.linux:
+    text: 리눅스 커널의 장치 트리 사용 모델과 Yocto Project의 이미지 빌드 과정.
+    knowledge: [embedded-linux, io.dt, io.driver, io.rootfs, io.cross, io.yocto]
+    sources: [https://docs.kernel.org/devicetree/usage-model.html, https://docs.yoctoproject.org/overview-manual/concepts.html]
+  guide.integration:
+    text: Tektronix의 디지털 측정 해설과 RP2040의 디버그·핀 연결 구조.
+    knowledge: [integration, io.logic, io.scope, io.trigger, io.pinmux]
+    sources: [https://www.tek.com/en/products/logic-analyzer, https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]
+  guide.timing:
+    text: 'RP2040의 클록 트리, 워치독과 디버그 인터페이스 사례.'
+    knowledge: [io.watchdog, io.clock, io.swd]
+    sources: [https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]
+  guide.rp2040:
+    text: Raspberry Pi의 RP2040 칩 구성 및 데이터시트에 실린 ADC와 프로그래머블 입출력.
+    knowledge: [io.rp2040]
+    sources: [https://www.raspberrypi.com/products/rp2040/, https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf]

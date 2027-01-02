@@ -9,6 +9,8 @@ nodes:
     summary: "현실을 어느 정도로 단순화할지 실험 목적에 맞춰 정합니다. 경계와 가정, 모델 검증과 타당성 확인을 구별해 가상 실험을 계획합니다."
     related: [system-model, discrete-event]
     representative: history.numerical-sim
+    detail: |-
+      한 시간의 처리량을 예측할 때는 공정별 소요 시간과 대기열이 중요합니다. 로봇의 접촉력을 알고 싶다면 같은 공정도 형상과 마찰을 포함한 다른 모델이 필요합니다.
   numerical-sim:
     name: 수치 시뮬레이션
     english: Numerical Simulation
@@ -18,6 +20,8 @@ nodes:
     summary: 연속 모델의 시간과 공간을 나눠 컴퓨터로 근사합니다. 적분법과 간격에 따른 안정성과 오차를 비교해 열 확산과 물체 운동을 모의합니다.
     foundation: [rigid, deform]
     representative: history.numerical-sim
+    detail: |-
+      간격을 줄일수록 근사 오차는 보통 감소하지만 반복 횟수와 반올림 오차의 영향은 커질 수 있습니다. 간격을 절반으로 바꿨을 때 결과가 얼마나 변하는지와 관측값에 맞는지를 따로 봅니다.
   rigid:
     name: 강체 시뮬레이션
     english: Rigid Body Simulation
@@ -29,6 +33,9 @@ nodes:
     foundation: [robot-sim]
     keywords: [강체 동역학]
     representative: history.rigid
+    detail: |-
+      회전하는 물체의 모든 점을 독립적으로 적분하면 점 사이 거리가 변할 수 있습니다. 대표 위치와 방향을 갱신하고 각 점을 강체 변환으로 얻으면 형상을 보존하기 쉽습니다.
+    application: [animation]
   deform:
     name: 변형체 시뮬레이션
     english: Deformable Body Simulation
@@ -37,8 +44,9 @@ nodes:
     fields: [simulation]
     summary: 힘을 받을 때 형상이 달라지는 물체를 모의합니다. 재료 모형과 유한요소 메시를 정하고 변위와 응력의 수렴을 따져 구조물을 해석합니다.
     related: [cad]
-    keywords: [유한요소법, FEM]
     representative: history.deform
+    detail: |-
+      같은 힘이라도 고정한 면과 하중을 분산한 범위에 따라 변형이 달라집니다. 재료 모형과 경계 조건의 영향은 메시를 조밀하게 만드는 것만으로 없앨 수 없습니다.
   contact:
     name: 충돌과 접촉 모델링
     english: Collision Detection and Contact Modeling
@@ -49,6 +57,8 @@ nodes:
     application: [robot-sim]
     keywords: [접촉 및 마찰 모델링]
     representative: history.rigid
+    detail: |-
+      겹침을 줄이는 수치 보정과 실제 충돌 뒤의 에너지 손실은 서로 다른 효과입니다. 반발과 마찰을 추정할 때 계산 간격을 바꾸어도 관측된 경향이 유지되는지 비교합니다.
   discrete-event:
     name: 이산 사건 시뮬레이션
     english: Discrete-Event Simulation
@@ -59,6 +69,9 @@ nodes:
     related: [processes]
     application: [production]
     representative: history.discrete-event
+    detail: |-
+      한 기계를 여러 작업이 공유하면 작업 도착, 가공 시작, 가공 완료 때 상태가 달라집니다. 개별 작업의 대기와 기계가 바쁜 시간의 비율은 서로 다른 자료로 집계합니다.
+    implementation: [sim.simpy]
   stochastic:
     name: 확률 시뮬레이션
     english: Stochastic Simulation
@@ -67,8 +80,9 @@ nodes:
     fields: [simulation]
     summary: "입력이 불확실한 모델을 반복 표집해 결과의 분포를 구합니다. 난수와 분산 감소, 신뢰구간을 이용해 수요 변동의 영향을 추정합니다."
     related: [probability, statistics]
-    keywords: [몬테카를로 시뮬레이션, Monte Carlo]
     representative: milestone.stochastic
+    detail: |-
+      독립 반복으로 측정하는 변동은 정한 모형과 입력 분포를 전제로 합니다. 실측 자료가 적어 입력 분포 자체가 불확실하면 다른 분포 가정에서도 결론이 유지되는지 비교합니다.
   robot-sim:
     name: 로봇 시뮬레이션
     english: Robot Simulation
@@ -78,6 +92,9 @@ nodes:
     summary: 실제 로봇의 동작과 센서를 가상 환경에 재현합니다. 매개변수 식별과 환경 무작위화로 모사 오차를 살펴 학습 정책을 실제 장치로 이전합니다.
     related: [identification, intelligence]
     representative: milestone.robot-sim
+    detail: |-
+      정확한 자세를 프로그램에 직접 주는 실험은 제어기 자체의 문제를 분리하기 좋습니다. 전체 시스템을 평가할 때는 센서의 가림과 지연, 추정 오차를 거친 자세를 입력합니다.
+    implementation: [sim.gazebo, sim.isaac]
   twin:
     name: 디지털 트윈
     english: Digital Twin
@@ -88,6 +105,8 @@ nodes:
     related: [system-model]
     application: [predictive]
     representative: history.twin
+    detail: |-
+      설비의 실제 가동 상태에서 시작해 정비 시점을 달리한 시나리오를 비교할 수 있습니다. 측정된 현재값과 미래 조건을 가정한 예측값이 섞이지 않도록 시점과 출처를 구별합니다.
   integration-method:
     name: 수치적분
     english: Numerical Integration
@@ -95,6 +114,7 @@ nodes:
     nature: method
     fields: [simulation]
     parents: [numerical-sim]
+    summary: '연속된 변화율에서 짧은 시간 동안의 상태 변화를 근사합니다. 한 단계의 계산 비용과 오차, 반복했을 때의 안정성을 함께 따집니다.'
   collision:
     name: 충돌 검출
     english: Collision Detection
@@ -102,6 +122,7 @@ nodes:
     nature: method
     fields: [simulation]
     parents: [contact]
+    summary: 물체가 서로 닿거나 겹칠 가능성이 있는지 찾고 접촉 위치와 방향을 구합니다. 그 결과로 어떻게 튕기고 미끄러질지는 접촉 반응 모형이 결정합니다.
   physics-engine:
     name: 물리 엔진
     english: Physics Engines
@@ -109,6 +130,8 @@ nodes:
     nature: platform
     fields: [simulation]
     parents: [rigid]
+    summary: '힘과 관절, 접촉 조건을 받아 장면 속 물체의 시간별 위치와 속도를 계산하는 소프트웨어입니다. 같은 초기값도 시간 간격과 구속 근사 방식에 따라 결과가 달라질 수 있습니다.'
+    implementation: [sim.physx, sim.mujoco]
   transfer:
     name: 시뮬레이션과 현실 간 전이
     english: Simulation Transfer
@@ -116,8 +139,8 @@ nodes:
     nature: method
     fields: [simulation]
     parents: [robot-sim]
-    keywords: [Sim-to-Real, Real-to-Sim, Sim2Real]
     representative: milestone.robot-sim
+    summary: 가상 환경과 실제 환경 사이에서 학습 결과나 측정 정보를 옮깁니다. 현실에서 모형을 보정하는 방향과 모형에서 얻은 정책을 현실로 가져가는 방향을 구분합니다.
   commissioning:
     name: 가상 시운전
     english: Virtual Commissioning
@@ -125,11 +148,13 @@ nodes:
     nature: method
     fields: [simulation]
     parents: [twin]
+    summary: 실제 설비를 모두 조립하기 전에 제어 논리를 가상 설비와 연결해 동작 순서와 신호 대응을 확인합니다. 실제 입출력의 특성이 어느 범위까지 포함됐는지 구별합니다.
+    application: [plc]
 events:
   milestone.rigid:
     year: 2022
     text: 관절과 접촉이 있는 물리계를 모사하는 MuJoCo의 소스 코드가 공개됐다.
-    knowledge: [rigid, contact]
+    knowledge: [rigid, contact, sim.mujoco]
     sources: [https://mujoco.readthedocs.io/en/stable/overview.html]
     stage: development
   milestone.stochastic:
@@ -141,7 +166,7 @@ events:
   milestone.robot-sim:
     year: 2017
     text: 도메인 무작위화 연구가 가상 환경에서 훈련한 시각 모델을 실제 로봇으로 이전하는 실험을 보고했다.
-    knowledge: [robot-sim, transfer]
+    knowledge: [robot-sim, transfer, sim.random, sim.s2r]
     sources: [https://arxiv.org/abs/1703.06907]
     stage: application
   history.numerical-sim:
@@ -154,8 +179,8 @@ events:
     year: 1956
     stage: development
     text: 터너와 동료들이 복잡한 구조물의 강성과 변형을 요소 단위로 계산하는 방법을 발표했다.
-    knowledge: [deform]
-    sources: [https://www.ce.memphis.edu/7117/notes/presentations/papers/Turner%20et%20al%20%281956%29%20Stiffness%20and%20deflection%20analysis%20of%20comlex%20strucutres.pdf#page=2, https://cir.nii.ac.jp/crid/1363107368684136832]
+    knowledge: [deform, mech.fea, mech.cae]
+    sources: [https://cir.nii.ac.jp/crid/1363107368684136832, https://www.asme.org/getmedia/da1273b7-fd34-43e2-806d-1f3cec235960/277-fea-brochure.pdf]
   history.discrete-event:
     year: 1966
     stage: development

@@ -1,0 +1,534 @@
+nodes:
+  ee.voltage:
+    name: 전압
+    english: Voltage
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [circuits]
+    summary: 두 단자 사이에서 단위 전하당 주고받는 에너지를 나타냅니다. 전압계의 두 단자를 서로 바꾸면 부호가 반대가 됩니다.
+    aliases: [전위차]
+    detail: '$v=dW/dq$에서 $W$는 전달 에너지(J), $q$는 전하(C)입니다. 1 V는 1 J/C입니다.'
+    foundation: [ee.ohm]
+  ee.current:
+    name: 전류
+    english: Electric Current
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [circuits]
+    summary: 정한 방향으로 도체 단면을 통과하는 전하의 순이동률입니다. 금속에서 음전하인 전자가 움직이는 쪽은 관습적 전류 방향과 반대입니다.
+    detail: '$i=dq/dt$에서 $q$는 누적 통과 전하(C), $t$는 시간(s)이며 1 A는 1 C/s입니다.'
+    foundation: [ee.ohm]
+  ee.resistance:
+    name: 전기 저항
+    english: Electrical Resistance
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [circuits]
+    summary: 전류가 흐를 때 전압 강하를 만드는 소산 특성입니다. 균일한 재질과 단면에서는 길수록 커지고 굵을수록 작아집니다.
+    detail: '균일한 도선의 직류 저항은 $R=\rho \ell/A$ Ω입니다. $\rho$는 비저항(Ω·m), $\ell$은 길이(m), $A$는 단면적(m²)입니다.'
+  ee.ohm:
+    name: 옴의 법칙
+    english: 'Ohm''s Law'
+    kind: concept
+    nature: principle
+    fields: [ee]
+    parents: [circuits]
+    summary: 온도 등 조건이 일정한 옴성 소자에서 전압 강하와 전류가 비례합니다. 다이오드의 전체 동작 범위에는 단일 비례 상수를 쓸 수 없습니다.
+    detail: '양의 단자로 전류 $i$ A가 들어올 때 $v=Ri$입니다. 저항 $R$은 Ω, 단자 전압 $v$는 V입니다.'
+  ee.power:
+    name: 전력
+    english: Electric Power
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [circuits]
+    summary: 단위 시간에 전달되는 전기 에너지입니다. 교류에서 순간 전달 방향은 바뀔 수 있어 평균 전력을 구할 때 전압과 전류의 위상도 봅니다.
+    detail: '양의 단자로 들어오는 전류 $i$ A와 전압 $v$ V로 흡수 전력 $p=vi$ W를 구합니다. 음수이면 외부로 에너지를 내보냅니다.'
+    application: [power]
+  ee.kcl:
+    name: 키르히호프 전류 법칙
+    english: 'Kirchhoff''s Current Law'
+    kind: topic
+    nature: principle
+    fields: [ee]
+    parents: [circuits]
+    summary: 전하가 쌓이지 않는 이상적인 접점에서 들어오는 전류의 합은 나가는 전류의 합과 같습니다. 노드 전압을 미지수로 두고 분기 전류를 계산하는 근거입니다.
+    aliases: [KCL]
+    representative: history.circuits
+  ee.kvl:
+    name: 키르히호프 전압 법칙
+    english: 'Kirchhoff''s Voltage Law'
+    kind: topic
+    nature: principle
+    fields: [ee]
+    parents: [circuits]
+    summary: 집중 회로에서 닫힌 경로를 따라 단자 전압 변화를 부호와 함께 더하면 0입니다. 외부 자속 변화가 유도하는 기전력도 회로 요소로 반영해야 합니다.
+    aliases: [KVL]
+    representative: history.circuits
+  ee.thevenin:
+    name: 테브난 등가 회로
+    english: Thévenin Equivalent
+    kind: topic
+    nature: method
+    fields: [ee]
+    parents: [circuits]
+    summary: 선형 이단자 회로를 개방 전압과 직렬 임피던스로 바꿉니다. 부하만 바꿔 볼 때 내부의 모든 가지를 다시 풀 필요가 없습니다.
+    aliases: [테브난 정리]
+  ee.cap:
+    name: 커패시터
+    english: Capacitor
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [circuits]
+    summary: 전하를 분리해 전기장에 에너지를 저장합니다. 전압이 빨리 변할수록 큰 전류가 흘러 전원 리플 완화에 쓰입니다.
+    aliases: [콘덴서, 축전기]
+    detail: '일정한 정전 용량 $C$ F에서 유입 전류 $i=C\,dv/dt$ A입니다. $v$는 양단 전압(V), $t$는 시간(s)입니다.'
+  ee.ind:
+    name: 인덕터
+    english: Inductor
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [circuits]
+    summary: 전류에 따른 자기장에 에너지를 저장합니다. 전류를 급히 바꾸면 큰 전압이 생겨 스위칭 회로의 파형을 좌우합니다.
+    detail: '일정한 인덕턴스 $L$ H에서 전압 강하는 $v=L\,di/dt$ V입니다. $i$는 전류(A), $t$는 시간(s)입니다.'
+  ee.impedance:
+    name: 전기 임피던스
+    english: Electrical Impedance
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [circuits]
+    summary: 정현파 정상 상태에서 전류와 전압의 크기 비와 위상차를 함께 표시합니다. 직렬 연결에서는 복소수로 더하므로 각 크기를 단순히 더한 값과 다릅니다.
+    detail: '전압과 전류 페이저가 $V,I$일 때 $Z=V/I$ Ω입니다. 각주파수 $\omega>0$ rad/s에서 용량 $C$의 임피던스는 $1/(j\omega C)$이고 $j^2=-1$입니다.'
+    application: [response]
+  ee.bias:
+    name: 바이어스
+    english: Biasing
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [analog]
+    summary: 변동 신호를 넣기 전 소자의 직류 동작점을 정합니다. 신호의 위와 아래가 한쪽에서 잘리지 않도록 증폭 가능한 범위에 둡니다.
+  ee.small:
+    name: 소신호 등가 회로
+    english: Small-Signal Equivalent Circuit
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [analog]
+    summary: 동작점 근방의 전압 변화에 대한 전류 변화율로 비선형 소자를 선형화합니다. 큰 입력으로 다른 동작 영역에 진입할 때는 이 근사가 깨집니다.
+    related: [ctl.linearize]
+  ee.op:
+    name: 연산 증폭기
+    english: Operational Amplifier
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [analog]
+    summary: 두 입력 전압의 차를 큰 이득으로 증폭합니다. 안정적인 음의 피드백과 선형 동작 범위에서는 두 입력의 전압차가 매우 작다고 근사합니다.
+    aliases: [OP Amp, Op-Amp]
+    application: [instruments]
+  ee.inverting:
+    name: 반전 증폭기
+    english: Inverting Amplifier
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [analog]
+    summary: 비반전 입력을 접지하고 반전 입력에 신호와 출력 피드백을 모읍니다. 저항 비로 이득을 정하고 출력의 부호를 뒤집습니다.
+    detail: '이상적 선형 동작에서 $v_o=-(R_f/R_i)v_i$입니다. $v_i,v_o$는 입출력 전압(V), $R_f,R_i$는 피드백과 입력 저항(Ω)입니다.'
+  ee.band:
+    name: 증폭기 대역폭
+    english: Amplifier Bandwidth
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [analog]
+    summary: 규정한 이득을 유지하는 주파수 폭입니다. 단일 지배 극점으로 근사되는 연산 증폭기에서는 폐루프 잡음 이득을 높이면 대역폭이 좁아집니다.
+  ee.gate:
+    detail: '두 입력 $A,B$를 0과 1로 쓰면 AND 출력은 $AB$, OR 출력은 $A+B-AB$다. 여기서 덧셈과 곱셈은 보통의 정수 연산이다. 둘 다 1인 경우에만 중복된 1을 한 번 뺀다.'
+    name: 논리 게이트
+    english: Logic Gate
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [digital]
+    summary: '허용 전압 범위를 논릿값으로 대응시켜 AND, OR, NOT 같은 연산을 구현합니다. 출력이 다른 게이트의 유효 입력 범위 안에 있어야 조합할 수 있습니다.'
+  ee.combinational:
+    name: 조합 논리회로
+    english: Combinational Circuit
+    kind: topic
+    nature: theory
+    fields: [ee]
+    parents: [digital]
+    summary: 전파 지연이 지난 뒤 현재 입력만으로 출력이 정해지는 회로입니다. 덧셈기처럼 여러 경로가 합쳐지면 잠시 잘못된 값이 나타날 수 있습니다.
+  ee.sequential:
+    name: 순차 논리회로
+    english: Sequential Circuit
+    kind: topic
+    nature: theory
+    fields: [ee]
+    parents: [digital]
+    summary: 저장된 상태와 현재 입력이 다음 상태를 결정합니다. 같은 펄스가 들어와도 이전 값에 따라 달라지는 카운터가 한 예입니다.
+    application: [cs.fsm]
+  ee.fpga:
+    name: 현장 프로그래머블 게이트 어레이
+    english: Field-Programmable Gate Array
+    kind: topic
+    nature: platform
+    fields: [ee]
+    parents: [digital]
+    summary: 가변 논리 블록과 배선을 설정해 전용 회로를 구성합니다. 여러 연산을 동시에 배치할 수 있지만 배선 지연과 논리 자원이 규모를 제한합니다.
+    aliases: [FPGA]
+  ee.mux:
+    name: 멀티플렉서
+    english: Multiplexer
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [ee.combinational]
+    summary: 선택 신호에 따라 여러 입력 중 하나를 출력으로 보냅니다. 프로세서의 다음 연산 피연산자나 데이터 경로를 고를 때 씁니다.
+    aliases: [MUX]
+  ee.ff:
+    name: 플립플롭
+    english: Flip-Flop
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [ee.sequential]
+    summary: 클록의 지정 경계에서 한 비트 상태를 갱신합니다. D형에서는 그 순간의 입력을 다음 경계까지 기억해 여러 비트 레지스터를 구성할 수 있습니다.
+  ee.setup:
+    name: 설정 시간과 유지 시간
+    english: Setup and Hold Times
+    kind: concept
+    nature: principle
+    fields: [ee]
+    parents: [ee.sequential]
+    summary: 클록 경계 직전과 직후에 입력이 안정되어 있어야 하는 최소 시간입니다. 위반하면 저장 소자가 어느 논리 상태로 정착할지 예측하기 어렵습니다.
+  ee.carrier:
+    name: 전자와 정공
+    english: Electrons and Holes
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [semiconductor]
+    summary: 전도대의 전자와 가전자대의 빈자리가 전류에 기여합니다. 정공은 주변 전자가 빈자리를 채우며 반대쪽으로 움직이는 양전하처럼 다룹니다.
+  ee.doping:
+    name: 반도체 도핑
+    english: Semiconductor Doping
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [semiconductor]
+    summary: 결정에 도너나 억셉터 불순물을 넣어 전자 또는 정공이 다수인 영역을 만듭니다. 다수 운반자가 많아져도 벌크 전체가 그 부호로 대전되는 것은 아닙니다.
+  ee.pn:
+    name: PN 접합
+    english: P-N Junction
+    kind: topic
+    nature: theory
+    fields: [ee]
+    parents: [semiconductor]
+    summary: 다수 운반자가 다른 두 영역 사이에서 확산으로 이동 전하가 줄어든 공핍층과 내부 전기장이 생깁니다. 외부 전압의 방향에 따라 장벽이 달라집니다.
+    foundation: [ee.diode]
+  ee.diode:
+    detail: '접합 온도 $T$(K)에서 이상화한 전류는 $I=I_s(e^{qV/(nk_BT)}-1)$이다. $V$는 순방향 전압(V), $I_s$는 역포화전류(A), $q$는 기본 전하량, $k_B$는 볼츠만 상수, $n$은 이상계수다. 역방향 항복이나 큰 직렬 저항의 영향은 포함하지 않는다.'
+    name: 다이오드
+    english: Diode
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [semiconductor]
+    summary: 순방향에서 역방향보다 훨씬 쉽게 전류를 흘리는 이단자 소자입니다. 실제 정류 회로에서는 순방향 전압 강하와 역방향 누설이 남습니다.
+    application: [ee.rectifier]
+  ee.mos:
+    name: 금속 산화막 반도체 전계 효과 트랜지스터
+    english: Metal-Oxide-Semiconductor Field-Effect Transistor
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [transistor]
+    summary: 절연된 게이트의 전압으로 소스와 드레인 사이의 전도 채널을 조절합니다. 게이트의 직류 전류는 작아도 빠르게 전환하려면 전하를 옮겨야 합니다.
+    aliases: [MOSFET, 모스펫]
+    representative: history.mos
+    application: [power]
+  ee.bjt:
+    name: 양극성 접합 트랜지스터
+    english: Bipolar Junction Transistor
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [transistor]
+    summary: 얇은 베이스를 통과하는 소수 운반자의 주입과 수집으로 전류를 제어합니다. 순방향 활성 영역에서 베이스와 이미터 사이 전압에 민감해 증폭에 쓰입니다.
+    aliases: [BJT]
+  ee.rectifier:
+    name: 정류기
+    english: Rectifier
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [power]
+    summary: 교류의 양과 음 반주기에서 부하 전류가 같은 방향으로 흐르도록 경로를 바꿉니다. 전파 정류 뒤에도 전압이 출렁여 평활 회로를 함께 씁니다.
+  ee.buck:
+    name: 강압 변환기
+    english: Buck Converter
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [power]
+    summary: 스위치를 끈 동안에도 인덕터 전류가 부하로 이어지도록 경로를 제공해 직류 전압을 낮춥니다.
+    aliases: [벅 컨버터]
+    detail: '이상적 연속 전도 정상 상태에서 $V_o=D V_i$입니다. 입출력 전압 $V_i,V_o$는 V이고 $D$는 한 주기 중 스위치가 켜진 비율입니다.'
+  ee.boost:
+    name: 승압 변환기
+    english: Boost Converter
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [power]
+    summary: 인덕터에 에너지를 저장한 다음 입력과 함께 출력에 전달해 더 높은 전압을 만듭니다. 부하와 손실이 실제 승압 범위를 제한합니다.
+    aliases: [부스트 컨버터]
+    detail: '연속 전도와 이상적 정상 상태에서 입력 $V_i$와 출력 $V_o$의 관계는 $V_o=V_i/(1-D)$입니다. $0\le D<1$은 스위치 도통 비율입니다.'
+  ee.inverter:
+    name: 인버터
+    english: Inverter
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [power]
+    summary: 직류 전원의 연결 방향을 스위치로 바꿔 교류를 합성합니다. 모터 구동에서는 기본파 주파수와 크기를 조정해 회전 자계를 만듭니다.
+    application: [motors]
+  ee.loss:
+    name: 스위칭 손실
+    english: Switching Loss
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [power]
+    summary: 스위치가 상태를 바꾸는 동안 양단 전압과 흐르는 전류가 겹쳐 소모되는 에너지에 따른 손실입니다. 도통 중 저항 손실과 구분합니다.
+    detail: '주기당 켜고 끌 때의 소모 에너지가 각각 $E_{on},E_{off}$ J로 일정하면 평균 전력은 $P=f_s(E_{on}+E_{off})$ W입니다. $f_s$는 스위칭 주파수(Hz)입니다.'
+  ee.emf:
+    name: 역기전력
+    english: Back Electromotive Force
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [motors]
+    summary: 회전하는 전동기 내부에 공급 전압을 거스르는 방향의 기전력이 생깁니다. 같은 전압에서 속도가 빨라지면 가속에 쓸 수 있는 전류가 줄어듭니다.
+  ee.dc:
+    name: 직류 전동기
+    english: Direct Current Motor
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [motors]
+    summary: 정류자와 브러시가 회전에 맞춰 권선 전류의 방향을 바꿔 토크의 방향을 유지합니다. 영구자석형은 일정한 자속 아래 전류로 토크를 조절할 수 있습니다.
+  ee.induction:
+    name: 유도 전동기
+    english: Induction Motor
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [motors]
+    summary: 고정자 회전 자계와 회전자 사이의 상대 운동이 회전자 전류를 유도합니다. 부하를 구동할 때 회전자가 자계보다 조금 느리게 돕니다.
+  ee.slip:
+    name: 슬립
+    english: Induction Motor Slip
+    kind: concept
+    nature: principle
+    fields: [ee]
+    parents: [ee.induction]
+    summary: 자계와 회전자 사이의 속도 차이를 동기 속도에 대한 비로 나타냅니다. 정지 시 1이고 동기 속도에서는 유도 토크가 사라집니다.
+    detail: '동기 속도 $n_s\ne0$, 회전 속도 $n$을 같은 단위로 맞추면 $s=(n_s-n)/n_s$입니다.'
+  ee.pmsm:
+    name: 영구자석 동기 전동기
+    english: Permanent Magnet Synchronous Motor
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [motors]
+    summary: 회전자 자석이 고정자 회전 자계와 같은 평균 속도로 돕니다. 정밀 서보에서는 자석 방향에 맞춰 전류 성분을 조절합니다.
+    aliases: [PMSM]
+    application: [mechatronics]
+  ee.sensitivity:
+    name: 계측 감도
+    english: Measurement Sensitivity
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [instruments]
+    summary: '측정량이 조금 변할 때 지시값이 얼마나 달라지는지 나타내는 기울기입니다. 온도 센서의 mV/°C가 커도 잡음이 함께 커지면 작은 변화를 읽기 어렵습니다.'
+  ee.cal:
+    name: 계측기 교정
+    english: Instrument Calibration
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [instruments]
+    summary: 기준이 제공한 값과 계기 지시값의 관계를 불확도와 함께 정합니다. 값을 맞추기 위해 기기를 조정하는 작업과 구별합니다.
+  ee.uncertainty:
+    name: 측정 불확도
+    english: Measurement Uncertainty
+    kind: concept
+    nature: theory
+    fields: [ee]
+    parents: [instruments]
+    summary: 측정 대상에 합리적으로 귀속할 수 있는 값의 산포를 나타냅니다. 표준 불확도는 표준편차로 표현하며 알려진 오차를 보정해도 남을 수 있습니다.
+    application: [quality]
+  ee.encoder:
+    name: 회전 엔코더
+    english: Rotary Encoder
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [instruments]
+    summary: 축의 회전을 전기적 코드나 펄스로 바꿉니다. 증분식은 두 채널의 앞뒤로 방향을 구하고 누적 펄스로 상대 회전량을 얻습니다. 절대식은 위치별 코드를 읽습니다.
+    aliases: [회전 인코더]
+    application: [robot-control, mechatronics]
+  ee.imu:
+    name: 관성 측정 장치
+    english: Inertial Measurement Unit
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [instruments]
+    summary: '여러 축의 각속도와 비력을 함께 읽습니다. 자세 추정으로 중력 효과를 분리해야 운동 가속도를 구할 수 있고, 작은 영점 편차도 적분하면서 누적됩니다.'
+    aliases: [IMU]
+    application: [fusion, localization]
+  ee.gyro:
+    name: 자이로스코프
+    english: Gyroscope
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [ee.imu]
+    summary: 각속도 센서형은 단위 시간의 회전량을 측정합니다. 정지 중에도 일정한 각속도 편차가 남으면 적분한 각도 오차가 시간에 따라 커집니다.
+    aliases: [자이로]
+  ee.acc:
+    name: 가속도계
+    english: Accelerometer
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [ee.imu]
+    summary: 내부 질량이 받는 지지력 등을 이용해 비력을 측정합니다. 지면에 가만히 놓여 있어도 중력과 반대 방향으로 약 9.81 m/s²를 읽고 이상적 자유 낙하에서는 0에 가깝습니다.
+    application: [vibration]
+  ee.strain:
+    name: 변형률 게이지
+    english: Strain Gauge
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [instruments]
+    summary: 부착한 구조물이 늘어나거나 줄어들 때 저항이 변하는 소자입니다. 변화가 작아 온도와 배선 저항의 영향을 줄이는 브리지 회로를 함께 사용합니다.
+    aliases: [스트레인 게이지]
+    detail: '선형 구간에서 $\Delta R/R=G\varepsilon$입니다. $R$은 초기 저항, $\Delta R$은 저항 변화량(Ω), $G$는 게이지 계수, $\varepsilon$은 무차원 변형률입니다.'
+    related: [mech.strain]
+  ee.bridge:
+    name: 휘트스톤 브리지
+    english: Wheatstone Bridge
+    kind: topic
+    nature: method
+    fields: [ee]
+    parents: [instruments]
+    summary: 두 전압 분배기의 중간 전위를 비교해 작은 저항 변화를 차동 전압으로 읽습니다. 두 팔의 저항비가 같으면 이상적으로 출력이 0이므로 불균형을 쉽게 읽을 수 있습니다.
+    application: [ee.load]
+  ee.load:
+    name: 로드셀
+    english: Load Cell
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [instruments]
+    summary: 작용하는 힘을 전기 신호로 바꿉니다. 변형률 방식은 탄성체에 부착한 게이지들의 저항 변화를 조합해 하중을 구하며 힘을 가한 방향과 지지 방식이 결과에 영향을 줍니다.
+    application: [force]
+  ee.ina:
+    name: 계측 증폭기
+    english: Instrumentation Amplifier
+    kind: concept
+    nature: hardware
+    fields: [ee]
+    parents: [analog]
+    summary: 두 입력에 공통으로 실린 큰 전압을 억제하고 작은 차동 성분을 증폭합니다. 높은 입력 임피던스로 센서 회로를 덜 교란하지만 공통 입력 범위를 넘으면 정확히 증폭하지 못합니다.
+    application: [ee.load]
+  ee.bldc:
+    name: 브러시리스 직류 전동기
+    english: Brushless DC Motor
+    kind: topic
+    nature: hardware
+    fields: [ee]
+    parents: [motors]
+    summary: 기계식 브러시 대신 전력 스위치가 회전자 위치에 따라 권선에 전류를 보냅니다. 영구자석 동기기의 일종이며 사다리꼴 역기전력과 6단계 정류 조합을 가리키는 경우가 많습니다.
+    aliases: [BLDC]
+    related: [ee.pmsm]
+  ee.commutation:
+    name: 전자 정류
+    english: Electronic Commutation
+    kind: concept
+    nature: method
+    fields: [ee]
+    parents: [motors]
+    summary: 회전자 각도를 센서로 읽거나 전기 신호에서 추정해 전류를 흘릴 상을 바꿉니다. 회전이 느릴 때는 역기전력이 작아 역기전력만으로 위치를 판단하기 어렵습니다.
+    application: [ee.bldc]
+  ee.foc:
+    name: 자속 기준 제어
+    english: Field-Oriented Control
+    kind: topic
+    nature: method
+    fields: [ee]
+    parents: [motors]
+    summary: 삼상 전류를 회전자 자속에 맞춰 회전하는 좌표계에 표현해 자속 방향과 직교 방향 성분을 조절합니다. 좌표 변환에 쓰는 전기각 오차는 두 성분을 섞습니다.
+    aliases: [FOC, 벡터 제어]
+    application: [ee.pmsm]
+events:
+  history.mos:
+    year: 1960
+    stage: development
+    text: 벨 연구소의 아탈라와 강대원이 전년도에 제작한 절연 게이트 소자에 이어 MOS 전계 효과 증폭을 시연했다. 산화막 계면을 제어한 연구가 고밀도 집적 회로로 이어졌다.
+    knowledge: [ee.mos, transistor, semiconductor]
+    sources: [https://www.computerhistory.org/siliconengine/metal-oxide-semiconductor-mos-transistor-demonstrated/]
+references:
+  guide.circuit:
+    text: 'MIT 회로와 전자공학의 집중 회로, 등가 회로, 저장 소자와 정현파 정상 상태.'
+    knowledge: [circuits, ee.voltage, ee.current, ee.resistance, ee.ohm, ee.power, ee.kcl, ee.kvl, ee.thevenin, ee.cap, ee.ind, ee.impedance]
+    sources: [https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/]
+  guide.analog:
+    text: 'MIT 전자회로 강의의 증폭기, 소신호와 연산 증폭기.'
+    knowledge: [electronics, analog, ee.bias, ee.small, ee.op, ee.inverting, ee.band]
+    sources: [https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/pages/lecture-notes/, https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/]
+  guide.digital-logic:
+    text: 'MIT 디지털 시스템 실습의 논리 조합, 기억 소자와 동기 회로 타이밍.'
+    knowledge: [digital, ee.gate, ee.combinational, ee.sequential, ee.fpga, ee.mux, ee.ff, ee.setup]
+    sources: [https://ocw.mit.edu/courses/6-111-introductory-digital-systems-laboratory-spring-2006/pages/lecture-notes/]
+  guide.device:
+    text: 'MIT 미세전자 소자 강의의 전하 이동, 접합과 트랜지스터.'
+    knowledge: [semiconductor, ee.carrier, ee.doping, ee.pn, ee.diode, ee.mos, ee.bjt]
+    sources: [https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/pages/lecture-notes/]
+  guide.power:
+    text: 'MIT 전력전자에서 다루는 정류, 직류 변환과 인버터.'
+    knowledge: [power, ee.rectifier, ee.buck, ee.boost, ee.inverter, ee.loss]
+    sources: [https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/pages/lecture-notes/]
+  guide.motors:
+    text: MIT 전기기기 강의의 전자기 에너지 변환과 회전기.
+    knowledge: [motors, ee.emf, ee.dc, ee.induction, ee.slip, ee.pmsm]
+    sources: [https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/]
+  guide.meter:
+    text: MIT 계측 강의와 NIST 측정 불확도 용어 정의.
+    knowledge: [instruments, ee.sensitivity, ee.cal, ee.uncertainty]
+    sources: [https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/pages/lecture-notes/, https://physics.nist.gov/cuu/Uncertainty/glossary.html]
+  guide.position:
+    text: NI의 증분식 엔코더 측정과 Analog Devices의 관성 센서 드리프트 설명.
+    knowledge: [ee.encoder, ee.imu, ee.gyro, ee.acc]
+    sources: [https://www.ni.com/en/support/documentation/supplemental/21/using-quadrature-encoders-with-e-series-daq-boards.html, https://www.analog.com/en/resources/analog-dialogue/raqs/raq-issue-139.html]
+  guide.bridge:
+    text: Analog Devices의 변형률·힘 측정과 브리지 신호를 읽는 차동 증폭기.
+    knowledge: [ee.strain, ee.bridge, ee.load, ee.ina]
+    sources: [https://www.analog.com/media/en/training-seminars/design-handbooks/sensor-signal-cond-sect4.PDF, https://www.analog.com/en/resources/technical-articles/common-mode-instrumentation-amplifiers.html]
+  guide.brushless:
+    text: TI의 브러시리스 모터 제어 기술 자료와 MIT의 동기기 해설.
+    knowledge: [ee.bldc, ee.commutation, ee.foc]
+    sources: [https://www.ti.com/lit/an/sprt702/sprt702.pdf, https://ocw.mit.edu/courses/6-685-electric-machines-fall-2013/]

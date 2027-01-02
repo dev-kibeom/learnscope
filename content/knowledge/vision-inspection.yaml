@@ -1,0 +1,76 @@
+nodes:
+  cv.global-shutter:
+    name: 전역 셔터
+    english: Global Shutter
+    aliases: [글로벌 셔터]
+    kind: concept
+    nature: hardware
+    fields: [vision, automation]
+    parents: [cv.factory]
+    summary: 센서 전체의 노출 구간을 맞춰 빠르게 움직이는 물체의 행별 시점 차이를 줄인다. 읽어 내는 순서와 빛을 모은 시점은 다를 수 있다.
+    related: [cv.rolling-shutter]
+  cv.rolling-shutter:
+    name: 순차 셔터
+    english: Rolling Shutter
+    aliases: [롤링 셔터]
+    kind: concept
+    nature: hardware
+    fields: [vision, automation]
+    parents: [cv.factory]
+    summary: 행마다 노출 시작 시각을 옮긴다. 짧은 노출로 각 줄이 선명하게 찍혀도 컨베이어가 이동하면 수직 모서리가 기울어 보일 수 있다.
+  cv.blur:
+    name: 운동 흐림
+    english: Motion Blur
+    aliases: [모션 블러]
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [inspection, processing]
+    summary: 노출 중 한 점의 상이 이동하면 여러 위치의 빛이 한 영상에 쌓인다. 노출을 줄이면 흐림이 작아지지만 확보하는 광량도 줄어든다.
+    detail: '일정한 영상 속력 $v$와 노출 시간 $T$에서 흐림 길이는 $b=vT$다. 초당 2,000화소로 이동하는 물체는 0.5 ms 동안 한 화소를 지난다. 물체의 실제 속력을 쓸 때는 배율과 화소 크기로 먼저 환산한다.'
+    application: [tracking]
+  cv.dark:
+    name: 암시야 조명
+    english: Darkfield Illumination
+    kind: topic
+    nature: method
+    fields: [vision, automation]
+    parents: [inspection]
+    summary: 매끈한 면의 정반사광이 렌즈를 비켜 가도록 조명을 낮은 각도에서 비춘다. 흠집에서 산란한 빛이 어두운 배경 위에 드러나지만 표면 자체가 거칠면 대비가 줄어든다.
+    related: [optics.reflect]
+  cv.backlight:
+    name: 투과 조명
+    english: Backlighting
+    aliases: [백라이트 조명]
+    kind: topic
+    nature: method
+    fields: [vision, automation]
+    parents: [inspection]
+    summary: 카메라 맞은편에서 비춰 물체가 가리는 윤곽을 얻는다. 구멍의 지름이나 외형을 측정하기 쉽지만 불투명한 앞면의 인쇄 결함은 드러나지 않는다.
+    related: [cv.dark]
+  cv.anomaly:
+    name: 시각적 이상 탐지
+    english: Visual Anomaly Detection
+    kind: topic
+    nature: problem
+    fields: [vision, automation]
+    parents: [inspection]
+    summary: 정상 제품 영상의 변동 범위에서 벗어난 표본이나 영역을 찾는다. 제품 한 개의 불량 여부를 맞히는 평가와 결함 위치를 화소별로 찾는 평가는 구별한다.
+    application: [quality]
+references:
+  guide.shutter:
+    text: Basler의 센서 노출 방식 설명에서 전역 노출과 행별 노출의 시간 차이 및 운동 왜곡을 비교한다.
+    knowledge: [cv.global-shutter, cv.rolling-shutter, cv.blur, cv.factory]
+    sources: [https://docs.baslerweb.com/electronic-shutter-types]
+  guide.illumination:
+    text: 에드몬드 옵틱스의 검사 조명별 배치, 강조되는 표면 특징과 활용 사례.
+    knowledge: [cv.dark, cv.backlight]
+    sources: [https://www.edmundoptics.com/knowledge-center/application-notes/illumination/choose-the-correct-illumination]
+  guide.anomaly:
+    text: MVTec AD 자료의 정상 훈련 영상과 결함 영역 주석으로 영상 단위 탐지와 위치 추정을 구분할 수 있다.
+    knowledge: [cv.anomaly, inspection]
+    sources: [https://www.mvtec.com/research-teaching/datasets/mvtec-ad]
+  guide.smooth:
+    text: OpenCV의 평활화 예제에서 가우시안 가중치와 중앙값을 사용한 잡음 억제를 비교한다.
+    knowledge: [cv.gauss, cv.median]
+    sources: [https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html]

@@ -9,6 +9,7 @@ nodes:
     foundation: [control, identification]
     keywords: [시스템 모델링]
     representative: history.identification
+    detail: '질량 $m$ kg, 점성 감쇠 $b$ N·s/m, 강성 $k$ N/m인 직선 장치는 $m\ddot x+b\dot x+kx=F$로 근사합니다. 변위 $x$는 평형 위치 기준 m, $F$는 외력 N이고 점은 초에 대한 미분입니다. 마찰의 방향 전환이 크면 점성 모형만으로는 부족합니다.'
   classical-control:
     name: 고전제어
     english: Classical Control
@@ -19,6 +20,7 @@ nodes:
     related: [signals]
     application: [digital-control]
     representative: milestone.classical-control.1932
+    detail: '이득을 키우면 낮은 주파수의 오차는 줄어도 시간 지연이 큰 주파수에서 발진할 수 있습니다. 목표 변화에 대한 응답과 외란 억제, 잡음 전달을 따로 살핍니다.'
   modern-control:
     name: 현대제어
     english: Modern Control
@@ -30,6 +32,7 @@ nodes:
     foundation: [optimal-control, estimation]
     keywords: [상태공간 제어]
     representative: milestone.optimal-control.1960
+    detail: 두 모터가 같은 축을 구동할 때 각 전류와 공통 속도를 상태로 두면 센서가 보지 못하는 운동도 표현할 수 있습니다. 입력으로 바꿀 수 없는 운동과 측정으로 구별할 수 없는 운동을 나눠 분석합니다.
   identification:
     name: 시스템 식별
     english: System Identification
@@ -39,6 +42,7 @@ nodes:
     summary: "물리 매개변수를 직접 측정하기 어려울 때 입출력 기록에서 모델을 추정합니다. 자극 신호와 모델 차수, 잔차를 분석해 설비 응답을 재현합니다."
     related: [regression]
     representative: history.identification
+    detail: 히터를 한 온도에만 두면 정상 이득은 추정해도 응답 속도를 구별하기 어렵습니다. 입력을 바꾸어 얻은 기록으로 후보를 맞추고 다른 운전 기록에서 예측력이 유지되는지 확인합니다.
   estimation:
     name: 상태 추정
     english: State Estimation
@@ -49,6 +53,7 @@ nodes:
     application: [sort]
     foundation: [fusion, localization]
     representative: event.fusion
+    detail: 바퀴 속도를 적분하면 위치가 이어지지만 오차도 쌓입니다. 절대 위치를 가끔만 받아도 모형으로 사이를 예측할 수 있습니다. 추정치와 함께 어느 방향이 얼마나 불확실한지 기록합니다.
   optimal-control:
     name: 최적제어
     english: Optimal Control
@@ -59,6 +64,7 @@ nodes:
     application: [trajectory]
     foundation: [mpc]
     representative: milestone.optimal-control.1960
+    detail: '같은 위치에 도착해도 이동 중 오차를 매 순간 벌점으로 줄지, 마지막 오차에만 무게를 둘지에 따라 경로가 달라집니다. 다른 단위의 항은 각각 허용할 크기로 정규화할 수 있습니다.'
   nonlinear:
     name: 비선형제어
     english: Nonlinear Control
@@ -69,6 +75,7 @@ nodes:
     related: [ode]
     application: [robot-control]
     representative: milestone.nonlinear.1892
+    detail: 매달린 진자의 작은 진동과 완전한 회전은 같은 장치에서 나타납니다. 한 평형점의 근사 모형으로 얻은 결론이 어느 초기 상태까지 이어지는지 따져야 합니다.
   adaptive:
     name: 적응제어
     english: Adaptive Control
@@ -78,6 +85,7 @@ nodes:
     summary: 운전 중 달라지는 매개변수에 맞춰 제어 법칙을 조정합니다. 온라인 추정과 안정 조건을 비교해 하중이 변하는 구동계를 다룹니다.
     related: [identification, robust]
     representative: history.adaptive
+    detail: 하중이 바뀐 뒤 출력 오차가 작아졌다고 질량 자체를 정확히 알아냈다는 뜻은 아닙니다. 추종 성능과 매개변수 수렴에 필요한 입력 조건을 구별합니다.
   robust:
     name: 강인제어
     english: Robust Control
@@ -88,6 +96,7 @@ nodes:
     summary: "모델이 부정확한 범위에서도 성능을 유지하도록 피드백을 설계합니다. 불확실성과 민감도, 안정 여유를 분석해 외란 영향을 줄입니다."
     related: [classical-control]
     representative: history.robust
+    detail: 질량이 구간 안에서 바뀌거나 고주파 공진을 정확히 모를 때 한 기준 모형의 응답만으로는 부족합니다. 불확실성의 크기와 주파수 범위를 먼저 정해야 보장하는 성능의 의미가 분명해집니다.
   mpc:
     name: 모델 예측 제어
     english: Model Predictive Control
@@ -98,6 +107,7 @@ nodes:
     summary: 입력과 상태의 제한을 고려해 유한한 미래를 반복 최적화합니다. 예측 구간과 계산 비용을 조절해 공정 온도와 차량 경로를 제어합니다.
     application: [process-opt]
     representative: history.mpc
+    detail: 현재 상태에서 앞으로 가능한 입력 열을 구하고 맨 앞 명령만 실행합니다. 다음 관측으로 문제를 다시 풀어 예측 오차를 반영하므로 한 번 계산한 경로를 끝까지 따르는 방식과 구별됩니다.
   digital-control:
     name: 디지털 제어
     english: Digital Control
@@ -108,6 +118,7 @@ nodes:
     related: [realtime]
     keywords: [이산시간 제어]
     representative: history.digital-control
+    detail: 같은 계수의 코드를 다른 주기로 실행하면 적분량과 미분 추정이 달라질 수 있습니다. 센서가 값을 읽는 때부터 명령이 실제로 갱신되는 때까지를 하나의 시간축에서 봅니다.
   response:
     name: 주파수 응답과 안정성
     english: Frequency Response and Stability
@@ -116,6 +127,8 @@ nodes:
     fields: [controls]
     parents: [classical-control]
     representative: milestone.classical-control.1932
+    summary: 정현파 입력을 바꾸어 가며 정상 출력의 크기 비와 위상차를 구합니다. 한 주파수의 이득만으로는 폐루프의 발산 여부를 판정할 수 없습니다.
+    detail: '안정한 연속 선형 시불변 계의 전달함수 $G$에 $s=j\omega$를 대입합니다. $j^2=-1$, $\omega$는 rad/s입니다. 위상은 복소수 $G(j\omega)$의 편각입니다.'
   pid:
     name: PID 제어
     english: Proportional-Integral-Derivative Control
@@ -125,13 +138,21 @@ nodes:
     aliases: [PID]
     parents: [classical-control]
     representative: milestone.pid
+    summary: '현재 오차와 누적 오차, 변화율을 조합해 구동 명령을 만듭니다. 적분은 지속적인 편차를 없애는 데 쓰이고 미분은 빠른 측정 잡음에도 민감합니다.'
+    detail: '이상적인 병렬형은 $u=K_p e+K_i\int_0^t e(\tau)d\tau+K_d\dot e$입니다. $u$는 명령, $e$는 목표에서 측정을 뺀 오차입니다. 시간 $t,\tau$를 초로 쓰면 비례 이득 $K_p$에 비해 적분 이득 $K_i$는 초로 나눈 단위, 미분 이득 $K_d$는 초를 곱한 단위입니다.'
+    application: [motors]
   state-space:
+    representative: history.identification
     name: 상태공간 모델
     english: State-Space Models
     kind: topic
     nature: theory
     fields: [controls]
     parents: [modern-control]
+    summary: 입력에 따른 미래를 예측하는 데 필요한 현재 정보를 상태로 모으고 변화 법칙과 관측 법칙을 구분합니다. 같은 입출력 거동도 좌표 선택에 따라 다른 행렬로 나타납니다.
+    detail: '연속 선형 모델은 $\dot x=Ax+Bu,\ y=Cx+Du$입니다. 상태 $x$, 입력 $u$, 출력 $y$에 대해 $A$는 내부 변화, $B$는 입력 효과, $C$는 상태의 관측, $D$는 즉시 전달을 정합니다.'
+    implementation: [prog.scipy]
+    foundation: [kalman, lqr]
   kalman:
     name: 칼만 필터
     english: Kalman Filter
@@ -140,8 +161,13 @@ nodes:
     nature: algorithm
     fields: [controls, robotics]
     parents: [estimation, fusion]
-    application: [sort]
     representative: event.fusion
+    application: [sort, localization]
+    summary: 선형 모형으로 상태와 불확실성을 예측한 뒤 새 관측의 잔차에 이득을 곱해 보정합니다. 선형 가우스 모형에 독립인 백색 과정·측정 잡음을 가정하면 조건부 평균을 재귀적으로 구합니다.
+    detail: '관측 $z$, 관측 행렬 $H$, 사전 추정 $\hat x^-$에서 보정값은 $\hat x^+=\hat x^-+K(z-H\hat x^-)$입니다. 사전 오차 공분산 $P^-$, 측정 잡음 공분산 $R$에 대해 역행렬이 존재하면 $K=P^-H^T(HP^-H^T+R)^{-1}$입니다.'
+    implementation: [cv.opencv]
+    foundation: [ctl.lqg]
+    development: [ctl.ekf, ctl.ukf]
   lqr:
     name: 선형 이차 조절기
     english: Linear Quadratic Regulator
@@ -150,6 +176,9 @@ nodes:
     nature: method
     fields: [controls]
     parents: [optimal-control]
+    summary: 선형 계의 상태 편차와 입력을 이차 비용으로 평가해 상태 피드백 이득을 구합니다. 구동기 제한이 직접 반영되지는 않습니다.
+    detail: '연속 무한 구간의 목적은 $J=\int_0^\infty(x^TQx+u^TRu)\,dt$ 최소화입니다. $x,u$는 상태와 입력, $Q$는 양의 준정부호 상태 가중치, $R$은 양의 정부호 입력 가중치입니다. 안정화 가능성과 비용에서 보이지 않는 모드의 검출 가능성을 확인합니다.'
+    foundation: [ctl.lqg]
 events:
   milestone.nonlinear.1892:
     year: 1892
@@ -160,14 +189,14 @@ events:
   milestone.classical-control.1932:
     year: 1932
     text: 나이퀴스트가 피드백 안정성 분석의 토대가 된 《Regeneration Theory》를 발표했다.
-    knowledge: [classical-control, response]
-    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    knowledge: [classical-control, response, ctl.nyquist]
+    sources: [https://onlinelibrary.wiley.com/doi/abs/10.1002/j.1538-7305.1932.tb02344.x]
     stage: establishment
   milestone.pid:
     year: 1942
     text: 지글러와 니컬스가 실험 응답을 이용하는 자동 제어기 조정 규칙을 발표했다.
-    knowledge: [pid, classical-control]
-    sources: [https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-public_24Jul2020.pdf]
+    knowledge: [pid, classical-control, ctl.tune]
+    sources: [https://skoge.folk.ntnu.no/puublications_others/1942_ziegler-nichols.pdf]
     stage: development
   milestone.optimal-control.1960:
     year: 1960
@@ -185,13 +214,13 @@ events:
     year: 1965
     stage: development
     text: 호와 칼만이 입출력 데이터에서 선형 상태 변수 모델을 구성하는 방법을 연구했다.
-    knowledge: [identification, system-model]
+    knowledge: [identification, system-model, state-space]
     sources: [https://ntrs.nasa.gov/citations/19660046794]
   history.robust:
     year: 1989
     stage: establishment
     text: 도일과 동료들이 표준 H₂ 및 H∞ 제어 문제의 상태공간 해를 제시했다.
-    knowledge: [robust]
+    knowledge: [robust, ctl.hinf, ctl.riccati]
     sources: [https://authors.library.caltech.edu/records/rbvpc-rrb04]
   history.digital-control:
     year: 1959
@@ -203,8 +232,8 @@ events:
     year: 1958
     stage: development
     text: 휘태커와 동료들이 기준 모형의 응답을 따르도록 제어기를 조정하는 모형 기준 적응제어를 제안했다.
-    knowledge: [adaptive]
-    sources: [https://aaclab.mit.edu/resources/talks/RobustAdaptiveControl_MIT_Lavretsky_05-03-12.pdf#page=3]
+    knowledge: [adaptive, ctl.mrac]
+    sources: [https://search.worldcat.org/title/13973921, "https://books.google.com/books/about/Design_of_Model_Reference_Adaptive_Contr.html?id=3V-jtgAACAAJ"]
   history.mpc:
     year: 1978
     stage: application

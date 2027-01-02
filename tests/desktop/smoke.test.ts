@@ -49,6 +49,7 @@ desktop(
   "로드맵의 연결 과목과 검색, 최근 열람 순서와 복귀",
   async ({ page, click, shot }) => {
     assert.equal(await page.locator(".gallery").count(), 0);
+    const initialMap = await page.locator(".atlas").innerText();
     await click("수학");
     await click("연결 과목 · 컴퓨터 비전 / 이미지의 기하 →");
     await page.clock.setFixedTime(new Date(2025, 0, 2, 12));
@@ -75,10 +76,8 @@ desktop(
     await click("전체 절 보기");
     await page.locator(".topic").first().click();
     await click("LearnScope");
-    assert.doesNotMatch(
-      await page.locator(".atlas").innerText(),
-      /최근|완료|열람|학습 가능|준비 중/,
-    );
+    // ‘최근접 이웃법’ 등 지식명은 그대로 두고 방문 전후의 지도 표시를 비교한다.
+    assert.equal(await page.locator(".atlas").innerText(), initialMap);
     assert.doesNotMatch(
       await page.locator("main").innerText(),
       /지식 로드맵|최근 열람한 학습|최근 학습 이어보기/,
@@ -161,15 +160,15 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await shot("-branch");
   await page.getByRole("searchbox").focus();
   const geo = map.getByRole("button", { name: "기하학", exact: true });
-  const math = map.getByRole("button", { name: "선형대수", exact: true });
-  const rl = map.getByRole("button", { name: "강화학습", exact: true });
+  const analytic = map.getByRole("button", { name: "해석기하학", exact: true });
+  const differential = map.getByRole("button", { name: "미분기하학", exact: true });
   const xs = await Promise.all(
-    [geo, math, rl].map(async (node) => (await node.boundingBox())?.x ?? -1),
+    [geo, analytic, differential].map(async (node) => (await node.boundingBox())?.x ?? -1),
   );
   assert.ok(xs[0] < xs[1] && xs[1] < xs[2]);
   const start = await map.locator(".field-axis").boundingBox();
-  await map.locator(".era-axis").getByText("분야", { exact: true }).waitFor();
-  assert.equal(await page.getByText("전체 연표").count(), 0);
+  await map.locator(".flow-axis").getByText("분야", { exact: true }).waitFor();
+  await map.locator(".flow-axis").getByText("흐름 1", { exact: true }).waitFor();
   await map.evaluate((el) => (el.scrollLeft = el.scrollWidth / 2));
   assert.ok(await map.evaluate((el) => el.scrollLeft > 0));
   assert.equal((await map.locator(".field-axis").boundingBox())?.x, start?.x);
@@ -202,7 +201,7 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
     const bounds = el.getBoundingClientRect();
     for (let x = bounds.right - 40; x > bounds.left; x -= 20) {
       const y = bounds.top + 120;
-      if (document.elementFromPoint(x, y)?.closest(".time-band")) return { x, y };
+      if (document.elementFromPoint(x, y)?.closest(".field-band")) return { x, y };
     }
   });
   assert.ok(drag);
@@ -212,8 +211,9 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await page.mouse.up();
   assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
   await click("확대");
-  await map.getByRole("button", { name: "Q-Learning", exact: true }).waitFor();
-  const axis = map.locator(".era-axis");
+  const lessonLabel = "Q-Learning 학습 · 표 기반 Q-Learning";
+  await map.getByRole("button", { name: lessonLabel, exact: true }).waitFor();
+  const axis = map.locator(".flow-axis");
   const top = (await axis.boundingBox())?.y;
   await map.evaluate((el) => (el.scrollTop = el.scrollHeight));
   assert.ok(await map.evaluate((el) => el.scrollTop > 0));
@@ -251,7 +251,7 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await click("← 전체 지도");
   await page.getByRole("button", { name: "수학", exact: true }).waitFor();
   for (let step = 0; step < 3; step++) await click("확대");
-  await click("Q-Learning");
+  await click(lessonLabel);
   await page.getByRole("heading", { name: "표 기반 Q-Learning", exact: true }).waitFor();
 });
 
@@ -446,7 +446,7 @@ desktop(
   },
 );
 
-desktop("과목의 연표와 근거, 참고 자료와 검색어를 구분한다", async ({ page }) => {
+desktop("과목의 역사적 사건과 근거, 참고 자료와 검색어를 구분한다", async ({ page }) => {
   const search = page.getByRole("searchbox");
   const info = page.getByRole("dialog");
   await search.fill("자동화 설비 및 생산 시스템");

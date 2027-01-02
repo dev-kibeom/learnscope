@@ -8,6 +8,8 @@ nodes:
     summary: "장면의 수치 표현이 화면의 픽셀이 되는 과정을 살핍니다. 좌표 변환과 투영, 색 표현을 이용해 간단한 가상 장면을 구성합니다."
     related: [linear, rendering]
     representative: milestone.cad
+    detail: |-
+      위치는 물체 기준에서 카메라 기준으로 옮기고 색은 조명과 재질에서 계산합니다. 화면이 어긋날 때는 좌표 변환부터, 형상은 맞고 밝기만 다를 때는 법선과 색 공간부터 살핍니다.
   geometry-model:
     name: 기하 모델링
     english: Geometric Modeling
@@ -18,6 +20,8 @@ nodes:
     application: [rendering]
     keywords: [곡면 모델링]
     representative: milestone.cad
+    detail: |-
+      곡선을 매개식으로 보관하면 제어점을 움직이기 쉽고 삼각형으로 바꾸면 그래픽 장치에서 그리기 쉽습니다. 화면에서 보이는 곡률에 따라 근사에 필요한 삼각형 수가 달라집니다.
   rendering:
     name: 렌더링 파이프라인
     english: Rendering Pipeline
@@ -27,6 +31,8 @@ nodes:
     summary: "기하 정보를 픽셀의 색과 깊이로 바꾸는 절차를 구분합니다. 클리핑과 래스터화, 텍스처 보간을 이용해 가려짐과 표면 무늬를 표현합니다."
     foundation: [gpu]
     representative: history.rendering
+    detail: |-
+      열벡터 관례에서 물체의 동차 위치 $p$를 클립 좌표 $p_c=PVMp$로 옮깁니다. $M$은 모델 변환, $V$는 뷰 변환, $P$는 투영 행렬입니다. 클리핑 후 마지막 성분으로 나누고 화면 표본에 대응시킵니다.
   gpu:
     name: 그래픽스 프로그래밍
     english: Graphics Programming
@@ -34,10 +40,11 @@ nodes:
     nature: domain
     fields: [graphics]
     summary: 장면 데이터를 병렬 그래픽 장치에서 처리하는 코드를 설계합니다. 버퍼와 셰이더의 데이터 흐름을 조절해 대화형 화면을 구현합니다.
-    related: [parallel]
     foundation: [real-render]
     keywords: [GPU 프로그래밍]
     representative: milestone.gpu
+    detail: |-
+      그래픽 장치에서 병렬로 실행할 연산과 그 연산이 읽을 버퍼를 나누어 설계합니다. 같은 메시를 여러 번 그릴 때는 반복 전송하는 정점보다 인스턴스별 변환만 갱신하는 편이 유리할 수 있습니다.
   lighting:
     name: 조명 및 재질
     english: Lighting and Materials
@@ -48,6 +55,8 @@ nodes:
     foundation: [physical-render]
     keywords: [음영, Shading]
     representative: history.lighting
+    detail: |-
+      표면에 도달하는 빛이 같아도 무광 재료는 넓게, 매끄러운 금속은 특정 방향으로 강하게 반사합니다. 밝기가 달라졌을 때 광원과 시선 방향, 표면 성질 중 바뀐 조건을 구별합니다.
   physical-render:
     name: 물리 기반 렌더링
     english: Physically Based Rendering
@@ -58,6 +67,8 @@ nodes:
     summary: 빛의 전달을 모사해 간접 조명과 반사를 합성합니다. 광선 교차와 확률 표본의 분산을 분석해 제품 시각화의 잡음을 줄입니다.
     related: [stochastic]
     representative: history.physical-render
+    detail: |-
+      광원에서 반사된 빛이 다시 다른 물체를 비추므로 모든 경로를 직접 합산하기 어렵습니다. 기여가 큰 경로를 자주 뽑고 선택 확률을 보정하면 같은 계산량에서 잡음을 낮출 수 있습니다.
   animation:
     name: 컴퓨터 애니메이션
     english: Computer Animation
@@ -65,9 +76,9 @@ nodes:
     nature: domain
     fields: [graphics]
     summary: "시간에 따라 물체와 캐릭터의 자세를 생성합니다. 키프레임 보간과 골격 변형, 물리 운동을 결합해 자연스러운 보행을 표현합니다."
-    related: [kinematics, rigid]
-    keywords: [키프레임]
     representative: milestone.animation
+    detail: |-
+      동작 곡선은 각 관절이 시간에 따라 어디로 가는지 정하고 스키닝은 그 관절에 따라 표면이 어떻게 움직이는지 정합니다. 위치가 연속이어도 속도가 갑자기 바뀌면 움직임이 끊겨 보입니다.
   real-render:
     name: 실시간 렌더링
     english: Real-Time Rendering
@@ -77,6 +88,8 @@ nodes:
     summary: "정해진 프레임 시간에 장면을 그리도록 계산량을 조절합니다. 가시성 제거와 상세 수준, 조명 근사를 게임 엔진과 훈련 시뮬레이터에 적용합니다."
     related: [animation]
     representative: milestone.gpu
+    detail: |-
+      초당 $f>0$장을 균일하게 표시할 때 한 프레임의 시간은 $1000/f$ ms입니다. 초당 60장이면 약 16.7 ms입니다. 평균 속도와 별개로 가끔 긴 프레임이 발생하는지 살핍니다.
   transforms:
     name: 좌표계와 기하 변환
     english: Geometric Transformations
@@ -84,6 +97,7 @@ nodes:
     nature: theory
     fields: [graphics]
     parents: [graphics-intro]
+    summary: '같은 점을 물체와 세계, 카메라의 서로 다른 기준으로 나타냅니다. 물체를 옮기는 변환과 관측 기준을 바꾸는 변환을 구별하면 회전 중심과 이동 순서를 해석할 수 있습니다.'
   raster:
     name: 래스터화
     english: Rasterization
@@ -91,6 +105,7 @@ nodes:
     nature: method
     fields: [graphics]
     parents: [rendering]
+    summary: 투영된 삼각형 등이 덮는 화면 표본을 찾아 색이나 깊이 계산에 필요한 조각을 만듭니다. 가려진 후보 중 어떤 것이 남을지는 깊이와 합성 단계에 달려 있습니다.
   texture:
     name: 텍스처 매핑
     english: Texture Mapping
@@ -98,6 +113,7 @@ nodes:
     nature: method
     fields: [graphics]
     parents: [rendering]
+    summary: 표면 좌표에 따라 영상이나 수치 배열을 읽어 색과 재질 속성을 정합니다. 투영된 면적과 텍스처 해상도가 다르면 적절한 필터링이 필요합니다.
   shader:
     name: 셰이더
     english: Shader
@@ -105,6 +121,8 @@ nodes:
     nature: method
     fields: [graphics]
     parents: [gpu]
+    summary: 그래픽 파이프라인의 특정 단계에서 정점이나 조각 등을 처리하는 프로그램입니다. 입력과 출력 규격을 맞추면 기하 변환과 재질 계산을 독립적으로 바꿀 수 있습니다.
+    implementation: [gfx.gl, gfx.direct, gfx.vulkan]
   ray:
     name: 광선 추적
     english: Ray Tracing
@@ -112,7 +130,11 @@ nodes:
     nature: method
     fields: [graphics]
     aliases: [레이트레이싱]
+    representative: gfx.history.ray
     parents: [physical-render]
+    summary: 위치와 방향으로 광선을 정의하고 장면과 만나는 지점을 따라가며 가시성이나 반사를 구합니다. 광선의 수와 교차 검사 비용이 렌더링 시간을 좌우합니다.
+    detail: |-
+      시작점 $o$와 단위 방향 $d$에서 $p(t)=o+td$로 광선 위의 점을 나타냅니다. $t\ge0$은 출발점에서의 거리이고 보통 가장 가까운 유효 교차점을 찾습니다.
   engines:
     name: 게임 엔진
     english: Game Engines
@@ -120,6 +142,7 @@ nodes:
     nature: platform
     fields: [graphics]
     parents: [real-render]
+    summary: '장면, 입력, 애니메이션, 물리와 그래픽 처리를 공통 실행 환경에 통합합니다. 시간에 따라 상태를 바꾸는 단계와 현재 장면을 그리는 단계의 주기를 다르게 둘 수 있습니다.'
 events:
   milestone.gpu:
     year: 1999
@@ -136,8 +159,8 @@ events:
   history.physical-render:
     year: 1986
     stage: establishment
-    text: 카지야가 장면에서 빛의 전달을 통합적으로 기술하는 렌더링 방정식을 발표했다.
-    knowledge: [physical-render]
+    text: 카지야가 장면에서 빛의 전달을 통합적으로 기술하는 렌더링 방정식과 경로를 확률적으로 표집해 풀어내는 방법을 발표했다.
+    knowledge: [physical-render, gfx.transport, gfx.path]
     sources: [https://www.cs.rpi.edu/~cutler/classes/advancedgraphics/S13/papers/kajiya_rendering_equation_86.pdf#page=1, "https://cir.nii.ac.jp/crid/1360011146612130944?lang=en"]
   history.lighting:
     year: 1975
@@ -149,7 +172,7 @@ events:
     year: 1984
     stage: development
     text: 포터와 더프가 디지털 영상의 여러 층을 합성하는 연산 체계를 발표했다.
-    knowledge: [rendering]
+    knowledge: [rendering, gfx.alpha]
     sources: [https://keithp.com/~keithp/porterduff/p253-porter.pdf#page=1]
 references:
   milestone.graphics-intro:

@@ -1,0 +1,621 @@
+nodes:
+  ai.symbol:
+    name: 기호주의 인공지능
+    english: Symbolic AI
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [ai-intro]
+    summary: 대상과 관계를 기호로 적고 명시적인 규칙으로 새 결론을 만듭니다. 증명 경로를 따라가기 쉽지만 예외가 많은 지식을 일일이 부호화하기 어렵습니다.
+    application: [representation]
+  ai.rational:
+    name: 합리적 에이전트
+    english: Rational Agent
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [ai-intro]
+    summary: 관측 이력과 이용 가능한 정보 아래에서 기대 성과가 높은 행동을 고르는 모형입니다. 정보가 불완전하면 합리적 선택도 실제로는 실패할 수 있습니다.
+    foundation: [decision]
+  ai.environment:
+    name: 과제 환경
+    english: Task Environment
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [ai-intro]
+    summary: '성과 기준과 외부 세계, 감각과 행동 수단으로 해결 과제를 명세합니다. 상대가 있는 게임과 정적인 퍼즐은 같은 탐색 전략으로 풀기 어렵습니다.'
+    related: [ai.rational]
+  ai.kb:
+    name: 지식 베이스
+    english: Knowledge Base
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [representation]
+    summary: 관측 사실과 일반 규칙을 저장하고 질의에 대한 결론을 끌어냅니다. 어떤 사실을 찾지 못했을 때 거짓으로 볼지는 세계에 대한 가정에 달려 있습니다.
+    aliases: [KB]
+    foundation: [ai.forward, ai.backward]
+  ai.ontology:
+    name: 온톨로지
+    english: Ontology
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [representation]
+    summary: '개체의 범주와 속성, 허용되는 관계의 의미를 명시합니다. 여러 시스템이 부품과 조립체를 같은 기준으로 해석하도록 돕습니다.'
+    application: [ai.kg]
+  ai.kg:
+    name: 지식 그래프
+    english: Knowledge Graph
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [representation]
+    summary: '개체를 노드로, 이름이 있는 관계를 간선으로 표현합니다. 서로 다른 문서가 같은 사람을 가리키는지 식별해야 연결 질의가 정확해집니다.'
+    aliases: [KG]
+  ai.bayesnet:
+    name: 베이즈 네트워크
+    english: Bayesian Network
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [representation]
+    summary: 확률변수 사이의 조건부 의존을 방향 비순환 그래프로 나타냅니다. 센서 고장과 실제 이상을 관측 증거로 구별할 때 씁니다.
+    aliases: [베이지안 네트워크]
+    detail: |-
+      변수 $X_i$와 그 부모 집합 $Pa_i$를 쓰면 결합분포는 $P(x_1,\ldots,x_n)=\prod_{i=1}^n P(x_i\mid pa_i)$입니다. 소문자는 관측값입니다. 간선만으로 인과관계가 확정되지는 않습니다.
+  ai.default:
+    name: 기본 추론
+    english: Default Reasoning
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [representation]
+    summary: 별도 반례가 없으면 보통의 규칙을 적용하고 예외가 확인되면 결론을 거둡니다. 사실이 늘어도 이전 결론을 유지하는 단조 추론과 구별됩니다.
+  ai.heuristic:
+    name: 휴리스틱 함수
+    english: Heuristic Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [search]
+    summary: 목표까지 남은 비용을 추정해 어떤 상태부터 확장할지 정합니다. 장애물을 무시한 직선거리는 이동 거리를 최소화할 때 하한으로 쓸 수 있습니다.
+    foundation: [astar]
+  ai.csp:
+    name: 제약 충족 문제
+    english: Constraint Satisfaction Problem
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [search]
+    summary: 각 변수의 후보 중에서 관계 제약을 모두 만족하는 조합을 찾습니다. 시간표에서 강의실 중복을 미리 배제하면 탐색할 가지가 줄어듭니다.
+    aliases: [CSP]
+  ai.forward:
+    name: 전방 추론
+    english: Forward Chaining
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [search]
+    summary: 이미 참인 사실에서 시작해 조건이 만족된 규칙의 결론을 추가합니다. 여러 질의에 결과를 재사용하지만 당장 필요 없는 사실도 계산합니다.
+    related: [ai.backward]
+  ai.backward:
+    name: 후방 추론
+    english: Backward Chaining
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [search]
+    summary: 증명할 목표를 결론으로 갖는 규칙을 찾아 전제를 하위 목표로 분해합니다. 재귀 규칙에서는 같은 목표를 되풀이하지 않도록 탐색을 관리합니다.
+  ai.minimax:
+    name: 미니맥스
+    english: Minimax
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [search]
+    summary: 결정적 이인 영합 게임에서 상대가 내 점수를 최소화한다고 보고 말단 점수를 교대로 최대화·최소화합니다. 탐색 깊이를 제한하면 평가 함수의 품질에 의존합니다.
+    development: [ai.alpha]
+  ai.alpha:
+    name: 알파·베타 가지치기
+    english: Alpha-Beta Pruning
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [search]
+    summary: 상위 선택을 바꿀 수 없는 가지의 평가를 중단합니다. 같은 깊이의 미니맥스 값을 보존하며 유망한 수를 먼저 볼수록 계산이 줄어듭니다.
+  ai.mcts:
+    name: 몬테카를로 트리 탐색
+    english: Monte Carlo Tree Search
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [search]
+    summary: '경로 선택과 노드 확장, 결과 추정과 역전파를 반복해 유망한 수에 모의 시행을 집중합니다. 드물게 드러나는 함정은 적은 표본으로 놓칠 수 있습니다.'
+    aliases: [MCTS]
+    application: [alphago, alphazero]
+  ai.operator:
+    name: 계획 연산자
+    english: Planning Operator
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [decision]
+    summary: 행동 전 만족할 조건과 실행 뒤 바뀌는 사실을 명세합니다. 물체를 집으면 손이 비었다는 사실을 제거해야 동시에 두 물체를 잡는 계획을 막습니다.
+    foundation: [ai.classic]
+  ai.classic:
+    name: 고전적 계획
+    english: Classical Planning
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [decision]
+    summary: 상태가 알려지고 행동 결과가 결정적인 환경에서 목표 조건을 만족하는 행동열을 구합니다. 예상 밖 결과에 대응하려면 재계획이나 조건부 분기가 필요합니다.
+    application: [manipulation]
+  ai.utility:
+    name: 기대 효용
+    english: Expected Utility
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [decision]
+    summary: 결과마다 주관적 가치를 부여하고 발생 가능성으로 가중합니다. 금전의 가치가 비선형이면 평균 수익이 같아도 선택이 달라집니다.
+    detail: |-
+      이산 결과 $x$의 효용을 $u(x)$, 행동 $a$를 택했을 때 확률을 $p(x\mid a)$라 하면 $EU(a)=\sum_x p(x\mid a)u(x)$입니다.
+    foundation: [decision]
+  ai.pomdp:
+    name: 부분 관측 마르코프 결정 과정
+    english: Partially Observable Markov Decision Process
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [decision]
+    summary: 실제 상태를 직접 볼 수 없을 때 관측과 행동 이력에서 상태의 확률분포를 갱신하며 행동을 택합니다. 모호한 위치를 확인하기 위한 이동에도 가치가 생깁니다.
+    aliases: [POMDP]
+    application: [localization]
+  ai.reactive:
+    name: 반응형 에이전트
+    english: Reactive Agent
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [agents]
+    summary: 관측에서 빠르게 행동을 선택하며 매번 장기 계획을 풀지 않습니다. 즉각적인 회피에는 유리하지만 우회가 필요한 막다른 길에서 반복할 수 있습니다.
+    related: [ai.deliberative]
+  ai.deliberative:
+    name: 숙고형 에이전트
+    english: Deliberative Agent
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [agents]
+    summary: 내부 세계 모형으로 대안의 결과를 예측하고 계획을 세웁니다. 계산 도중 환경이 바뀌면 실행 전에 전제를 다시 점검할 필요가 있습니다.
+  ai.team:
+    name: 다중 에이전트 시스템
+    english: Multi-Agent System
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [agents]
+    summary: 서로 다른 목표와 관측을 가진 주체가 협력하거나 경쟁합니다. 각 주체가 적응하면 다른 주체가 보는 행동 분포도 달라집니다.
+    aliases: [MAS]
+    application: [multi]
+  ai.react:
+    name: 추론과 행동의 교대
+    english: ReAct
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [agents]
+    summary: 언어 모델이 과제를 나누고 검색 같은 외부 행동으로 얻은 관측을 다음 판단에 반영합니다. 검색이 빗나가면 뒤따르는 추론도 잘못된 경로로 이어질 수 있습니다.
+    representative: milestone.agents
+  ai.tool:
+    name: 도구 사용
+    english: Tool Use
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [agents]
+    summary: 모델이 외부 기능과 인수를 선택하고 실행 결과를 다시 입력으로 받습니다. 호출 형식의 정확성과 결과가 실제 질문에 답하는지는 따로 평가합니다.
+    application: [ai.react]
+  ml.tree:
+    name: 결정 트리
+    english: Decision Tree
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [supervised]
+    summary: 특징과 임계값에 따라 표본을 나누고 말단에서 값이나 범주를 예측합니다. 세분할수록 훈련 오차는 작아지지만 적은 표본의 우연까지 반영할 수 있습니다.
+    foundation: [ml.forest, ml.boost]
+  ml.forest:
+    name: 랜덤 포레스트
+    english: Random Forest
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [supervised]
+    summary: 표본과 분할 후보 특징을 무작위로 달리해 여러 트리를 학습하고 예측을 모읍니다. 개별 트리의 오차가 덜 닮을수록 평균의 분산이 작아집니다.
+  ml.svm:
+    name: 서포트 벡터 머신
+    english: Support Vector Machine
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [supervised]
+    summary: 결정 경계와 가장 가까운 표본 사이의 여유를 크게 하면서 오분류 비용을 조절합니다. 커널을 쓰면 비선형 경계도 표현할 수 있습니다.
+    aliases: [SVM]
+  ml.knn:
+    name: 최근접 이웃법
+    english: K-Nearest Neighbors
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [supervised]
+    summary: 입력과 가까운 훈련 표본의 투표나 평균으로 결과를 정합니다. 거리 계산에서 큰 단위의 특징이 지배하지 않도록 척도를 맞춥니다.
+    aliases: [KNN]
+  ml.boost:
+    name: 경사 부스팅
+    english: Gradient Boosting
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [supervised]
+    summary: 현재 예측에서 손실을 줄이는 방향을 새 약한 모형으로 근사하고 기존 모형에 조금씩 더합니다. 트리 수와 학습률을 함께 조절합니다.
+  ml.kmeans:
+    name: K-평균 군집화
+    english: K-Means Clustering
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [unsupervised]
+    summary: 각 점을 가장 가까운 중심에 배정하고 군집별 평균으로 중심을 옮깁니다. 초기 중심의 위치에 따라 결과가 달라집니다.
+    aliases: [K-means]
+    detail: |-
+      군집 $C_j$와 중심 $\mu_j$에 대해 $\sum_{j=1}^K\sum_{x\in C_j}\|x-\mu_j\|_2^2$을 줄입니다. $K$는 미리 정한 군집 수이고 $x$는 특징 벡터입니다.
+    related: [ml.dbscan]
+  ml.dbscan:
+    name: 밀도 기반 군집화
+    english: Density-Based Spatial Clustering of Applications with Noise
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [unsupervised]
+    summary: 정한 반경 안에 이웃이 충분한 핵심점을 따라 군집을 확장합니다. 휘어진 군집과 잡음을 구분하지만 밀도가 크게 다른 군집에는 공통 반경을 고르기 어렵습니다.
+    aliases: [DBSCAN]
+  ml.leak:
+    name: 자료 누출
+    english: Data Leakage
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [evaluation]
+    summary: 예측 시점에 없는 정보가 학습이나 전처리에 섞여 성능이 부풀려집니다. 검증 표본까지 포함해 정규화 통계를 구하는 경우도 해당합니다.
+    aliases: [데이터 누수]
+    related: [ml.over]
+  ml.cv:
+    name: 교차 검증
+    english: Cross-Validation
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [evaluation]
+    summary: 자료를 여러 부분으로 나누고 검증 부분을 바꿔 가며 새 자료에서의 성능을 추정합니다. 같은 사람의 반복 관측은 그룹별로 나눠 누출을 피합니다.
+    aliases: [CV]
+    representative: history.evaluation
+    application: [ml.tuning]
+  ml.tuning:
+    name: 하이퍼파라미터 최적화
+    english: Hyperparameter Optimization
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [evaluation]
+    summary: 모형의 깊이처럼 훈련 밖에서 정하는 설정을 검증 성능으로 비교합니다. 여러 설정을 고른 검증 자료와 최종 성능을 보고할 시험 자료를 구별합니다.
+    aliases: [HPO]
+  ml.matrix:
+    name: 혼동 행렬
+    english: Confusion Matrix
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [evaluation]
+    summary: 실제 범주와 예측 범주를 교차 집계해 어떤 오류가 집중되는지 확인합니다. 양성과 음성의 기준을 바꾸면 놓친 사례의 의미도 바뀝니다.
+    foundation: [ml.recall, ml.precision]
+  ml.precision:
+    name: 정밀도
+    english: Precision
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [evaluation]
+    summary: 양성으로 판정한 사례 가운데 실제 양성이 차지하는 비율입니다. 잘못된 경보를 줄이는 검사의 유용성을 보여 줍니다.
+    detail: |-
+      참양성 $TP$와 거짓양성 $FP$의 합이 양수이면 $P=TP/(TP+FP)$입니다. 경보가 한 번도 없으면 이 비율은 정의되지 않습니다.
+    foundation: [ml.f1]
+    application: [retrieval]
+  ml.recall:
+    name: 재현율
+    english: Recall
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [evaluation]
+    summary: 실제 양성 가운데 검출한 비율입니다. 양성이 드문 검사에서는 정확도가 높아도 재현율이 낮을 수 있습니다.
+    aliases: [민감도]
+    detail: |-
+      참양성 $TP$와 거짓음성 $FN$의 합이 양수이면 $R=TP/(TP+FN)$입니다. 양성 사례가 없는 시험 집합에서는 따로 처리합니다.
+    foundation: [ml.f1]
+    application: [inspection]
+  ml.f1:
+    name: F1 점수
+    english: F1 Score
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [evaluation]
+    summary: 정밀도와 재현율의 조화 평균입니다. 둘 중 하나가 매우 낮으면 점수도 작아지지만 참음성의 수는 반영하지 않습니다.
+    detail: |-
+      정밀도 $P$와 재현율 $R$이 정의되고 합이 양수일 때 $F_1=2PR/(P+R)$입니다.
+  ml.over:
+    name: 과적합
+    english: Overfitting
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [evaluation]
+    summary: 훈련 표본의 우연한 세부까지 학습해 새 표본에서 오차가 커집니다. 훈련 손실은 계속 줄지만 검증 손실이 증가하면 과적합을 의심합니다.
+  ml.mlp:
+    name: 다층 퍼셉트론
+    english: Multilayer Perceptron
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [neural]
+    summary: 입력과 출력 사이에 은닉층을 두고 가중합과 비선형 변환을 반복합니다. 선형 분류기 하나가 나눌 수 없는 패턴을 표현할 수 있습니다.
+    aliases: [MLP]
+  ml.activation:
+    name: 활성 함수
+    english: Activation Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [neural]
+    summary: 뉴런의 가중합을 다음 층으로 전달할 신호로 바꿉니다. 비선형성이 없으면 여러 아핀 층을 쌓아도 하나로 합쳐집니다.
+    detail: |-
+      정류 선형 함수는 입력 $x$에 대해 $\operatorname{ReLU}(x)=\max(0,x)$입니다. 음수 구간에서는 입력 쪽으로 경사가 전달되지 않습니다.
+    foundation: [ml.mlp]
+  ml.softmax:
+    name: 소프트맥스
+    english: Softmax
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [neural]
+    summary: 서로 경쟁하는 범주 점수를 양수이고 합이 1인 가중치로 바꿉니다. 모든 점수에서 최댓값을 빼도 같아서 지수 계산의 넘침을 줄일 수 있습니다.
+    detail: |-
+      점수 벡터 $z$의 $i$번째 범주 확률은 $p_i=\exp(z_i)/\sum_j\exp(z_j)$입니다. 분모에는 모든 후보 $j$를 넣습니다.
+    application: [attention]
+  ml.back:
+    name: 역전파
+    english: Backpropagation
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [neural]
+    summary: 출력 손실에서 입력 쪽으로 연쇄 법칙을 적용하며 중간 미분을 재사용합니다. 얻은 경사로 가중치를 얼마나 바꿀지는 최적화 알고리즘이 결정합니다.
+    aliases: [BP]
+    detail: |-
+      스칼라 경로 $x\to h\to L$에서는 $\frac{dL}{dx}=\frac{dL}{dh}\frac{dh}{dx}$입니다. $L$은 손실이고 $h$는 중간값입니다. 경로가 여러 갈래면 각 기여를 더합니다.
+    representative: event.deep-learning
+    implementation: [ml.torch]
+  ml.cnn:
+    name: 합성곱 신경망
+    english: Convolutional Neural Network
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [neural]
+    summary: 작은 필터의 매개변수를 여러 위치에서 공유해 국소 패턴을 찾습니다. 층을 쌓으면 한 특징이 반영하는 입력 영역이 넓어집니다.
+    aliases: [CNN]
+    application: [rcnn, recognition, dqn]
+  ml.rnn:
+    name: 순환 신경망
+    english: Recurrent Neural Network
+    kind: concept
+    nature: theory
+    fields: [ai, language]
+    parents: [neural, sequence]
+    summary: 이전 은닉 상태를 다음 입력과 함께 처리해 순서를 기억합니다. 긴 구간을 거슬러 미분할 때 경사가 작아지거나 커질 수 있습니다.
+    aliases: [RNN]
+    detail: |-
+      $h_t=\tanh(W_xx_t+W_hh_{t-1}+b)$. 시각 $t$의 입력 $x_t$와 직전 상태 $h_{t-1}$에 가중 행렬 $W_x,W_h$를 적용하고 편향 $b$를 더합니다.
+    development: [ml.lstm]
+  ml.lstm:
+    name: 장단기 기억망
+    english: Long Short-Term Memory
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [neural]
+    summary: '셀에 남길 정보와 새로 쓸 정보, 출력할 정보를 게이트로 조절하는 순환망입니다. 단순 순환망보다 멀리 떨어진 단서 사이의 의존을 보존하기 쉽습니다.'
+    aliases: [LSTM]
+    foundation: [seq2seq]
+  ml.dropout:
+    name: 드롭아웃
+    english: Dropout
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [deep-learning]
+    summary: 학습할 때 일부 활성값을 무작위로 지워 특정 뉴런 조합에만 의존하는 현상을 줄입니다. 보통 추론에서는 무작위 제거를 끕니다.
+    application: [neural]
+  ml.norm:
+    name: 배치 정규화
+    english: Batch Normalization
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [deep-learning]
+    summary: 미니배치의 평균과 분산을 이용해 활성값을 표준화한 뒤 학습 가능한 크기와 이동량을 적용합니다. 일반적인 추론에서는 누적 통계를 사용합니다.
+    aliases: [BatchNorm]
+  ml.adam:
+    name: 적응적 모멘트 추정
+    english: Adam
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [deep-learning]
+    summary: 경사와 경사 제곱의 지수 이동 평균을 초기 편향 보정 후 사용해 매개변수마다 갱신 크기를 조절합니다. 손실의 척도가 달라도 기본 학습률은 여전히 중요합니다.
+    representative: ml.history.adam
+  ml.loss:
+    name: 손실 함수
+    english: Loss Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [ml, evaluation]
+    summary: 모형 예측이 목표와 얼마나 어긋나는지 학습 신호로 나타냅니다. 제곱 손실은 큰 오차에 특히 민감하므로 이상치의 영향을 확인합니다.
+  ml.ce:
+    name: 교차 엔트로피 손실
+    english: Cross-Entropy Loss
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [ml, ml.loss]
+    summary: 정답 범주에 작은 확률을 준 예측에 큰 비용을 매깁니다. 맞고 틀린 횟수가 같아도 확신도가 다르면 손실이 달라집니다.
+    detail: |-
+      정답 분포 $y$와 양의 예측 확률 $p$에 대해 $L=-\sum_i y_i\log p_i$입니다. 정답 하나만 1이면 그 범주의 음의 로그 확률입니다.
+    application: [lm]
+  ml.transfer:
+    name: 전이 학습
+    english: Transfer Learning
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [ml]
+    summary: 한 과제로 익힌 표현을 다른 과제에서 재사용합니다. 표본이 적은 검사 영상에서 유용할 수 있지만 두 입력 분포가 너무 다르면 전이가 불리합니다.
+    application: [recognition]
+  ml.torch:
+    name: 파이토치
+    english: PyTorch
+    kind: topic
+    nature: framework
+    fields: [ai]
+    parents: [deep-learning]
+    summary: 텐서 연산을 연결해 모델을 작성하고 자동 미분으로 매개변수별 경사를 계산하는 프레임워크입니다. 추론에서 미분 기록을 생략하면 중간값 저장을 줄일 수 있습니다.
+  ml.gan:
+    detail: '원 논문에서 판별기 $D$는 $E_x[\log D(x)]+E_z[\log(1-D(G(z)))]$를 키우고 생성기 $G$는 줄인다. $x$는 실제 표본, $z$는 입력 잡음, $D$의 출력은 실제라고 판단할 확률이다. 실제 학습에서는 다른 생성기 손실도 쓴다.'
+    name: 생성적 적대 신경망
+    english: Generative Adversarial Network
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [generative]
+    summary: 생성기는 실제와 비슷한 표본을 만들고 판별기는 실제와 합성을 가려내며 함께 학습합니다. 생성기가 일부 유형만 반복해도 개별 표본은 그럴듯해 보일 수 있습니다.
+    aliases: [GAN]
+    representative: event.generative
+  ml.latent:
+    name: 잠재 변수
+    english: Latent Variable
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [generative]
+    summary: 관측되지 않지만 관측의 변동을 설명하는 모형 내부 변수입니다. 생성 모델에서는 이 값을 바꾸어 서로 다른 표본을 얻지만 각 축이 해석 가능한 속성이라는 보장은 없습니다.
+    foundation: [vae]
+  ml.denoise:
+    name: 확산 역과정
+    english: Reverse Diffusion
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [generative, diffusion]
+    summary: 잡음 수준별로 이전 단계의 더 깨끗한 표본 분포를 추정합니다. 순방향에서 잃은 원본을 유일하게 복구하는 과정과 달리 무작위 잡음에서 새 표본을 만들 수 있습니다.
+  ml.contrast:
+    detail: '한 방향의 대조 손실 예는 $-\log(\exp(s_{ii}/\tau)/\sum_j\exp(s_{ij}/\tau))$다. $s_{ij}$는 기준 표본 $i$와 후보 $j$의 유사도이고 정답은 같은 번호다. 온도 $\tau>0$가 작으면 높은 유사도에 더 집중한다.'
+    name: 대조 학습
+    english: Contrastive Learning
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [multimodal]
+    summary: '서로 대응하는 표본의 표현은 가깝게, 대조할 다른 표본은 멀게 학습합니다. 실제로 비슷한 사례를 음성 쌍으로 잘못 고르면 유용한 유사성도 사라집니다.'
+    foundation: [ml.clip]
+  ml.clip:
+    name: 언어·영상 대조 사전학습
+    english: Contrastive Language–Image Pre-training
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [multimodal]
+    summary: 이미지와 문장을 별도 인코더로 공통 공간에 옮겨 짝을 찾습니다. 범주를 문장으로 표현하면 새 분류기도 만들 수 있지만 문구에 따라 점수가 달라집니다.
+    aliases: [CLIP]
+    representative: milestone.multimodal
+    application: [retrieval]
+  ml.vla:
+    name: 시각·언어·행동 모델
+    english: Vision-Language-Action Model
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [multimodal]
+    summary: 시각 관측과 언어 지시를 함께 받아 로봇 동작을 예측합니다. 사물 이름을 알아도 실제 도달 범위와 접촉 조건에 맞는 행동을 별도로 학습해야 합니다.
+    aliases: [VLA]
+    application: [rt2]
+  ml.align:
+    name: 모달리티 정렬
+    english: Modality Alignment
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [multimodal]
+    summary: 서로 다른 형식의 관측 중 무엇이 같은 대상을 가리키는지 맞춥니다. 이미지 전체와 설명의 대응이 맞아도 개별 단어와 물체의 위치는 불확실할 수 있습니다.
+    application: [ml.clip]
+  ml.rate:
+    name: 학습률
+    english: Learning Rate
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [ml]
+    summary: 한 번의 학습에서 추정치나 매개변수를 얼마나 바꿀지 조절합니다. 너무 작으면 개선이 더디고 너무 크면 오차가 줄지 않거나 진동할 수 있습니다.
+    detail: |-
+      추정치 $v$와 목표값 $y$에 대해 $v\leftarrow v+\alpha(y-v)$로 갱신하면 학습률 $\alpha=1$일 때 목표로 바로 바뀌고 $0<\alpha<1$이면 그 사이로 이동합니다.
+    application: [rl.q, td, ml.adam]
+references:
+  ai.reasoning:
+    text: Poole과 Mackworth의 에이전트·탐색·추론·계획 설명과 Russell 및 Norvig의 문제별 분류를 참고합니다.
+    knowledge: [representation, decision, agents, search, ai-intro, ai.symbol, ai.rational, ai.environment, ai.kb, ai.ontology, ai.kg, ai.bayesnet, ai.default, ai.heuristic, ai.csp, ai.forward, ai.backward, ai.minimax, ai.alpha, ai.mcts, ai.operator, ai.classic, ai.utility, ai.pomdp, ai.reactive, ai.deliberative, ai.team]
+    sources: [https://artint.info/3e/html/ArtInt3e.html, https://aima.cs.berkeley.edu/contents.html]
+  ai.react:
+    text: ReAct 연구의 도구 호출과 환경 관측을 사용한 과제 수행 실험입니다.
+    knowledge: [ai.react, ai.tool]
+    sources: [https://arxiv.org/abs/2210.03629]
+  ai.statistics:
+    text: 'scikit-learn 사용자 안내서의 지도·비지도 학습, 일반화 평가와 모델 선택 단원입니다.'
+    knowledge: [supervised, unsupervised, evaluation, ml, ml.tree, ml.forest, ml.svm, ml.knn, ml.boost, ml.kmeans, ml.dbscan, ml.leak, ml.cv, ml.tuning, ml.matrix, ml.precision, ml.recall, ml.f1, ml.over]
+    sources: [https://scikit-learn.org/stable/user_guide.html]
+  ai.neural:
+    text: '《Dive into Deep Learning》의 다층 신경망, 최적화, 합성곱과 순환 구조, 사전학습 예시입니다.'
+    knowledge: [deep-learning, neural, self-supervised, perceptron, ml.mlp, ml.activation, ml.softmax, ml.back, ml.cnn, ml.rnn, ml.lstm, ml.dropout, ml.norm, ml.adam, ml.loss, ml.ce, ml.transfer, ml.rate]
+    sources: [https://d2l.ai/]
+  ai.autograd:
+    text: PyTorch 공식 예제에서 연산 그래프와 역방향 자동 미분을 확인할 수 있습니다.
+    knowledge: [ml.torch]
+    sources: [https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html]
+  ai.generators:
+    text: 'GAN, VAE, DDPM 논문에서 표본을 생성하고 학습 신호를 얻는 서로 다른 방법을 설명합니다.'
+    knowledge: [vae, diffusion, generative, ml.gan, ml.latent, ml.denoise]
+    sources: [https://arxiv.org/abs/1406.2661, https://arxiv.org/abs/1312.6114, https://arxiv.org/abs/2006.11239]
+  ai.alignment:
+    text: CLIP의 이미지·문장 대응 학습과 RT-2의 시각·언어·행동 결합을 비교합니다.
+    knowledge: [multimodal, ml.contrast, ml.clip, ml.vla, ml.align]
+    sources: [https://arxiv.org/abs/2103.00020, https://arxiv.org/abs/2307.15818]
+events:
+  ml.history.adam:
+    year: 2014
+    stage: development
+    text: Kingma와 Ba가 잡음이 섞인 경사로 확률적 목적 함수를 최적화하는 Adam 알고리즘을 공개했다.
+    knowledge: [ml.adam]
+    sources: [https://arxiv.org/abs/1412.6980]

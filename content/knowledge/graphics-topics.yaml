@@ -1,0 +1,435 @@
+nodes:
+  gfx.model:
+    name: 모델 변환
+    english: Model Transformation
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [transforms]
+    summary: 물체가 정의된 로컬 좌표를 장면 공통 좌표로 옮깁니다. 같은 메시를 복제하지 않고 행렬만 바꿔 여러 위치와 크기로 배치할 수 있습니다.
+    application: [gfx.vertex]
+  gfx.view:
+    name: 뷰 변환
+    english: View Transformation
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [transforms]
+    summary: 월드 좌표를 카메라가 원점인 좌표계로 다시 표현합니다. 카메라가 오른쪽으로 움직이면 고정된 장면은 카메라 기준에서 왼쪽으로 이동합니다.
+    application: [gfx.vertex]
+  gfx.perspective:
+    name: 원근 투영
+    english: Perspective Projection
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [transforms]
+    summary: 카메라 중심을 지나는 광선과 영상면의 교점으로 위치를 정합니다. 멀리 있는 물체가 작게 보이며 깊이에 따라 평행선도 한 점으로 모여 보일 수 있습니다.
+    related: [gfx.ortho]
+    foundation: [gfx.divide]
+  gfx.ortho:
+    name: 직교 투영
+    english: Orthographic Projection
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [transforms]
+    summary: 영상면에 수직인 평행선으로 투영합니다. 깊이에 따른 축소가 없어 같은 방향의 부품 치수를 비교하기 쉽지만 거리를 크기로 짐작하기 어렵습니다.
+    aliases: [직교 평행 투영]
+  gfx.divide:
+    name: 원근 나눗셈
+    english: Perspective Divide
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [transforms]
+    summary: 클립 좌표의 공간 성분을 마지막 동차 성분으로 나눠 정규화 장치 좌표를 구합니다. 원근 투영에서는 이 단계에서 깊이에 따른 축소가 나타납니다.
+  gfx.mesh:
+    name: 삼각형 메시
+    english: Triangle Mesh
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [geometry-model]
+    summary: 꼭짓점과 세 인덱스로 연결된 면들을 모아 표면을 나타냅니다. 정점을 공유해 저장량을 줄이지만 날카로운 모서리에서 법선이나 텍스처 경계가 다르면 정점을 분리하기도 합니다.
+    foundation: [raster]
+  gfx.normal:
+    name: 표면 법선
+    english: Surface Normal
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [geometry-model]
+    summary: 접평면에 수직인 방향으로 빛의 입사각과 앞뒷면을 계산합니다. 비균일 축척에서는 위치와 같은 행렬로 바꾸면 수직성이 깨질 수 있습니다.
+    detail: |-
+      가역 선형 부분 $A$와 원래 법선 $n$에서 변환된 법선은 $(A^{-1})^\top n$에 평행합니다. 단위 길이가 필요하면 다시 정규화합니다.
+    application: [lighting]
+  gfx.bezier:
+    name: 베지에 곡선
+    english: Bézier Curve
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [geometry-model]
+    summary: 제어점의 가중합으로 시작점과 끝점을 잇습니다. 중간 제어점은 끝의 접선과 굽음을 바꾸지만 일반적으로 곡선 위에 놓이지 않습니다.
+    aliases: [Bezier Curve]
+    detail: |-
+      제어점 $P_0,P_1,P_2$가 만드는 이차 곡선은 $B(t)=(1-t)^2P_0+2t(1-t)P_1+t^2P_2$입니다. 매개변수 $t$는 0에서 1까지이며 같은 간격이 같은 이동 거리를 뜻하지 않습니다.
+    related: [gfx.spline]
+  gfx.spline:
+    name: B-스플라인
+    english: B-Spline
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [geometry-model]
+    summary: 구간별 다항식을 매듭에서 이어 복잡한 모양을 만듭니다. 각 기저 함수의 영향이 일부 구간에 한정되어 제어점 하나로 국소 형상을 수정할 수 있습니다.
+    aliases: [기저 스플라인]
+    application: [cad]
+  gfx.surface:
+    name: 매개 곡면
+    english: Parametric Surface
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [geometry-model]
+    summary: 두 매개변수로 공간의 점을 정합니다. 규칙적으로 표본을 뽑아도 매개화에 따라 실제 면적 밀도가 달라지므로 곡률이 큰 부분의 분할을 살핍니다.
+    application: [cad]
+  gfx.clip:
+    name: 클리핑
+    english: Clipping
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [rendering]
+    summary: 보이는 영역의 경계를 가로지르는 선이나 삼각형을 자릅니다. 물체 전체를 버리면 화면 안의 조각도 사라지므로 경계에 새 꼭짓점을 만듭니다.
+    application: [rendering]
+  gfx.depth:
+    name: 깊이 검사
+    english: Depth Test
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [rendering]
+    summary: 같은 화면 표본으로 들어오는 조각의 깊이를 보관한 값과 비교해 가려진 표면을 거릅니다. 반투명 물체는 뒤쪽 색도 필요하므로 혼합 순서를 별도로 고려합니다.
+    aliases: [Z 버퍼링]
+    application: [raster]
+  gfx.alpha:
+    name: 알파 합성
+    english: Alpha Compositing
+    kind: concept
+    nature: principle
+    fields: [graphics]
+    parents: [rendering]
+    summary: 전경이 덮는 비율이나 불투명도에 따라 배경 색을 섞습니다. 겹치는 반투명 층은 합성 순서가 바뀌면 색도 달라집니다.
+    detail: |-
+      불투명 배경의 선형 색 $B$와 미리 알파를 곱하지 않은 전경 색 $F$, 불투명도 $0\le\alpha\le1$이면 결과는 $C=\alpha F+(1-\alpha)B$입니다.
+    representative: history.rendering
+  gfx.bary:
+    name: 무게중심 좌표
+    english: Barycentric Coordinates
+    kind: concept
+    nature: principle
+    fields: [graphics]
+    parents: [raster]
+    summary: 삼각형 꼭짓점 세 개의 가중치로 평면 위 점을 나타냅니다. 내부 판정과 정점에 저장한 색의 보간에 씁니다.
+    aliases: [바리센트릭 좌표]
+    detail: |-
+      일직선 위에 놓이지 않은 정점 $A,B,C$에 대해 $P=uA+vB+wC$, $u+v+w=1$입니다. 세 가중치가 모두 음수가 아니면 점 $P$는 경계를 포함한 삼각형 안에 있습니다.
+    application: [texture]
+  gfx.antialias:
+    name: 앤티앨리어싱
+    english: Anti-Aliasing
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [raster]
+    summary: 화소보다 작은 경계가 깜빡이지 않게 여러 위치의 표본이나 면적 정보를 종합합니다. 표본 수를 늘리면 계산과 저장 비용도 커집니다.
+    aliases: [계단 현상 완화]
+  gfx.uv:
+    name: 텍스처 좌표
+    english: Texture Coordinates
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [texture]
+    summary: 삼차원 표면의 위치에 이차원 영상의 위치를 대응시킵니다. 구처럼 닫힌 표면을 펼치면 이음새나 늘어짐을 관리해야 합니다.
+    aliases: [UV 좌표]
+    foundation: [texture]
+  gfx.mip:
+    name: 밉맵
+    english: Mipmapping
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [texture]
+    summary: 미리 저역 통과한 여러 해상도의 텍스처를 저장합니다. 화면에서 작게 보이는 면은 낮은 해상도에서 읽어 무늬의 깜빡임을 줄입니다.
+    application: [texture]
+  gfx.gl:
+    name: 오픈지엘
+    english: OpenGL
+    kind: topic
+    nature: library
+    fields: [graphics]
+    parents: [gpu]
+    summary: 그래픽 명령과 상태를 지정하는 표준 API입니다. 구현 드라이버가 장치별 실행을 맡으므로 같은 명령 체계를 여러 장치에 적용할 수 있습니다.
+    related: [gfx.vulkan]
+  gfx.direct:
+    name: 다이렉트엑스
+    english: DirectX
+    kind: topic
+    nature: library
+    fields: [graphics]
+    parents: [gpu]
+    summary: 'Microsoft의 멀티미디어 API 모음입니다. 그중 Direct3D는 그래픽 자원과 셰이더, 그리기 단계를 연결해 3차원 장면을 출력합니다.'
+  gfx.vulkan:
+    name: 벌컨
+    english: Vulkan
+    kind: topic
+    nature: library
+    fields: [graphics]
+    parents: [gpu]
+    summary: '명령 버퍼와 메모리, 장치 간 동기화를 응용 프로그램이 명시적으로 관리하는 그래픽·계산 API입니다. 병렬 실행을 조정할 수 있지만 자원 수명 관리 부담도 커집니다.'
+    representative: gfx.history.vulkan
+  gfx.buffer:
+    name: 정점 버퍼
+    english: Vertex Buffer
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [gpu]
+    summary: '정점의 위치나 색, 텍스처 좌표를 그래픽 장치에서 읽을 수 있도록 모아 둡니다. 원소의 형식과 간격을 잘못 지정하면 같은 바이트도 다른 값으로 해석됩니다.'
+    application: [gfx.vertex]
+  gfx.vertex:
+    name: 정점 셰이더
+    english: Vertex Shader
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [shader]
+    summary: 입력 정점별로 좌표를 변환하고 다음 단계에 전달할 속성을 계산합니다. 보통 클립 공간의 위치를 출력하며 최종 화소 색을 직접 확정하지 않습니다.
+    aliases: [버텍스 셰이더]
+  gfx.fragment:
+    name: 프래그먼트 셰이더
+    english: Fragment Shader
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [shader]
+    summary: 래스터화에서 얻은 후보 조각의 속성으로 색 등을 계산합니다. 여러 조각이 같은 화소에 대응할 수 있으며 깊이 검사와 합성이 실제 결과를 바꿉니다.
+    aliases: [픽셀 셰이더]
+    application: [gfx.deferred]
+  gfx.radiance:
+    name: 복사휘도
+    english: Radiance
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 특정 방향으로 전달되는 복사속을 그 방향에 수직인 투영 면적과 입체각당으로 나타냅니다. 카메라에 들어오는 빛을 방향별로 기술하며 단위는 W/(m²·sr)입니다.
+    foundation: [gfx.irradiance, gfx.transport]
+  gfx.irradiance:
+    name: 복사조도
+    english: Irradiance
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 표면에 들어오는 복사속을 면적으로 나눈 물리량입니다. 모든 입사 방향의 복사휘도에 입사각의 코사인을 곱해 적분하며 단위는 W/m²입니다.
+  gfx.brdf:
+    name: 양방향 반사 분포 함수
+    english: Bidirectional Reflectance Distribution Function
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 한 방향에서 들어온 빛이 어떤 방향으로 얼마나 반사되는지 나타냅니다. 미소 입사 복사조도에 대한 반사 복사휘도 증가분의 비이며 단위는 역스테라디안입니다.
+    aliases: [BRDF]
+    foundation: [gfx.lambert, gfx.micro, gfx.transport]
+  gfx.lambert:
+    name: 램버트 확산 반사
+    english: Lambertian Reflection
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 일정한 입사 조명에서 보는 방향을 바꿔도 같은 반사 복사휘도를 갖는 이상적 무광 표면입니다. 광택이나 거울상을 표현하기에는 부족합니다.
+    detail: |-
+      확산 반사율 $0\le\rho\le1$일 때 반사 분포 함수는 $f_r=\rho/\pi$입니다. 입사 복사조도 $E$에 대해 반사 복사휘도는 $\rho E/\pi$가 됩니다.
+  gfx.micro:
+    name: 미세면 모형
+    english: Microfacet Model
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 거친 표면을 방향이 조금씩 다른 작은 거울들의 집합으로 봅니다. 미세면 법선의 분포와 서로 가리는 효과를 이용해 광택의 폭과 세기를 설명합니다.
+  gfx.fresnel:
+    name: 프레넬 반사
+    english: Fresnel Reflection
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [lighting]
+    summary: 경계면의 반사 비율은 입사각과 매질에 따라 달라집니다. 물 표면을 비스듬히 볼 때 반사가 강해지는 효과를 재질 표현에 반영합니다.
+    application: [gfx.micro]
+  gfx.transport:
+    name: 렌더링 방정식
+    english: Rendering Equation
+    kind: concept
+    nature: principle
+    fields: [graphics]
+    parents: [physical-render]
+    summary: 표면에서 나가는 빛을 자체 방출과 각 방향에서 들어와 반사된 빛의 합으로 나타냅니다. 다른 표면의 출력이 다시 입력이 되어 간접 조명이 생깁니다.
+    detail: |-
+      불투명한 표면의 한 점에서 $L_o=L_e+\int_{\Omega^+}f_r(\omega_i,\omega_o)L_i(\omega_i)(n\cdot\omega_i)\,d\omega_i$입니다. $L_o,L_e,L_i$는 출사·방출·입사 복사휘도입니다. 단위 법선 $n$ 위 반구 $\Omega^+$에서 입사 방향 $\omega_i$가 출사 방향 $\omega_o$에 주는 기여를 반사 분포 $f_r$로 적분합니다.
+    representative: history.physical-render
+    foundation: [gfx.path]
+  gfx.path:
+    name: 경로 추적
+    english: Path Tracing
+    kind: topic
+    nature: algorithm
+    fields: [graphics]
+    parents: [ray]
+    representative: history.physical-render
+    summary: 카메라에서 시작해 표면마다 다음 방향을 표집하고 빛 경로의 기여도를 평균합니다. 간접 조명을 계산하지만 광원에 이르는 경로를 드물게 뽑으면 잡음이 큽니다.
+    application: [gfx.global]
+  gfx.bvh:
+    name: 경계 체적 계층
+    english: Bounding Volume Hierarchy
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [physical-render]
+    summary: 여러 물체의 경계를 트리로 묶어 상위 경계를 빗나간 광선은 하위 도형과 검사하지 않습니다. 장면이 자주 바뀌면 계층 갱신 비용도 고려합니다.
+    aliases: [BVH]
+    application: [ray, collision]
+  gfx.global:
+    name: 전역 조명
+    english: Global Illumination
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [physical-render]
+    summary: 광원에서 직접 도달한 빛뿐 아니라 다른 표면을 거친 빛까지 고려합니다. 붉은 벽 가까이 놓인 흰 물체에 붉은 기운이 도는 현상을 설명합니다.
+    aliases: [글로벌 일루미네이션]
+  gfx.key:
+    name: 키프레임
+    english: Keyframe
+    kind: concept
+    nature: theory
+    fields: [graphics]
+    parents: [animation]
+    summary: 특정 시각의 자세나 속성값을 기록하고 그 사이를 보간합니다. 끝점이 같아도 보간 곡선의 기울기에 따라 가속과 감속이 달라집니다.
+    application: [gfx.skeleton]
+  gfx.skeleton:
+    name: 골격 애니메이션
+    english: Skeletal Animation
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [animation]
+    summary: 관절 계층의 상대 자세를 시간에 따라 바꾸고 부모에서 자식으로 변환을 누적합니다. 같은 골격을 공유하는 여러 메시에서 동작을 재사용할 수 있습니다.
+    foundation: [gfx.skin]
+    implementation: [gfx.unity]
+  gfx.skin:
+    name: 선형 혼합 스키닝
+    english: Linear Blend Skinning
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [animation]
+    summary: 뼈별 변환 결과를 가중 평균해 정점 위치를 정합니다. 구현이 단순하지만 관절을 크게 비틀면 회전의 평균이 부피를 줄일 수 있습니다.
+    aliases: [LBS]
+    detail: |-
+      기준 자세의 동차 정점 $p$에 대해 $p'=\sum_i w_iT_ip$입니다. $T_i$는 기준에서 현재까지 뼈별 변환, $w_i$는 합이 1인 음이 아닌 영향도입니다.
+  gfx.blend:
+    name: 애니메이션 블렌딩
+    english: Animation Blending
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [animation]
+    summary: 걷기와 달리기 같은 여러 동작의 자세를 가중 결합합니다. 디딤 시점이 어긋나면 발이 지면에서 미끄러져 보여 재생 위상을 맞춥니다.
+  gfx.lod:
+    name: 상세 수준 선택
+    english: Level of Detail
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [real-render]
+    summary: 화면에서 작아진 물체를 단순한 메시로 바꿔 정점 수를 줄입니다. 경계에서 모델이 갑자기 바뀌면 눈에 띄므로 전환 구간을 조정합니다.
+    aliases: [LOD]
+    implementation: [gfx.unity]
+  gfx.frustum:
+    name: 시야 절두체 컬링
+    english: Frustum Culling
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [real-render]
+    summary: 카메라가 볼 수 있는 영역 밖에 완전히 놓인 물체를 그리기 전에 제외합니다. 경계가 느슨하면 보이지 않는 물체도 일부 남지만 검사 자체는 빨라집니다.
+    application: [engines]
+  gfx.back:
+    name: 뒷면 제거
+    english: Back-Face Culling
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [real-render]
+    summary: 투영된 꼭짓점 순서로 뒤를 향한 면을 가려냅니다. 닫힌 불투명 물체에서는 유용하지만 양면이 보이는 얇은 표면에는 주의합니다.
+  gfx.deferred:
+    name: 지연 셰이딩
+    english: Deferred Shading
+    kind: topic
+    nature: method
+    fields: [graphics]
+    parents: [real-render]
+    summary: 보이는 표면의 법선과 재질 등을 버퍼에 기록한 뒤 조명을 계산합니다. 광원이 많을 때 유용하지만 여러 버퍼를 읽고 쓰며 반투명 처리가 까다롭습니다.
+  gfx.unity:
+    name: 유니티
+    english: Unity
+    kind: topic
+    nature: platform
+    fields: [graphics]
+    parents: [engines]
+    summary: 장면의 물체와 구성 요소를 조합하고 렌더링과 애니메이션을 실행하는 엔진입니다. 카메라별 품질과 메시 상세 수준을 조절해 실시간 장면의 부하를 관리합니다.
+references:
+  graphics.geometry:
+    text: 'MIT 6.837의 곡선과 곡면, 카메라 변환, 래스터화 강의와 좌표 공간별 투영 예시입니다.'
+    knowledge: [graphics-intro, geometry-model, transforms, raster, gfx.model, gfx.view, gfx.perspective, gfx.ortho, gfx.divide, gfx.mesh, gfx.normal, gfx.bezier, gfx.spline, gfx.surface, gfx.bary, gfx.antialias]
+    sources: [https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/pages/lecture-notes/, https://learnopengl.com/Getting-started/Coordinate-Systems]
+  graphics.screen:
+    text: 'LearnOpenGL의 텍스처 필터링과 깊이, 혼합 연산 및 Direct3D의 래스터 파이프라인 해설입니다.'
+    knowledge: [rendering, raster, texture, shader, gfx.clip, gfx.depth, gfx.alpha, gfx.uv, gfx.mip, gfx.vertex, gfx.fragment]
+    sources: [https://learnopengl.com/Getting-started/Textures, https://learnopengl.com/Advanced-OpenGL/Depth-testing, https://learnopengl.com/Advanced-OpenGL/Blending, https://learn.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-graphics-pipeline]
+  graphics.api:
+    text: Khronos와 Microsoft의 그래픽스 API 설명에서 애플리케이션과 그래픽 장치의 책임을 비교합니다.
+    knowledge: [gpu, shader, gfx.gl, gfx.direct, gfx.vulkan, gfx.buffer]
+    sources: [https://www.khronos.org/opengl/, https://docs.vulkan.org/guide/latest/what_is_vulkan.html, https://learn.microsoft.com/en-us/windows/win32/directx, https://learn.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-graphics-pipeline]
+  graphics.pbr:
+    text: '《Physically Based Rendering》 4판의 빛의 측정과 표면 반사, 가속 구조, 광전달 적분과 표본화입니다.'
+    knowledge: [lighting, physical-render, ray, gfx.radiance, gfx.irradiance, gfx.brdf, gfx.lambert, gfx.micro, gfx.fresnel, gfx.transport, gfx.path, gfx.bvh, gfx.global]
+    sources: [https://pbr-book.org/4ed/contents]
+  graphics.animation:
+    text: 'MIT 그래픽스 강의, LearnOpenGL의 골격 변형 예제와 Unity 애니메이션 시스템 문서입니다.'
+    knowledge: [animation, engines, gfx.key, gfx.skeleton, gfx.skin, gfx.blend, gfx.unity]
+    sources: [https://ocw.mit.edu/courses/6-837-computer-graphics-fall-2012/pages/lecture-notes/, https://learnopengl.com/Guest-Articles/2020/Skeletal-Animation, https://docs.unity3d.com/6000.0/Documentation/Manual/AnimationOverview.html]
+  graphics.runtime:
+    text: Unity의 메시 상세 수준 선택과 LearnOpenGL의 시야 절두체 제거 및 지연 음영 처리 예시를 비교합니다.
+    knowledge: [real-render, engines, gfx.lod, gfx.frustum, gfx.back, gfx.deferred, gfx.unity]
+    sources: [https://docs.unity3d.com/6000.0/Documentation/Manual/LevelOfDetail.html, https://learnopengl.com/Guest-Articles/2021/Scene/Frustum-Culling, https://learnopengl.com/Advanced-Lighting/Deferred-Shading, https://learnopengl.com/Advanced-OpenGL/Face-culling]
+events:
+  gfx.history.ray:
+    year: 1980
+    stage: development
+    text: Whitted는 눈에서 출발한 광선이 표면을 만날 때 반사와 굴절을 재귀적으로 따라가고 광원까지의 가림을 검사해 그림자를 표현했다.
+    knowledge: [ray, physical-render]
+    sources: [https://people.computing.clemson.edu/~ekp/courses/dpa8090/assets/papers/Whitted1980RayTracing.pdf]
+  gfx.history.vulkan:
+    year: 2016
+    stage: development
+    text: Khronos가 병렬 명령 준비와 장치 자원 제어를 응용 프로그램에서 다루는 Vulkan 1.0 명세를 공개했다.
+    knowledge: [gfx.vulkan, gpu]
+    sources: [https://www.khronos.org/news/press/khronos-releases-vulkan-1-0-specification]

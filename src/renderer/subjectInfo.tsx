@@ -142,7 +142,7 @@ export function SubjectInfo({
       ))}
       {!paths.length && !targets.length && <small>학습 콘텐츠 준비 예정</small>}
       <p>
-        연표 위치 · {dates[name]}{" "}
+        역사적 시기 · {dates[name]}{" "}
         {item.since !== undefined
           ? "(등장 시기)"
           : years[name] !== undefined

@@ -8,6 +8,7 @@ nodes:
     summary: 구조물이 움직이지 않는 조건을 힘과 모멘트의 평형으로 구합니다. 자유물체도와 지점 반력으로 트러스와 보의 하중을 계산합니다.
     prerequisite: [materials]
     representative: history.statics
+    detail: 하나의 구조를 어디에서 잘라 볼지에 따라 내부 힘이 외력으로 드러납니다. 평형식보다 미지 반력이 많으면 지지점 변위와 부재의 강성까지 고려해야 합니다.
   materials:
     name: 재료역학
     english: Mechanics of Materials
@@ -18,6 +19,7 @@ nodes:
     foundation: [machine, deform]
     keywords: [고체역학]
     representative: history.materials
+    detail: 같은 힘을 더 얇은 부재에 걸면 단면당 힘이 커집니다. 강도가 충분해도 처짐이 크면 맞물림이 틀어지므로 파손 여부와 변형 허용치를 따로 평가합니다.
   machine:
     name: 기계요소설계
     english: Machine Element Design
@@ -28,6 +30,7 @@ nodes:
     related: [cad]
     keywords: [기계 설계]
     representative: history.machine
+    detail: '감속비를 높이면 이상적으로 같은 입력 토크로 더 큰 부하를 돌릴 수 있지만 최대 출력 속도는 낮아집니다. 실제 축에서는 손실과 유격, 반복 하중을 함께 계산합니다.'
   vibration:
     name: 진동공학
     english: Mechanical Vibrations
@@ -37,6 +40,7 @@ nodes:
     summary: "주기적 힘에 의한 과도한 진폭을 예측합니다. 고유진동수와 감쇠, 모드 형상을 구해 회전기계의 방진 구조를 설계합니다."
     related: [dynamics]
     representative: milestone.waves.1747
+    detail: 모터 속도를 두 배로 높일 때 진폭도 두 배가 되는 것은 아닙니다. 가진 주파수와 고유진동수가 가까워지면 작은 힘에도 크게 흔들려 속도 범위와 지지 구조를 함께 정해야 합니다.
   thermal:
     name: 열 및 유체 시스템
     english: Thermal and Fluid Systems
@@ -47,6 +51,7 @@ nodes:
     summary: 열과 유체를 운반하는 장치의 성능을 분석합니다. 열전달과 압력 손실을 함께 계산해 냉각 회로와 열교환기를 선정합니다.
     related: [fluid-power]
     representative: milestone.thermo
+    detail: 유로를 좁히면 유속이 높아져 대류가 강해질 수 있지만 마찰 손실도 커집니다. 제거하는 열량과 펌프에 필요한 동력을 같은 운전점에서 비교합니다.
   cad:
     name: 컴퓨터 지원 설계와 해석
     english: Computer-Aided Design and Engineering
@@ -56,8 +61,8 @@ nodes:
     summary: 설계 의도를 도면과 디지털 형상에 보존합니다. 치수·공차와 구속 조건을 정의하고 해석 모델로 바꿔 조립 간섭과 강성을 검토합니다.
     related: [geometry-model]
     application: [manufacturing]
-    keywords: [CAD, CAE]
     representative: milestone.cad
+    detail: 조립 구멍이 항상 판의 중앙에 있어야 한다면 판 폭의 절반이라는 관계를 남깁니다. 해석 단계에서는 실제 지지 조건과 하중을 추가해야 하므로 형상만 정밀하게 그려도 거동이 결정되지는 않습니다.
   manufacturing:
     name: 제조공학
     english: Manufacturing Engineering
@@ -68,6 +73,7 @@ nodes:
     summary: "재료를 요구 형상으로 가공하는 공정을 선택합니다. 성형과 절삭, 조립의 오차와 원가를 비교해 생산 순서와 검사 지점을 정합니다."
     foundation: [production]
     representative: history.production
+    detail: 금형 제작에 드는 고정비는 생산량이 늘수록 개당 부담이 작아집니다. 시제품과 양산품의 재료가 같더라도 필요한 정밀도와 수량에 따라 적합한 공정은 달라집니다.
   mechatronics:
     name: 메카트로닉스
     english: Mechatronics
@@ -78,6 +84,7 @@ nodes:
     related: [control]
     application: [integration]
     representative: history.mechatronics
+    detail: '축 위치를 모터에서만 읽으면 감속기 이후의 틈새는 보이지 않습니다. 센서 위치, 기계 강성, 제어 대역폭을 함께 검토해야 목표 끝점의 오차를 줄일 수 있습니다.'
   drawing:
     name: 기계제도
     english: Mechanical Drawing
@@ -85,6 +92,7 @@ nodes:
     nature: method
     fields: [mechanical]
     parents: [cad]
+    summary: '도면의 투상과 단면, 치수 및 공차로 제작자와 검사자가 같은 형상 조건을 해석하게 합니다. 축척으로 잰 거리보다 명시한 치수와 기준을 따릅니다.'
   actuation:
     name: 센서와 액추에이터
     english: Sensors and Actuators
@@ -92,11 +100,12 @@ nodes:
     nature: hardware
     fields: [mechanical, automation]
     parents: [mechatronics]
+    summary: 센서는 물리 상태를 측정 신호로 바꾸고 액추에이터는 공급받은 에너지를 힘이나 운동으로 바꿉니다. 회전 엔코더와 모터를 짝지으면 실제 이동을 읽으며 명령을 고칠 수 있습니다.
 events:
   milestone.cad:
     year: 1963
     text: 서덜랜드가 MIT에 제출한 박사논문에서 화면 위 도형과 제약을 대화식으로 편집하는 Sketchpad를 설명했다.
-    knowledge: [cad, geometry-model, graphics-intro]
+    knowledge: [cad, geometry-model, graphics-intro, mech.cad]
     sources: [https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-574.pdf]
     stage: development
   archimedes.balance:

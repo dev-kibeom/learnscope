@@ -1,0 +1,453 @@
+nodes:
+  rob.diff:
+    name: 차동 구동
+    english: Differential Drive
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [mobile]
+    summary: 좌우 바퀴의 회전 속도를 따로 바꿔 전진과 회전을 만듭니다. 서로 반대로 같은 속도로 돌면 두 바퀴의 중점이 제자리에서 회전합니다.
+    detail: |-
+      평면 순수 구름에서 전진 속도 $v=r(\omega_R+\omega_L)/2$ m/s, 반시계 요 속도 $\Omega=r(\omega_R-\omega_L)/b$ rad/s입니다. $r,b$는 바퀴 반지름과 좌우 간격(m), $\omega_R,\omega_L$은 전진을 양으로 한 우·좌 각속도(rad/s)입니다.
+    foundation: [rob.odom]
+  rob.nonholonomic:
+    name: 비홀로노믹 구속
+    english: Nonholonomic Constraint
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [mobile]
+    summary: 위치만의 관계로 환원할 수 없는 속도 제약입니다. 옆으로 바로 움직일 수 없는 차도 앞뒤로 여러 차례 조향하면 옆 주차 공간에 들어갈 수 있습니다.
+    application: [rob.bicycle, rob.diff]
+  rob.bicycle:
+    name: 자전거 모형
+    english: Kinematic Bicycle Model
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [mobile]
+    summary: 앞뒤 바퀴 쌍을 각각 하나로 합쳐 조향각에 따른 차체 움직임을 근사합니다. 옆 미끄러짐이 적은 저속 주행에 적합합니다.
+    detail: |-
+      축간 거리 $L$ m, 앞바퀴 조향각 $\delta$, 뒷축 중심 속도 $v$ m/s에서 방향각 $\theta$의 시간 변화율은 $\dot\theta=v\tan\delta/L$ rad/s입니다.
+  rob.odom:
+    name: 바퀴 주행 거리 추정
+    english: Wheel Odometry
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [mobile]
+    summary: 바퀴 회전량에서 이동량을 구해 이전 자세에 누적합니다. 짧은 구간에서는 매끄럽지만 미끄러짐과 바퀴 지름 오차가 계속 쌓입니다.
+    aliases: [휠 오도메트리]
+    application: [localization]
+  rob.lidar:
+    name: 라이다
+    english: Light Detection and Ranging
+    kind: topic
+    nature: hardware
+    fields: [robotics]
+    parents: [perception]
+    summary: 빛을 쏘아 반사 신호로 거리를 잽니다. 여러 방향의 측정값을 모아 윤곽을 얻지만 유리와 검은 표면에서는 반사 경로와 신호 세기에 주의합니다.
+    aliases: [LiDAR]
+    detail: |-
+      펄스 왕복 시간 $\Delta t$초, 매질 내 광속 $c$ m/s에서 정지 대상까지 거리 $d=c\Delta t/2$ m입니다. 송수신점이 같고 직접 반사된 경우입니다.
+    application: [rob.grid, localization]
+  rob.grid:
+    name: 점유 격자 지도
+    english: Occupancy Grid Map
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [perception]
+    summary: 공간을 셀로 나누고 각 셀이 점유됐을 확률을 센서 관측으로 갱신합니다. 측정한 빈 공간과 아직 확인하지 못한 공간을 구별해야 합니다.
+    application: [navigation]
+  rob.landmark:
+    name: 랜드마크
+    english: Landmark
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [perception]
+    summary: 여러 시점에서 반복해 관측할 수 있는 기준 특징입니다. 반복 무늬가 많은 복도에서는 비슷한 특징끼리 잘못 연결해 위치가 갑자기 바뀔 수 있습니다.
+    application: [fastslam]
+  rob.range:
+    name: 거리 관측 모형
+    english: Range Sensor Model
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [perception]
+    summary: 주어진 자세와 지도에서 측정할 거리의 분포를 예측합니다. 예상보다 짧은 반사와 반사 실패를 구분하면 지나가는 사람을 고정 벽으로 오해하는 일을 줄입니다.
+    application: [rob.mcl]
+  rob.sync:
+    name: 센서 시간 정렬
+    english: Sensor Time Synchronization
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [fusion]
+    summary: 수신 시각과 측정 시각을 구분하고 보간이나 시계 보정으로 같은 시점의 상태에 연결합니다. 빠르게 회전하면 작은 시간 차도 큰 방향 차로 보입니다.
+    application: [rob.vio]
+  rob.weight:
+    name: 독립 측정값 융합
+    english: Inverse-Variance Sensor Fusion
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [fusion]
+    summary: 같은 값을 재는 독립적이고 편향 없는 측정에는 분산이 작은 쪽에 큰 가중치를 줍니다. 같은 원자료를 두 번 쓰면 불확실성을 과소평가할 수 있습니다.
+    detail: |-
+      양의 분산 $\sigma_i^2$와 측정값 $z_i$에서 $\hat x=(\sum_i z_i/\sigma_i^2)/(\sum_i1/\sigma_i^2)$입니다. 한 시점의 공통 스칼라 값을 선형 결합합니다.
+  rob.vio:
+    name: 시각·관성 주행 거리 추정
+    english: Visual-Inertial Odometry
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [fusion]
+    summary: 영상의 특징 이동과 관성 측정의 빠른 운동 변화를 함께 이용합니다. 급격한 회전과 짧은 가림을 보완하지만 시간 정렬과 센서 사이 자세를 알아야 합니다.
+    aliases: [VIO]
+    application: [orb-slam3]
+  rob.bayes:
+    name: 베이즈 필터
+    english: Bayes Filter
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [localization]
+    summary: 이전 믿음을 운동 모형으로 예측한 뒤 새 관측의 우도로 가중하고 정규화합니다. 위치가 모호하면 확률분포의 봉우리가 여러 개일 수 있습니다.
+    detail: |-
+      이산 상태 $x$에 대한 예측 확률 $\bar p(x)$와 관측 $z$의 우도 $p(z\mid x)$에서 사후 확률은 $p(x\mid z)\propto p(z\mid x)\bar p(x)$입니다. 모든 상태에 걸친 합이 1이 되도록 나눕니다.
+    foundation: [rob.particle]
+  rob.particle:
+    name: 입자 필터
+    english: Particle Filter
+    kind: topic
+    nature: algorithm
+    fields: [robotics, controls]
+    parents: [localization, estimation]
+    summary: 상태 분포를 가중 표본으로 나타내고 운동 모형으로 전파한 뒤 관측 우도로 가중치를 조정합니다. 소수 표본에 가중치가 몰리면 다시 뽑지만 다양성이 줄 수 있습니다.
+    aliases: [PF]
+    foundation: [rob.mcl, fastslam]
+  rob.mcl:
+    name: 몬테카를로 위치 추정
+    english: Monte Carlo Localization
+    kind: topic
+    nature: algorithm
+    fields: [robotics]
+    parents: [localization]
+    summary: 지도 위의 여러 위치와 방향에 입자를 놓고 이동과 관측으로 가능성 높은 자세를 좁힙니다. 대칭적인 공간에서는 멀리 떨어진 후보를 함께 유지할 수 있습니다.
+    aliases: [MCL]
+    representative: milestone.localization.1999
+    application: [rob.global]
+  rob.global:
+    name: 전역 위치 추정
+    english: Global Localization
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [localization]
+    summary: 시작 위치를 모르는 채 지도 전체에서 자세를 찾습니다. 가까운 예측 주위에서 오차만 보정하는 추적보다 넓은 후보 집합이 필요합니다.
+  rob.loop:
+    name: 루프 폐쇄
+    english: Loop Closure
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [slam]
+    summary: 이미 지나간 장소를 알아보고 과거와 현재 자세 사이에 제약을 추가해 누적 오차를 줄입니다. 잘못된 재방문 판정은 지도 전체를 뒤틀 수 있습니다.
+    aliases: [폐루프 검출과 보정]
+  rob.graph:
+    detail: '자세 집합 $X$에서 상대 관측과 예측의 국소 오차를 $e_{ij}(X)$라 하자. 간선마다 양의 정부호인 오차 공분산의 역행렬 $W_{ij}$로 $\sum_{(i,j)} e_{ij}^TW_{ij}e_{ij}$를 최소화하면 불확실한 방향의 오차에 작은 가중치가 붙는다.'
+    name: 자세 그래프 최적화
+    english: Pose Graph Optimization
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [slam]
+    summary: '자세를 정점, 자세 간 상대 관측을 간선으로 두고 측정과 추정의 불일치를 줄입니다. 하나의 기준을 고정해야 전체 지도의 임의 이동과 회전을 제거할 수 있습니다.'
+    application: [rob.loop]
+  rob.ba:
+    name: 번들 조정
+    english: Bundle Adjustment
+    kind: topic
+    nature: method
+    fields: [robotics, vision]
+    parents: [slam, multiview]
+    summary: 여러 영상의 카메라 자세와 공간점 위치를 함께 바꾸어 재투영 오차를 줄입니다. 단안 복원은 기준 척도를 고정하지 않으면 같은 투영을 만드는 해가 많습니다.
+    aliases: [BA]
+    application: [orb-slam]
+  rob.association:
+    name: 자료 연관
+    english: Data Association
+    kind: concept
+    nature: theory
+    fields: [robotics, vision]
+    parents: [slam, tracking]
+    summary: 새 관측이 기존 지도 특징이나 추적 대상 중 무엇에 대응하는지 정합니다. 단순 거리 외에 관측 오차와 외형을 함께 고려할 수 있습니다.
+    aliases: [데이터 연관]
+    application: [sort, rob.loop]
+  rob.nav2:
+    name: 내비게이션2
+    english: Navigation2
+    kind: topic
+    nature: framework
+    fields: [robotics]
+    parents: [navigation]
+    summary: 'ROS 2에서 지도와 센서 정보를 받아 경로 계획, 제어와 작업 실행을 조합하는 프레임워크입니다. 전역 경로와 순간 속도 명령을 서로 다른 모듈이 담당합니다.'
+    aliases: [Nav2]
+  rob.cost:
+    name: 비용 지도
+    english: Costmap
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [navigation]
+    summary: 장애물과의 거리와 통과 가능성을 격자의 이동 비용으로 나타냅니다. 장애물 주변까지 비용을 높이면 벽에 바짝 붙은 경로를 덜 선택하게 됩니다.
+    aliases: [코스트맵]
+    application: [rob.local]
+  rob.follow:
+    name: 경로 추종
+    english: Path Tracking
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [navigation]
+    summary: 정해진 기하 경로에서 벗어난 위치와 방향을 줄이도록 이동 명령을 정합니다. 각 지점의 도착 시각까지 맞추는 궤적 추종과 목표가 다릅니다.
+    implementation: [rob.nav2]
+  rob.pure:
+    name: 순수 추종법
+    english: Pure Pursuit
+    kind: topic
+    nature: algorithm
+    fields: [robotics]
+    parents: [navigation, rob.follow]
+    summary: 경로 앞쪽의 목표점을 지나는 원호로 조향을 정합니다. 내다보는 거리가 길면 급한 굽이를 잘라 지나갈 수 있습니다.
+    detail: |-
+      차체 전방을 $x$, 왼쪽을 $y$로 할 때 목표점의 측방 좌표 $y_L$와 직선거리 $L>0$가 m이면 곡률은 $\kappa=2y_L/L^2$로 단위는 $\mathrm{m}^{-1}$입니다.
+    representative: rob.history.pursuit
+  rob.local:
+    name: 국소 장애물 회피
+    english: Local Obstacle Avoidance
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [navigation]
+    summary: 가까운 센서 관측과 운행 제약에 따라 단기 움직임을 고릅니다. 전역적으로 길이 막힌 경우에는 주변 장애물 회피만으로 목표 도달을 보장할 수 없습니다.
+  ros.node:
+    name: ROS 2 노드
+    english: ROS 2 Node
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [ros2]
+    summary: 센서 처리나 제어처럼 통신에 참여하는 계산 단위입니다. 프로세스 하나에 여러 노드를 배치할 수 있어 노드 경계와 운영체제 프로세스 경계는 다릅니다.
+  ros.topic:
+    name: ROS 2 토픽
+    english: ROS 2 Topic
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [ros2]
+    summary: 발행자가 이름과 타입을 맞춰 보낸 메시지를 구독자에게 전달하는 통로입니다. 연속되는 센서 자료처럼 개별 응답이 필요 없는 흐름에 적합합니다.
+    foundation: [ros.action]
+  ros.service:
+    name: ROS 2 서비스
+    english: ROS 2 Service
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [ros2]
+    summary: 클라이언트의 요청 하나에 서버가 결과를 돌려줍니다. 짧은 질의에 적합하며 장시간 작업의 중간 진행률은 별도로 다뤄야 합니다.
+    foundation: [ros.action]
+  ros.action:
+    name: ROS 2 액션
+    english: ROS 2 Action
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [ros2]
+    summary: '목표별로 수행 상태와 피드백, 최종 결과를 구별하고 취소를 요청할 수 있습니다. 목적지 이동처럼 완료까지 시간이 걸리는 작업에 씁니다.'
+  ros.qos:
+    name: ROS 2 서비스 품질 정책
+    english: ROS 2 Quality of Service
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [ros2]
+    summary: 전송 신뢰도와 이력 보관 등 전달 조건을 정합니다. 발행자가 제공하는 수준이 구독자의 요구와 맞지 않으면 같은 이름이라도 연결되지 않을 수 있습니다.
+    aliases: [ROS 2 QoS]
+    application: [ros.topic]
+  ros.tf:
+    name: 좌표 변환 라이브러리
+    english: tf2
+    kind: topic
+    nature: library
+    fields: [robotics]
+    parents: [ros2]
+    summary: 시간에 따라 바뀌는 좌표계 관계를 트리에 저장해 특정 시점의 변환을 조회합니다. 이동 중에는 최신 자세와 영상 촬영 시점의 자세가 다를 수 있습니다.
+    application: [perception]
+  rob.mapf:
+    name: 다중 에이전트 경로 탐색
+    english: Multi-Agent Pathfinding
+    kind: topic
+    nature: problem
+    fields: [robotics]
+    parents: [multi]
+    summary: 각 이동체가 목표로 향하면서 같은 시각에 충돌하지 않도록 경로를 함께 구합니다. 한 정점의 동시 점유와 마주 오는 교환 통과를 구별합니다.
+    aliases: [MAPF]
+    representative: milestone.multi
+  rob.makespan:
+    detail: '공통 출발 후 로봇 $i$가 끝날 때까지 걸린 시간이 $T_i$초이면 전체 소요 시간은 $\max_i T_i$초다. 먼저 도착한 로봇의 시간을 더 줄여도 이 값은 그대로일 수 있다.'
+    name: 전체 완료 시간
+    english: Makespan
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [multi]
+    summary: 동시에 출발한 로봇 가운데 마지막 로봇이 과제를 끝낸 시각까지 걸린 시간입니다. 각자의 이동 시간 합을 줄여도 병목에 걸린 한 대가 전체 완료를 늦출 수 있습니다.
+    application: [rob.mapf]
+  rob.reserve:
+    name: 시공간 예약
+    english: Space-Time Reservation
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [multi]
+    summary: 로봇이 사용할 위치와 시간을 함께 기록해 다른 경로가 같은 자원을 점유하지 않게 합니다. 순차 예약에서는 우선순위 때문에 가능한 조합을 놓칠 수 있습니다.
+    application: [rob.mapf]
+  rob.assign:
+    name: 다중 로봇 작업 할당
+    english: Multi-Robot Task Allocation
+    kind: topic
+    nature: problem
+    fields: [robotics]
+    parents: [multi]
+    summary: '작업 위치와 각 로봇의 능력, 비용을 고려해 담당을 정합니다. 개별 이동 비용만 작게 해도 공용 통로의 혼잡 때문에 실제 완료는 늦어질 수 있습니다.'
+    aliases: [MRTA]
+    related: [rob.mapf]
+  rob.autonomy:
+    name: 자율성 수준
+    english: Level of Autonomy
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [hri]
+    summary: 사람과 로봇 중 누가 판단과 실행을 담당하는지 나타냅니다. 길 선택은 로봇이 맡고 목적지 변경은 사람이 맡는 등 기능별 구분이 필요합니다.
+    related: [rob.tele]
+  rob.tele:
+    name: 원격 조작
+    english: Teleoperation
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [hri]
+    summary: 사용자가 원격 영상과 감각 피드백을 보며 로봇에 명령합니다. 통신 지연이 크면 명령과 결과를 연결하기 어려워 현장 자율 기능을 함께 사용합니다.
+  rob.social:
+    name: 사회적 신호
+    english: Social Cue
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [hri]
+    summary: '시선이나 몸의 방향, 말투로 다음 행동과 주의 대상을 전달합니다. 같은 신호도 문화와 사용 상황에 따라 의미가 다를 수 있습니다.'
+    related: [rob.trust]
+  rob.trust:
+    name: 신뢰 조정
+    english: Trust Calibration
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [hri]
+    summary: 사용자가 예상하는 능력과 실제로 가능한 범위를 맞춥니다. 성공률뿐 아니라 실패 상황을 이해하고 필요할 때 개입하는지도 평가합니다.
+  rob.imitation:
+    name: 모방 학습
+    english: Imitation Learning
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [intelligence]
+    summary: 전문가가 시연한 행동에서 정책을 학습합니다. 보상 설계 부담을 줄이지만 시범에 없던 상황을 만났을 때의 일반화가 문제입니다.
+    aliases: [시연 학습]
+    application: [rt1, diffusion-policy]
+  rob.bc:
+    detail: '연속 행동의 한 예로 관측 $o_i$에서 정책 $\pi_\theta$가 시범 행동 $a_i$를 재현하도록 $\sum_i\lVert\pi_\theta(o_i)-a_i\rVert^2$를 줄인다. $\theta$는 학습 변수다. 서로 다른 두 행동이 모두 가능하면 평균 행동이 오히려 부적합할 수 있다.'
+    name: 행동 복제
+    english: Behavior Cloning
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [intelligence, rob.imitation]
+    summary: 시범의 관측과 행동 쌍을 지도학습합니다. 작은 예측 오차가 시범에서 벗어난 상태를 만들고 이후 더 큰 오차로 이어질 수 있습니다.
+    aliases: [BC]
+    development: [rob.dagger]
+  rob.dagger:
+    name: 데이터 집계 모방 학습
+    english: Dataset Aggregation
+    kind: topic
+    nature: algorithm
+    fields: [robotics]
+    parents: [intelligence, rob.imitation]
+    summary: 학습한 정책이 실제로 방문하는 상태에 대해 전문가의 행동을 추가로 받아 재학습합니다. 분포 차이를 줄이는 대신 반복적인 전문가 피드백이 필요합니다.
+    aliases: [DAgger]
+    representative: rob.history.dagger
+  rob.chunk:
+    name: 행동 구간 예측
+    english: Action Chunking
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [intelligence]
+    summary: 한 관측에서 여러 단계의 동작을 함께 예측합니다. 연속적인 동작을 생성할 수 있지만 너무 오래 새 관측을 반영하지 않으면 갑작스러운 변화에 대응하기 어렵습니다.
+    application: [diffusion-policy]
+references:
+  robotics.mobile:
+    text: 《Modern Robotics》 13장의 차륜 운동 제약과 《Introduction to Robotics and Perception》의 이동·센싱 모형입니다.
+    knowledge: [mobile, perception, rob.diff, rob.nonholonomic, rob.bicycle, rob.odom, rob.lidar, rob.grid, rob.landmark, rob.range]
+    sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf, https://www.roboticsbook.org/intro.html]
+  robotics.estimation:
+    text: '《Probabilistic Robotics》와 《Introduction to Robotics and Perception》의 베이즈 필터, 관측 모형과 지도 표현을 참고합니다.'
+    knowledge: [localization, fusion, rob.sync, rob.weight, rob.vio, rob.bayes, rob.particle, rob.mcl, rob.global]
+    sources: [https://mitpress.mit.edu/9780262201629/probabilistic-robotics/, https://www.roboticsbook.org/intro.html]
+  robotics.mapping:
+    text: 'Cadena 등의 SLAM 조사 논문은 관측 대응과 최적화, 강인성의 열린 문제를 구별합니다.'
+    knowledge: [slam, rob.loop, rob.graph, rob.ba, rob.association]
+    sources: [https://arxiv.org/abs/1606.05830]
+  robotics.navigation:
+    text: Nav2 공식 저장소와 Regulated Pure Pursuit 논문은 계획·추종·근접 장애물 처리의 역할을 구분합니다.
+    knowledge: [navigation, rob.nav2, rob.cost, rob.follow, rob.pure, rob.local]
+    sources: [https://github.com/ros-navigation/navigation2, https://arxiv.org/abs/2305.20026]
+  robotics.ros:
+    text: 'ROS 2 핵심 통신 예제, 액션 설계와 서비스 품질 정책, geometry2 변환 도구입니다.'
+    knowledge: [ros, ros2, ros.node, ros.topic, ros.service, ros.action, ros.qos, ros.tf]
+    sources: [https://github.com/ros2/examples, https://design.ros2.org/articles/actions.html, https://design.ros2.org/articles/qos.html, https://github.com/ros2/geometry2]
+  robotics.mapf:
+    text: '다중 에이전트 경로 탐색의 충돌 정의와 목적 함수, 다중 주체 계획을 비교합니다.'
+    knowledge: [multi, rob.mapf, rob.makespan, rob.reserve, rob.assign]
+    sources: [https://arxiv.org/abs/1906.08291, https://lavalle.pl/planning/]
+  robotics.hri:
+    text: 'Bartneck 등의 인간·로봇 상호작용 교재에서 사회적 신호와 협업, 연구 설계를 살핍니다.'
+    knowledge: [hri, rob.autonomy, rob.tele, rob.social, rob.trust]
+    sources: [https://www.human-robot-interaction.org/]
+  robotics.imitation:
+    text: Ross 등의 순차적 모방 학습과 확산 정책의 행동 시퀀스 예측 연구입니다.
+    knowledge: [intelligence, rob.imitation, rob.bc, rob.dagger, rob.chunk]
+    sources: [https://proceedings.mlr.press/v15/ross11a.html, https://arxiv.org/abs/2303.04137]
+events:
+  rob.history.rrt-star:
+    year: 2011
+    stage: development
+    text: Karaman과 Frazzoli는 표본 기반 계획에서 해를 찾는 성질과 최적 비용으로 수렴하는 성질을 비교하고 RRT*와 PRM*을 분석했다.
+    knowledge: [rob.star, rob.complete]
+    sources: [https://arxiv.org/abs/1105.1186]
+  rob.history.dagger:
+    year: 2011
+    stage: development
+    text: Ross와 동료들은 학습한 정책이 만들어 내는 상태 분포에서 전문가의 답을 수집해 순차적 예측 오류를 줄이는 DAgger를 제안했다.
+    knowledge: [rob.dagger, rob.imitation]
+    sources: [https://proceedings.mlr.press/v15/ross11a.html]
+  rob.history.pursuit:
+    year: 2023
+    stage: development
+    text: Macenski와 동료들은 급한 회전과 장애물 근처에서 속도를 조정하는 순수 추종법을 공개하고 Nav2 구현을 설명했다.
+    knowledge: [rob.pure, rob.nav2]
+    sources: [https://arxiv.org/abs/2305.20026]

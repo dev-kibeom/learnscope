@@ -1,0 +1,298 @@
+nodes:
+  math.array:
+    representative: history.matrix
+    name: 행렬
+    english: Matrix
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [linear]
+    summary: 수를 행과 열로 배열해 여러 출력의 계산 규칙을 한꺼번에 기록한다. 선형변환의 행렬에서 한 열은 해당 입력 기저 벡터의 상이다.
+    detail: '실수 행렬 $A\in\mathbb R^{m\times n}$은 길이 $n$의 열벡터를 길이 $m$으로 보낸다.'
+    foundation: [math.matrix, math.transpose]
+  math.transpose:
+    prerequisite: [math.svd]
+    name: 전치행렬
+    english: Transpose
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 행과 열의 역할을 맞바꾼다. 관측치를 행에 둔 데이터에서는 전치 후 각 행이 하나의 변수에 대응한다.
+    detail: '$A$의 $i$행 $j$열 원소는 $(A^T)_{ji}=A_{ij}$로 옮겨진다. 곱에서는 $(AB)^T=B^TA^T$로 순서도 뒤집힌다.'
+  math.identity:
+    name: 단위행렬
+    english: Identity Matrix
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 주대각 성분이 1이고 나머지가 0인 정사각행렬이다. 모든 좌표를 보존해 행렬 곱에서 항등원 역할을 한다.
+    aliases: [항등행렬]
+  math.add:
+    name: 행렬 덧셈
+    english: Matrix Addition
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 크기가 같은 두 배열의 같은 위치끼리 더한다. 같은 입력에 대한 두 선형 모형의 출력을 합칠 때 계수 행렬도 더할 수 있다.
+  math.matvec:
+    application: [gfx.model, gfx.view]
+    name: 행렬과 벡터의 곱
+    english: Matrix-vector Product
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 각 행과 입력의 내적을 차례로 쌓는다. 같은 결과를 열들의 선형결합으로 읽으면 도달 가능한 출력 범위가 드러난다.
+    detail: '행렬 $A$의 열을 $a_j$, 입력 $x$의 성분을 $x_j$라 하면 $Ax=\sum_j x_j a_j$다.'
+    related: [math.combination]
+  math.map:
+    name: 선형변환
+    english: Linear Map
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [linear]
+    summary: 덧셈과 스칼라배를 보존하는 공간 사이의 함수다. 기저에서의 출력만 알면 나머지 모든 입력의 출력을 복원할 수 있다.
+    detail: '벡터 $u,v$와 스칼라 $a,b$에 대해 $T(au+bv)=aT(u)+bT(v)$다. 따라서 원점을 옮기는 평행이동은 선형일 수 없다.'
+    aliases: [선형사상]
+    foundation: [math.kernel, math.image]
+    application: [transforms]
+  math.subspace:
+    prerequisite: [math.kernel,math.image]
+    name: 부분공간
+    english: Vector Subspace
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [vector-space]
+    summary: 주어진 공간 안에서 영벡터를 포함하고 선형결합에 닫힌 부분집합이다. 원점을 지나는 평면은 예가 되지만 이를 법선 방향으로 옮긴 평면은 제외된다.
+    foundation: [math.projection]
+  math.span:
+    name: 선형생성공간
+    english: Linear Span
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [vector-space]
+    summary: 주어진 벡터들의 유한 선형결합으로 도달하는 모든 점을 모은다. 기존 범위 안의 벡터를 추가해도 생성공간은 커지지 않는다.
+    aliases: [생성, 생성 공간, 스팬, span]
+    related: [math.subspace]
+    foundation: [math.basis]
+  math.independence:
+    name: 선형독립
+    english: Linear Independence
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [vector-space]
+    summary: 어느 벡터도 나머지 벡터의 조합으로 대체할 수 없다. 기저 후보에 중복 방향이 있는지 판별한다.
+    detail: '$\sum_i c_i v_i=0$을 만족하는 계수 $c_i$가 모두 0일 때 벡터들 $v_i$는 선형독립이다.'
+    foundation: [math.basis]
+  math.dimension:
+    prerequisite: [math.rank-nullity]
+    name: 차원
+    english: Dimension
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [vector-space]
+    summary: 기저를 바꾸어도 그 원소 수는 같다. 유한차원에서는 한 벡터를 유일하게 지정하는 데 필요한 독립 좌표 수를 알려 준다.
+  math.kernel:
+    name: 선형변환의 핵
+    english: Kernel of a Linear Map
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.map]
+    summary: 영벡터로 보내는 입력들의 부분공간이다. 두 입력의 차이가 핵에 속하면 출력만 보고 두 입력을 구별할 수 없다.
+    aliases: [영공간, Null Space]
+  math.image:
+    name: 선형변환의 상
+    english: Image of a Linear Map
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.map]
+    summary: 가능한 출력 전체로, 행렬 표현에서는 열들이 생성하는 공간이다. 우변이 이 안에 있어야 선형 연립방정식에 해가 있다.
+    aliases: [치역, 열공간]
+  math.rank:
+    name: 행렬의 계수
+    english: Matrix Rank
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.map]
+    summary: 열공간의 차원으로 독립적인 출력 방향의 수를 센다. 독립인 행의 최대 개수로 계산해도 같다.
+    aliases: [랭크, 계수, rank]
+    application: [identification]
+  math.rank-nullity:
+    name: 차원 정리
+    english: Rank–Nullity Theorem
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [math.map]
+    summary: 선형변환이 잃는 자유도와 남기는 자유도를 합하면 입력 차원이다. 미지수가 관측식보다 많으면 유일한 복원이 불가능한 이유다.
+    detail: '유한차원 공간 $V$에서 출발하는 선형 사상 $T$에 대해 $\dim\ker T+\dim\operatorname{im}T=\dim V$다.'
+    related: [math.rank, math.kernel]
+  math.elimination:
+    name: 가우스 소거법
+    english: Gaussian Elimination
+    kind: topic
+    nature: algorithm
+    fields: [algebra]
+    parents: [linear]
+    summary: 피벗 행의 배수를 다른 행에서 빼 미지수를 차례로 제거한다. 작은 피벗으로 나눌 때 생기는 오차 증폭을 줄이려 행을 교환하기도 한다.
+    foundation: [math.lu]
+  math.inverse:
+    name: 역행렬
+    english: Inverse Matrix
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 정사각행렬의 작용을 양쪽에서 되돌린다. 독립 방향을 하나라도 잃으면 되돌릴 수 없다. 방정식 하나를 풀 때는 보통 소거법으로 직접 푼다.
+    detail: '$AA^{-1}=A^{-1}A=I$에서 $I$는 같은 크기의 단위행렬이다.'
+  math.det:
+    name: 행렬식
+    english: Determinant
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.array]
+    summary: 실수 정사각행렬이 부피를 몇 배로 바꾸는지 부호까지 기록한다. 음수면 방향을 뒤집고 0이면 더 낮은 차원으로 눌린다.
+    detail: '정사각행렬 $A,B$의 크기가 같으면 $\det(AB)=\det A\det B$다. 합성의 배율도 곱해진다.'
+    foundation: [cramer]
+  math.inner:
+    name: 내적 공간
+    english: Inner Product Space
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [linear]
+    summary: 벡터 공간에 양의 정부호인 내적을 지정해 길이와 각을 잰다. 복소수에서는 인수를 바꾸면 켤레가 되도록 정의한다.
+    related: [math.dot]
+  math.norm:
+    prerequisite: [stat.ridge]
+    name: 벡터 노름
+    english: Vector Norm
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.inner]
+    summary: 크기를 음이 아닌 수로 재며 삼각부등식을 만족한다. 좌표별 오차의 합을 쓰는지 최대 오차를 쓰는지에 따라 허용 영역이 달라진다.
+    detail: '내적에서 유도한 길이는 벡터 $v$에 대해 $\lVert v\rVert=\sqrt{\langle v,v\rangle}$다.'
+  math.orthogonal:
+    name: 직교성
+    english: Orthogonality
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.inner]
+    summary: 내적이 0인 두 벡터는 서로의 방향 성분을 갖지 않는다. 직교하는 단위 기저에서는 각 기저와의 내적만으로 좌표가 나온다.
+    foundation: [math.projection]
+  math.projection:
+    name: 정사영
+    english: Orthogonal Projection
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.inner]
+    summary: 목표 부분공간에 속하는 가장 가까운 점을 고른다. 원래 점과의 차이는 그 공간의 모든 방향에 직교한다.
+    detail: '영이 아닌 실수 벡터 $u$가 생성하는 직선 위로 $x$를 내리면 $u(u^Tx)/(u^Tu)$다.'
+    aliases: [직교사영]
+    foundation: [math.ls]
+    application: [pca]
+  math.ls:
+    prerequisite: [sig.rls]
+    representative: event.statistics
+    name: 최소제곱법
+    english: Least Squares
+    kind: topic
+    nature: method
+    fields: [algebra, stats]
+    parents: [linear, regression]
+    summary: 관측을 정확히 맞추기 어려울 때 잔차 제곱합을 최소화한다. 큰 오차에 큰 가중이 걸려 이상점에 민감하다.
+    detail: '설계 행렬 $A$, 계수 $x$, 관측 $b$에 대해 $\min_x\lVert Ax-b\rVert_2^2$의 해는 $A^TAx=A^Tb$를 만족한다. 열이 독립이면 유일하다.'
+    application: [camera, identification]
+  math.factor:
+    name: 행렬 분해
+    english: Matrix Factorization
+    kind: topic
+    nature: method
+    fields: [algebra]
+    parents: [linear]
+    summary: 행렬을 구조가 단순한 인자의 곱으로 바꾼다. 여러 우변을 풀 때는 삼각 인자를 재사용하고 잡음이 있는 자료에는 특이값을 살핀다.
+  math.lu:
+    name: LU 분해
+    english: LU Decomposition
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.factor]
+    summary: 소거에 쓴 배수와 남은 식을 두 삼각행렬로 기록한다. 전진 대입과 후진 대입을 이어서 미지수를 구한다.
+    detail: '행 교환 행렬 $P$를 쓰면 $PA=LU$에서 $A$는 원행렬, $L,U$는 각각 하삼각 및 상삼각 인자다.'
+  math.qr:
+    name: QR 분해
+    english: QR Decomposition
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.factor]
+    summary: 열벡터를 직교정규 방향과 그 방향의 계수로 나눈다. 최소제곱에서 정규방정식을 직접 만들 때의 오차 증폭을 피한다.
+    detail: '실수 행렬 $A=QR$에서 $Q$의 열들은 직교정규이고 $R$은 상삼각 형태다.'
+    application: [math.ls]
+  math.eigen:
+    prerequisite: [math.diagonal]
+    name: 고유값과 고유벡터
+    english: Eigenvalues and Eigenvectors
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [linear]
+    summary: 변환 후에도 같은 직선에 남는 영이 아닌 벡터와 그 배율을 함께 찾는다. 반복 작용에서 어느 모드가 커지는지 보여 준다.
+    detail: '정사각행렬 $A$에 대해 $Av=\lambda v$인 $v\ne0$가 고유벡터이고 $\lambda$가 고유값이다. 실수 행렬도 복소 고유값을 가질 수 있다.'
+    aliases: [고유값, 고유벡터]
+    application: [vibration, state-space, pca]
+  math.diagonal:
+    name: 대각화
+    english: Diagonalization
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [math.eigen, math.factor]
+    summary: 독립인 고유벡터로 기저를 바꾸어 좌표별 배율만 남긴다. 고유값이 중복될 때에는 충분한 고유벡터가 존재하는지 확인해야 한다.
+    detail: '$A=PDP^{-1}$에서 $P$의 열은 고유기저이고 대각행렬 $D$에는 같은 순서의 고유값이 놓인다.'
+  math.spectral:
+    name: 실대칭행렬의 스펙트럼 정리
+    english: Spectral Theorem for Real Symmetric Matrices
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [math.eigen]
+    summary: 실대칭행렬은 실수 고유값을 가지며 서로 직교하는 단위 고유벡터로 대각화할 수 있다. 공분산 행렬의 주축을 정하는 근거다.
+    foundation: [math.svd, pca]
+  math.svd:
+    name: 특이값 분해
+    english: Singular Value Decomposition
+    kind: topic
+    nature: method
+    fields: [algebra]
+    parents: [math.factor]
+    summary: 직사각행렬도 서로 직교하는 입력과 출력 방향 사이의 축별 확대·축소로 해석한다. 큰 특이값만 남기면 낮은 계수로 근사할 수 있다.
+    detail: '실수 행렬 $A=U\Sigma V^T$에서 $U,V$는 직교행렬이고 $\Sigma$는 음이 아닌 특이값을 대각에 둔 직사각 배열이다. 양의 특이값 개수가 계수다.'
+    aliases: [SVD]
+    application: [pca, vision3d]
+    implementation: [prog.numpy, prog.scipy]
+references:
+  guide.spaces.linear:
+    text: MIT 18.06SC에서 소거법과 네 기본 부분공간, 직교화, 고유값과 특이값 분해를 예제별로 대조할 수 있다.
+    knowledge: [linear, math.array, math.transpose, math.identity, math.add, math.matvec, math.map, math.subspace, math.span, math.independence, math.dimension, math.kernel, math.image, math.rank, math.rank-nullity, math.elimination, math.inverse, math.det, math.inner, math.norm, math.orthogonal, math.projection, math.ls, math.factor, math.lu, math.qr, math.eigen, math.diagonal, math.spectral, math.svd]
+    sources: [https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/]
+  guide.svd:
+    text: NumPy와 SciPy에서 행렬 크기에 따른 인자 모양과 특이값 반환 순서를 확인할 수 있다.
+    knowledge: [math.svd, prog.numpy, prog.scipy]
+    sources: [https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html, https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.svd.html]

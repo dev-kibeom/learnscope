@@ -8,6 +8,7 @@ nodes:
     summary: "반복되는 문제 풀이를 값과 제어 흐름으로 표현합니다. 조건문과 반복문, 함수의 호출 과정을 추적해 파일 처리와 계산을 자동화합니다."
     prerequisite: [systems, paradigms]
     representative: event.basic
+    detail: '누적합을 구할 때 반복이 한 번 끝나면 어디까지 합했는지 설명해 봅니다. 이 조건을 초기값과 갱신식, 종료 위치에 대조하면 빈 입력이나 마지막 원소 처리에서 생기는 오류를 찾을 수 있습니다.'
   languages:
     name: 프로그래밍 언어론
     english: Programming Languages
@@ -18,6 +19,7 @@ nodes:
     related: [paradigms]
     keywords: [언어 구성 및 실행 원리, PL]
     representative: event.fortran
+    detail: 같은 구문이라도 이름을 찾는 범위와 인수를 계산하는 시점이 다르면 결과가 달라집니다. 언어 명세가 보장한 의미와 특정 실행기가 선택한 최적화를 구별합니다.
   systems:
     name: 시스템 프로그래밍
     english: Systems Programming
@@ -28,6 +30,7 @@ nodes:
     related: [socket]
     foundation: [firmware]
     representative: event.unix
+    detail: '파일을 한 번 읽는 요청이 요청한 바이트 수를 모두 돌려준다는 보장은 없습니다. 실제로 처리한 양과 파일 끝, 오류를 구분하고 획득한 자원을 언제 반환할지 정합니다.'
   paradigms:
     name: 프로그래밍 패러다임
     english: Programming Paradigms
@@ -37,6 +40,7 @@ nodes:
     summary: "변화에 강한 코드를 만들기 위해 계산을 조직하는 방식을 비교합니다. 절차와 객체, 함수와 타입 매개변수를 선택해 공통 자료구조를 재사용합니다."
     related: [oop, functional]
     representative: event.simula
+    detail: 한 언어 안에서도 객체가 데이터를 보호하고 순수 함수가 그 데이터의 요약을 계산할 수 있습니다. 패러다임은 언어 이름보다 프로그램을 어떤 단위로 나누며 효과를 어디에 모으는지로 비교합니다.
   oop:
     name: 객체지향 프로그래밍
     english: Object-Oriented Programming
@@ -47,6 +51,7 @@ nodes:
     summary: "상태와 행동을 객체에 배분해 변경의 영향을 줄입니다. 캡슐화와 다형성, 합성을 이용해 교체 가능한 편집기 구성 요소를 만듭니다."
     application: [design]
     representative: event.simula
+    detail: 객체가 공개할 연산과 지켜야 할 규칙을 먼저 정합니다. 상속으로 구현을 공유하더라도 상위 타입의 사용자가 기대한 결과와 오류 조건까지 지킬 수 있는지 따져야 합니다.
   functional:
     name: 함수형 프로그래밍
     english: Functional Programming
@@ -57,6 +62,7 @@ nodes:
     summary: "공유 상태로 인한 예측 어려움을 줄이기 위해 함수를 조합합니다. 불변 자료와 고차 함수, 재귀로 데이터 변환 절차를 표현합니다."
     application: [pipeline]
     representative: history.functional
+    detail: 함수를 값으로 취급하면 순회 구조를 한 번만 작성하고 계산할 규칙만 인자로 전달할 수 있습니다. 입출력과 같은 효과를 계산에서 분리하면 같은 입력으로 결과를 재현하기 쉽습니다.
   concurrency:
     name: 동시성 및 병렬 프로그래밍
     english: Concurrent and Parallel Programming
@@ -67,6 +73,7 @@ nodes:
     related: [os]
     keywords: [동시성 프로그래밍]
     representative: history.concurrency
+    detail: 동시성은 여러 일이 진행 중일 수 있는 구조이고 병렬성은 실제로 같은 시각에 실행되는 성질입니다. 코어 하나에서도 작업이 중간에 교체되면 공유 상태의 갱신이 엇갈립니다.
   async:
     name: 비동기 및 이벤트 기반 프로그래밍
     english: Asynchronous and Event-Driven Programming
@@ -74,16 +81,19 @@ nodes:
     nature: domain
     fields: [programming]
     summary: "입력을 기다리는 동안 다른 요청을 처리하도록 실행 흐름을 설계합니다. 이벤트 루프와 콜백, 비동기 작업으로 반응성 높은 UI와 서버를 만듭니다."
-    related: [concurrency, socket]
+    related: [concurrency]
     keywords: [비동기 프로그래밍]
     representative: milestone.async
+    detail: 긴 계산이 이벤트 루프를 독점하면 대기 중인 다른 작업이 준비돼도 콜백이 실행되지 못합니다. 작업이 어디에서 실행권을 내놓고 취소될 때 어떤 자원을 정리할지 추적합니다.
+    application: [socket]
   procedural:
     name: 절차적 프로그래밍
     english: Procedural Programming
     kind: topic
     nature: paradigm
     fields: [programming]
-    parents: [coding]
+    parents: [coding, paradigms]
+    summary: 상태를 바꾸는 명령을 절차로 묶어 호출 순서로 작업을 조직합니다. 한 절차가 다른 절차의 전역 상태를 바꾸면 호출 순서에 따른 차이가 생길 수 있습니다.
   generic:
     name: 제네릭 프로그래밍
     english: Generic Programming
@@ -91,6 +101,7 @@ nodes:
     nature: paradigm
     fields: [programming]
     parents: [paradigms]
+    summary: 자료형이나 연산을 매개변수로 두어 여러 타입에 같은 알고리즘을 적용합니다. 정렬에는 순서를 비교할 수 있다는 제약이 필요하듯 공통 연산의 조건을 밝혀야 합니다.
   meta:
     name: 메타프로그래밍
     english: Metaprogramming
@@ -98,13 +109,15 @@ nodes:
     nature: paradigm
     fields: [programming]
     parents: [languages]
+    summary: 프로그램의 구조나 코드를 다른 프로그램이 읽고 만들거나 바꾸게 합니다. 반복되는 정의를 줄일 수 있지만 생성 시점과 오류가 드러나는 시점이 다를 수 있습니다.
   types:
     name: 데이터 타입과 메모리 관리
     english: Data Types and Memory Management
     kind: topic
     nature: theory
     fields: [programming]
-    parents: [systems]
+    parents: [systems, coding]
+    summary: '값의 종류와 허용되는 연산, 저장 위치와 수명을 함께 살펴봅니다. 타입이 올바른 포인터라도 가리킨 객체의 수명이 끝나면 사용할 수 없습니다.'
   language-history:
     name: 프로그래밍 언어의 역사와 발전
     english: History of Programming Languages
@@ -112,25 +125,26 @@ nodes:
     nature: domain
     fields: [programming]
     parents: [languages]
+    summary: '수치 계산과 사무 처리, 대화식 작업과 운영체제 제작은 서로 다른 언어 설계를 이끌었습니다. C++처럼 여러 계보에서 아이디어를 결합한 경우도 있어 발표 순서와 직접적인 영향을 나눠 살핍니다.'
 events:
   milestone.async:
     year: 2015
     text: Python의 PEP 492가 코루틴을 위한 async와 await 문법을 제안했다.
-    knowledge: [async]
     sources: [https://peps.python.org/pep-0492/]
     stage: development
+    knowledge: [async, prog.coroutine]
   history.functional:
     year: 1960
     stage: development
     text: 매카시가 재귀 함수로 기호식을 처리하는 LISP의 계산 방식을 발표했다.
-    knowledge: [functional]
     sources: [https://www.cs.cmu.edu/~crary/819-f09/McCarthy60.pdf#page=1]
+    knowledge: [functional, prog.lisp]
   history.concurrency:
     year: 1965
     stage: development
     text: 데이크스트라가 여러 프로세스가 동시에 임계 구역에 들어가지 않도록 하는 상호 배제 문제의 해법을 발표했다.
-    knowledge: [concurrency]
-    sources: [https://www.microsoft.com/en-us/research/wp-content/uploads/2023/03/Lampson-PCS-from-book.pdf#page=285]
+    sources: [https://web.cs.wpi.edu/~cs502/cisco11/Papers/Dijkstra_ConcurrentProgrammingControl.pdf#page=1]
+    knowledge: [concurrency, prog.critical]
 references:
   milestone.languages:
     text: MIT 프로그래밍 언어 강의에서 함수형·명령형·논리 프로그래밍의 원리를 비교했다.

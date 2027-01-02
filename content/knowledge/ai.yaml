@@ -11,6 +11,8 @@ nodes:
     application: [intelligence, alphago]
     foundation: [dqn, ppo]
     representative: event.learning
+    detail: |-
+      배달이 끝나야 성공을 알 수 있어도 앞선 선택의 가치를 추정해야 합니다. 시행착오로 얻은 경로를 끝까지 합산하는 방법과 다음 예측에서 거꾸로 배우는 방법은 모두 이 문제를 다룹니다. 환경 모형이 있으면 아직 실행하지 않은 선택까지 비교할 수 있습니다.
   ml:
     name: 머신러닝
     english: Machine Learning
@@ -21,7 +23,10 @@ nodes:
     summary: "자료에서 규칙을 학습해 새 사례를 예측하는 방법을 연구합니다. 정답이 있는 분류와 정답 없이 유사한 사례를 묶는 군집화, 입력에서 학습 신호를 만드는 자기지도학습을 비교합니다. 수요 예측과 이상 탐지에서 과적합을 점검합니다."
     related: [evaluation]
     prerequisite: [deep-learning]
+    foundation: [deep-learning]
     representative: event.ml
+    detail: |-
+      자료가 $n$쌍일 때 입력 $x_i$에 대한 모형 $f_\theta$의 예측과 정답 $y_i$를 손실 $\ell$로 비교합니다. 평균 손실 $\frac1n\sum_i\ell(f_\theta(x_i),y_i)$을 줄인 뒤에도 새 표본의 오차는 따로 추정합니다.
   deep-learning:
     name: 딥러닝
     english: Deep Learning
@@ -34,6 +39,8 @@ nodes:
     prerequisite: [generative]
     foundation: [transformer, dqn, vae, multimodal]
     representative: event.deep-learning
+    detail: |-
+      한 층의 계산은 입력 벡터 $x$에 대해 $h=\sigma(Wx+b)$로 쓸 수 있습니다. 가중 행렬 $W$와 편향 $b$를 학습하고 활성 함수 $\sigma$를 거쳐 다음 층의 입력을 만듭니다.
   nlp:
     name: 자연어 처리
     english: Natural Language Processing
@@ -46,6 +53,8 @@ nodes:
     foundation: [eliza, embedding]
     keywords: [자연어 처리 개론]
     representative: event.nlp
+    detail: |-
+      같은 ‘눈이 온다’도 앞뒤 문장에 따라 지칭 대상과 의도가 달라집니다. 통사 구조로 단어 간 역할을 찾는 작업과 문맥에서 뜻을 고르는 작업을 분리해 오류를 추적합니다.
   generative:
     name: 생성형 AI
     english: Generative AI
@@ -57,6 +66,8 @@ nodes:
     foundation: [diffusion, gpt3]
     keywords: [생성 모델, Generative Models]
     representative: event.generative
+    detail: |-
+      사진에 고양이가 있는지 분류할 때는 영상이 주어집니다. 반대로 설명에 맞는 사진을 만들 때는 가능한 영상이 많아 분포에서 다양한 표본을 뽑아야 합니다. 한 예시와의 거리만으로는 다양성을 평가할 수 없습니다.
   representation:
     name: 지식 표현
     english: Knowledge Representation
@@ -67,6 +78,8 @@ nodes:
     summary: "개체와 관계, 규칙을 논리식이나 지식 그래프로 표현합니다. 문장으로만 적힌 사실을 기계가 질의할 수 있도록 정리합니다. 관계와 제약, 예외를 구별해 지식 기반 질의응답에 적용합니다."
     application: [agents]
     representative: event.representation
+    detail: |-
+      부품이 창고에 있다는 사실만으로 그 부품을 지금 사용할 수 있는지 알기 어렵습니다. 예약과 고장 여부를 별도 관계로 표현하고 정보가 비었을 때의 해석까지 정해야 합니다.
   search:
     name: 탐색과 추론
     english: Search and Reasoning
@@ -79,22 +92,26 @@ nodes:
     foundation: [decision]
     keywords: [탐색과 문제 해결, 논리 및 확률적 추론]
     representative: event.search
+    detail: |-
+      퍼즐은 다음 수를 펼쳐 해를 찾고 고장 진단은 관측된 증상과 원인의 관계를 거슬러 올라갑니다. 해를 발견하는 것과 그 해가 최선임을 보이는 데에는 서로 다른 조건이 필요합니다.
   dartmouth:
     name: 다트머스 연구 모임
     english: Dartmouth Summer Research Project on Artificial Intelligence
     kind: topic
     fields: [ai]
-    parents: [search]
+    parents: [ai-intro]
     representative: event.dartmouth
+    summary: '학습과 언어, 추론을 기계로 구현하는 문제를 하나의 연구 의제로 모았습니다. 이 모임의 시기는 그전부터 진행되던 계산 이론과 신경망 연구가 시작된 시기와 다릅니다.'
   perceptron:
     name: 퍼셉트론
     english: Perceptron
     kind: topic
     nature: method
     fields: [ai]
-    parents: [deep-learning]
+    parents: [neural]
     foundation: [deep-learning]
     representative: event.perceptron
+    summary: 입력의 가중합이 문턱을 넘는지 판정하고 오분류 때 가중치를 조절합니다. 단일 선형 경계로는 배타적 논리합의 네 사례를 모두 분리하지 못합니다.
   eliza:
     name: ELIZA 대화 시스템
     english: ELIZA
@@ -103,6 +120,7 @@ nodes:
     fields: [ai]
     parents: [nlp]
     representative: event.eliza
+    summary: 입력 문구의 패턴을 찾아 일부 단어의 자리를 바꾸어 응답합니다. 공감하는 듯한 대화가 가능해도 상황에 대한 모형을 세웠다는 증거는 아닙니다.
   deep-blue:
     name: 딥 블루
     english: Deep Blue
@@ -111,6 +129,7 @@ nodes:
     fields: [ai]
     parents: [search]
     representative: event.deep-blue
+    summary: 후보 수를 병렬로 탐색하고 말단의 형세를 평가한 체스 시스템입니다. 탐색량과 체스 지식을 결합해 모든 대국을 끝까지 읽기 어려운 문제를 다뤘습니다.
   alphago:
     name: 알파고
     english: AlphaGo
@@ -120,6 +139,7 @@ nodes:
     parents: [learning]
     development: [alphazero]
     representative: event.alphago
+    summary: 전문가 기보와 자기 대국으로 수 선택과 국면 평가를 학습해 트리 탐색에 이용한 바둑 시스템입니다. 가능한 수가 많은 상황에서 유망한 가지를 집중적으로 조사합니다.
   alphazero:
     name: 알파제로
     english: AlphaZero
@@ -128,6 +148,7 @@ nodes:
     fields: [ai]
     parents: [learning]
     representative: event.alphazero
+    summary: 게임 규칙과 자기 대국에서 정책과 가치를 함께 학습하고 탐색 결과를 새 학습 목표로 씁니다. 같은 학습 절차로 서로 다른 게임의 모델을 각각 훈련했습니다.
   td:
     summary: 관측한 보상과 다음 상태의 가치 추정치를 이용해 현재 예측을 수정합니다. 에피소드가 끝나기 전에도 학습할 수 있습니다.
     name: 시간차 학습
@@ -137,17 +158,20 @@ nodes:
     fields: [ai]
     aliases: [TD]
     parents: [learning]
-    foundation: [learning]
     representative: event.td
+    detail: |-
+      예측 오차의 일부만 반영하는 TD(0)에서는 상태 $s$의 추정치 $V(s)$를 $V(s)+\alpha\delta$로 바꿉니다. $\delta$는 한 단계 시간차 오차이고 학습률 $\alpha$가 클수록 최근 관측의 영향이 큽니다.
+    application: [rl.evaluation]
+    foundation: [rl.q, rl.sarsa]
   dp:
     summary: 작은 문제의 풀이를 저장해 더 큰 문제를 풀 때 재사용합니다. 강화학습에서는 환경 모형으로 상태별 가치를 반복해서 계산할 수 있습니다.
     name: 동적 계획법
     english: Dynamic Programming
     kind: topic
     nature: method
-    fields: [ai]
+    fields: [ai, cs]
     aliases: [DP]
-    parents: [learning]
+    parents: [learning, algorithms]
     foundation: [td]
     representative: event.dp
   dqn:
@@ -160,6 +184,7 @@ nodes:
     parents: [learning]
     related: [continuous]
     representative: event.dqn
+    summary: 이산 행동별 가치를 신경망으로 근사해 화면처럼 큰 입력에서 Q-Learning을 수행합니다. 경험 재현과 일정 기간 고정하는 목표망으로 학습 목표의 급격한 변화를 줄입니다.
   transformer:
     name: 트랜스포머
     english: Transformer
@@ -170,22 +195,25 @@ nodes:
     foundation: [bert, gpt3, vit, rt1]
     keywords: [Attention과 Transformer]
     representative: event.transformer
+    summary: 어텐션으로 토큰끼리 정보를 주고받고 위치 정보를 더해 순서를 표현합니다. 훈련 시 여러 위치를 병렬 처리하지만 완전한 어텐션의 점수 수는 길이의 제곱에 비례합니다.
   bert:
     name: BERT
     english: Bidirectional Encoder Representations from Transformers
     kind: topic
     nature: method
     fields: [ai, language]
-    parents: [nlp]
+    parents: [nlp, llm]
     representative: event.bert
+    summary: 입력의 일부를 가리고 좌우 문맥으로 복원하도록 학습한 트랜스포머 인코더입니다. 문장 분류나 개체명 인식에 맞게 추가 학습할 수 있습니다.
   gpt3:
     name: GPT-3
     english: Generative Pre-trained Transformer 3
     kind: topic
     nature: method
     fields: [ai, language]
-    parents: [generative]
+    parents: [generative, llm]
     representative: event.gpt3
+    summary: 앞 토큰에서 다음 토큰을 예측하는 대규모 자기회귀 모델입니다. 가중치를 고치지 않아도 문맥에 넣은 예시를 바탕으로 과제의 응답 형식을 따를 수 있습니다.
   diffusion:
     name: 확산 모델
     english: Diffusion Models
@@ -195,6 +223,7 @@ nodes:
     parents: [generative]
     foundation: [diffusion-policy]
     representative: event.diffusion
+    summary: 표본에 점차 잡음을 더하는 과정을 정하고 이를 되돌리는 전이를 학습합니다. 여러 번 잡음을 줄여 복잡한 영상을 생성할 수 있지만 반복 계산 비용이 큽니다.
   vae:
     name: 변분 오토인코더
     english: Variational Autoencoder
@@ -204,6 +233,7 @@ nodes:
     aliases: [VAE]
     parents: [generative]
     representative: event.vae
+    summary: 인코더가 관측에 대응하는 잠재 분포를 근사하고 디코더가 표본에서 관측을 복원합니다. 복원 품질과 사전분포에 가까운 잠재 표현 사이의 균형을 맞춥니다.
   embedding:
     name: 단어 임베딩
     english: Word Embeddings
@@ -213,6 +243,7 @@ nodes:
     parents: [nlp, representations]
     foundation: [seq2seq]
     representative: event.embedding
+    summary: 단어의 사용 문맥을 연속 벡터에 담아 유사도를 비교합니다. 단어당 벡터가 고정되면 배의 과일과 선박 의미가 한 표현에 섞일 수 있습니다.
   seq2seq:
     name: 시퀀스 변환
     english: Sequence to Sequence Learning
@@ -223,6 +254,7 @@ nodes:
     parents: [nlp, sequence]
     development: [transformer]
     representative: event.seq2seq
+    summary: 인코더가 입력열의 정보를 담고 디코더가 길이가 다른 출력열을 생성합니다. 긴 입력을 벡터 하나로 압축하는 부담은 어텐션으로 덜 수 있습니다.
   ppo:
     name: 근접 정책 최적화
     english: Proximal Policy Optimization
@@ -232,6 +264,9 @@ nodes:
     aliases: [PPO]
     parents: [learning]
     representative: event.ppo
+    detail: |-
+      클리핑 방식에서는 확률비 $r=\pi_{\rm new}(a\mid s)/\pi_{\rm old}(a\mid s)$에 대해 $\min(rA,\operatorname{clip}(r,1-\epsilon,1+\epsilon)A)$의 표본 평균을 높입니다. $A$는 기존 정책으로 뽑은 상태·행동 $(s,a)$의 이점 추정치입니다. 폭 $\epsilon$은 지나친 변화로 얻는 이득을 줄이며 확률비 자체를 강제로 묶지는 않습니다.
+    summary: 이전 정책으로 얻은 표본을 여러 번 사용하되 한 번에 특정 행동의 확률을 지나치게 바꿔 얻는 이익을 줄이는 정책 최적화 방법입니다.
   continuous:
     name: 연속 행동 제어
     english: Continuous Control
@@ -240,6 +275,7 @@ nodes:
     fields: [ai]
     parents: [learning]
     representative: event.continuous
+    summary: 토크나 조향각처럼 연속 범위에서 행동을 고릅니다. 모든 값을 열거할 수 없어 행동을 직접 출력하거나 그 분포를 학습합니다.
   rl.agent:
     name: 에이전트
     english: Agent
@@ -248,6 +284,7 @@ nodes:
     fields: [ai]
     summary: 환경과 상호작용하면서 행동을 선택하는 주체입니다.
     related: [rl.environment, rl.action]
+    nature: theory
   rl.environment:
     name: 환경
     english: Environment
@@ -256,6 +293,7 @@ nodes:
     fields: [ai]
     summary: 에이전트가 행동하면 다음 상황과 보상을 제공하는 외부 세계입니다.
     related: [rl.state, rl.reward]
+    nature: theory
   rl.state:
     name: 상태
     english: State
@@ -264,6 +302,7 @@ nodes:
     fields: [ai]
     summary: 현재 상황을 나타내는 정보입니다. 벽이 고정된 배달 격자에서는 로봇의 위치로 표현할 수 있습니다.
     related: [rl.mdp]
+    nature: theory
   rl.action:
     name: 행동
     english: Action
@@ -272,6 +311,7 @@ nodes:
     fields: [ai]
     summary: 에이전트가 환경에 영향을 주기 위해 고른 동작입니다. 이동을 선택해도 벽에 막히면 위치는 그대로입니다.
     related: [rl.mdp]
+    nature: theory
   rl.reward:
     name: 보상
     english: Reward
@@ -280,6 +320,8 @@ nodes:
     fields: [ai]
     summary: 환경이 한 단계의 결과로 보내는 수치입니다. 당장 받는 보상과 이후 보상까지 합친 리턴은 구별합니다.
     related: [rl.bellman]
+    foundation: [rl.return]
+    nature: theory
   rl.bellman:
     name: 벨만 방정식
     english: Bellman Equation
@@ -294,7 +336,8 @@ nodes:
       $V^\pi(s)=\mathbb{E}_\pi[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s]$
 
       상태 $s$에서 정책 $\pi$를 따를 때의 기대 리턴이 $V^\pi(s)$입니다. 다음 보상 $R_{t+1}$과 다음 상태 $S_{t+1}$에 대해 행동 선택과 환경의 불확실성을 함께 평균합니다. $\gamma$는 미래 가치의 할인율입니다.
-    related: [rl.mdp, rl.q, dp]
+    related: [rl.q, dp]
+    foundation: [rl.evaluation, rl.error]
   rl.mdp:
     name: 마르코프 결정 과정
     english: Markov Decision Process
@@ -304,17 +347,22 @@ nodes:
     aliases: [MDP]
     summary: 현재 상태와 행동에 따라 다음 상태와 보상의 분포가 정해지는 순차 의사결정 모형입니다.
     parents: [learning]
+    development: [ai.pomdp]
+    foundation: [rl.bellman, rl.optimality]
   rl.q:
     name: Q-Learning
-    kind: concept
+    english: Q-learning Algorithm
+    kind: topic
     nature: algorithm
     fields: [ai]
-    aliases: [Q학습]
+    aliases: [Q학습, 큐학습]
     summary: 관측한 보상과 다음 상태의 최대 행동 가치를 이용해 현재 행동의 가치를 갱신합니다.
-    parents: [learning]
+    parents: [td]
     related: [rl.mdp]
     development: [dqn]
     representative: event.learning
+    detail: |-
+      $Q(s,a)\leftarrow Q(s,a)+\alpha\delta$에서 시간차 오차는 $\delta=r+\gamma\max_b Q(s',b)-Q(s,a)$입니다. 상태 $s$에서 행동 $a$로 보상 $r$을 받고 $s'$에 이르면 실제 다음 행동과 무관하게 가능한 행동 $b$ 중 가장 큰 추정치를 씁니다. $\alpha$는 학습률, $\gamma$는 할인율입니다. 종결 시 다음 가치는 0입니다.
   ai-intro:
     name: 인공지능 개론 및 역사
     english: Introduction to Artificial Intelligence
@@ -325,6 +373,8 @@ nodes:
     summary: 지능적 행동을 어떤 문제로 정의해 왔는지 연구 흐름을 따라 살펴봅니다. 기호 추론과 데이터 기반 학습의 가정을 비교해 게임과 대화 시스템의 해법을 선택합니다.
     related: [ml, search]
     representative: event.dartmouth
+    detail: |-
+      체스에서 후보 수를 줄이는 일과 체스판의 가치를 학습하는 일은 함께 쓰일 수 있습니다. 어떤 정보를 사람이 규칙으로 주고 어떤 부분을 경험으로 얻었는지 나눠 봅니다.
   decision:
     name: 계획과 의사결정
     english: Planning and Decision Making
@@ -336,6 +386,8 @@ nodes:
     application: [agents]
     keywords: [AI Planning]
     representative: event.dp
+    detail: |-
+      결정적 과제에서는 정해 둔 행동열이 해가 됩니다. 문이 잠겨 있을 수 있으면 확인 결과에 따라 돌아갈지 기다릴지를 정하는 정책이 필요합니다.
   multimodal:
     name: 멀티모달 AI
     english: Multimodal AI
@@ -346,6 +398,8 @@ nodes:
     summary: 서로 다른 감각 자료에서 대응하는 의미를 찾습니다. 이미지와 문장의 정렬 및 특징 결합을 이용해 문장으로 사진을 검색합니다.
     related: [recognition, embedding]
     representative: milestone.multimodal
+    detail: |-
+      사진과 설명이 쌍으로 있어도 모든 단어의 위치가 표시되지는 않습니다. 사진 검색은 전체 의미의 유사도로 가능하지만 지시한 물체를 집으려면 단어를 위치와 행동에 연결해야 합니다.
   agents:
     name: 에이전트 시스템
     english: Agent Systems
@@ -356,6 +410,8 @@ nodes:
     summary: "관측과 행동을 반복해 여러 단계의 목표를 달성하는 시스템을 설계합니다. 계획과 도구 선택, 결과 검증으로 정보 조사 작업을 구성합니다."
     related: [intelligence]
     representative: milestone.agents
+    detail: |-
+      외부 정보를 찾는 과정에서 틀린 답이 나오면 목표 분해, 적절한 도구 선택, 관측 해석 중 어느 단계에서 어긋났는지 실행 기록을 따라 구별합니다.
   evaluation:
     name: 모델 평가 및 최적화
     english: Model Evaluation and Tuning
@@ -364,8 +420,9 @@ nodes:
     fields: [ai]
     summary: "새 데이터에서 어떤 모델을 채택할지 결정합니다. 자료 분할과 교차 검증, 비용별 지표를 비교해 분류기의 임계값과 설정을 고릅니다."
     related: [statistics, optimization]
-    keywords: [교차 검증, 하이퍼파라미터 최적화]
     representative: history.evaluation
+    detail: |-
+      결함품이 드물면 언제나 정상이라고 답해도 정확도가 높습니다. 놓친 불량과 잘못 폐기한 정상품의 수를 따로 세고 판정 경계에 따라 두 비용이 어떻게 달라지는지 확인합니다.
   supervised:
     name: 지도학습
     english: Supervised Learning
@@ -373,6 +430,7 @@ nodes:
     nature: method
     fields: [ai]
     parents: [ml]
+    summary: 입력과 정답 쌍에서 예측 오차를 줄이도록 학습합니다. 고장 유무 같은 범주를 고르거나 부품 수명처럼 연속값을 추정합니다.
   unsupervised:
     name: 비지도학습
     english: Unsupervised Learning
@@ -380,6 +438,7 @@ nodes:
     nature: method
     fields: [ai]
     parents: [ml]
+    summary: 정답 표지 없이 자료에서 구조를 찾습니다. 고객 군집이나 센서의 주요 변동 축을 얻을 수 있지만 발견한 집단의 실제 의미는 따로 확인합니다.
   self-supervised:
     name: 자기지도학습
     english: Self-Supervised Learning
@@ -388,6 +447,8 @@ nodes:
     fields: [ai]
     parents: [ml]
     representative: event.bert
+    summary: 입력을 가리거나 변형해 자료 자체에서 예측 목표를 만듭니다. 사람이 모든 문장에 표지를 붙이지 않고도 문맥 표현을 학습할 수 있습니다.
+    application: [bert]
   neural:
     name: 신경망
     english: Neural Networks
@@ -397,12 +458,14 @@ nodes:
     parents: [deep-learning]
     keywords: [ANN, 인공 신경망]
     representative: event.perceptron
+    summary: 여러 계산 단위를 연결하고 가중치를 조정해 입력과 출력의 대응을 학습합니다. 단위가 연결되는 방식에 따라 영상의 이웃 관계나 시간 순서를 반영합니다.
+    foundation: [deep-learning]
 events:
   event.learning:
     year: 1989
     text: 왓킨스가 환경 모델 없이 행동의 가치를 경험으로 학습하는 Q-Learning을 제시했다.
     knowledge: [learning, rl.q]
-    sources: [https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs-lecture.pdf]
+    sources: [https://www.repository.cam.ac.uk/items/f1ce2aa9-2e01-4a08-92b7-1eec76b652ed, https://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf]
     stage: development
   event.ml:
     year: 1959
@@ -413,7 +476,7 @@ events:
   event.deep-learning:
     year: 1986
     text: "루멜하트와 힌턴, 윌리엄스가 오차를 역전파해 신경망의 내부 표현을 학습하는 방법을 보였다."
-    knowledge: [deep-learning]
+    knowledge: [deep-learning, ml.back]
     sources: [https://www.nature.com/articles/323533a0]
     stage: development
   event.nlp:
@@ -425,7 +488,7 @@ events:
   event.generative:
     year: 2014
     text: 굿펠로와 동료들이 생성기와 판별기를 경쟁시키는 생성적 적대 신경망을 제안했다.
-    knowledge: [generative]
+    knowledge: [generative, ml.gan]
     sources: [https://arxiv.org/abs/1406.2661]
     stage: development
   event.representation:
@@ -479,7 +542,7 @@ events:
   event.td:
     year: 1988
     text: 서튼은 결과가 나오기 전에도 연속된 두 예측의 차이로 앞선 예측을 개선하는 방법을 정리했다.
-    knowledge: [td]
+    knowledge: [td, rl.error]
     sources: [https://www.cs.utexas.edu/~shivaram/readings/b2hd-Sutton1988.html]
     stage: development
   event.dp:
@@ -545,26 +608,26 @@ events:
   event.continuous:
     year: 2015
     text: 릴리크랩과 동료들이 연속적인 제어값을 직접 출력하는 정책과 그 가치를 평가하는 신경망을 함께 학습했다.
-    knowledge: [continuous]
+    knowledge: [continuous, rl.ddpg]
     sources: [https://arxiv.org/abs/1509.02971]
     stage: development
   milestone.multimodal:
     year: 2021
     text: CLIP 연구진이 자연어 설명과 이미지를 함께 학습한 모델의 시각 분류 전이를 보고했다.
-    knowledge: [multimodal]
+    knowledge: [multimodal, ml.clip]
     sources: [https://arxiv.org/abs/2103.00020]
     stage: development
   milestone.agents:
     year: 2022
     text: ReAct 연구진이 언어 모델의 추론과 외부 행동을 번갈아 수행하는 방식을 공개했다.
-    knowledge: [agents]
+    knowledge: [agents, ai.react]
     sources: [https://arxiv.org/abs/2210.03629]
     stage: development
   history.evaluation:
     year: 1974
     stage: development
     text: 스톤이 교차 검증으로 통계적 예측 방법을 선택하고 평가하는 절차를 일반화했다.
-    knowledge: [evaluation]
+    knowledge: [evaluation, ml.cv]
     sources: [https://rss.onlinelibrary.wiley.com/doi/10.1111/j.2517-6161.1974.tb00994.x]
 references:
   guide.rl:

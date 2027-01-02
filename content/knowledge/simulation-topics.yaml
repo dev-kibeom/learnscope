@@ -1,0 +1,487 @@
+nodes:
+  sim.boundary:
+    name: 시스템 경계
+    english: System Boundary
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [system-intro]
+    summary: 모형 안에서 상태를 계산할 부분과 외부에서 입력으로 줄 부분을 정합니다. 한 설비의 대기 시간을 볼 때 앞 공정의 도착률을 고정하면 앞 공정과의 되먹임은 사라집니다.
+    foundation: [sim.concept]
+  sim.concept:
+    name: 개념 모형
+    english: Conceptual Model
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [system-intro]
+    summary: '현실의 개체와 상호작용, 무시한 효과를 실행 코드에 앞서 정리합니다. 검사 공정에서 불량품의 재작업을 포함할지에 따라 설비 부하가 달라집니다.'
+  sim.verify:
+    name: 시뮬레이션 모형 검증
+    english: Simulation Model Verification
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [system-intro]
+    summary: 작성한 방정식과 규칙을 프로그램이 의도대로 계산하는지 확인합니다. 해를 아는 단순 조건에서 수치 결과와 비교하거나 물량 보존을 점검합니다.
+    related: [sim.validate]
+  sim.validate:
+    name: 모형 타당성 평가
+    english: Model Validation
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [system-intro]
+    summary: 관심 있는 출력과 운용 범위에서 모형이 실제 현상을 충분히 재현하는지 비교합니다. 정상 운전과 맞았다는 근거만으로 고장 상태까지 설명할 수는 없습니다.
+  sim.fidelity:
+    name: 모형 충실도
+    english: Model Fidelity
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [system-intro]
+    summary: 목적에 필요한 특성을 어느 정도 상세히 재현하는지 나타냅니다. 외관이 사실적이어도 제동 지연이 빠지면 정지 거리 평가에는 부적절합니다.
+    application: [sim.validate]
+  sim.euler:
+    name: 전진 오일러법
+    english: Forward Euler Method
+    kind: topic
+    nature: algorithm
+    fields: [simulation, algebra]
+    parents: [integration-method, numerical]
+    summary: 현재 기울기를 짧은 시간 동안 유지해 다음 값을 예측합니다. 단계당 계산은 적지만 빠르게 변하는 계에서는 안정성을 위해 간격을 크게 줄여야 합니다.
+    aliases: [명시적 오일러법]
+    detail: |-
+      초기값 문제 $\dot x=f(t,x)$에서 $x_{n+1}=x_n+h f(t_n,x_n)$입니다. $h$는 시간 간격, $f$는 단위 시간당 상태 변화입니다. 매끄러운 해에서 고정 시간까지의 전역 오차는 보통 $O(h)$입니다.
+    representative: event.numerical
+    related: [sim.backward, sim.semi]
+  sim.backward:
+    name: 후진 오일러법
+    english: Backward Euler Method
+    kind: topic
+    nature: algorithm
+    fields: [simulation]
+    parents: [integration-method]
+    summary: 다음 시점의 기울기로 상태를 갱신해 감쇠가 강한 문제를 안정적으로 풀 수 있습니다. 각 단계에서 미지수에 대한 방정식을 풀어야 하며 진동이 과도하게 줄어들 수도 있습니다.
+    aliases: [암시적 오일러법]
+    detail: |-
+      시간 간격 $h$와 변화율 함수 $f$를 쓰면 $x_{n+1}=x_n+h f(t_n+h,x_{n+1})$입니다. 다음 상태 $x_{n+1}$가 양변에 들어갑니다.
+  sim.semi:
+    name: 반암시적 오일러법
+    english: Semi-Implicit Euler Method
+    kind: topic
+    nature: algorithm
+    fields: [simulation]
+    parents: [integration-method]
+    summary: 속도를 먼저 갱신한 다음 새 속도로 위치를 옮깁니다. 단순 진동계에서 전진 오일러법의 에너지 증가 문제를 줄이지만 모든 시간 간격이 안정적인 것은 아닙니다.
+    aliases: [심플렉틱 오일러법]
+    detail: |-
+      가속도 $a_n$이 위치에만 의존할 때 $v_{n+1}=v_n+ha_n$, $x_{n+1}=x_n+hv_{n+1}$입니다. 시간 간격 $h$는 s, 위치 $x$는 m, 속도 $v$는 m/s입니다.
+  sim.rk:
+    name: 룽게·쿠타법
+    english: Runge–Kutta Methods
+    kind: topic
+    nature: algorithm
+    fields: [simulation]
+    parents: [integration-method]
+    summary: 한 시간 구간의 여러 지점에서 기울기를 평가하고 가중 결합하는 적분법입니다. 고전적 4차 방법은 매끄러운 구간에서 정확하지만 충돌처럼 순간 변화가 있는 시점은 따로 다뤄야 합니다.
+    aliases: [RK 방법]
+  sim.adapt:
+    name: 적응 시간 간격
+    english: Adaptive Time Stepping
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [integration-method]
+    summary: 각 단계의 오차를 추정해 변화가 급할 때는 간격을 줄이고 완만할 때는 늘립니다. 서로 단위가 다른 상태는 상대 오차와 성분별 절대 오차를 함께 봅니다.
+    application: [sim.rk]
+  sim.stiff:
+    name: 뻣뻣한 미분방정식
+    english: Stiff Differential Equation
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [numerical-sim]
+    summary: 느린 변화만 관심사여도 빠르게 감쇠하는 성분 때문에 명시적 적분의 시간 간격이 제한되는 문제입니다. 암시적 해법의 단계 비용과 필요한 단계 수를 비교합니다.
+    aliases: [강성 문제]
+    related: [sim.backward]
+  sim.stability:
+    name: 수치 안정성
+    english: Numerical Stability of Time Integration
+    kind: concept
+    nature: principle
+    fields: [simulation]
+    parents: [numerical-sim]
+    summary: 시간 적분이 실제로 감소하는 모드를 인위적으로 키우지 않는지 살핍니다. 작은 시간 간격에서 정확한 방법도 큰 간격에서는 발산할 수 있습니다.
+    detail: |-
+      $\dot x=-kx$에서 $k>0$은 감쇠율입니다. 전진 오일러법의 단계별 배율은 $1-hk$이므로 시간 간격 $h>0$에서 크기가 줄려면 $0<hk<2$여야 합니다.
+    application: [sim.euler]
+  sim.constraint:
+    name: 관절 구속 조건
+    english: Joint Constraint
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [rigid]
+    summary: 서로 연결된 물체의 상대 이동과 회전을 제한합니다. 경첩은 한 축의 회전만 허용하므로 수치 계산에서 그 밖의 상대 운동이 누적되는지 살핍니다.
+  sim.rotation:
+    name: 자세 적분
+    english: Orientation Integration
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [rigid]
+    summary: 각속도로부터 회전의 시간 변화를 구합니다. 사원수 성분을 단순히 더하면 단위 길이에서 벗어날 수 있어 정규화나 회전의 합성을 사용합니다.
+    application: [rigid]
+  sim.solver:
+    name: 구속 해법
+    english: Constraint Solver
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [rigid]
+    summary: 서로 충돌하거나 연결된 물체가 허용된 운동을 하도록 필요한 힘이나 충격량을 계산합니다. 여러 접촉을 반복해 맞출 때 반복 횟수와 남은 오차가 쌓임 안정성에 영향을 줍니다.
+    application: [sim.constraint, sim.manifold]
+  sim.aabb:
+    name: 축 정렬 경계 상자
+    english: Axis-Aligned Bounding Box
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [collision]
+    summary: 물체를 좌표축에 나란한 상자로 감싸 축별 범위만으로 겹침 후보를 찾습니다. 상자가 겹쳐도 실제 물체는 떨어져 있을 수 있습니다.
+    aliases: [AABB]
+    application: [sim.broad]
+  sim.broad:
+    name: 광역 충돌 검사
+    english: Broad Phase
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [collision]
+    summary: 경계 상자와 공간 색인으로 충돌할 수 없는 물체 쌍을 빠르게 버립니다. 실제 접촉점은 뒤의 정밀 검사에서 구합니다.
+    related: [sim.narrow]
+  sim.narrow:
+    name: 정밀 충돌 검사
+    english: Narrow Phase
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [collision]
+    summary: '남은 물체 쌍의 실제 모양으로 접촉 위치와 법선, 분리 거리 등을 계산합니다. 복잡한 삼각형 형상은 단순한 볼록 도형보다 계산 부담이 큽니다.'
+  sim.ccd:
+    name: 연속 충돌 검출
+    english: Continuous Collision Detection
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [collision]
+    summary: 이산 시점 사이의 이동까지 고려해 처음 닿는 순간을 찾습니다. 빠른 물체가 얇은 벽을 한 단계에 통과하는 현상을 줄입니다.
+    aliases: [CCD]
+    application: [physics-engine]
+  sim.restitution:
+    name: 반발계수
+    english: Coefficient of Restitution
+    kind: concept
+    nature: principle
+    fields: [simulation]
+    parents: [contact]
+    summary: 충돌 직전 접근 속도에 대한 충돌 직후 분리 속도의 비로 법선 방향의 탄성을 나타냅니다. 마찰에 의한 접선 방향 운동 변화는 별도로 계산합니다.
+    detail: |-
+      충돌 전후 같은 법선 방향의 상대 속도 $v_n^-<0$, $v_n^+\ge0$에서 $e=-v_n^+/v_n^-$입니다. 무차원 값 0은 법선 방향으로 바로 튀지 않는 경우입니다.
+    application: [physics-engine]
+  sim.manifold:
+    name: 접촉점 집합
+    english: Contact Manifold
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [contact]
+    summary: 두 모양 사이의 접촉을 대표점과 법선으로 요약합니다. 평평한 상자를 받치는 여러 점을 한 점으로만 줄이면 지지 모멘트를 제대로 재현하지 못할 수 있습니다.
+  sim.soft:
+    name: 순응 접촉 모형
+    english: Compliant Contact Model
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [contact]
+    summary: 작은 변형이나 침투를 허용하고 그 크기와 상대 속도에 따라 반력을 정합니다. 강성을 크게 하면 변형은 작아지지만 적분이 어려워질 수 있습니다.
+    application: [grasp]
+  sim.shape:
+    name: 형상 함수
+    english: Finite Element Shape Function
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [deform, mech.fea]
+    summary: 요소의 절점값을 내부 위치로 보간합니다. 사용하는 다항식과 요소의 모양에 따라 급격한 변형을 얼마나 잘 표현하는지가 달라집니다.
+  sim.stiffness:
+    name: 강성 행렬
+    english: Stiffness Matrix
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [deform, mech.fea]
+    summary: 절점 변위와 힘 사이의 관계를 모은 행렬입니다. 지지가 부족하면 모양을 바꾸지 않고 움직일 수 있어 유일한 정적 변위를 얻지 못합니다.
+    detail: |-
+      소변형 선형 정적 해석에서 $Ku=f$입니다. 병진 자유도만 나타내면 변위 벡터 $u$는 m, 힘 벡터 $f$는 N, 강성 $K$의 성분은 N/m입니다.
+  sim.mesh:
+    name: 메시 수렴 검사
+    english: Mesh Convergence Study
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [deform, mech.fea]
+    summary: 요소를 더 작게 나누며 관심 변위나 에너지가 일정 값에 가까워지는지 비교합니다. 날카로운 모서리의 이상화된 응력은 계속 증가할 수도 있습니다.
+  sim.constitutive:
+    name: 구성 방정식
+    english: Constitutive Equation
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [deform]
+    summary: 변형과 내부 응력의 관계를 재료 특성으로 정합니다. 같은 형상이라도 선형 탄성과 영구 변형을 허용하는 모형은 하중을 제거한 뒤 다른 결과를 냅니다.
+    aliases: [재료 구성식]
+    application: [mech.fea]
+  sim.calendar:
+    name: 미래 사건 목록
+    english: Future Event List
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [discrete-event]
+    summary: 다음에 일어날 도착이나 완료를 시각순으로 보관합니다. 같은 시각에 자원 반환과 요청이 겹치면 처리 순서가 결과에 영향을 주므로 규칙을 명시합니다.
+    foundation: [sim.clock]
+  sim.clock:
+    name: 모의 시계
+    english: Simulation Clock
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [discrete-event]
+    summary: 가상 세계에서 얼마나 시간이 지났는지 나타냅니다. 이산 사건 계산에서는 그 사이 변화가 없으면 다음 사건 시각으로 바로 이동할 수 있습니다.
+  sim.resource:
+    name: 공유 자원 모형
+    english: Shared Resource Model
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [discrete-event]
+    summary: 한 번에 사용할 수 있는 기계나 작업자 수를 한정하고 요청과 반환으로 점유 상태를 관리합니다. 생산량을 늘리기 전 어느 자원에서 대기가 쌓이는지 비교합니다.
+  sim.queue:
+    detail: '단일 서버가 도착순으로 일할 때 작업 $i$의 도착 시각을 $a_i$, 직전 작업의 종료 시각을 $d_{i-1}$라 하면 대기 시간은 $\max(0,d_{i-1}-a_i)$다. 시각과 대기 시간은 같은 단위로 계산한다.'
+    name: 대기 규율
+    english: Queue Discipline
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [discrete-event]
+    summary: 동시에 처리할 수 없는 요청을 어떤 순서로 서비스할지 정합니다. 우선순위가 높은 작업의 지연을 줄이면 낮은 작업의 대기가 길어질 수 있습니다.
+    application: [sim.resource]
+  sim.simpy:
+    name: 심파이 이산 사건 프레임워크
+    english: SimPy
+    kind: topic
+    nature: framework
+    fields: [simulation]
+    parents: [discrete-event]
+    summary: Python의 생성기로 공정의 대기와 재개를 기술하고 사건 시각과 자원 접근을 관리합니다. 고정 간격마다 수많은 유휴 설비를 순회하지 않아도 됩니다.
+  sim.mc:
+    name: 몬테카를로 시뮬레이션
+    english: Monte Carlo Simulation
+    kind: topic
+    nature: method
+    fields: [simulation, algebra]
+    parents: [stochastic, numerical]
+    summary: 불확실한 입력을 분포에서 반복해 뽑고 출력의 평균이나 위험 확률을 추정합니다. 표본 수를 늘려도 잘못 정한 입력 분포의 편향은 사라지지 않습니다.
+    aliases: [몬테카를로 방법]
+    detail: |-
+      같은 분포에서 독립적으로 얻은 출력 $Y_i$가 유한 분산 $\sigma^2$을 가지면 평균 $\hat\mu=\sum_{i=1}^nY_i/n$의 표준오차는 $\sigma/\sqrt n$입니다. 이를 절반으로 줄이려면 표본 수 $n$이 네 배 필요합니다.
+    foundation: [rl.mc, gfx.path, rob.mcl]
+  sim.seed:
+    name: 난수 시드
+    english: Random Seed
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [stochastic]
+    summary: 의사난수 생성기의 초기 상태를 정하는 입력입니다. 실험을 재현하려면 시드 외에도 생성 알고리즘과 호출 순서가 같아야 합니다.
+    application: [sim.mc]
+  sim.importance:
+    name: 중요도 표집
+    english: Importance Sampling
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [stochastic]
+    summary: 적분 기여가 큰 영역을 더 자주 표집하고 확률밀도로 나누어 보정합니다. 기여가 큰 곳에서 표집 확률이 매우 낮으면 분산이 오히려 커집니다.
+    aliases: [중요도 샘플링]
+    detail: |-
+      적분할 함수 $f$가 0이 아닌 영역에서 양의 밀도 $q$로 $X_i$를 독립 표집하면 $\int f(x)\,dx$를 $\frac1n\sum_{i=1}^n f(X_i)/q(X_i)$로 추정합니다. $n$은 표본 수입니다.
+    application: [gfx.path]
+  sim.strata:
+    name: 층화 표집 적분
+    english: Stratified Monte Carlo Integration
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [stochastic]
+    summary: 영역을 여러 층으로 나누고 각 층에서 표본을 뽑아 층 크기로 가중합니다. 단순 무작위 표집에서 우연히 큰 영역이 비는 문제를 줄입니다.
+  sim.mujoco:
+    name: 다관절 접촉 시뮬레이터
+    english: MuJoCo
+    kind: topic
+    nature: platform
+    fields: [simulation]
+    parents: [physics-engine]
+    summary: 관절 연결과 마찰 접촉이 있는 운동을 계산합니다. 로봇 제어 정책을 반복 평가할 때 접촉 모형과 적분 설정에 따른 결과 차이를 살핍니다.
+    aliases: [Multi-Joint dynamics with Contact]
+    representative: milestone.rigid
+  sim.physx:
+    name: 피직스
+    english: PhysX
+    kind: topic
+    nature: library
+    fields: [simulation]
+    parents: [physics-engine]
+    summary: '강체와 충돌, 관절 등의 계산을 응용에 통합하는 물리 소프트웨어 개발 도구입니다. 장면을 그리는 렌더러와 별도로 시간에 따른 물체 상태를 제공합니다.'
+    foundation: [sim.isaac]
+  sim.gazebo:
+    name: 가제보
+    english: Gazebo
+    kind: topic
+    nature: platform
+    fields: [simulation]
+    parents: [robot-sim]
+    summary: 가상 환경에 로봇과 센서를 배치하고 동역학과 관측을 모사합니다. 제어 프로그램에 같은 시각의 명령과 센서 결과가 전달되는지 시험할 수 있습니다.
+  sim.isaac:
+    name: 아이작 심
+    english: Isaac Sim
+    kind: topic
+    nature: platform
+    fields: [simulation]
+    parents: [robot-sim]
+    summary: 물리 시뮬레이션과 가상 카메라 등 센서 렌더링을 조합한 로봇 실험 플랫폼입니다. 물체 배치와 조명을 바꾸며 합성 관측을 생성할 수 있습니다.
+    aliases: [NVIDIA Isaac Sim]
+  sim.sensor:
+    name: 가상 센서
+    english: Simulated Sensor
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [robot-sim]
+    summary: 계산한 장면 상태에서 카메라나 거리 측정기의 출력을 생성합니다. 정확한 내부 상태를 그대로 주면 잡음과 관측 지연을 겪는 실제 인지기의 조건과 달라집니다.
+    implementation: [sim.gazebo, sim.isaac]
+  sim.s2r:
+    name: 시뮬레이션에서 현실로의 전이
+    english: Sim-to-Real
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [transfer]
+    summary: 가상 환경에서 학습하거나 조정한 모델을 실제 장치에 적용합니다. 영상의 질감과 접촉의 마찰처럼 모사하지 못한 차이가 실제 성능을 떨어뜨릴 수 있습니다.
+    aliases: [Sim2Real]
+    representative: milestone.robot-sim
+    related: [sim.r2s]
+  sim.r2s:
+    name: 현실에서 시뮬레이션으로의 전이
+    english: Real-to-Sim
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [transfer]
+    summary: 장치에서 기록한 운동과 관측을 이용해 가상 모형의 형상이나 동역학 값을 맞춥니다. 맞추는 데 사용하지 않은 동작에서도 오차가 줄었는지 확인합니다.
+    aliases: [Real2Sim]
+    related: [identification]
+  sim.random:
+    name: 도메인 무작위화
+    english: Domain Randomization
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [transfer]
+    summary: '질감, 조명이나 마찰을 실행마다 바꿔 하나의 가상 조건에만 적응하는 현상을 줄입니다. 실제 변동을 놓치거나 비현실적인 조합을 지나치게 늘릴 수 있습니다.'
+    representative: milestone.robot-sim
+    application: [sim.s2r]
+  sim.sync:
+    detail: '같은 시계에서 표본 시각 $t_s$와 그 표본을 쓰는 시각 $t$의 차 $t-t_s$가 정보의 나이다. 일정한 속력 $v$로 이동하는 자산의 마지막 위치를 그대로 표시하면 직선 운동에서 거리 오차는 $v(t-t_s)$다.'
+    name: 자산 상태 동기화
+    english: Asset State Synchronization
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [twin]
+    summary: 실제 설비의 시각과 식별자를 기준으로 가상 상태를 갱신합니다. 센서별 갱신 주기가 다르면 서로 다른 시점의 관측이 한 상태처럼 보일 수 있습니다.
+  sim.asset:
+    name: 관측 대상 제조 요소
+    english: Observable Manufacturing Element
+    kind: concept
+    nature: theory
+    fields: [simulation]
+    parents: [twin]
+    summary: '디지털 트윈에서 관측·모델링할 장비나 공정, 제품 같은 실제 대상을 구별합니다. 같은 기종의 두 장치도 이력과 상태가 다르므로 개별 식별이 필요합니다.'
+    aliases: [OME]
+    foundation: [sim.sync]
+  sim.hil:
+    name: 하드웨어 연동 시험
+    english: Hardware-in-the-Loop
+    kind: topic
+    nature: method
+    fields: [simulation, embedded]
+    parents: [commissioning, integration]
+    summary: 실제 제어기를 가상 설비의 입출력에 연결합니다. 통신과 제어기 동작을 포함해 볼 수 있지만 가상 설비가 실제 시간 흐름을 따라가야 합니다.
+    aliases: [HIL]
+    related: [sim.sil]
+  sim.sil:
+    name: 소프트웨어 연동 시험
+    english: Software-in-the-Loop
+    kind: topic
+    nature: method
+    fields: [simulation]
+    parents: [commissioning]
+    summary: 가상 제어기와 설비 모형을 연결해 장치가 없어도 시퀀스 논리를 비교합니다. 실제 하드웨어의 지연이나 배선은 별도의 확인 대상입니다.
+    aliases: [SIL]
+references:
+  simulation.design:
+    text: 'Sargent의 모형 검증과 타당성 평가 해설은 개념 모형, 구현, 자료와 사용 범위를 구별합니다.'
+    knowledge: [system-intro, sim.boundary, sim.concept, sim.verify, sim.validate, sim.fidelity]
+    sources: [https://ics-websites.science.uu.nl/docs/vakken/msosi/VerificationValidationSargent.pdf]
+  simulation.time:
+    text: 'MIT 수치 시뮬레이션 강의, 시간 적분 예제와 SciPy 초기값 해법의 적용 조건입니다.'
+    knowledge: [numerical-sim, integration-method, sim.euler, sim.backward, sim.semi, sim.rk, sim.adapt, sim.stiff, sim.stability]
+    sources: [https://ocw.mit.edu/courses/6-336j-introduction-to-numerical-simulation-sma-5211-fall-2003/pages/lecture-notes/, https://gafferongames.com/post/integration_basics/, https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html]
+  simulation.rigid:
+    text: 'MuJoCo의 관절계 방정식과 구속 해법, Box2D의 강체 모사 및 충돌 검출 단계입니다.'
+    knowledge: [rigid, contact, collision, physics-engine, sim.constraint, sim.rotation, sim.solver, sim.aabb, sim.broad, sim.narrow, sim.ccd, sim.restitution, sim.manifold, sim.soft]
+    sources: [https://mujoco.readthedocs.io/en/stable/computation/index.html, https://box2d.org/documentation/md_collision.html, https://box2d.org/documentation/md_simulation.html]
+  simulation.elastic:
+    text: MIT의 고체·유체 유한요소 해석 강의와 MuJoCo 변형체 모델의 구성 예입니다.
+    knowledge: [deform, sim.shape, sim.stiffness, sim.mesh, sim.constitutive]
+    sources: [https://ocw.mit.edu/courses/2-092-finite-element-analysis-of-solids-and-fluids-i-fall-2009/pages/lecture-notes/, https://mujoco.readthedocs.io/en/stable/modeling.html]
+  simulation.events:
+    text: SimPy 공식 해설은 이산 사건의 실행 순서와 한정된 공유 자원을 모델링하는 방법을 설명합니다.
+    knowledge: [discrete-event, sim.calendar, sim.clock, sim.resource, sim.queue, sim.simpy]
+    sources: [https://simpy.readthedocs.io/en/latest/index.html, https://simpy.readthedocs.io/en/latest/topical_guides/time_and_scheduling.html, https://simpy.readthedocs.io/en/latest/topical_guides/resources.html]
+  simulation.sampling:
+    text: NumPy의 난수 표본과 《Physically Based Rendering》의 몬테카를로 적분과 분산 감소 설명입니다.
+    knowledge: [stochastic, sim.mc, sim.seed, sim.importance, sim.strata]
+    sources: [https://numpy.org/doc/stable/reference/random/index.html, https://pbr-book.org/4ed/Monte_Carlo_Integration, https://pbr-book.org/4ed/Monte_Carlo_Integration/Improving_Efficiency]
+  simulation.physics:
+    text: '각 프로젝트가 설명하는 물리 엔진, 장면과 센서 모사 범위를 비교합니다.'
+    knowledge: [physics-engine, robot-sim, sim.mujoco, sim.physx, sim.gazebo, sim.isaac, sim.sensor]
+    sources: [https://mujoco.readthedocs.io/en/stable/overview.html, https://github.com/NVIDIA-Omniverse/PhysX, https://docs.isaacsim.omniverse.nvidia.com/latest/index.html, https://gazebosim.org/docs/latest/getstarted/]
+  simulation.transfer:
+    text: 시각 입력과 로봇 동역학을 각각 무작위화한 연구와 실제 로봇의 시스템 식별을 이용한 모형 개선 사례입니다.
+    knowledge: [transfer, sim.s2r, sim.r2s, sim.random]
+    sources: [https://arxiv.org/abs/1703.06907, https://arxiv.org/abs/1710.06537, https://ieeexplore.ieee.org/abstract/document/10375233]
+  simulation.factory:
+    text: NIST의 제조 디지털 트윈 사례와 Siemens의 SIMIT 소개 및 가상 시운전 지침에서 모형과 제어기의 연결 방식을 비교합니다.
+    knowledge: [twin, commissioning, sim.sync, sim.asset, sim.hil, sim.sil]
+    sources: [https://www.nist.gov/publications/use-case-scenarios-digital-twin-implementation-based-iso-23247, https://www.siemens.com/en-us/products/simit/, https://support.industry.siemens.com/cs/attachments/109963864/Guideline_VC_SIMIT_PSA_MCD_V1.0.0.pdf]
+events:
+  sim.history.dynamics:
+    year: 2017
+    stage: development
+    text: Peng과 동료들은 동역학을 무작위로 바꾼 환경에서 로봇의 밀기 동작을 학습하고 실제 장치로 옮긴 연구를 공개했다.
+    knowledge: [sim.random, sim.s2r, robot-sim]
+    sources: [https://arxiv.org/abs/1710.06537]

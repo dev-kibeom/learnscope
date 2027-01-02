@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import katex from "katex";
 import { parse, stringify } from "yaml";
 import { layout } from "../src/core/atlasLayout.ts";
 import { readKnowledge } from "../src/core/knowledge.ts";
@@ -369,13 +370,13 @@ test("별칭과 하위 주제, 검색어의 의미를 구분한다", () => {
   const k = readKnowledge(files, []);
   const search = knowledgeSearch(k);
   for (const [q, id] of [
-    ["GPIO", "io"],
     ["생산 관리", "production"],
     ["언어 모델 학습 및 평가", "llm"],
   ]) {
     assert.ok(k.nodes[id].keywords.includes(q));
     assert.ok(search(q).some(([key]) => key === id));
   }
+  assert.equal(search("GPIO")[0][0], "io.gpio");
   const ids = search("임피던스 제어").map(([key]) => key);
   assert.equal(ids[0], "impedance");
   assert.ok(ids.includes("robot-control"));
@@ -563,4 +564,102 @@ test("다른 판본과의 기록 혼용, 중복 키, 존재하지 않는 선수�
   for (const msg of ["중복 기록 키", "기록 키와 단원 불일치", "선수 지식 없음"])
     assert.ok(errors.some((e) => e.includes(msg)));
   assert.ok(routes.find((r) => r.lesson.grid)?.lesson.errors.includes("개념 없음 missing"));
+});
+
+test("공개 지식에서 과목·설명·근거를 확인하고 상세 수식을 모두 렌더링한다", () => {
+  const k = readKnowledge(files, []);
+  for (const [id, n] of Object.entries(k.nodes)) {
+    assert.ok(n.summary && n.fields.length, id);
+    assert.ok(k.subjectsOf(id).length, id);
+    assert.ok(k.history[id].length || k.reading[id].length, id);
+    if (n.kind === "subject") assert.ok(k.children[id].length, id);
+    const text = n.detail ?? "";
+    const plain = text.replace(/\$([^$\n]+)\$/g, (_, tex: string) => {
+      assert.doesNotThrow(() => katex.renderToString(tex), id);
+      return "";
+    });
+    assert.ok(!plain.includes("$"), id);
+  }
+});
+
+test("공유 수학과 학습 알고리즘은 실제 설명과 활용 절로 연결된다", () => {
+  const { knowledge: k, routes } = library(files);
+  const search = knowledgeSearch(k);
+  const { choices } = navigation(k, routes);
+  for (const [q, id] of [
+    ["SVD", "math.svd"],
+    ["기대값", "prob.mean"],
+    ["PDE", "de.pde"],
+    ["SARSA", "rl.sarsa"],
+  ]) {
+    assert.equal(search(q)[0][0], id);
+  }
+  for (const [id, block, role] of [
+    ["math.span", "span", "teach"],
+    ["math.projection", "projection", "teach"],
+    ["math.matvec", "robot", "apply"],
+    ["rl.error", "td", "teach"],
+    ["rl.discount", "zero", "apply"],
+    ["rl.sarsa", "control-targets", "review"],
+    ["rl.return", "mc", "prerequisite"],
+  ])
+    assert.ok(
+      choices(id).targets.some((t) => t.block === block && t.role === role),
+      id,
+    );
+  assert.deepEqual(new Set(k.subjectsOf("math.ls")), new Set(["linear", "regression"]));
+});
+
+test("전체 세부 지도의 카드 위치는 고유하고 관계선은 유효한 좌표를 갖는다", () => {
+  const k = readKnowledge(files, []);
+  const { timeline, edges } = layout(k, "세부 지식");
+  assert.equal(new Set(timeline.map((p) => [p.x, p.y].join())).size, Object.keys(k.nodes).length);
+  for (const e of edges) assert.doesNotMatch(e.path, /NaN|Infinity|undefined/);
+});
+
+test("발전 흐름은 시기와 선수 순서에서 독립적이고 상호 응용도 보존한다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/flow.yaml": `
+nodes:
+  a: {name: A, kind: subject, foundation: [b], since: 2000}
+  b: {name: B, kind: topic, development: [c], since: 1900}
+  c: {name: C, kind: subject, application: [a], prerequisite: [a]}
+  d: {name: D, kind: concept, parents: [c]}
+  e: {name: E, kind: topic, application: [f]}
+  f: {name: F, kind: topic, application: [e]}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(errors, []);
+  const { timeline, edges } = layout(k, "세부 지식");
+  const x = Object.fromEntries(timeline.map((p) => [p.id, p.x]));
+  assert.ok(x.a < x.b && x.b < x.c);
+  assert.equal(x.c, x.d);
+  assert.equal(x.e, x.f);
+  assert.equal(edges.length, 5);
+  const subjects = layout(k, "전체 과목");
+  assert.deepEqual(
+    subjects.stages.map((s) => s.stage),
+    [0, 2],
+  );
+  assert.equal(k.dates.c, "연대 미상");
+});
+
+test("전체 지도에서 기반과 응용의 방향을 보존하고 두 갈래의 지식이 합류한다", () => {
+  const k = readKnowledge(files, []);
+  const { timeline } = layout(k, "세부 지식");
+  const x = Object.fromEntries(timeline.map((p) => [p.id, p.x]));
+  for (const path of [
+    ["math.matrix", "rot.matrix", "rob.se3", "rob.fk", "rob.jacobian"],
+    ["rl.mdp", "rl.bellman", "rl.error", "rl.q", "dqn"],
+    ["neural", "deep-learning", "dqn"],
+    ["rl.mc", "rl.evaluation"],
+    ["td", "rl.evaluation"],
+    ["dds", "ros2", "rob.nav2"],
+    ["math.svd", "prog.numpy"],
+  ])
+    for (const [i, id] of path.entries()) if (i) assert.ok(x[path[i - 1]] < x[id], id);
 });

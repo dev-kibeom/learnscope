@@ -191,3 +191,28 @@ desktop("Python 실행 중 지식을 보고 같은 본문을 선택해도 결과
   assert.match(await output.innerText(), /42/);
   assert.equal(await page.getByRole("button", { name: "‹ 이전 위치" }).count(), 0);
 });
+
+desktop("생성 공간의 설명 절을 열고 공유 개념을 탐색한 뒤 같은 절로 돌아온다", async ({ page }) => {
+  const { dialog, inspect, close, enter } = knowledge(page);
+  await page.getByRole("searchbox").fill("span");
+  await page.locator(".results button").first().click();
+  await enter(/설명 · 선형대수 · .*생성 공간/);
+  const title = page.getByRole("heading", { name: "생성 공간(Span)", exact: true });
+  await title.waitFor();
+  await inspect("math.projection");
+  await dialog.locator(".knowledge-detail .katex").first().waitFor();
+  await dialog.getByRole("button", { name: "최소제곱법", exact: true }).click();
+  await dialog
+    .locator(".other-links")
+    .filter({ hasText: "상위 분류" })
+    .getByRole("button", { name: "회귀분석", exact: true })
+    .waitFor();
+  const sources = dialog.getByText("지식 참고 자료", { exact: true });
+  await sources.click();
+  await dialog
+    .getByText(/18.06SC/)
+    .first()
+    .waitFor();
+  await close();
+  await title.waitFor();
+});
