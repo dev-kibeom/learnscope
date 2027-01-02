@@ -5,6 +5,8 @@ import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
 import { Atlas } from "./atlas";
 
+const openedDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" });
+
 function Cover({ route }: { route: Route }) {
   return (
     <svg
@@ -67,8 +69,8 @@ export function Home({
     .filter((r) => book.sessions[r.id])
     .sort(
       (a, b) =>
-        Number(b.id === book.last) - Number(a.id === book.last) ||
-        (book.sessions[b.id].openedAt ?? 0) - (book.sessions[a.id].openedAt ?? 0),
+        (book.sessions[b.id].openedAt ?? 0) - (book.sessions[a.id].openedAt ?? 0) ||
+        Number(b.id === book.last) - Number(a.id === book.last),
     );
   const route = available.find((r) => r.id === selection) ?? recent[0] ?? available[0];
 
@@ -87,9 +89,8 @@ export function Home({
   const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
   const matches = normalize(query.trim());
   return (
-    <main className="home">
+    <main className="home" aria-label="지식 로드맵">
       <div className="row">
-        <h1>지식 로드맵</h1>
         <span className="push" />
         {!selection && recent[0] && (
           <button type="button" onClick={() => open(recent[0].id)}>
@@ -284,33 +285,37 @@ export function Home({
         </section>
       )}
       {recent.length > 0 && (
-        <>
-          <h2>최근 열람한 학습</h2>
-          <div className="gallery">
-            {recent.map((r) => {
-              const s = book.sessions[r.id];
-              const block = r.lesson.blocks.find((b) => b.id === s.block);
-              return (
-                <button type="button" key={r.id} onClick={() => open(r.id)}>
-                  <Cover route={r} />
-                  <small>
-                    {r.field}
-                    {r.archived && ` · 이전 판본 v${r.lesson.edition}`}
-                  </small>
-                  <strong>{r.subject || r.chapter}</strong>
-                  {r.subject && <span>{r.chapter}</span>}
-                  <span>
-                    {block?.number} {block?.title}
-                  </span>
-                  <progress value={s.done.length} max={r.lesson.blocks.length} />
-                  <small>
-                    {s.done.length} / {r.lesson.blocks.length} 절 완료　　이어보기 →
-                  </small>
-                </button>
-              );
-            })}
-          </div>
-        </>
+        <section className="gallery" aria-label="최근 열람한 학습">
+          {recent.map((r) => {
+            const s = book.sessions[r.id];
+            const opened = s.openedAt === undefined ? undefined : new Date(s.openedAt);
+            const block = r.lesson.blocks.find((b) => b.id === s.block);
+            return (
+              <button type="button" key={r.id} onClick={() => open(r.id)}>
+                <Cover route={r} />
+                <small>
+                  {r.field}
+                  {r.archived && ` · 이전 판본 v${r.lesson.edition}`}
+                  {" · "}
+                  {opened ? (
+                    <time dateTime={opened.toISOString()}>{openedDate.format(opened)} 열람</time>
+                  ) : (
+                    "열람일 미상"
+                  )}
+                </small>
+                <strong>{r.subject || r.chapter}</strong>
+                {r.subject && <span>{r.chapter}</span>}
+                <span>
+                  {block?.number} {block?.title}
+                </span>
+                <progress value={s.done.length} max={r.lesson.blocks.length} />
+                <small>
+                  {s.done.length} / {r.lesson.blocks.length} 절 완료　　이어보기 →
+                </small>
+              </button>
+            );
+          })}
+        </section>
       )}
     </main>
   );

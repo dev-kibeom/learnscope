@@ -51,16 +51,19 @@ desktop(
     assert.equal(await page.locator(".gallery").count(), 0);
     await click("수학");
     await click("연결 과목 · 컴퓨터 비전 / 이미지의 기하 →");
+    await page.clock.setFixedTime(new Date(2025, 0, 2, 12));
     await click("학습 시작 →");
     await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
     await click("LearnScope");
     const search = page.getByRole("searchbox");
     await search.fill("없는검색어");
     await page.getByText("검색 결과가 없습니다.").waitFor();
+    await page.clock.setFixedTime(new Date(2025, 0, 3, 12));
     await search.fill("Q-Learning");
     await page.locator(".results button").filter({ hasText: "2.8 " }).first().click();
     await click("LearnScope");
     await click("수학");
+    await page.clock.setFixedTime(new Date(2025, 0, 4, 12));
     await click("전체 절 보기");
     await page.locator(".topic").first().click();
     await click("LearnScope");
@@ -68,11 +71,19 @@ desktop(
       await page.locator(".atlas").innerText(),
       /최근|완료|열람|학습 가능|준비 중/,
     );
+    assert.doesNotMatch(await page.locator("main").innerText(), /지식 로드맵|최근 열람한 학습/);
+    assert.deepEqual(await page.locator(".gallery time").allTextContents(), [
+      "2025년 1월 4일 열람",
+      "2025년 1월 3일 열람",
+      "2025년 1월 2일 열람",
+    ]);
     await shot("-gallery");
+    await page.clock.setFixedTime(new Date(2025, 0, 5, 12));
     await page.locator(".gallery button").last().click();
     await page.getByRole("heading", { name: "컴퓨터 비전과 축척 보정", exact: true }).waitFor();
   },
   async ({ page, shot }) => {
+    assert.equal(await page.locator(".gallery time").first().innerText(), "2025년 1월 5일 열람");
     assert.deepEqual(await page.locator(".gallery strong").allInnerTexts(), [
       "이미지의 기하",
       "선형대수",

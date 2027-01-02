@@ -159,7 +159,7 @@ header {
 .push {
   flex: 1;
 }
-section,
+section:where(:not(.gallery)),
 .inspect,
 nav,
 article {
@@ -249,6 +249,9 @@ article {
 }
 .results p:where(:not(:only-child)) {
   display: none;
+}
+.gallery {
+  margin-top: 20px;
 }
 .gallery button {
   display: flex;
