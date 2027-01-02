@@ -481,3 +481,86 @@ nodes:
       msg,
     );
 });
+
+test("절의 지식 역할과 단원 밖 자료는 분류나 경로 없이도 역조회한다", () => {
+  const independent = {
+    format: 1,
+    id: "review",
+    edition: 1,
+    title: "한 단계 가치",
+    goal: "복습",
+    blocks: [{ id: "intro", text: "한 단계", knowledge: { "rl.bellman": "review" } }],
+  };
+  const { routes, knowledge, errors } = library({
+    ...files,
+    "review/unit.yaml": stringify(independent),
+  });
+  assert.deepEqual(errors, []);
+  const { choices } = navigation(knowledge, routes);
+  for (const key of ["agent", "environment", "state", "action", "reward"]) {
+    assert.ok(
+      choices(`rl.${key}`).targets.some((t) => t.block === "interaction" && t.role === "teach"),
+    );
+  }
+  assert.deepEqual(
+    choices("rl.bellman").targets.map((t) => [t.role, t.block]),
+    [
+      ["teach", "expectation"],
+      ["teach", "bellman"],
+      ["review", "intro"],
+      ["apply", "iteration"],
+      ["apply", "wave"],
+      ["reference", "update"],
+    ],
+  );
+  assert.ok(
+    choices("math.vector").targets.some((t) => t.role === "prerequisite" && t.block === "imaging"),
+  );
+  assert.equal(choices("rl.bellman").targets[2].route.id, "review@1");
+});
+
+test("융합 과정은 각 과목에서 같은 방문으로 열리고 과정마다 챕터를 센다", () => {
+  const catalog = parse(files["catalog.yaml"]);
+  const { linear, learning } = catalog.courses;
+  catalog.courses.mix = {
+    title: "두 가지 모델",
+    subject: "learning",
+    also: ["linear"],
+    prerequisites: ["math.dot"],
+    paths: { ...linear.paths, ...learning.paths },
+  };
+  const { routes, errors, knowledge } = library({ ...files, "catalog.yaml": stringify(catalog) });
+  assert.deepEqual(errors, []);
+  const nav = navigation(knowledge, routes);
+  const mix = routes.filter((r) => r.course?.id === "mix");
+  assert.deepEqual(
+    mix.map((r) => r.chapter.slice(0, 2)),
+    ["01", "02"],
+  );
+  for (const id of ["linear", "learning"])
+    assert.deepEqual(
+      nav.choices(id).paths.filter((r) => r.course?.id === "mix"),
+      mix,
+    );
+  assert.equal(mix[0].lesson, routes[0].lesson);
+  assert.notEqual(mix[0].id, routes[0].id);
+});
+
+test("다른 판본과의 기록 혼용, 중복 키, 존재하지 않는 선수·절 지식을 진단한다", () => {
+  const catalog = parse(files["catalog.yaml"]);
+  const course = catalog.courses.linear;
+  course.prerequisites = ["unknown"];
+  const entries = course.paths.basics.entries;
+  entries.push(
+    { ...entries[0], id: "again", record: "linear/basics/order/plane.compose@7" },
+    { ...entries[0], id: "older", record: "linear/basics/order/plane.compose@6" },
+  );
+  const { routes, errors } = library({
+    ...files,
+    "catalog.yaml": stringify(catalog),
+    "grid/unit.yaml": files["grid/unit.yaml"].replace("rl.agent: teach", "missing: teach"),
+  });
+  for (const msg of ["중복 기록 키", "기록 키와 단원 불일치", "선수 지식 없음"])
+    assert.ok(errors.some((e) => e.includes(msg)));
+  assert.ok(routes.find((r) => r.lesson.grid)?.lesson.errors.includes("개념 없음 missing"));
+});

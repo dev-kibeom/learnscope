@@ -491,3 +491,62 @@ desktop(
     assert.equal(await page.getByLabel("분야 선택", { exact: true }).inputValue(), "algebra");
   },
 );
+
+desktop(
+  "지식 상세 수식에서 해당 절로 이동하고 실습 중 상세를 닫으면 위치와 입력이 남는다",
+  async ({ page, click, section, shot }) => {
+    await page.getByRole("searchbox").fill("벨만 방정식");
+    await page.locator(".results button").first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator(".knowledge-detail .katex").first().waitFor();
+    assert.match(
+      (await dialog.locator(".knowledge-detail annotation").first().textContent()) ?? "",
+      /gamma.*mid/,
+    );
+    await shot("-bellman");
+    await dialog.getByRole("button", { name: /설명 .*벨만 기대 방정식/ }).click();
+    await page.getByRole("heading", { name: "벨만 기대 방정식", exact: true }).waitFor();
+    await section("interaction");
+    await click("메모");
+    const note = page.getByLabel(/개인 메모/);
+    await note.fill("다음 보상");
+    await click("설명 · 보상");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await page.keyboard.press("ArrowRight");
+    const score = page.locator(".scoreboard b");
+    assert.deepEqual(await score.allInnerTexts(), ["1회", "0점"]);
+    await page.evaluate(() => window.scrollTo(0, 120));
+    const y = await page.evaluate(() => window.scrollY);
+    assert.ok(y > 0);
+    await page.getByLabel("단원 지식", { exact: true }).selectOption("rl.reward");
+    await dialog.getByRole("button", { name: "벨만 방정식", exact: true }).click();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await page.evaluate(() => window.scrollY), y);
+    assert.equal(await note.inputValue(), "다음 보상");
+    assert.deepEqual(await score.allInnerTexts(), ["1회", "0점"]);
+  },
+);
+
+desktop(
+  "같은 단원은 경로별로 진도를 나누고 다른 경로의 작성 내용을 조회한다",
+  async ({ page, click, section }) => {
+    const choose = page.getByLabel("커리큘럼 선택");
+    await choose.selectOption("linear/basics/order/plane.compose@7");
+    await click("학습 시작 →");
+    await section("imaging");
+    await click("메모");
+    await page.getByLabel(/개인 메모/).fill("기준점 확인");
+    await click("학습 완료 표시");
+    await click("LearnScope");
+    await choose.selectOption("imaging/logo/vertex/plane.compose@7");
+    await click("학습 시작 →");
+    await click("메모");
+    assert.equal(await page.getByLabel(/개인 메모/).inputValue(), "");
+    await page.getByText(/다른 경로에서 작성/).click();
+    await page.getByText("기준점 확인", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "학습 완료 표시", exact: true }).waitFor();
+  },
+);

@@ -129,6 +129,7 @@ nodes:
     parents: [learning]
     representative: event.alphazero
   td:
+    summary: 관측한 보상과 다음 상태의 가치 추정치를 이용해 현재 예측을 수정합니다. 에피소드가 끝나기 전에도 학습할 수 있습니다.
     name: 시간차 학습
     english: Temporal Difference Learning
     kind: topic
@@ -139,6 +140,7 @@ nodes:
     foundation: [learning]
     representative: event.td
   dp:
+    summary: 작은 문제의 풀이를 저장해 더 큰 문제를 풀 때 재사용합니다. 강화학습에서는 환경 모형으로 상태별 가치를 반복해서 계산할 수 있습니다.
     name: 동적 계획법
     english: Dynamic Programming
     kind: topic
@@ -238,6 +240,61 @@ nodes:
     fields: [ai]
     parents: [learning]
     representative: event.continuous
+  rl.agent:
+    name: 에이전트
+    english: Agent
+    kind: concept
+    parents: [learning]
+    fields: [ai]
+    summary: 환경과 상호작용하면서 행동을 선택하는 주체입니다.
+    related: [rl.environment, rl.action]
+  rl.environment:
+    name: 환경
+    english: Environment
+    kind: concept
+    parents: [learning]
+    fields: [ai]
+    summary: 에이전트가 행동하면 다음 상황과 보상을 제공하는 외부 세계입니다.
+    related: [rl.state, rl.reward]
+  rl.state:
+    name: 상태
+    english: State
+    kind: concept
+    parents: [learning]
+    fields: [ai]
+    summary: 현재 상황을 나타내는 정보입니다. 벽이 고정된 배달 격자에서는 로봇의 위치로 표현할 수 있습니다.
+    related: [rl.mdp]
+  rl.action:
+    name: 행동
+    english: Action
+    kind: concept
+    parents: [learning]
+    fields: [ai]
+    summary: 에이전트가 환경에 영향을 주기 위해 고른 동작입니다. 이동을 선택해도 벽에 막히면 위치는 그대로입니다.
+    related: [rl.mdp]
+  rl.reward:
+    name: 보상
+    english: Reward
+    kind: concept
+    parents: [learning]
+    fields: [ai]
+    summary: 환경이 한 단계의 결과로 보내는 수치입니다. 당장 받는 보상과 이후 보상까지 합친 리턴은 구별합니다.
+    related: [rl.bellman]
+  rl.bellman:
+    name: 벨만 방정식
+    english: Bellman Equation
+    kind: concept
+    nature: principle
+    parents: [learning]
+    fields: [ai]
+    summary: 현재의 가치를 즉시 보상과 다음 상태의 가치로 나타내는 재귀 관계입니다.
+    detail: |-
+      **정책을 따를 때** 먼 미래의 보상을 한 단계씩 나누어 계산합니다.
+
+      $V^\pi(s)=\mathbb{E}_\pi[R_{t+1}+\gamma V^\pi(S_{t+1})\mid S_t=s]$
+
+      상태 $s$에서 정책 $\pi$를 따를 때의 기대 리턴이 $V^\pi(s)$입니다. 다음 보상 $R_{t+1}$과 다음 상태 $S_{t+1}$에 대해 행동 선택과 환경의 불확실성을 함께 평균합니다. $\gamma$는 미래 가치의 할인율입니다.
+    related: [rl.mdp, rl.q, dp]
   rl.mdp:
     name: 마르코프 결정 과정
     english: Markov Decision Process
@@ -245,6 +302,7 @@ nodes:
     nature: theory
     fields: [ai]
     aliases: [MDP]
+    summary: 현재 상태와 행동에 따라 다음 상태와 보상의 분포가 정해지는 순차 의사결정 모형입니다.
     parents: [learning]
   rl.q:
     name: Q-Learning
@@ -252,6 +310,7 @@ nodes:
     nature: algorithm
     fields: [ai]
     aliases: [Q학습]
+    summary: 관측한 보상과 다음 상태의 최대 행동 가치를 이용해 현재 행동의 가치를 갱신합니다.
     parents: [learning]
     related: [rl.mdp]
     development: [dqn]
@@ -508,6 +567,10 @@ events:
     knowledge: [evaluation]
     sources: [https://rss.onlinelibrary.wiley.com/doi/10.1111/j.2517-6161.1974.tb00994.x]
 references:
+  guide.rl:
+    text: OpenAI Spinning Up의 강화학습 기본 요소와 정책별 가치 함수, 벨만 방정식 해설
+    knowledge: [rl.agent, rl.environment, rl.state, rl.action, rl.reward, rl.mdp, rl.bellman]
+    sources: [https://spinningup.openai.com/en/latest/spinningup/rl_intro.html]
   milestone.decision:
     text: "MIT의 자율성과 의사결정 강의에서 계획 실행, 제약 탐색과 마르코프 결정 과정을 비교했다."
     knowledge: [decision]

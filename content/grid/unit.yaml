@@ -3,7 +3,6 @@ id: rl.grid
 edition: 1
 title: 강화학습의 기초
 goal: 상태별 정책을 설계하고 학습 알고리즘을 비교한 뒤, 벨만 방정식으로 가치 갱신의 근거를 설명한다.
-concepts: [rl.mdp, rl.q, dp, td]
 sources: [{origin: LearnScope 자체 작성, version: 1}]
 scenes:
   world:
@@ -21,6 +20,7 @@ scenes:
       - {text: 갱신 전후 최대 행동 집합을 비교합니다. 동률도 정책의 일부입니다., durationMs: 1200}
 blocks:
   - id: interaction
+    knowledge: {rl.agent: teach, rl.environment: teach, rl.state: teach, rl.action: teach, rl.reward: teach}
     part: 강화학습의 기초 개념
     title: 강화학습의 기본 개념
     python:
@@ -98,6 +98,7 @@ blocks:
     explanation: 첫 행동은 제자리에서 끝나고 두 번째 행동으로 오른쪽 한 칸을 갑니다. 각 행동의 보상은 0점이므로 두 스텝의 합도 0점입니다.
     meaning: 에이전트가 행동을 고르면 환경이 다음 상태와 보상을 돌려줍니다. 이 실습에서는 위험 칸을 피해 100스텝 안에 도착하면 경로가 달라도 모두 100점입니다.
   - id: cost
+    knowledge: {rl.reward: apply}
     title: 보상 설계
     python:
       task: 먼저 스텝 비용 cost를 0으로 바꾸고 두 경로의 리턴을 비교하세요. 그다음 할인율 gamma를 0.9로 바꾸면 어떤 차이가 생기나요?
@@ -157,6 +158,7 @@ blocks:
       > **실습 안내** 1단원의 기본 지도에서는 (5, 1)에서 출발합니다. 일반 이동과 충돌에 1점씩 비용을 부과하므로 배달에 걸린 시간은 이미 점수에 반영됩니다. 여기서는 **γ = 1**로 두고 보상을 그대로 더합니다. 위쪽과 아래쪽 경로의 리턴은 모두 93점입니다.
     meaning: 보상 함수를 바꾸면 스텝마다 받는 보상이 달라집니다. 할인율을 바꾸면 같은 보상도 리턴에 반영되는 크기가 달라집니다.
   - id: policy
+    knowledge: {rl.action: prerequisite}
     title: 정책 설계
     python:
       task: state를 (3, 2)로 바꿔 방향별 횟수를 비교하세요. 두 번째 예제에서 첫 행동의 확률을 [0.5, 0.25, 0.25, 0]으로 바꾸면 평균 리턴은 얼마나 높아질까요?
@@ -347,6 +349,7 @@ blocks:
     focus: 모든 칸의 행동 가치를 알고 싶을 때 매번 경로를 다시 수백 번씩 실행해야 할까요?
     meaning: 정책을 비교할 때는 출발점을 고정합니다. 이동 중 만난 칸에서는 같은 정책으로 위치별 V를 살피고, 같은 위치에서 첫 행동별 Q를 비교합니다. 행동 확률을 바꿨다면 원래 출발점에서 다시 평가하세요.
   - id: markov
+    knowledge: {rl.state: review}
     title: 마르코프 결정 과정
     concept: rl.mdp
     python:
@@ -591,6 +594,7 @@ blocks:
       B에서 어떤 행동을 골랐는지만 알면 그 행동의 추정치를 사용할 수 있습니다. 실제 보상을 받을 때까지 기다릴 필요가 없습니다. [**온폴리시 학습**(On-policy)은 경험을 모은 정책의 가치를 그 경험으로 배우는 방식입니다.](define)
     meaning: 탐험이 계속되면 그 과정에서 덜 유리한 행동을 선택할 가능성도 학습에 반영됩니다.
   - id: update
+    knowledge: {rl.bellman: reference}
     title: 표 기반 Q-Learning
     concept: rl.q
     python:
@@ -697,6 +701,7 @@ blocks:
       > **핵심** 한 경로의 보상을 처음부터 직접 더해도, 첫 보상에 다음 칸의 리턴을 할인해 더해도 결과는 같습니다.
     meaning: 한 경로의 리턴을 첫 보상과 나머지 리턴으로 분해했습니다. 가능한 경로가 여러 개라면 이 관계의 양쪽에서 기댓값을 구합니다.
   - id: expectation
+    knowledge: {rl.bellman: teach}
     title: 벨만 기대 방정식
     text: |
       같은 행동을 골라도 결과가 달라진다면 한 경로의 리턴만으로는 가치를 알기 어렵습니다. 이때 가능한 결과를 각각의 확률에 따라 평균합니다. [**벨만 기대 방정식**(Bellman Expectation Equation)은 주어진 정책의 가치를 한 걸음의 보상과 할인한 다음 상태 가치의 기댓값으로 나타내는 식입니다.](define)
@@ -730,6 +735,7 @@ blocks:
       ![정책 확률로 다음 상태의 가치 구하기](practice:planning)
     meaning: 환경의 확률로 가능한 결과를 평균하고 정책의 확률로 행동 가치를 평균합니다. 이렇게 계산한 값은 정해진 정책을 따를 때의 가치입니다.
   - id: bellman
+    knowledge: {rl.bellman: teach}
     title: 벨만 최적 방정식
     python:
       task: 다음 칸의 가장 작은 값만 바꾸세요. 두 계산 중 어느 쪽이 달라질까요?
@@ -769,6 +775,7 @@ blocks:
         text: 벨만 최적 방정식입니다. a는 지금 고정한 행동이고 b는 다음 칸에서 고를 수 있는 행동입니다. 행동은 최대로 고르되 환경의 결과는 여전히 확률로 평균합니다. 종료되면 미래 항은 0입니다.
     meaning: 다음 칸의 가치는 그 뒤의 미래 전체를 요약합니다. 정책을 평가할 때는 행동별 가치를 정책 확률로 평균하고, 최적 가치를 구할 때는 최적 행동 가치 중 가장 큰 값을 씁니다. 두 방정식을 반복해서 적용하면 어떤 차이가 생길까요?
   - id: iteration
+    knowledge: {rl.bellman: apply}
     title: 정책 반복과 가치 반복
     text: |
       정책을 먼저 충분히 평가한 뒤 바꿀 수도 있고, 가치를 한 번 계산할 때마다 가장 유리한 방향을 바로 반영할 수도 있습니다. [**정책 반복**(Policy Iteration)은 현재 정책을 평가하고 더 높은 가치를 주는 행동으로 정책을 개선하는 과정을 반복하는 방법입니다.](define)
@@ -998,6 +1005,7 @@ blocks:
       > **실습 안내** γ를 1로 두고 이동 보상 −1과 0을 각각 300회 학습하세요. 평가에서 성공한 경로의 길이를 비교하세요. 이어 γ를 0.95로 낮춰 다시 관찰하세요.
     meaning: 스텝 비용이 0이고 γ가 1이면 위험을 피해 도착한 경로는 모두 100점입니다. 위험 칸에 들어가면 여전히 10점씩 잃습니다. 스텝 비용이 0이어도 0 < γ < 1이면 위험을 피한 경로 중 더 일찍 도착한 쪽의 리턴이 큽니다.
   - id: wave
+    knowledge: {rl.bellman: apply}
     title: 가치의 전파
     scene: world
     text: |

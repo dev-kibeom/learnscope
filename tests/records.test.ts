@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
+import { library } from "../src/core/library.ts";
 import { calculate, identity, rotation } from "../src/core/matrix.ts";
 import { create } from "../src/core/qLearning.ts";
 import {
@@ -15,6 +16,7 @@ import {
   writer,
 } from "../src/core/records.ts";
 import { openRecords } from "../src/main/records.ts";
+import { files } from "./content.ts";
 
 // main 2ed25dc의 create와 advanceGrid로 → → ↑ ↑ 중 8단계, 종료, 평가 시작을 저장.
 import oldGrid from "./fixtures/grid-risk-main.json" with { type: "json" };
@@ -295,4 +297,37 @@ test("여러 절을 통합한 SQLite 기록은 다시 열어도 중복되거나 
     }),
     [],
   );
+});
+
+test("과정 분할과 챕터 이동은 지정한 기존 SQLite 세션과 저장 실행을 그대로 연다", () => {
+  const key = "linear/basics/order/plane.compose@7";
+  const saved = { ...session, openedAt: 123, learnedTerms: ["벡터"], drafts: { intro: "x = 1" } };
+  const db = openRecords(":memory:");
+  try {
+    db.read();
+    db.save(changes({ sessions: {} }, { last: key, sessions: { [key]: saved } }));
+    const before = db.read();
+    const { routes, errors } = library({
+      ...files,
+      "catalog.yaml": `format: 2
+courses:
+  revised:
+    title: 새 과정
+    subject: imaging
+    paths:
+      moved:
+        goal: 재배치
+        entries:
+          - {id: moved, unit: plane.compose@7, record: ${key}, goal: 이어가기}
+          - {id: review, unit: plane.compose@7, goal: 다시 보기}
+`,
+    });
+    assert.deepEqual(errors, []);
+    const loaded = db.read();
+    assert.equal(loaded.last, routes[0].id);
+    assert.deepEqual(loaded.sessions[routes[0].id], before.sessions[key]);
+    assert.equal(loaded.sessions[routes[1].id], undefined);
+  } finally {
+    db.close();
+  }
 });

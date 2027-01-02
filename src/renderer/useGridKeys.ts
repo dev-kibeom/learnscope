@@ -14,6 +14,7 @@ export function useGridKeys(
     function keydown(ev: KeyboardEvent) {
       if (
         ev.defaultPrevented ||
+        (ev.target instanceof Element && ev.target.closest("dialog")) ||
         ev.altKey ||
         ev.metaKey ||
         ev.ctrlKey ||

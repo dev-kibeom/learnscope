@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
+import { roles } from "../core/content";
 import { dateLabel, type Knowledge, labels, natures, stages } from "../core/knowledge";
 import type { Choices } from "../core/navigation";
+import { Article } from "./text";
 
 export function SubjectInfo({
   name,
@@ -77,7 +79,7 @@ export function SubjectInfo({
           닫기
         </button>
       </div>
-      <div className="learning-flow">
+      <div className="learning-flow" data-kind={item.kind}>
         <div>
           <h3>선수와 활용 지식</h3>
           {group("선수 지식")}
@@ -87,15 +89,14 @@ export function SubjectInfo({
           )}
         </div>
         <div className="center-subject">
-          <h2 id="subject-name">{subject.name}</h2>
-          {subject.summary && <p>{subject.summary}</p>}
-          {owner !== name && <strong>{item.name}</strong>}
+          {owner !== name && <h3>{subject.name}</h3>}
+          <h2 id="subject-name">{item.name}</h2>
           <small>
             {[item.english, item.nature && natures[item.nature]].filter(Boolean).join(" · ")}
           </small>
           {item.aliases.length > 0 && <small>동의어·약어 · {item.aliases.join(" · ")}</small>}
           {item.keywords.length > 0 && <small>관련 검색어 · {item.keywords.join(" · ")}</small>}
-          {owner !== name && item.summary && <p>{item.summary}</p>}
+          {item.summary && <p>{item.summary}</p>}
         </div>
         <div>
           <h3>후속과 응용 지식</h3>
@@ -106,12 +107,40 @@ export function SubjectInfo({
           )}
         </div>
       </div>
+      {item.detail && (
+        <div className="knowledge-detail">
+          <Article text={item.detail} />
+        </div>
+      )}
       {[
         ...labels.foundation,
         ...labels.implementation,
         ...labels.development,
         ...labels.parents,
       ].map((label) => group(label))}
+      {group("관련 지식", groups.get("관련 과목"))}
+      {group("공통 학습 자료", shared)}
+      <hr />
+      {targets.length > 0 && <h3>관련 학습 자료</h3>}
+      {targets.map(({ route, block, role }) => (
+        <button
+          type="button"
+          key={`${route.id}/${block}`}
+          onClick={() => (block ? open(route.id, block) : select(route.id))}
+        >
+          {roles[role]} · {route.course?.title ?? "독립 자료"} · {route.chapter} →{" "}
+          {block ? (route.lesson.blocks.find((b) => b.id === block)?.title ?? block) : route.goal}
+        </button>
+      ))}
+      {paths.length > 0 && <h3>관련 커리큘럼</h3>}
+      {paths.map((r) => (
+        <button key={r.id} type="button" className="primary" onClick={() => select(r.id)}>
+          {(paths.length > 1 || r.course?.title !== subject.name) &&
+            `${r.course?.title} · ${r.chapter} · ${r.goal} · `}
+          과목 로드맵 보기 →
+        </button>
+      ))}
+      {!paths.length && !targets.length && <small>학습 콘텐츠 준비 예정</small>}
       <p>
         연표 위치 · {dates[name]}{" "}
         {item.since !== undefined
@@ -165,25 +194,6 @@ export function SubjectInfo({
           </div>
         </div>
       )}
-      {group("관련 과목")}
-      {group("공통 학습 자료", shared)}
-      <hr />
-      {targets.map(({ route, block }) => (
-        <button
-          type="button"
-          key={`${route.id}/${block}`}
-          onClick={() => (block ? open(route.id, block) : select(route.id))}
-        >
-          {route.subject} · {route.chapter} →{" "}
-          {block ? route.lesson.blocks.find((b) => b.id === block)?.title : route.goal}
-        </button>
-      ))}
-      {paths.map((r) => (
-        <button key={r.id} type="button" className="primary" onClick={() => select(r.id)}>
-          {paths.length > 1 && `${r.subject} · ${r.chapter} · ${r.goal} · `}과목 로드맵 보기 →
-        </button>
-      ))}
-      {!paths.length && !targets.length && <small>학습 콘텐츠 준비 예정</small>}
     </dialog>
   );
 }

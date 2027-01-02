@@ -10,6 +10,7 @@ const entry = z.strictObject({
   goal: str,
   unit: str,
   start: str.optional(),
+  record: str.optional(),
 });
 const catalog = z.strictObject({
   format: z.literal(2),
@@ -17,6 +18,12 @@ const catalog = z.strictObject({
     identifier,
     z.strictObject({
       subject: identifier,
+      also: z.array(identifier).default([]),
+      title: str.optional(),
+      audience: str.optional(),
+      level: str.optional(),
+      goal: str.optional(),
+      prerequisites: z.array(identifier).default([]),
       paths: z.record(identifier, z.strictObject({ goal: str, entries: z.array(entry).min(1) })),
     }),
   ),
@@ -38,7 +45,7 @@ export function library(files: Record<string, string>) {
   const routes = [];
   const courses = new Set<string>();
   const assigned = new Set<Lesson>();
-  const chapterCounts = new Map<string, number>();
+  const records = new Set<string>();
   for (const file of Object.keys(files)
     .sort()
     .filter((f) => f === "catalog.yaml" || /^courses\/.+\.yaml$/.test(f))) {
@@ -51,15 +58,32 @@ export function library(files: Record<string, string>) {
         }
         courses.add(cid);
         const subject = nodes[c.subject];
-        if (subject?.kind !== "subject") {
-          errors.push(`${file} · 과목 없음 ${c.subject}`);
+        const subjects = [c.subject, ...c.also];
+        const missing = subjects.find((id) => nodes[id]?.kind !== "subject");
+        if (missing) {
+          errors.push(`${file} · 과목 없음 ${missing}`);
           continue;
         }
+        for (const refs of [subjects, c.prerequisites]) {
+          if (new Set(refs).size !== refs.length) errors.push(`${cid} · 중복 지식 참조`);
+        }
+        for (const id of c.prerequisites)
+          if (!nodes[id]) errors.push(`${cid} · 선수 지식 없음 ${id}`);
+        const course = {
+          id: cid,
+          subjects,
+          title: c.title ?? subject.name,
+          goal: c.goal,
+          audience: c.audience,
+          level: c.level,
+          prerequisites: c.prerequisites,
+        };
+        let index = 0;
         const fieldId = subject.fields[0] ?? "";
         for (const [pid, path] of Object.entries(c.paths)) {
-          const index = (chapterCounts.get(c.subject) ?? 0) + 1;
-          chapterCounts.set(c.subject, index);
-          const chapter = `${String(index).padStart(2, "0")}. ${path.goal}`;
+          const archived = path.entries.every((e) => e.archived);
+          if (!archived) index++;
+          const chapter = archived ? path.goal : `${String(index).padStart(2, "0")}. ${path.goal}`;
           const items = new Set<string>(),
             current = new Set<string>();
           for (const item of path.entries) {
@@ -79,10 +103,21 @@ export function library(files: Record<string, string>) {
               errors.push(`${id} · 시작 위치 없음 ${item.start}`);
               continue;
             }
+            const key = item.record ?? id;
+            if (key.replace(/^(?:[^\s/@]+\/){3}/, "") !== lesson.key) {
+              errors.push(`${id} · 기록 키와 단원 불일치 ${key}`);
+              continue;
+            }
+            if (records.has(key)) {
+              errors.push(`${id} · 중복 기록 키 ${key}`);
+              continue;
+            }
+            records.add(key);
             assigned.add(lesson);
             routes.push({
               ...item,
-              id,
+              id: key,
+              course,
               fieldId,
               field: knowledge.fields[fieldId]?.name ?? "미분류",
               subjectId: c.subject,
@@ -98,16 +133,13 @@ export function library(files: Record<string, string>) {
     }
   }
   for (const lesson of lessons.values()) {
-    for (const id of new Set([
-      ...lesson.prerequisites,
-      ...lesson.concepts,
-      ...lesson.blocks.flatMap((b) => (b.concept ? [b.concept] : [])),
-    ])) {
+    for (const id of lesson.knowledgeIds) {
       if (!nodes[id]) lesson.errors.push(`개념 없음 ${id}`);
     }
     if (!assigned.has(lesson))
       routes.push({
         id: lesson.key,
+        course: undefined,
         lesson,
         fieldId: "",
         subjectId: "",

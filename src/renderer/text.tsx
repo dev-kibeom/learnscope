@@ -1,5 +1,5 @@
 import katex from "katex";
-import { Lexer, type Token, type Tokens } from "marked";
+import { Marked, type Token, type Tokens } from "marked";
 import { Fragment, memo, type ReactNode, useId, useRef, useState } from "react";
 
 import type { Definition, Lesson } from "../core/content";
@@ -143,13 +143,27 @@ export function termRenderer(
     });
 }
 
+// 아래첨자와 곱셈 기호를 Markdown 강조로 해석하기 전에 수식을 읽는다.
+const markdown = new Marked({
+  extensions: [
+    {
+      name: "formula",
+      level: "inline",
+      start: (src) => src.indexOf("$"),
+      tokenizer(src) {
+        const match = /^\$([^$\n]+)\$/.exec(src);
+        if (match) return { type: "formula", raw: match[0], text: match[1] };
+      },
+    },
+  ],
+});
 export function Article({
   text,
   go,
   terms = (s) => s,
 }: {
   text: string | Token[];
-  go: (id: string) => void;
+  go?: (id: string) => void;
   terms?: (text: string) => ReactNode;
 }) {
   function render(tokens: Token[]): React.ReactNode {
@@ -208,7 +222,10 @@ export function Article({
           return <b key={key}>{render(t.tokens ?? [])}</b>;
         case "em":
           return <em key={key}>{render(t.tokens ?? [])}</em>;
+        case "formula":
+          return <MathText key={key} tex={t.text} />;
         case "link":
+          if (!go) return t.text;
           if (t.href === "define") return <Fragment key={key}>{render(t.tokens ?? [])}</Fragment>;
           if (t.href === "term") return <Fragment key={key}>{terms(t.text)}</Fragment>;
           return (
@@ -234,5 +251,5 @@ export function Article({
       }
     });
   }
-  return render(typeof text === "string" ? Lexer.lex(text) : text);
+  return render(typeof text === "string" ? markdown.lexer(text) : text);
 }

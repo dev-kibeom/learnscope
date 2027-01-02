@@ -219,7 +219,8 @@ export function Lab({
   useEffect(() => {
     if (!expanded) return;
     function exit(ev: KeyboardEvent) {
-      if (ev.key === "Escape") setExpanded(false);
+      if (ev.key === "Escape" && !(ev.target instanceof Element && ev.target.closest("dialog")))
+        setExpanded(false);
     }
     window.addEventListener("keydown", exit);
     return () => window.removeEventListener("keydown", exit);

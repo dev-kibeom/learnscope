@@ -161,6 +161,7 @@ nodes:
     parents: [linear]
     representative: event.cramer
   math.combination:
+    summary: 각 벡터에 수를 곱한 다음 그 결과를 더해 하나의 벡터를 만드는 연산입니다.
     name: 선형결합
     english: Linear Combination
     kind: concept
@@ -268,6 +269,7 @@ nodes:
     parents: [statistics]
     representative: event.hypotheses
   math.vector:
+    summary: 벡터는 더하거나 수를 곱할 수 있는 대상입니다. 기저를 정하면 벡터를 그 기저의 선형결합으로 나타낸 계수들이 좌표가 됩니다.
     name: 벡터와 좌표
     english: Vectors and Coordinates
     kind: concept
@@ -275,6 +277,7 @@ nodes:
     fields: [algebra, graphics]
     parents: [linear]
   math.linearity:
+    summary: 벡터를 더하거나 수를 곱한 뒤 변환해도 각각 변환한 뒤 같은 연산을 한 결과와 일치하는 성질입니다.
     name: 선형성
     english: Linearity
     kind: concept
@@ -289,9 +292,12 @@ nodes:
     nature: theory
     fields: [algebra, vision, graphics]
     aliases: [스칼라곱]
+    summary: 두 벡터에서 하나의 수를 얻는 연산입니다. 유클리드 공간의 표준 내적은 두 벡터의 길이와 사이각에 따라 달라집니다.
+    detail: '직교정규 기저에서 $x \cdot y = \sum_{i=1}^{n} x_i y_i$입니다. $n$은 차원이고 $x_i$, $y_i$는 각 벡터의 같은 축 성분입니다.'
     parents: [linear, imaging]
     related: [math.vector]
   math.matrix:
+    summary: 왼쪽 행렬의 각 행과 오른쪽 행렬의 각 열에서 대응하는 성분끼리 곱해 더합니다. 두 선형변환의 합성을 하나의 행렬로 나타낼 때 사용합니다.
     name: 행렬 곱셈
     english: Matrix Multiplication
     kind: concept
@@ -300,6 +306,7 @@ nodes:
     parents: [linear, imaging]
     related: [math.dot, math.basis]
   math.basis:
+    summary: 공간의 모든 벡터를 유일한 선형결합으로 나타낼 수 있게 하는 벡터들의 집합입니다.
     name: 기저
     english: Basis
     kind: concept
@@ -610,6 +617,12 @@ events:
     knowledge: [combinatorics]
     sources: [https://mathshistory.st-andrews.ac.uk/SH/pascal_sh.pdf#page=3]
 references:
+  guide.linear:
+    text: MIT 선형대수 강의의 행렬 곱셈, 벡터 공간, 기저와 직교성 자료
+    knowledge: [math.vector, math.matrix, math.linearity, math.combination, math.basis, math.dot]
+    sources:
+      - https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/ax-b-and-the-four-subspaces/
+      - https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/
   milestone.combinatorics:
     text: MIT의 조합 분석 강의에서 계수 문제와 풀이 방법을 다뤘다.
     knowledge: [combinatorics]

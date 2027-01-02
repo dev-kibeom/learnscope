@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { knowledgeSearch } from "../core/knowledgeSearch";
 import type { Library, Route } from "../core/library";
+import { navigation } from "../core/navigation";
 import type { Book } from "../core/records";
 import { Atlas } from "./atlas";
+import { SubjectInfo } from "./subjectInfo";
 
 const openedDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long" });
 
@@ -112,11 +114,16 @@ export function Home({
   knowledge,
   routes,
   errors,
+  initialSelection,
   book,
   open,
-}: Library & { book: Book; open: (id: string, target?: string) => void }) {
+}: Library & {
+  initialSelection?: string;
+  book: Book;
+  open: (id: string, target?: string) => void;
+}) {
   const concepts = knowledge.nodes;
-  const [selection, select] = useState<string>();
+  const [selection, select] = useState(initialSelection);
   const [expanded, expand] = useState(false);
   const [inspected, inspect] = useState<string>();
   const available = useMemo(
@@ -132,11 +139,9 @@ export function Home({
     );
   const route = available.find((r) => r.id === selection) ?? recent[0] ?? available[0];
 
-  const courses = available.filter(
-    (r) => r.fieldId === route?.fieldId && Boolean(r.subjectId) === Boolean(route?.subjectId),
-  );
-  const subjects = [...new Set(courses.map((r) => r.subjectId))];
-  const chapters = courses.filter((r) => r.subjectId === route?.subjectId);
+  const course = route?.course;
+  const chapters = available.filter((r) => (course ? r.course === course : !r.course));
+  const current = chapters.filter((r) => !r.archived);
   const session = route && book.sessions[route.id];
   const blocks = route?.lesson.blocks ?? [];
   const groups: (typeof blocks)[] = [];
@@ -171,6 +176,20 @@ export function Home({
       )}
       {selection && route && (
         <section className="roadmap">
+          {inspected && (
+            <SubjectInfo
+              key={inspected}
+              name={inspected}
+              inspect={inspect}
+              knowledge={knowledge}
+              choices={navigation(knowledge, available).choices(inspected)}
+              select={(id) => {
+                inspect(undefined);
+                select(id);
+              }}
+              open={open}
+            />
+          )}
           <div className="row">
             <button
               type="button"
@@ -188,22 +207,33 @@ export function Home({
             </button>
             {searchBox}
           </div>
-          {subjects.length > 1 && (
-            <div className="row">
-              {subjects.map((subject) => (
-                <button
-                  key={subject}
-                  type="button"
-                  aria-pressed={subject === route.subjectId}
-                  onClick={() => select(courses.find((r) => r.subjectId === subject)?.id)}
-                >
-                  {concepts[subject]?.name}
-                </button>
-              ))}
-            </div>
+          {course && (
+            <p>
+              {[course.level, course.audience, course.goal].filter(Boolean).join(" · ")}
+              {course.subjects.length > 1 && (
+                <small>
+                  {" "}
+                  · 관련 과목 {course.subjects.map((k) => concepts[k].name).join(", ")}
+                </small>
+              )}
+              {course.prerequisites.length > 0 && (
+                <small>
+                  {" "}
+                  · 권장 선수 지식{" "}
+                  {course.prerequisites.map(
+                    (k) =>
+                      concepts[k] && (
+                        <button type="button" key={k} onClick={() => inspect(k)}>
+                          {concepts[k].name}
+                        </button>
+                      ),
+                  )}
+                </small>
+              )}
+            </p>
           )}
           <div className="row">
-            <h2>{route.subject || route.chapter}</h2>
+            <h2>{course?.title ?? route.chapter}</h2>
             {chapters.length > 1 ? (
               <select aria-label="챕터" value={route.id} onChange={(e) => select(e.target.value)}>
                 {chapters.map((r) => (
@@ -221,6 +251,30 @@ export function Home({
             </button>
           </div>
           <p>{route.goal}</p>
+          {course && current.length > 1 && (
+            <div className="row">
+              <small>
+                커리큘럼 ·{" "}
+                {current.reduce(
+                  (sum, r) =>
+                    sum +
+                    r.lesson.blocks.filter((b) => book.sessions[r.id]?.done.includes(b.id)).length,
+                  0,
+                )}{" "}
+                / {current.reduce((sum, r) => sum + r.lesson.blocks.length, 0)}절 완료
+              </small>
+              {current.map((r) => (
+                <button
+                  type="button"
+                  key={r.id}
+                  aria-pressed={r === route}
+                  onClick={() => select(r.id)}
+                >
+                  {r.chapter} · {r.lesson.title}
+                </button>
+              ))}
+            </div>
+          )}
           {route.goal !== route.lesson.goal && (
             <details key={route.id}>
               <summary>학습 목표</summary>
@@ -256,7 +310,10 @@ export function Home({
                     {first.part ?? first.title}
                   </button>
                   {group
-                    .filter((b) => expanded || b.concept || b === current || b === start)
+                    .filter(
+                      (b) =>
+                        expanded || Object.keys(b.knowledge).length || b === current || b === start,
+                    )
                     .map((b) => (
                       <button
                         type="button"
@@ -275,12 +332,10 @@ export function Home({
             })}
           </div>
           {available
-            .filter(
-              (r) => r.lesson === route.lesson && r.subjectId !== route.subjectId && !r.archived,
-            )
+            .filter((r) => r.lesson === route.lesson && r.course !== course && !r.archived)
             .map((r) => (
               <button type="button" key={r.id} onClick={() => select(r.id)}>
-                연결 과목 · {r.field} / {r.subject} →
+                연결 과목 · {r.field} / {r.course?.title} →
               </button>
             ))}
         </section>
@@ -304,7 +359,7 @@ export function Home({
                     "열람일 미상"
                   )}
                 </small>
-                <strong>{r.subject || r.chapter}</strong>
+                <strong>{r.course?.title ?? r.chapter}</strong>
                 {r.subject && <span>{r.chapter}</span>}
                 <span>
                   {block?.number} {block?.title}

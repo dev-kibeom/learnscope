@@ -15,6 +15,7 @@ export function knowledgeSearch(k: Knowledge) {
     ];
     const context = [
       n.summary,
+      n.detail,
       n.nature && natures[n.nature],
       ...n.fields.flatMap((f) => {
         const field = k.fields[f];
