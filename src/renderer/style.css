@@ -754,3 +754,42 @@ article .meaning {
 .lab.inline > .row > fieldset {
   width: 190px;
 }
+
+.knowledge-search {
+  position: relative;
+  margin-left: auto;
+  width: min(100%, 260px);
+}
+.knowledge-search input {
+  width: 100%;
+  font-size: 14px;
+}
+.knowledge-search .results {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  width: min(340px, 100vw - 100px);
+  max-height: min(42vh, 360px);
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 6px;
+  gap: 2px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px #10203320;
+}
+.knowledge-search .results button {
+  border-color: transparent;
+}
+.knowledge-search .results p:only-child {
+  margin: 8px;
+}
+@media (max-width: 720px) {
+  .knowledge-search {
+    width: 100%;
+  }
+  .knowledge-search .results {
+    width: 100%;
+  }
+}

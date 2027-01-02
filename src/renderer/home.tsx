@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { knowledgeSearch } from "../core/knowledgeSearch";
 import type { Library, Route } from "../core/library";
 import type { Book } from "../core/records";
@@ -48,6 +48,66 @@ function Cover({ route }: { route: Route }) {
   );
 }
 
+function KnowledgeSearch({
+  knowledge,
+  onSelect,
+}: {
+  knowledge: Library["knowledge"];
+  onSelect: (id: string) => void;
+}) {
+  const [query, search] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
+  const matches = find(query);
+  return (
+    <search
+      className="knowledge-search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) search("");
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && query) {
+          e.preventDefault();
+          search("");
+          input.current?.focus();
+        }
+      }}
+    >
+      <input
+        ref={input}
+        type="search"
+        aria-label="지식 검색"
+        placeholder="지식 검색"
+        value={query}
+        onChange={(e) => search(e.target.value)}
+      />
+      {query.trim() && (
+        <section className="results" aria-label="지식 검색 결과">
+          {matches.map(([id, item]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                search("");
+                onSelect(id);
+              }}
+            >
+              <small>
+                {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
+                {item.kind === "subject"
+                  ? "과목 소개"
+                  : item.parents.map((p) => knowledge.nodes[p]?.name).join(" · ")}
+              </small>
+              {item.name}
+            </button>
+          ))}
+          {!matches.length && <p>검색 결과가 없습니다.</p>}
+        </section>
+      )}
+    </search>
+  );
+}
+
 export function Home({
   knowledge,
   routes,
@@ -59,7 +119,6 @@ export function Home({
   const [selection, select] = useState<string>();
   const [expanded, expand] = useState(false);
   const [inspected, inspect] = useState<string>();
-  const [query, search] = useState("");
   const available = useMemo(
     () => routes.filter((r) => !r.archived || book.sessions[r.id]),
     [routes, book.sessions],
@@ -85,49 +144,23 @@ export function Home({
     if (block.part || !groups.length) groups.push([]);
     groups[groups.length - 1].push(block);
   }
-  const find = useMemo(() => knowledgeSearch(knowledge), [knowledge]);
-  const matches = find(query);
+  const searchBox = (
+    <KnowledgeSearch
+      knowledge={knowledge}
+      onSelect={(id) => {
+        select(undefined);
+        inspect(id);
+      }}
+    />
+  );
   return (
     <main className="home" aria-label="지식 로드맵">
-      <div className="row">
-        <span className="push" />
-        <input
-          type="search"
-          aria-label="지식 검색"
-          placeholder="과목, 주제, 개념 검색"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </div>
       {errors.map((s) => (
         <pre key={s}>{s}</pre>
       ))}
-      {query.trim() && (
-        <section className="results">
-          {matches.map(([id, item]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                search("");
-                select(undefined);
-                inspect(id);
-              }}
-            >
-              <small>
-                {item.fields.map((f) => knowledge.fields[f]?.name).join(" · ")} ·{" "}
-                {item.kind === "subject"
-                  ? "과목 소개"
-                  : item.parents.map((p) => concepts[p]?.name).join(" · ")}
-              </small>
-              {item.name}
-            </button>
-          ))}
-          {!matches.length && <p>검색 결과가 없습니다.</p>}
-        </section>
-      )}
       {!selection && (
         <Atlas
+          searchBox={searchBox}
           inspected={inspected}
           inspect={inspect}
           knowledge={knowledge}
@@ -153,6 +186,7 @@ export function Home({
             <button type="button" aria-expanded={expanded} onClick={() => expand(!expanded)}>
               {expanded ? "지도 접기" : "전체 절 보기"}
             </button>
+            {searchBox}
           </div>
           {subjects.length > 1 && (
             <div className="row">

@@ -110,6 +110,24 @@ desktop(
 );
 
 desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입", async ({ page, click, shot }) => {
+  const search = page.locator(".scope").getByRole("searchbox", { name: "지식 검색" });
+  const field = page.getByLabel("분야 선택");
+  const results = page.getByRole("region", { name: "지식 검색 결과" });
+  const before = await page.locator(".map-window").boundingBox();
+  const input = await search.boundingBox();
+  const filter = await field.boundingBox();
+  assert.ok(
+    input && filter && input.x > filter.x + filter.width && Math.abs(input.y - filter.y) < 4,
+  );
+  await search.fill("제어");
+  await results.waitFor();
+  assert.deepEqual(await page.locator(".map-window").boundingBox(), before);
+  await shot("-dropdown");
+  await page.keyboard.press("Escape");
+  await results.waitFor({ state: "hidden" });
+  await search.fill("기하");
+  await field.focus();
+  await results.waitFor({ state: "hidden" });
   await shot("-atlas");
   const map = page.locator(".map-window");
   const { nodes } = readKnowledge(files, []);
@@ -216,6 +234,10 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   assert.equal(await zoom.innerText(), "100%");
   await click("전체 화면");
   await page.getByRole("button", { name: "전체 화면 종료" }).waitFor();
+  await search.fill("제어");
+  await results.getByRole("button").first().focus();
+  await page.keyboard.press("Escape");
+  await results.waitFor({ state: "hidden" });
   await click("AI");
   await page.getByRole("heading", { name: "강화학습", exact: true }).waitFor();
   await click("← 전체 지도");
@@ -293,6 +315,13 @@ desktop(
       false,
     );
     await shot("-all-narrow");
+    await page.setViewportSize({ width: 520, height: 700 });
+    await page.getByRole("searchbox").fill("제어");
+    const dropdown = page.getByRole("region", { name: "지식 검색 결과" });
+    const rect = await dropdown.boundingBox();
+    assert.ok(rect && rect.x >= 0 && rect.x + rect.width <= 520);
+    await shot("-search-narrow");
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1340, height: 920 });
     await click("전체 과목");
     assert.deepEqual(

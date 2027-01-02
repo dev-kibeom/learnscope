@@ -1,4 +1,13 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { column, type Level, layout, levels } from "../core/atlasLayout";
 import type { Library } from "../core/library";
@@ -9,6 +18,7 @@ import "./atlas.css";
 const sidebar = 118,
   header = 38;
 type View = Pick<Library, "routes" | "knowledge"> & {
+  searchBox: ReactNode;
   inspected?: string;
   inspect: (name?: string) => void;
   select: (id: string) => void;
@@ -16,6 +26,7 @@ type View = Pick<Library, "routes" | "knowledge"> & {
 };
 
 export const Atlas = memo(function Atlas({
+  searchBox,
   inspected,
   inspect,
   routes,
@@ -156,13 +167,15 @@ export const Atlas = memo(function Atlas({
               </option>
             ))}
           </select>
-          <small>
-            {field
-              ? [fields[field].english, fields[field].summary].join(" · ")
-              : (areas[area]?.summary ??
-                "분야를 선택하면 다른 분야와 공유하는 과목도 함께 볼 수 있습니다.")}
-          </small>
+          {searchBox}
         </div>
+        {field ? (
+          <small>
+            {fields[field].english} · {fields[field].summary}
+          </small>
+        ) : (
+          area && <small>{areas[area].summary}</small>
+        )}
         {field && (
           <div className="row subject-list">
             {subjects.map(([id, n]) => (
