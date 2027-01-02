@@ -1,0 +1,652 @@
+nodes:
+  prog.variable:
+    name: 변수와 대입
+    english: Variable and Assignment
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [coding]
+    summary: 계산에 이름을 부여하고 진행 중에 그 이름에 결부된 값이나 저장 내용을 바꿉니다. 객체를 가리키는 이름 두 개라면 한쪽을 통해 바꾼 내용이 다른 쪽에서도 보일 수 있습니다.
+  prog.flow:
+    name: 제어 흐름
+    english: Control Flow
+    kind: topic
+    nature: theory
+    fields: [programming]
+    parents: [coding]
+    summary: 조건에 따라 다른 경로를 고르거나 반복 조건이 만족되는 동안 같은 구간으로 되돌아갑니다. 종료와 예외도 다음에 실행할 위치를 바꿉니다.
+  prog.loop:
+    name: 반복과 누산
+    english: Iteration and Accumulation
+    kind: concept
+    nature: method
+    fields: [programming]
+    summary: 입력의 각 항목을 처리할 때 이전까지의 요약값을 갱신합니다. 합계는 0에서 시작할 수 있지만 최댓값을 구할 때 0으로 시작하면 모두 음수인 입력에서 틀립니다.
+    parents: [prog.flow]
+  prog.function:
+    name: 함수와 매개변수
+    english: Function and Parameter
+    kind: topic
+    nature: theory
+    fields: [programming]
+    summary: 반복할 계산을 이름 붙은 단위로 묶고 바꿀 입력을 매개변수로 받습니다. 반환값 외에 외부 상태도 바꾼다면 호출 결과를 이해할 때 그 변화도 추적해야 합니다.
+    parents: [procedural]
+  prog.recursion:
+    name: 재귀
+    english: Recursion
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [coding, functional]
+    summary: 자기 자신을 더 작은 문제에 적용하고 기저 사례에서 답을 돌려줍니다. 호출 깊이가 입력에 비례하면 호출 스택이 먼저 부족해질 수 있습니다.
+    detail: '음이 아닌 정수의 팩토리얼은 $0!=1$, 양의 정수 $n$에서 $n!=n(n-1)!$입니다. 인수가 하나씩 줄어 기저 사례에 닿습니다.'
+    application: [cs.divide]
+  prog.exception:
+    name: 예외 처리
+    english: Exception Handling
+    kind: topic
+    nature: method
+    fields: [programming]
+    summary: 정상적인 결과를 낼 수 없을 때 호출 경로를 따라 대응하는 처리기로 제어를 옮깁니다. 중간 단계에서 연 파일도 닫히도록 정리 구간을 둡니다.
+    parents: [prog.flow]
+  prog.module:
+    name: 모듈
+    english: Module
+    kind: topic
+    nature: theory
+    fields: [programming]
+    parents: [coding]
+    summary: 관련 정의를 한 이름 공간에 모아 다른 코드에서 가져다 씁니다. 내부 이름과 공개 이름을 나누면 호출자가 구현 세부 사항에 의존하는 정도를 줄일 수 있습니다.
+  prog.scope:
+    name: 어휘적 유효 범위
+    english: Lexical Scope
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [languages]
+    summary: 이름이 가리키는 선언을 코드에서 둘러싼 블록을 따라 찾습니다. 함수를 어디에서 호출했는지와 함수를 어디에 정의했는지가 다를 때 차이가 드러납니다.
+  prog.binding:
+    name: 바인딩
+    english: Name Binding
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [languages]
+    summary: '식별자를 값이나 저장 위치, 선언 등과 대응시키는 일입니다. 같은 이름을 안쪽 범위에 다시 선언하면 바깥쪽 대상은 그대로인데도 참조 결과가 달라집니다.'
+    related: [prog.scope]
+  prog.evaluation:
+    name: 평가 전략
+    english: Evaluation Strategy
+    kind: topic
+    nature: theory
+    fields: [programming]
+    parents: [languages]
+    summary: 인수를 먼저 계산할지 필요해질 때 계산할지 정합니다. 사용하지 않는 인수의 계산이 끝나지 않는 경우 전략에 따라 함수 전체의 종료 여부도 달라집니다.
+  prog.interpreter:
+    name: 인터프리터
+    english: Interpreter
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [languages]
+    summary: 프로그램 표현을 읽고 의미 규칙에 따라 하나씩 실행합니다. 소스를 먼저 바이트코드로 번역한 다음 그 명령을 해석하는 구현도 있습니다.
+    related: [compilers]
+  prog.bytecode:
+    name: 바이트코드
+    english: Bytecode
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [languages]
+    summary: 가상 기계가 수행할 연산을 명령열로 나타냅니다. 같은 명령열을 각 환경의 실행기가 해석하거나 실제 기계 명령으로 바꿔 실행할 수 있습니다.
+    application: [jvm]
+  prog.frame:
+    name: 호출 프레임
+    english: Call Frame
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [languages]
+    summary: 한 번의 함수 호출에 필요한 지역 변수와 복귀 관련 정보를 담습니다. 재귀 호출마다 별도 프레임이 만들어지면 같은 매개변수 이름도 호출마다 다른 값을 가집니다.
+  prog.type:
+    name: 자료형
+    english: Data Type
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [types, languages]
+    summary: 어떤 값을 가질 수 있고 어떤 연산이 의미가 있는지를 규정합니다. 같은 비트열도 정수로 해석할 때와 부동소수점으로 해석할 때 값과 덧셈 규칙이 다릅니다.
+  prog.typing:
+    name: 정적·동적 타입 검사
+    english: Static and Dynamic Type Checking
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [types, languages]
+    summary: 정적 검사는 프로그램 실행 전에 식의 타입 호환성을 따지고 동적 검사는 실행한 연산의 실제 값을 확인합니다. 두 검사를 함께 쓰는 언어도 있습니다.
+  prog.pointer:
+    name: 포인터
+    english: Pointer
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [types]
+    summary: 다른 객체나 함수 등을 간접적으로 가리키는 값입니다. 객체를 복사하지 않고 다룰 수 있지만 수명이 끝난 대상을 역참조하면 올바른 결과를 기대할 수 없습니다.
+  prog.heap:
+    name: 동적 메모리 할당
+    english: Dynamic Memory Allocation
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [types]
+    summary: 실행 중 필요한 크기의 저장 공간을 얻고 사용이 끝나면 반환합니다. 개별 객체의 수명을 호출 범위와 다르게 정할 수 있는 대신 누가 반환할지 정해야 합니다.
+  prog.ownership:
+    name: 소유권
+    english: Ownership
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [types]
+    summary: 자원을 정리할 책임을 소유자에게 귀속합니다. Rust에서 복사되지 않는 값을 다른 소유자에게 옮기면 이전 소유자가 다시 같은 값을 사용하지 못합니다.
+    application: [prog.rust]
+  prog.borrow:
+    name: 대여
+    english: Borrowing
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [types]
+    summary: 소유권을 넘기지 않고 참조로 대상에 접근합니다. Rust에서는 같은 데이터에 대해 활성화된 배타적 수정 접근과 다른 별칭의 접근을 제한합니다.
+    application: [prog.rust]
+  prog.raii:
+    name: 자원 획득과 객체 수명 결합
+    english: Resource Acquisition Is Initialization
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [types]
+    summary: 생성 과정에서 자원을 확보하고 소멸자에서 반환하도록 책임을 묶습니다. C++에서 예외로 범위를 벗어나도 정상적으로 생성된 지역 자원 객체가 정리됩니다.
+    aliases: [RAII]
+    application: [prog.cpp]
+  prog.fd:
+    name: 파일 기술자
+    english: File Descriptor
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [systems]
+    summary: 유닉스 계열에서 프로세스가 열린 파일이나 소켓을 지정하는 작은 정수입니다. 같은 숫자라도 프로세스가 다르면 서로 다른 열린 대상을 가리킬 수 있습니다.
+    aliases: [파일 디스크립터]
+  prog.pipe:
+    name: 파이프
+    english: Pipe
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [systems]
+    summary: 한쪽에 쓴 바이트를 반대쪽에서 순서대로 읽는 통신 통로입니다. 남은 데이터를 모두 읽은 뒤 모든 쓰기 끝이 닫혀야 읽는 쪽에서 파일 끝을 확인합니다.
+    related: [prog.fd]
+  prog.class:
+    name: 클래스와 인스턴스
+    english: Class and Instance
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [oop]
+    summary: 클래스는 공통 속성과 연산을 정의하고 인스턴스는 그 정의를 따르는 개별 객체입니다. 같은 계좌 클래스에서 만든 두 객체가 서로 다른 잔액을 가질 수 있습니다.
+    representative: event.simula
+  prog.encapsulation:
+    name: 캡슐화
+    english: Encapsulation
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [oop]
+    summary: 데이터를 관련 연산과 묶고 변경 경로를 제한합니다. 잔액을 직접 대입하지 못하게 하고 출금 연산에서 허용 범위를 검사하면 객체의 규칙을 유지하기 쉽습니다.
+    related: [se.hiding]
+  prog.inheritance:
+    name: 상속
+    english: Inheritance
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [oop]
+    summary: 기존 클래스에서 선언이나 동작을 물려받고 필요한 부분을 확장합니다. 구현을 재사용하더라도 호출자가 기대한 계약을 위반하면 안전하게 대체할 수 없습니다.
+  prog.composition:
+    name: 객체 합성
+    english: Object Composition
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [oop]
+    summary: 다른 객체를 구성 요소로 보유하고 일부 동작을 위임합니다. 문서 편집기가 저장 기능을 별도 객체에 맡기면 실행 중 저장 형식을 교체할 수 있습니다.
+    related: [prog.inheritance]
+  prog.polymorphism:
+    name: 서브타입 다형성
+    english: Subtype Polymorphism
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [oop]
+    summary: 공통 타입의 연산을 통해 여러 구체 타입을 다룹니다. 도형의 면적을 구하는 호출은 같아도 원과 사각형의 계산 규칙은 다릅니다.
+    application: [se.strategy, se.lsp]
+  prog.dispatch:
+    name: 동적 디스패치
+    english: Dynamic Dispatch
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [oop]
+    summary: 호출 시점에 수신 객체의 실제 종류 등에 따라 실행할 메서드를 선택합니다. 컴파일 시 인수 타입으로 고르는 오버로드와 구분됩니다.
+  prog.pure:
+    name: 순수 함수
+    english: Pure Function
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [functional]
+    summary: 같은 입력에 같은 결과를 내고 관측 가능한 외부 변화를 일으키지 않습니다. 계산 결과를 재사용할 때 호출 횟수가 바뀌어도 다른 동작에 영향을 주지 않습니다.
+  prog.immutable:
+    name: 불변 데이터
+    english: Immutable Data
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [functional]
+    summary: 한 번 만든 값의 내용을 바꾸지 않고 변경 결과를 새 값으로 표현합니다. 기존 부분을 안전하게 공유할 수 있지만 구현에 따라 복사 비용이 커질 수 있습니다.
+  prog.higher:
+    name: 고차 함수
+    english: Higher-Order Function
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [functional]
+    summary: 함수를 인자로 받거나 결과로 돌려줍니다. 정렬 절차를 고정하고 비교 함수만 넘겨 이름순과 날짜순을 오갈 수 있습니다.
+  prog.closure:
+    name: 클로저
+    english: Closure
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [functional, languages]
+    summary: 함수 코드와 그 코드가 참조하는 바깥 환경을 함께 유지합니다. 같은 함수 생성기로 서로 다른 기준값을 기억하는 필터를 만들 수 있습니다.
+    related: [prog.scope]
+  prog.fold:
+    name: 접기 연산
+    english: Fold
+    kind: concept
+    nature: method
+    fields: [programming]
+    summary: 누적값과 다음 원소를 결합하는 함수를 순차 적용해 하나의 결과를 만듭니다. 결합 순서를 바꿔도 되는지는 연산의 성질에 달려 있습니다.
+    detail: '초기값 $a_0$와 입력 $x_1,\ldots,x_n$에서 왼쪽 접기는 $a_i=f(a_{i-1},x_i)$로 갱신해 $a_n$을 돌려줍니다.'
+    parents: [prog.higher]
+  prog.map:
+    name: 함수 사상 연산
+    english: Map Operation
+    kind: concept
+    nature: method
+    fields: [programming]
+    summary: 모든 원소에 같은 함수를 적용해 결과 열을 만듭니다. 원소 사이의 상호작용이 없다면 각 변환은 병렬화하기 쉽습니다.
+    parents: [prog.higher]
+  prog.parameter:
+    name: 타입 매개변수
+    english: Type Parameter
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [generic]
+    summary: 컨테이너의 원소 타입처럼 사용할 때 정할 타입에 이름을 붙입니다. 입력과 결과가 같은 타입이라는 관계도 표현할 수 있습니다.
+  prog.template:
+    name: C++ 템플릿
+    english: C++ Template
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [generic, meta]
+    summary: 타입이나 상수 인자에 따라 구체적인 함수와 클래스를 만들 수 있는 정의입니다. 인자가 달라지면 별도 코드가 생성돼 컴파일 시간과 크기에 영향을 줄 수 있습니다.
+    application: [prog.cpp]
+  prog.constraint:
+    name: 제네릭 제약
+    english: Generic Constraint
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [generic]
+    summary: 타입 인자가 갖춰야 할 연산이나 성질을 명시합니다. 비교 연산이 가능하다는 사실을 검사해도 실제 순서의 추이성까지 자동으로 증명되는 것은 아닙니다.
+  prog.macro:
+    name: 매크로 확장
+    english: Macro Expansion
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [meta]
+    summary: 입력 구문의 패턴을 읽고 새 코드로 변환합니다. 일반적인 함수와 달리 인수 표현을 결과 코드에 몇 번 넣는지에 따라 평가 횟수도 달라질 수 있습니다.
+    application: [prog.rust]
+  prog.inspect:
+    name: 자기 조사
+    english: Introspection
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [meta]
+    summary: '실행 중 객체의 타입과 멤버, 함수 서명 등을 조회합니다. 문서화 도구가 함수의 인자 목록을 자동으로 표시할 때 사용합니다.'
+    application: [prog.python]
+  prog.memory:
+    name: 동시 실행 메모리 모형
+    english: Concurrency Memory Model
+    kind: topic
+    nature: theory
+    fields: [programming]
+    parents: [concurrency]
+    summary: 여러 스레드의 읽기와 쓰기가 어떤 순서로 관측될 수 있는지 규정합니다. 소스에 적힌 순서만으로 다른 스레드가 최신 값을 읽는다고 단정할 수 없습니다.
+  prog.race:
+    name: 데이터 경쟁
+    english: Data Race
+    kind: concept
+    nature: problem
+    fields: [programming]
+    parents: [concurrency]
+    summary: 같은 메모리에 대한 충돌 접근 중 하나 이상이 쓰기이고 적절한 순서 보장이 없을 때 발생할 수 있습니다. C++의 일반 변수에서 이런 경쟁은 정의되지 않은 동작을 낳습니다.
+  prog.atomic:
+    name: 원자적 연산
+    english: Atomic Operation
+    kind: concept
+    nature: principle
+    fields: [programming]
+    parents: [concurrency]
+    summary: 다른 스레드가 중간 결과를 관측하지 못하는 한 단위의 연산입니다. 원자적인 읽기와 쓰기를 따로 수행한다고 그 사이의 계산까지 원자적이 되지는 않습니다.
+  prog.mutex:
+    name: 뮤텍스
+    english: Mutex
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [concurrency]
+    summary: 잠금을 획득한 한 실행 흐름만 공유 자원의 임계 구역을 사용하도록 조율합니다. 같은 자원에 접근하는 모든 경로가 약속한 규칙을 지켜야 합니다.
+    aliases: [상호 배제 잠금]
+  prog.critical:
+    name: 임계 구역
+    english: Critical Section
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [concurrency]
+    summary: 공유 상태를 일관되게 바꾸기 위해 다른 접근과 겹치지 않게 해야 하는 코드 구간입니다. 확인과 갱신을 분리하면 사이에 다른 작업이 끼어들 수 있습니다.
+    representative: history.concurrency
+  prog.deadlock:
+    name: 교착 상태
+    english: Deadlock
+    kind: concept
+    nature: problem
+    fields: [programming]
+    parents: [concurrency]
+    summary: 작업들이 서로가 쥔 자원이 풀리기를 기다려 어느 쪽도 진행하지 못합니다. 여러 잠금을 얻는 순서를 통일하면 순환 대기를 막는 데 도움이 됩니다.
+    application: [transactions]
+  prog.channel:
+    name: 메시지 채널
+    english: Message Channel
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [concurrency]
+    summary: 공유 변수를 직접 고치는 대신 송신자와 수신자가 값을 주고받습니다. 버퍼가 가득 찬 상황에서 발신자가 기다릴지 실패를 받을지도 통신 계약의 일부입니다.
+  prog.callback:
+    name: 콜백
+    english: Callback
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [async]
+    summary: 작업이 끝나거나 사건이 발생했을 때 호출할 함수를 미리 넘깁니다. 등록 시점과 실행 시점이 달라 콜백이 참조할 상태가 바뀌었을 수 있습니다.
+  prog.loop-event:
+    name: 사건 루프
+    english: Event Loop
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [async]
+    summary: 입출력 준비와 타이머를 확인해 실행할 콜백과 작업을 차례로 진행합니다. 실행 흐름을 하나만 쓴다면 오래 걸리는 동기 연산이 다른 이벤트까지 지연시킵니다.
+    aliases: [이벤트 루프]
+    application: [socket]
+  prog.coroutine:
+    name: 코루틴
+    english: Coroutine
+    kind: topic
+    nature: theory
+    fields: [programming]
+    parents: [async]
+    summary: 중간에 실행을 멈춘 위치와 지역 상태를 보존하고 나중에 이어갈 수 있는 실행 단위입니다. 기다리던 결과가 준비될 때까지 다른 작업이 실행권을 쓸 수 있습니다.
+    representative: milestone.async
+  prog.future:
+    name: 퓨처
+    english: Future
+    kind: concept
+    nature: theory
+    fields: [programming]
+    parents: [async]
+    summary: 나중에 정해질 결과나 실패를 대표하는 객체입니다. 계산을 수행하는 작업과 그 결과가 준비되었음을 기다리는 쪽을 분리합니다.
+  prog.cancel:
+    name: 협력적 작업 취소
+    english: Cooperative Cancellation
+    kind: concept
+    nature: method
+    fields: [programming]
+    parents: [async]
+    summary: 취소 요청을 전달하고 실행 중인 작업이 중단 지점에서 정리할 기회를 줍니다. Python asyncio에서는 다음 기회에 취소 예외가 전달되므로 요청 즉시 종료된다고 볼 수 없습니다.
+  prog.c:
+    name: C 언어
+    english: C Programming Language
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, systems]
+    summary: 유닉스 개발과 함께 발전한 절차적 언어입니다. 주소와 데이터 배치를 직접 다루며 보통 기계어로 컴파일합니다. 포인터가 가리키는 대상의 수명은 개발자가 관리합니다.
+    aliases: [C]
+    development: [prog.cpp]
+    application: [firmware, unix]
+    representative: history.prog.c
+  prog.cpp:
+    name: C++ 언어
+    english: C++ Programming Language
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, systems]
+    summary: C의 시스템 프로그래밍 능력에 Simula의 클래스 조직 방식을 결합하려는 시도에서 발전했습니다. 템플릿과 객체 수명을 이용해 기계어로 컴파일할 재사용 코드를 작성합니다.
+    aliases: [C++, 씨플러스플러스]
+    representative: history.prog.cpp
+  prog.rust:
+    name: 러스트
+    english: Rust
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, systems]
+    summary: 컴파일 단계에서 소유권과 대여를 검사해 안전한 코드의 메모리 오류를 줄이는 시스템 언어입니다. 추적식 가비지 컬렉터 없이 자원 반환 시점을 제어할 수 있습니다.
+    representative: history.prog.rust
+  prog.python:
+    name: 파이썬
+    english: Python
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, coding]
+    summary: 대화식 작업과 자동화를 위한 동적 타입 언어로 ABC의 영향을 받았습니다. 대표 구현인 CPython은 소스를 바이트코드로 컴파일해 실행하며 외부 수치 연산 라이브러리도 호출할 수 있습니다.
+    related: [prog.bytecode]
+    representative: history.prog.python
+  prog.numpy:
+    name: 넘파이
+    english: NumPy
+    kind: topic
+    nature: library
+    fields: [programming]
+    parents: [prog.python]
+    summary: 같은 자료형의 다차원 배열과 원소별 연산을 제공합니다. 같은 모양의 두 배열을 곱하는 기본 연산은 원소별 곱이며 행렬 곱은 별도 연산으로 지정합니다.
+    foundation: [prog.scipy]
+    related: [math.matrix]
+  prog.broadcast:
+    name: 배열 브로드캐스팅
+    english: Array Broadcasting
+    kind: concept
+    nature: method
+    fields: [programming]
+    summary: 두 배열의 뒤쪽 축부터 길이가 같거나 한쪽이 1이면 대응하도록 확장합니다. 앞쪽에 빠진 축은 길이 1로 보므로 각 관측 행에서 같은 특성별 평균을 뺄 수 있습니다.
+    detail: '양의 정수 $m,n$에 대해 $(m,1)$ 모양의 열과 $(1,n)$ 모양의 행을 더하면 $(m,n)$ 배열이 됩니다.'
+    parents: [prog.numpy]
+  prog.scipy:
+    name: 사이파이
+    english: SciPy
+    kind: topic
+    nature: library
+    fields: [programming]
+    parents: [prog.python]
+    summary: 'NumPy 배열을 바탕으로 수치적분, 선형 연립방정식 풀이와 최적화 같은 알고리즘을 제공합니다. 문제의 희소성이나 미분 가능성에 따라 선택할 풀이가 달라집니다.'
+    related: [numerical, optimization]
+  prog.java:
+    name: 자바
+    english: Java
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, oop]
+    summary: 클래스와 인터페이스를 이용하는 정적 타입 언어입니다. 보통 JVM에서 실행할 클래스 파일로 컴파일하므로 언어의 타입 규칙과 가상 기계의 실행 명령을 구별할 수 있습니다.
+    related: [jvm]
+    representative: event.jvm
+  prog.gc:
+    name: 자동 메모리 회수
+    english: Garbage Collection
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [types]
+    summary: 프로그램이 더 이상 사용할 수 없는 객체의 저장 공간을 자동으로 회수합니다. 도달 가능한 객체는 계속 남을 수 있으며 메모리 외부 자원의 즉각적인 반환까지 보장하지는 않습니다.
+    aliases: [GC, 가비지 컬렉션]
+    application: [jvm]
+  prog.refcount:
+    name: 참조 계수법
+    english: Reference Counting
+    kind: topic
+    nature: method
+    fields: [programming]
+    parents: [types]
+    summary: 객체를 가리키는 강한 참조 수를 갱신해 0이 되면 회수합니다. 외부에서 도달할 수 없는 객체들이 서로를 참조하면 단순한 계수만으로는 회수할 수 없습니다.
+    related: [prog.gc]
+  prog.lisp:
+    name: 리스프
+    english: Lisp
+    kind: topic
+    nature: language
+    fields: [programming]
+    parents: [language-history, functional]
+    summary: 기호와 목록을 기본 자료로 두고 재귀 함수로 기호식을 처리하는 언어 계열입니다. 프로그램도 목록 구조로 나타낼 수 있어 변환 규칙 자체를 코드로 작성하기 좋습니다.
+    representative: history.functional
+    related: [prog.recursion]
+  prog.imperative:
+    name: 명령형 프로그래밍
+    english: Imperative Programming
+    kind: topic
+    nature: paradigm
+    fields: [programming]
+    parents: [paradigms]
+    summary: 현재 상태를 어떤 순서로 바꾸면 결과를 얻는지 명령으로 기술합니다. 같은 대입도 앞에서 어떤 갱신이 이루어졌는지에 따라 결과가 달라질 수 있습니다.
+    application: [prog.c]
+  prog.declarative:
+    name: 선언형 프로그래밍
+    english: Declarative Programming
+    kind: topic
+    nature: paradigm
+    fields: [programming]
+    parents: [paradigms]
+    summary: 원하는 결과가 만족해야 할 식이나 관계를 기술하고 구체적인 처리 순서의 일부를 실행기에 맡깁니다. 관계형 질의에서 조인 순서를 선택하는 최적화가 한 사례입니다.
+    application: [sql]
+  prog.logic:
+    name: 논리 프로그래밍
+    english: Logic Programming
+    kind: topic
+    nature: paradigm
+    fields: [programming]
+    summary: 사실과 규칙을 적고 질의를 만족하게 하는 변수 바인딩을 찾습니다. 실행기가 후보를 탐색하는 순서에 따라 같은 규칙에서도 종료 여부나 답을 얻는 시간이 달라집니다.
+    parents: [prog.declarative]
+    related: [logic]
+events:
+  history.prog.c:
+    year: 1969
+    endYear: 1973
+    stage: development
+    text: 리치는 유닉스 개발과 병행해 B에서 C로 옮겨 가며 자료형과 기계에 가까운 표현을 결합했습니다. 특히 1972년에 설계가 집중됐습니다.
+    knowledge: [prog.c, unix, language-history]
+    sources: [https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html]
+  history.prog.cpp:
+    year: 1979
+    endYear: 1985
+    stage: development
+    text: 스트라우스트루프는 C with Classes에서 출발해 클래스 추상화와 시스템 수준의 효율을 함께 추구하는 C++로 발전시켰습니다.
+    knowledge: [prog.cpp, language-history]
+    sources: [https://www.stroustrup.com/hopl2.pdf]
+  history.prog.python:
+    year: 1991
+    stage: development
+    text: 판 로섬은 아메바 프로젝트에서 사용하며 다듬은 Python을 유즈넷에 공개했습니다. 개발을 시작한 1989년 말과 공개 시점을 구분합니다.
+    knowledge: [prog.python, language-history]
+    sources: [https://docs.python.org/3/faq/general.html]
+  history.prog.rust:
+    year: 2015
+    stage: development
+    text: Rust 팀은 시스템 수준의 제어와 메모리 안전성을 함께 추구한 1.0을 출시하면서 이후 호환성 유지 방침을 밝혔습니다.
+    knowledge: [prog.rust, language-history]
+    sources: [https://blog.rust-lang.org/2015/05/15/Rust-1.0/]
+  history.prog.kernel:
+    year: 1973
+    stage: application
+    text: 벨 연구소에서 C와 컴파일러가 구조체 등을 지원할 만큼 성숙하자 PDP-11용 유닉스 커널을 C로 다시 작성했습니다.
+    knowledge: [unix, prog.c, systems, compilers]
+    sources: [https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html]
+references:
+  prog.intro:
+    text: 'Python 자습서의 제어 흐름과 오류 처리, MIT의 프로시저 추상화 강의.'
+    knowledge: [prog.variable, prog.flow, prog.loop, prog.function, prog.recursion, prog.exception, prog.module, procedural]
+    sources: [https://docs.python.org/3/tutorial/, https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/pages/lecture-notes/]
+  prog.pl:
+    text: '브라운 대학의 언어 구현 교재, Python 실행 모델과 JVM 명세의 실행 프레임 및 명령.'
+    knowledge: [prog.scope, prog.binding, prog.evaluation, prog.interpreter, prog.bytecode, prog.frame, prog.type, prog.typing, types, jvm]
+    sources: [https://cs.brown.edu/courses/csci1730/2012/book/, https://docs.python.org/3/reference/executionmodel.html, https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html]
+  prog.systems:
+    text: 'C++ 객체 수명과 Rust 소유권 규칙, Linux 파일 열기와 파이프 인터페이스.'
+    knowledge: [prog.pointer, prog.heap, prog.ownership, prog.borrow, prog.raii, prog.fd, prog.pipe]
+    sources: [https://en.cppreference.com/cpp/language, https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html, https://man7.org/linux/man-pages/man2/open.2.html, https://man7.org/linux/man-pages/man7/pipe.7.html]
+  prog.oop:
+    text: 'Python 클래스와 C++ 가상 함수, MIT 소프트웨어 제작 수업의 자료 추상화와 인터페이스.'
+    knowledge: [prog.class, prog.encapsulation, prog.inheritance, prog.composition, prog.polymorphism, prog.dispatch]
+    sources: [https://docs.python.org/3/tutorial/, https://web.mit.edu/6.005/www/sp16/, https://en.cppreference.com/cpp/language]
+  prog.functional:
+    text: '프로시저를 값으로 다루는 방식, 환경과 클로저, 불변 자료 및 고차 함수의 활용.'
+    knowledge: [prog.pure, prog.immutable, prog.higher, prog.closure, prog.fold, prog.map]
+    sources: [https://ocw.mit.edu/courses/6-001-structure-and-interpretation-of-computer-programs-spring-2005/pages/lecture-notes/, https://cs.brown.edu/courses/csci1730/2012/book/, https://web.mit.edu/6.005/www/sp16/]
+  prog.meta:
+    text: 'C++ 템플릿과 제약, Rust의 매크로 확장, Python의 실행 객체 검사.'
+    knowledge: [prog.parameter, prog.template, prog.constraint, prog.macro, prog.inspect, generic, meta]
+    sources: [https://en.cppreference.com/cpp/language, https://doc.rust-lang.org/book/ch20-05-macros.html, https://docs.python.org/3/library/inspect.html]
+  prog.thread:
+    text: 'Rust 메시지 전달과 공유 상태, C++ 메모리 모형, OSTEP의 동기화와 교착 문제.'
+    knowledge: [prog.memory, prog.race, prog.atomic, prog.mutex, prog.critical, prog.deadlock, prog.channel]
+    sources: [https://doc.rust-lang.org/book/ch16-00-concurrency.html, https://en.cppreference.com/cpp/language/multithread, https://pages.cs.wisc.edu/~remzi/OSTEP/]
+  prog.async:
+    text: 'Python의 코루틴 제안과 asyncio 작업, 대기 가능한 객체, 이벤트 루프 및 취소 의미.'
+    knowledge: [prog.callback, prog.loop-event, prog.coroutine, prog.future, prog.cancel]
+    sources: [https://docs.python.org/3/library/asyncio-task.html, https://docs.python.org/3/library/asyncio-eventloop.html, https://peps.python.org/pep-0492/]
+  prog.history:
+    text: '리치와 스트라우스트루프의 언어 설계 회고, Python 공식 개발사, Rust 1.0 발표 기록.'
+    knowledge: [prog.c, prog.cpp, prog.rust, prog.python, language-history]
+    sources: [https://www.nokia.com/bell-labs/about/dennis-m-ritchie/chist.html, https://www.stroustrup.com/hopl2.pdf, https://docs.python.org/3/faq/general.html, https://blog.rust-lang.org/2015/05/15/Rust-1.0/]
+  prog.scipy:
+    text: NumPy의 배열 브로드캐스팅 규칙과 SciPy의 선형대수·적분·최적화 안내.
+    knowledge: [prog.numpy, prog.broadcast, prog.scipy]
+    sources: [https://numpy.org/doc/stable/user/basics.broadcasting.html, https://docs.scipy.org/doc/scipy/tutorial/]
+  prog.runtime:
+    text: 'Java 언어와 가상 머신의 역할, Python의 순환 참조 수집과 자동 메모리 관리.'
+    knowledge: [prog.java, prog.gc, prog.refcount]
+    sources: [https://docs.oracle.com/javase/specs/jls/se21/html/index.html, https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html, https://docs.python.org/3/library/gc.html, https://cs.brown.edu/courses/csci1730/2012/book/]
+  prog.lisp:
+    text: 매카시의 기호식 계산 연구와 MIT의 언어별 계산 조직 방식 비교.
+    knowledge: [prog.lisp, prog.imperative, prog.declarative, prog.logic]
+    sources: [https://www.cs.cmu.edu/~crary/819-f09/McCarthy60.pdf, https://ocw.mit.edu/courses/6-821-programming-languages-fall-2002/]

@@ -1,5 +1,6 @@
 nodes:
   classical:
+    detail: '상호작용하는 두 물체를 함께 계로 잡으면 내부 힘은 총운동량 수지에서 상쇄된다. 비탄성 충돌에서 운동에너지가 내부에너지로 바뀌더라도 외부 충격량이 없으면 총운동량은 그대로다.'
     name: 고전역학
     english: Classical Mechanics
     kind: subject
@@ -10,6 +11,7 @@ nodes:
     keywords: [뉴턴역학]
     representative: event.dynamics
   analytical:
+    detail: '진자의 줄이 늘어나지 않는다면 각도 하나만 남겨 장력을 구하지 않고도 운동을 풀 수 있다. 다만 지지대에 전달되는 힘을 알려면 구속 반력을 별도로 복원해야 한다.'
     name: 해석역학
     english: Analytical Mechanics
     kind: subject
@@ -18,9 +20,9 @@ nodes:
     summary: 구속력이 복잡한 계의 운동을 일반화 좌표와 에너지로 기술합니다. 라그랑주와 해밀턴 형식을 비교하고 다관절 운동 방정식을 유도합니다.
     related: [classical]
     application: [robot-dynamics]
-    keywords: [라그랑주 역학]
     representative: milestone.analytical
   fluids:
+    detail: '같은 유량으로 관을 통과해도 좁은 목에서의 압력 감소와 긴 관의 마찰 손실은 구별해야 한다. 전자는 속도에너지로 바뀌었다가 일부 회복될 수 있고 후자는 점성에 의한 소산을 포함한다.'
     name: 유체역학
     english: Fluid Mechanics
     kind: subject
@@ -30,6 +32,7 @@ nodes:
     foundation: [thermal]
     representative: milestone.fluids.1738
   thermo:
+    detail: '순환기관은 매 주기 같은 상태로 돌아오므로 내부에너지의 순변화는 0이다. 한 주기에 받은 순열은 순일과 같지만 한 열원에서 흡수한 열을 모두 일로 바꿀 수는 없다.'
     name: 열역학
     english: Thermodynamics
     kind: subject
@@ -39,6 +42,7 @@ nodes:
     foundation: [thermal]
     representative: milestone.thermo
   stat-mech:
+    detail: '단열된 작은 계는 에너지를 고정해 상태를 세고 큰 열원과 접한 계는 온도를 고정해 에너지가 다른 상태에 확률을 배정한다. 실험에서 고정하는 조건에 따라 적절한 앙상블이 달라진다.'
     name: 통계역학
     english: Statistical Mechanics
     kind: subject
@@ -49,6 +53,7 @@ nodes:
     related: [thermo, probability]
     representative: history.stat-mech
   waves:
+    detail: '한 점의 진동만 측정하면 진행파와 정상파를 구별하기 어렵다. 여러 위치에서 위상과 진폭을 비교하면 마루가 이동하는지 마디의 위치가 고정되는지 알 수 있다.'
     name: 진동 및 파동
     english: Oscillations and Waves
     kind: subject
@@ -58,6 +63,7 @@ nodes:
     foundation: [vibration, optics]
     representative: milestone.waves.1747
   electromagnetism:
+    detail: '정전기장에서는 두 점 사이의 전위차로 전기장의 일을 설명할 수 있다. 회로를 관통하는 자기선속이 시간에 따라 변하면 닫힌 경로를 따라 한 바퀴 돌 때도 순기전력이 생긴다.'
     name: 전자기학
     english: Electromagnetism
     kind: subject
@@ -68,6 +74,7 @@ nodes:
     keywords: [전자기 응용]
     representative: milestone.electromagnetism
   optics:
+    detail: '렌즈로 물체가 맺히는 위치는 광선의 교점으로 근사한다. 한 점이 센서 위에 얼마나 넓게 번지는지를 판단할 때는 빛의 파장과 조리개 크기까지 필요하다.'
     name: 광학
     english: Optics
     kind: subject
@@ -77,6 +84,7 @@ nodes:
     application: [camera, lighting]
     representative: milestone.optics
   relativity:
+    detail: '위성 시계의 속력에 따른 시간 지연과 지표와의 중력 퍼텐셜 차이에 따른 효과는 서로 다른 기여다. 시계가 기록한 고유시간을 정해 둔 좌표시간과 비교해 위치 계산에 사용한다.'
     name: 상대성이론
     english: Relativity
     kind: subject
@@ -84,9 +92,9 @@ nodes:
     fields: [physics]
     summary: 관측자의 운동과 중력이 시간과 거리 측정에 미치는 영향을 설명합니다. 시공간 간격과 시간 지연을 위성 시계 보정에 적용합니다.
     related: [classical]
-    keywords: [특수상대성이론, 일반상대성이론]
     representative: milestone.relativity
   quantum:
+    detail: '원자에서 방출되는 빛은 에너지 차이가 허용된 전이에 대응한다. 높은 준위와 낮은 준위의 에너지가 $E_i,E_f$일 때 단일 광자의 진동수 $\nu$는 반동을 무시하면 $h\nu=E_i-E_f$다. $h$는 플랑크 상수(J·s)다.'
     name: 양자역학
     english: Quantum Mechanics
     kind: subject
@@ -96,10 +104,34 @@ nodes:
     foundation: [semiconductor]
     representative: milestone.quantum
 events:
+  history.induction:
+    year: 1831
+    stage: development
+    text: 패러데이가 전자기 유도를 실험으로 발견했다. 전류로 자기를 만드는 문제에서 자기의 변화로 전류를 얻는 문제까지 연구가 확장됐다.
+    knowledge: [em.induction, electromagnetism]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Faraday/]
+  history.hamilton:
+    year: 1834
+    stage: development
+    text: 해밀턴이 동역학의 일반적 방법에 관한 논문에서 운동을 기술하는 새로운 해석적 형식을 전개했다.
+    knowledge: [phy.hamilton, analytical]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Hamilton/]
+  history.general:
+    year: 1915
+    stage: development
+    text: 아인슈타인이 중력을 시공간의 기하로 기술하는 일반상대성이론의 장방정식을 정리했다. 일정한 상대속도의 관성계 사이 변환만으로 다루기 어려웠던 중력을 포함했다.
+    knowledge: [rel.general, relativity]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Einstein/]
+  history.wave-mechanics:
+    year: 1926
+    stage: development
+    text: 슈뢰딩거가 파동역학 논문들을 발표하고 앞서 나온 행렬역학과의 관계를 밝혔다. 원자계의 양자화를 서로 다른 수학 표현으로 기술할 수 있게 됐다.
+    knowledge: [qm.schrodinger, qm.wave, quantum]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Schrodinger/]
   milestone.analytical:
     year: 1788
     text: 라그랑주의 《해석역학》이 출간되어 역학 문제를 해석적 방법으로 정리했다.
-    knowledge: [analytical]
+    knowledge: [analytical, phy.lagrange]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Lagrange/]
     stage: publication
   milestone.thermo:
@@ -123,7 +155,7 @@ events:
   milestone.relativity:
     year: 1905
     text: 아인슈타인이 특수상대성이론을 발표해 서로 다른 관성계에서 시간과 공간을 비교하는 방법을 제시했다.
-    knowledge: [relativity]
+    knowledge: [relativity, rel.special]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Einstein/, https://ocw.mit.edu/courses/8-20-introduction-to-special-relativity-january-iap-2021/]
     stage: development
   milestone.quantum:
@@ -136,20 +168,20 @@ events:
     year: 1738
     text: 다니엘 베르누이가 유체의 운동을 다룬 《Hydrodynamica》를 출간했다.
     knowledge: [fluids]
-    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Johann/]
+    sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Daniel/]
     stage: development
   milestone.waves.1747:
     year: 1747
     text: 달랑베르가 진동하는 현에 관한 논문에서 파동 방정식을 다뤘다.
-    knowledge: [waves, vibration]
+    knowledge: [waves, vibration, wave.eq]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/DAlembert/]
     stage: development
   history.stat-mech:
     year: 1877
     stage: development
     text: 볼츠만이 엔트로피와 확률의 관계를 논문으로 다뤘다.
-    knowledge: [stat-mech]
-    sources: [https://www.aps.org/apsnews/2002/12/letters]
+    knowledge: [stat-mech, statmech.boltz]
+    sources: [https://www.mdpi.com/1099-4300/17/4/1971]
 references:
   milestone.fluids:
     text: MIT 기계공학의 유체 동역학 강의에서 유체 운동을 분석하는 원리를 가르쳤다.

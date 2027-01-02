@@ -1,0 +1,166 @@
+nodes:
+  num.cond:
+    name: 조건수
+    english: Condition Number
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numerical]
+    summary: 입력 오차가 해의 상대 오차로 얼마나 증폭될 수 있는지 나타낸다. 계산 방법이 안정해도 문제 자체가 민감하면 정확한 해를 얻기 어렵다.
+    detail: '가역행렬 $A$와 같은 유도 노름에 대해 $\kappa(A)=\lVert A\rVert\lVert A^{-1}\rVert$다. 큰 값은 민감한 방향이 있음을 뜻한다.'
+  num.round:
+    name: 반올림 오차
+    english: Roundoff Error
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numerical]
+    summary: 표현 가능한 수가 제한되어 정확한 연산 결과를 가까운 값으로 바꾸면서 생긴다. 거의 같은 두 근삿값을 빼면 남은 차의 상대 오차가 커질 수 있다.
+  num.trunc:
+    name: 절단 오차
+    english: Truncation Error
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numerical]
+    summary: 무한 과정이나 연속 연산을 유한한 단계로 바꾸면서 빠뜨린 항의 영향이다. 간격을 줄이면 이 오차가 줄어도 반올림 오차는 커질 수 있다.
+    related: [num.round]
+  num.bisect:
+    name: 이분법
+    english: Bisection Method
+    kind: topic
+    nature: algorithm
+    fields: [algebra]
+    parents: [numerical]
+    summary: 연속함수의 양 끝값이 반대 부호인 구간을 절반씩 줄여 근을 가둔다. 도함수가 필요 없지만 축에 접하기만 하는 근은 부호로 찾기 어렵다.
+  num.newton:
+    name: 뉴턴법
+    english: Newton's Method
+    kind: topic
+    nature: algorithm
+    fields: [algebra]
+    parents: [numerical]
+    summary: 현재 점에서 접선과 축의 교점을 다음 근사로 쓴다. 매끄러운 단순근 근처에서는 빠르게 수렴하지만 기울기가 작으면 멀리 벗어날 수 있다.
+    detail: '함수 $f$의 영점을 찾을 때 현재 추정 $x_k$에서 $f''(x_k)\ne0$이면 $x_{k+1}=x_k-f(x_k)/f''(x_k)$다.'
+    aliases: [뉴턴 랩슨법]
+    application: [optimization]
+  num.interp:
+    name: 다항식 보간
+    english: Polynomial Interpolation
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [numerical]
+    summary: 서로 다른 입력값에서 주어진 자료를 정확히 지나는 다항식을 만든다. 등간격 점을 많이 쓴 고차식은 양 끝에서 심하게 진동할 수 있다.
+  num.diff:
+    name: 유한차분
+    english: Finite Differences
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [numerical]
+    summary: 미분을 이웃 표본값의 차로 대체해 격자 위 방정식으로 바꾼다. 중앙차분은 양쪽 표본을 쓸 수 있을 때 유리하다.
+    detail: '간격 $h$의 중앙차분은 $f''(x)\approx(f(x+h)-f(x-h))/(2h)$다. 근방에서 삼계도함수가 유계이면 절단 오차는 $O(h^2)$이다.'
+    application: [de.heat]
+  num.trap:
+    name: 사다리꼴 공식
+    english: Trapezoidal Rule
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [numerical]
+    summary: 구간 양 끝을 직선으로 이어 그 아래의 부호 있는 면적으로 적분을 근사한다. 구간별로 나누면 불규칙한 측정 시각에도 적용할 수 있다.
+    detail: '함수 $f$의 구간 $[a,b]$ 기여를 $(b-a)(f(a)+f(b))/2$로 잡는다. 일차함수에서는 정확하다.'
+  opt.feasible:
+    name: 가능 영역
+    english: Feasible Set
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [optimization]
+    summary: 모든 제약을 동시에 만족하는 후보들의 집합이다. 빈 집합이면 목적함수의 값과 상관없이 허용할 해가 없다.
+    aliases: [실행 가능 영역]
+  opt.local:
+    name: 국소해와 전역해
+    english: Local and Global Optima
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [optimization]
+    summary: 주변의 허용점보다 나쁘지 않은 점이 국소해다. 전역해는 가능한 모든 점과 비교해야 하므로 반복 계산이 멈췄다는 사실만으로 판정할 수 없다.
+  opt.convex:
+    name: 볼록 최적화
+    english: Convex Optimization
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [optimization]
+    summary: 허용점 사이의 선분이 가능 영역에 남고 최소화할 함수가 현 아래에 놓인다. 이 경우 모든 국소 최솟점이 전역 최솟점이다.
+    detail: '허용점 $x,y$, 비율 $0\le t\le1$에서 목적함수 $f$는 $f(tx+(1-t)y)\le tf(x)+(1-t)f(y)$를 만족한다.'
+  opt.lp:
+    representative: event.optimization
+    name: 선형계획법
+    english: Linear Programming
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [opt.convex]
+    summary: 선형 목적함수와 선형 등식·부등식으로 자원 배분을 표현한다. 생산량을 정수로만 정해야 한다면 연속 해를 그대로 적용할 수 없다.
+    aliases: [LP]
+    application: [process-opt]
+  opt.qp:
+    name: 이차계획법
+    english: Quadratic Programming
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [optimization]
+    summary: 선형 제약 안에서 이차 비용을 최소화한다. 이차항의 대칭 행렬이 양의 준정부호이면 볼록 문제가 되어 제어 입력 변화를 부드럽게 제한하기 좋다.
+    aliases: [QP]
+    application: [mpc]
+  opt.gd:
+    name: 경사하강법
+    english: Gradient Descent
+    kind: topic
+    nature: algorithm
+    fields: [algebra]
+    parents: [optimization]
+    summary: 미분 가능한 비용을 줄이기 위해 현재 기울기의 반대로 이동한다. 보폭이 지나치게 크면 최저점을 지나치며 발산할 수 있다.
+    detail: '반복 $k$의 변수 $x_k$, 비용 $f$, 양의 보폭 $\eta$에 대해 $x_{k+1}=x_k-\eta\nabla f(x_k)$다.'
+    application: [ml, neural]
+  opt.lagrange:
+    name: 라그랑주 승수법
+    english: Lagrange Multipliers
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [optimization]
+    summary: 등식 제약을 유지하는 방향에서 목적함수의 변화가 사라져야 한다는 점을 이용한다. 정칙점의 후보를 얻은 뒤 최대인지 최소인지 따로 판정한다.
+    detail: '미분 가능한 비용 $f$와 제약 $g(x)=0$에서 $\nabla g\ne0$이면 극점에서 $\nabla f+\lambda\nabla g=0$인 승수 $\lambda$가 있다.'
+  opt.dual:
+    name: 쌍대성
+    english: Duality
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [optimization]
+    summary: 제약 위반에 승수를 붙여 원래 최소 비용의 하한을 만든다. 가능한 해의 비용과 하한이 같으면 최적성을 확인할 수 있다.
+  opt.kkt:
+    name: 카루시–쿤–터커 조건
+    english: Karush–Kuhn–Tucker Conditions
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [optimization]
+    summary: 정류 조건, 원문제와 쌍대 승수의 허용 조건, 상보성을 함께 검사한다. 미분 가능한 문제의 적절한 제약 정칙성 아래에서 국소해의 필요조건이다.
+    detail: '부등식 $g_i(x)\le0$의 승수 $\lambda_i\ge0$는 $\lambda_i g_i(x)=0$을 만족한다. 여유가 있는 제약의 승수는 0이다.'
+    aliases: [KKT]
+references:
+  guide.computation.numerical:
+    text: Driscoll과 Braun의 Fundamentals of Numerical Computation. 오차 전파, 근 찾기, 보간, 구적과 초기값 문제.
+    knowledge: [numerical, num.cond, num.round, num.trunc, num.bisect, num.newton, num.interp, num.diff, num.trap]
+    sources: [https://fncbook.com/]
+  guide.computation.optimization:
+    text: Boyd와 Vandenberghe의 Convex Optimization. 볼록 집합과 함수, 쌍대성, 최적성 조건과 수치 해법.
+    knowledge: [optimization, opt.feasible, opt.local, opt.convex, opt.lp, opt.qp, opt.gd, opt.lagrange, opt.dual, opt.kkt]
+    sources: [https://web.stanford.edu/~boyd/cvxbook/]

@@ -1,0 +1,440 @@
+nodes:
+  nlp.mt:
+    name: 기계 번역
+    english: Machine Translation
+    kind: topic
+    nature: problem
+    fields: [language]
+    parents: [nlp]
+    summary: 원문의 의미를 목표 언어에 맞게 다시 표현합니다. 어순을 바꾸고 생략된 주어를 추정해야 하므로 단어별 치환만으로는 문맥을 보존하기 어렵습니다.
+    aliases: [MT]
+  nlp.class:
+    name: 텍스트 분류
+    english: Text Classification
+    kind: topic
+    nature: problem
+    fields: [language]
+    parents: [nlp]
+    summary: 문장이나 문서를 정해진 범주에 배정합니다. 감성 분석에서 부정 표현의 범위를 놓치면 긍정 단어가 포함된 불만을 잘못 분류합니다.
+  nlp.ner:
+    name: 개체명 인식
+    english: Named Entity Recognition
+    kind: topic
+    nature: problem
+    fields: [language]
+    parents: [nlp]
+    summary: 문장에서 사람이나 조직 등의 이름이 차지하는 구간과 유형을 표시합니다. 같은 이름이 어느 실제 인물을 뜻하는지 찾는 연결 작업은 별개입니다.
+    aliases: [NER]
+  nlp.qa:
+    name: 질의응답
+    english: Question Answering
+    kind: topic
+    nature: problem
+    fields: [language]
+    parents: [nlp]
+    summary: 질문에 맞는 답을 문서에서 추출하거나 구성합니다. 답변의 문법적 자연스러움과 인용 근거가 결론을 지지하는지는 따로 살핍니다.
+    aliases: [QA]
+  nlp.summary:
+    name: 자동 요약
+    english: Automatic Summarization
+    kind: topic
+    nature: problem
+    fields: [language]
+    parents: [nlp]
+    summary: 핵심 내용을 보존하며 문서 길이를 줄입니다. 문장을 고르는 추출식과 새 문장을 쓰는 생성식은 원문의 표현과 사실을 보존하는 방식이 다릅니다.
+  nlp.semantic:
+    name: 의미론
+    english: Semantics
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [nlp]
+    summary: 단어와 문장 구조가 결합해 의미를 만드는 방식을 연구합니다. 누가 누구를 도왔는지 알려면 같은 단어 목록에서도 행위자와 대상의 역할을 구별해야 합니다.
+    related: [nlp.prag]
+  nlp.prag:
+    name: 화용론
+    english: Pragmatics
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [nlp]
+    summary: 발화 상황과 대화 참여자의 공통 지식이 해석에 미치는 영향을 연구합니다. 창문을 열 수 있느냐는 질문이 실제로는 부탁일 수 있습니다.
+  nlp.pos:
+    name: 품사 부착
+    english: Part-of-Speech Tagging
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [linguistics]
+    summary: 각 단어 또는 형태소가 문맥에서 수행하는 문법적 역할을 표시합니다. 같은 표면형도 주변 단어에 따라 명사와 동사로 달리 분석됩니다.
+    aliases: [POS Tagging]
+    application: [nlp.dep]
+  nlp.dep:
+    name: 의존 구문 분석
+    english: Dependency Parsing
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [linguistics]
+    summary: 핵심 단어와 이를 꾸미거나 보충하는 단어 사이에 방향과 역할이 있는 연결을 만듭니다. 수식어가 어느 서술어에 붙는지 판별할 때 씁니다.
+    related: [nlp.const]
+  nlp.const:
+    name: 구 구조 분석
+    english: Constituency Parsing
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [linguistics]
+    summary: 문장 성분을 명사구와 동사구 같은 중첩 구간으로 묶어 트리를 만듭니다. 같은 문자열을 여러 구조로 묶을 수 있어 문맥 단서가 필요합니다.
+  nlp.morpheme:
+    name: 형태소
+    english: Morpheme
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [linguistics, morphology]
+    summary: 뜻이나 문법 기능을 지닌 최소 단위입니다. ‘책들을’에서 명사와 복수 표지와 목적격 조사는 서로 다른 역할을 합니다.
+  nlp.normal:
+    name: 텍스트 정규화
+    english: Text Normalization
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [linguistics]
+    summary: 서로 다른 표기를 일관된 형태로 맞춰 검색의 누락을 줄입니다. 대소문자를 합치면 약어와 일반 단어가 섞일 수 있어 목적에 맞게 변환합니다.
+  nlp.segment:
+    name: 형태소 분석
+    english: Morphological Analysis
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [linguistics, morphology]
+    summary: 표면형에서 어간과 접사 등을 찾고 문법 정보를 붙입니다. 활용으로 모양이 바뀐 말은 경계를 나누는 일과 기본형 복원이 함께 필요합니다.
+  nlp.bpe:
+    name: 바이트 쌍 인코딩
+    english: Byte Pair Encoding
+    kind: topic
+    nature: algorithm
+    fields: [language]
+    parents: [token]
+    summary: 빈번히 이웃하는 기호 쌍을 합치는 규칙을 배워 하위 단어 어휘를 구성합니다. 드문 단어를 쪼갤 수 있지만 생긴 경계가 형태소와 항상 맞지는 않습니다.
+    aliases: [BPE]
+    representative: nlp.history.bpe
+    foundation: [nlp.vocab]
+  nlp.vocab:
+    name: 어휘 집합
+    english: Vocabulary
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [token]
+    summary: 모델이 구별하는 토큰과 식별자의 대응입니다. 어휘를 늘리면 입력열이 짧아질 수 있지만 임베딩 표와 출력층이 커집니다.
+  nlp.ngram:
+    name: N-그램 언어 모델
+    english: N-Gram Language Model
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [lm]
+    summary: 최근 몇 토큰만으로 다음 토큰의 조건부 확률을 추정합니다. 문맥을 길게 잡을수록 관측되지 않은 조합이 많아집니다.
+    aliases: [엔그램 언어 모델]
+    detail: |-
+      바이그램에서는 앞 단어 $u$가 관측됐을 때 $\hat P(v\mid u)=C(u,v)/\sum_w C(u,w)$로 다음 단어 $v$의 확률을 추정합니다. $C$는 인접 출현 횟수이며 분모가 양수여야 합니다.
+  nlp.smooth:
+    name: 언어 모델 평활화
+    english: Language Model Smoothing
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [lm]
+    summary: 관측한 조합에 배정한 확률의 일부를 드물거나 보지 못한 조합에 나눕니다. 짧은 문맥에서의 빈도를 긴 문맥 추정에 보탤 수 있습니다.
+    application: [nlp.ngram]
+  nlp.ppl:
+    name: 퍼플렉서티
+    english: Perplexity
+    kind: concept
+    nature: principle
+    fields: [language]
+    parents: [lm]
+    summary: 실제 토큰에 부여한 확률을 한 토큰당 평균적인 선택지 수처럼 나타냅니다. 같은 시험 자료와 토큰화에서 작을수록 높은 예측 확률을 뜻합니다.
+    aliases: [PPL, 혼란도]
+    detail: |-
+      $N$개 시험 토큰 $x_t$에 대해 $\mathrm{PPL}=\exp(-\frac1N\sum_{t=1}^N\ln p(x_t\mid x_{<t}))$입니다. $p$는 이전 문맥에 조건을 둔 양의 예측 확률입니다.
+    application: [lm]
+  nlp.ar:
+    name: 자기회귀 언어 모델
+    english: Autoregressive Language Model
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [lm]
+    summary: 이전 토큰에 조건을 두고 한 토큰씩 생성합니다. 생성할 때는 앞서 낸 오류가 다시 입력으로 들어가 뒤의 분포에 영향을 줍니다.
+    foundation: [gpt3]
+  nlp.beam:
+    name: 빔 탐색
+    english: Beam Search
+    kind: topic
+    nature: algorithm
+    fields: [language]
+    parents: [lm]
+    summary: 각 생성 단계에서 누적 점수가 높은 후보열을 정해진 수만 남깁니다. 계산량을 제한하지만 일찍 버린 후보가 나중에 가장 좋을 수도 있습니다.
+    application: [nlp.mt]
+  nlp.temperature:
+    name: 온도 표집
+    english: Temperature Sampling
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [lm]
+    summary: 토큰 점수의 차이를 조절한 뒤 무작위로 뽑습니다. 낮은 온도는 선택을 일부 후보에 집중시키지만 답의 정확성을 보장하지 않습니다.
+    detail: |-
+      토큰 점수 벡터 $z$와 온도 $T>0$에서 확률 벡터는 $\operatorname{softmax}(z/T)$입니다. $T=1$이면 원래 분포입니다.
+    application: [nlp.ar]
+  nlp.distribution:
+    name: 분포 가설
+    english: Distributional Hypothesis
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [representations]
+    summary: 비슷한 문맥에서 쓰이는 단어의 의미도 비슷할 수 있다는 관점입니다. 반의어도 같은 문맥에 자주 나와 유사도만으로 동의어를 판별하기 어렵습니다.
+    foundation: [embedding]
+  nlp.skip:
+    name: 스킵그램
+    english: Skip-Gram
+    kind: topic
+    nature: algorithm
+    fields: [language]
+    parents: [representations, embedding]
+    summary: 중심 단어에서 주변 단어를 예측하도록 임베딩을 학습합니다. 문맥 창 크기를 바꾸면 가까운 문법 관계와 넓은 주제 관계의 비중이 달라집니다.
+  nlp.context:
+    name: 문맥 임베딩
+    english: Contextual Embedding
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [representations]
+    summary: 같은 토큰도 앞뒤 단서에 따라 다른 벡터로 나타냅니다. 중의성을 줄이는 대신 문장이 달라질 때마다 다시 계산해야 합니다.
+    application: [nlp.ner]
+  nlp.sentence:
+    name: 문장 임베딩
+    english: Sentence Embedding
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [representations]
+    summary: 문장 전체를 고정 길이 벡터로 요약해 유사 문장을 빠르게 찾습니다. 두 문장을 함께 읽는 모형보다 세부 조건의 차이를 놓치기 쉽습니다.
+    representative: nlp.history.sbert
+    application: [nlp.dense]
+  nlp.cos:
+    name: 코사인 유사도
+    english: Cosine Similarity
+    kind: concept
+    nature: principle
+    fields: [language]
+    parents: [representations]
+    summary: 두 벡터의 크기를 제거하고 방향의 일치 정도를 측정합니다. 단어 빈도의 전체 규모가 다른 문서도 비교할 수 있습니다.
+    detail: |-
+      영벡터가 아닌 실수 벡터 $u,v$에서 $\cos\theta=\frac{u^\top v}{\|u\|_2\|v\|_2}$입니다. 두 벡터가 같은 방향이면 1, 직교하면 0입니다.
+    application: [retrieval]
+  nlp.self:
+    name: 셀프 어텐션
+    english: Self-Attention
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [attention]
+    summary: '같은 입력열에서 질의와 키, 값을 만들어 각 위치가 필요한 다른 위치의 정보를 모읍니다. 미래 위치를 가리면 다음 단어 예측에서 정답을 미리 보지 않습니다.'
+    aliases: [자기 어텐션]
+    foundation: [transformer, vit]
+  nlp.cross:
+    name: 크로스 어텐션
+    english: Cross-Attention
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [attention]
+    summary: 한 표현에서 질의를 만들고 다른 표현에서 키와 값을 얻습니다. 번역 중 출력 단어를 정할 때 원문의 관련 위치를 새로 참조할 수 있습니다.
+    aliases: [교차 어텐션]
+    application: [nlp.mt]
+  nlp.head:
+    name: 다중 헤드 어텐션
+    english: Multi-Head Attention
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [attention]
+    summary: 여러 투영 공간에서 따로 어텐션을 계산한 후 결과를 이어 붙여 변환합니다. 각 헤드가 반드시 사람이 해석할 수 있는 역할을 갖는 것은 아닙니다.
+  nlp.position:
+    name: 위치 인코딩
+    english: Positional Encoding
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [transformer]
+    summary: 토큰 표현에 위치에 따라 달라지는 신호를 더해 순서를 구별합니다. 초기 트랜스포머는 주기가 서로 다른 사인과 코사인 성분을 사용했습니다.
+  nlp.pre:
+    name: 사전학습
+    english: Pretraining
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [llm]
+    summary: 대규모 자료의 예측 과제로 다양한 작업에 재사용할 표현을 얻습니다. 원자료의 편향과 중복도 함께 학습할 수 있습니다.
+    foundation: [bert, gpt3]
+  nlp.mask:
+    name: 마스크 언어 모델링
+    english: Masked Language Modeling
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [llm]
+    summary: 입력 일부를 가리고 나머지 문맥으로 원래 토큰을 예측합니다. 좌우 정보를 모두 이용할 수 있어 자기회귀 생성과 학습 조건이 다릅니다.
+    aliases: [MLM]
+    application: [bert]
+  nlp.icl:
+    name: 문맥 내 학습
+    english: In-Context Learning
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [llm]
+    summary: 매개변수를 바꾸지 않고 지시와 몇 가지 예시를 입력에 넣어 과제 수행을 유도합니다. 같은 예시도 순서에 따라 예측이 달라질 수 있습니다.
+    aliases: [ICL]
+    application: [gpt3]
+  nlp.instruction:
+    name: 지시 미세조정
+    english: Instruction Tuning
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [llm]
+    summary: 지시와 모범 응답 쌍으로 매개변수를 추가 학습합니다. 다음 토큰 예측을 잘하는 모델이 실제 요청 형식에 맞게 응답하도록 돕습니다.
+  nlp.rlhf:
+    name: 인간 피드백 기반 강화학습
+    english: Reinforcement Learning from Human Feedback
+    kind: topic
+    nature: method
+    fields: [language, ai]
+    parents: [llm, learning]
+    summary: 응답의 상대적 선호로 보상 모형을 학습한 뒤 그 점수가 높은 응답을 내도록 정책을 개선하는 방식이 대표적입니다. 선호 점수와 사실성이 일치하는지 따로 검토합니다.
+    aliases: [RLHF]
+    representative: nlp.history.feedback
+  nlp.contam:
+    name: 평가셋 오염
+    english: Benchmark Contamination
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [llm]
+    summary: 시험 문항이나 매우 비슷한 해설이 훈련 자료에 포함돼 기억과 일반화가 섞입니다. 중복 후보를 찾은 뒤 제외 전후의 성능을 비교합니다.
+    related: [ml.leak]
+  nlp.inverted:
+    name: 역색인
+    english: Inverted Index
+    kind: concept
+    nature: theory
+    fields: [language]
+    parents: [retrieval]
+    summary: 단어별로 그 단어가 든 문서의 목록을 유지합니다. 질의 단어의 목록을 교차하면 모든 원문을 매번 훑지 않고 후보를 좁힐 수 있습니다.
+    application: [nlp.bm25]
+  nlp.tfidf:
+    name: 단어 빈도·역문서 빈도
+    english: Term Frequency–Inverse Document Frequency
+    kind: concept
+    nature: principle
+    fields: [language]
+    parents: [retrieval]
+    summary: 문서 안에서는 자주 나오지만 전체 문서에 두루 등장하지 않는 단어에 큰 비중을 줍니다. 검색어와 표현이 다른 동의어는 놓칠 수 있습니다.
+    aliases: [TF-IDF]
+    detail: |-
+      단순한 형태로 $w_{t,d}=c_{t,d}\log(N/df_t)$입니다. $c_{t,d}$는 문서 $d$ 안 단어 $t$의 빈도이고 $df_t$는 그 단어를 포함하는 문서 수로 전체 $N$개 중 하나 이상입니다.
+    related: [nlp.bm25]
+  nlp.bm25:
+    name: BM25 순위 함수
+    english: Okapi BM25
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [retrieval]
+    summary: 같은 단어가 반복될 때 점수 증가폭을 줄이고 평균 길이와 비교해 긴 문서의 이점을 조정합니다. 질의어가 직접 등장하는 자료를 찾는 데 유용합니다.
+    aliases: [BM25]
+  nlp.dense:
+    name: 밀집 검색
+    english: Dense Retrieval
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [retrieval]
+    summary: 질의와 문서를 저차원 실수 벡터로 인코딩해 내적 등의 점수로 후보를 정합니다. 문서 벡터를 미리 만들 수 있지만 인코더를 바꾸면 다시 계산해야 합니다.
+    representative: nlp.history.dpr
+    application: [rag]
+  nlp.rerank:
+    name: 재순위화
+    english: Reranking
+    kind: topic
+    nature: method
+    fields: [language]
+    parents: [retrieval]
+    summary: 빠른 검색기가 남긴 소수 후보를 질의와 함께 자세히 비교해 순위를 바꿉니다. 후보 목록에서 이미 빠진 정답은 복구하지 못합니다.
+    application: [rag]
+  nlp.mrr:
+    name: 평균 역순위
+    english: Mean Reciprocal Rank
+    kind: concept
+    nature: principle
+    fields: [language]
+    parents: [retrieval]
+    summary: 각 질의에서 가장 먼저 나온 정답의 순위 역수를 평균합니다. 첫 정답 이후에 나오는 다른 자료의 품질은 반영하지 않습니다.
+    aliases: [MRR]
+    detail: |-
+      질의 수 $m>0$과 첫 정답 순위 $r_i$에 대해 $\mathrm{MRR}=\frac1m\sum_{i=1}^m1/r_i$입니다. 정답을 못 찾은 질의의 기여는 0입니다.
+    application: [nlp.qa]
+references:
+  language.speech:
+    text: 'Jurafsky와 Martin의 《Speech and Language Processing》 공개 초안에서 형태와 구문, 의미 표현, 언어 모델과 생성 과제를 확인합니다.'
+    knowledge: [nlp, token, morphology, sequence, representations, llm, embedding, seq2seq, nlp.mt, nlp.class, nlp.ner, nlp.qa, nlp.summary, nlp.semantic, nlp.prag, nlp.pos, nlp.dep, nlp.const, nlp.morpheme, nlp.normal, nlp.segment, nlp.bpe, nlp.vocab, nlp.ngram, nlp.smooth, nlp.ppl, nlp.ar, nlp.beam, nlp.temperature, nlp.distribution, nlp.skip, nlp.context, nlp.sentence, nlp.cos, nlp.pre, nlp.mask, nlp.icl]
+    sources: [https://web.stanford.edu/~jurafsky/slp3/]
+  language.index:
+    text: '같은 교재의 2024년 공개 초안에서 역색인과 단어 가중치, 밀집 검색과 질의응답을 비교합니다.'
+    knowledge: [retrieval, rag, nlp.inverted, nlp.tfidf, nlp.bm25, nlp.dense, nlp.rerank, nlp.mrr]
+    sources: [https://web.stanford.edu/~jurafsky/slp3/old_aug24/14.pdf, https://arxiv.org/abs/2004.04906]
+  language.attention:
+    text: Bahdanau 등의 정렬을 학습하는 번역 모형과 Vaswani 등의 트랜스포머 논문입니다.
+    knowledge: [attention, transformer, nlp.self, nlp.cross, nlp.head, nlp.position]
+    sources: [https://arxiv.org/abs/1409.0473, https://arxiv.org/abs/1706.03762]
+  language.alignment:
+    text: Ouyang 등의 사람 시범·선호 평가 훈련과 GPT-4 기술 보고서의 평가 오염 조사 사례입니다.
+    knowledge: [llm, nlp.instruction, nlp.rlhf, nlp.contam]
+    sources: [https://arxiv.org/abs/2203.02155, https://arxiv.org/abs/2303.08774]
+events:
+  nlp.history.bpe:
+    year: 2016
+    stage: development
+    text: Sennrich와 동료들은 기계 번역에서 희귀어를 처리하기 위해 압축 기법의 기호 병합을 하위 단어 구성에 적용했다.
+    knowledge: [nlp.bpe, token, nlp.mt]
+    sources: [https://aclanthology.org/P16-1162/]
+  nlp.history.align:
+    year: 2014
+    stage: development
+    text: Bahdanau와 동료들이 출력 위치마다 관련 원문 위치에 가중치를 주는 번역 모형을 공개했다. 고정 길이 벡터의 병목을 겨냥한 연구였다.
+    knowledge: [attention, nlp.mt, seq2seq]
+    sources: [https://arxiv.org/abs/1409.0473]
+  nlp.history.sbert:
+    year: 2019
+    stage: development
+    text: Reimers와 Gurevych가 문장 쌍을 매번 함께 처리하는 비용을 줄이기 위해 따로 계산해 비교하는 Sentence-BERT를 공개했다.
+    knowledge: [nlp.sentence, bert]
+    sources: [https://arxiv.org/abs/1908.10084]
+  nlp.history.dpr:
+    year: 2020
+    stage: development
+    text: Karpukhin과 동료들이 개방형 질의응답에서 질의와 문단을 각각 인코딩해 찾는 밀집 검색을 평가했다.
+    knowledge: [nlp.dense, nlp.qa]
+    sources: [https://arxiv.org/abs/2004.04906]
+  nlp.history.feedback:
+    year: 2022
+    stage: development
+    text: Ouyang과 동료들이 시범 응답과 사람의 선호 비교를 사용해 언어 모델이 지시를 따르도록 학습한 InstructGPT를 보고했다.
+    knowledge: [nlp.rlhf, nlp.instruction]
+    sources: [https://arxiv.org/abs/2203.02155]

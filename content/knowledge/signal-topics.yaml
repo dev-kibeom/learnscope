@@ -1,0 +1,404 @@
+nodes:
+  sig.lti:
+    name: 선형 시불변 시스템
+    english: Linear Time-Invariant System
+    kind: topic
+    nature: theory
+    fields: [signal]
+    parents: [signals]
+    summary: '입력의 선형결합에 같은 출력 결합으로 응답하고, 입력을 늦추면 출력도 그만큼 늦어지는 계입니다. 계수가 고정된 이상적 RC 필터를 초기 에너지 없이 구동할 때 적용할 수 있습니다.'
+    aliases: [LTI]
+    foundation: [sig.convolution, ctl.transfer]
+  sig.causal:
+    name: 인과성
+    english: Causality
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [signals]
+    summary: 현재 출력이 현재와 과거의 입력에만 의존하는 성질입니다. 미래 표본을 쓰는 중심 이동평균을 실시간으로 구현하려면 그만큼 출력을 늦춰야 합니다.
+  sig.impulse:
+    name: 임펄스 응답
+    english: Impulse Response
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [sig.lti]
+    summary: 다른 입력이 없는 초기 정지 계에 단위 충격을 가한 출력입니다. 디지털 잔향기에서는 한 표본 뒤로 남는 반사음의 세기와 지연을 기록합니다.
+    detail: '이산 단위 충격 $\delta[n]$은 정수 시점 $n=0$에서만 1이고 나머지는 0입니다. 연속시간 충격은 면적이 1인 디랙 델타로 모델링합니다.'
+    foundation: [sig.convolution]
+  sig.convolution:
+    name: 합성곱
+    english: Convolution
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [sig.lti]
+    summary: 각 입력이 남긴 응답을 현재 시점에서 합합니다. 영상에서는 커널을 뒤집어 이동시키므로 비대칭 커널의 결과는 상호상관과 다릅니다.
+    aliases: [컨볼루션]
+    detail: '이산 입력 $x$, 임펄스 응답 $h$의 출력은 합이 수렴할 때 $y[n]=\sum_{k=-\infty}^{\infty}x[k]h[n-k]$입니다. $k$번째 입력의 영향은 $n-k$칸 지난 값입니다.'
+    implementation: [prog.scipy]
+    application: [processing, sig.fir]
+  sig.bibo:
+    name: 유계 입력 유계 출력 안정성
+    english: Bounded Input Bounded Output Stability
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [sig.lti]
+    summary: 크기가 제한된 모든 입력에 대해 출력도 유계인지 묻습니다. 내부에 숨겨진 상태의 발산까지 걸러내지는 못합니다.
+    aliases: [BIBO 안정성]
+    detail: '이산 선형 시불변 계의 임펄스 응답 $h$에 대해 $\sum_{n=-\infty}^\infty |h[n]|<\infty$가 필요충분조건입니다.'
+    related: [ctl.lyapunov]
+  sig.ft:
+    prerequisite: [sig.stft]
+    name: 푸리에 변환
+    english: Fourier Transform
+    kind: topic
+    nature: principle
+    fields: [signal, algebra]
+    parents: [spectral]
+    summary: '시간 파형을 각 주파수의 복소 진폭으로 바꿉니다. 크기는 어떤 성분이 강한지, 위상은 성분이 어떻게 맞물려 원래 파형을 만드는지 보여 줍니다.'
+    aliases: [FT, CTFT]
+    detail: '절대 적분 가능한 신호 $x(t)$에 대해 $X(f)=\int_{-\infty}^{\infty}x(t)e^{-j2\pi ft}\,dt$입니다. $j^2=-1$, $t$는 초, $f$는 Hz이며 역변환에서는 지수의 부호가 바뀝니다.'
+    application: [communication, processing]
+    foundation: [sig.conv-theorem]
+  sig.conv-theorem:
+    name: 합성곱 정리
+    english: Convolution Theorem
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [spectral]
+    summary: 시간에서의 합성곱은 주파수에서의 성분별 곱으로 바뀝니다. 긴 필터의 계산량을 줄일 때 사용합니다.
+    detail: '절대 적분 가능한 입력 $x$와 응답 $h$에 대해 $\mathcal F(x*h)=\mathcal F(x)\mathcal F(h)$입니다. 유한 이산 변환에서는 순환 합성곱이 되므로 선형 합성곱을 원하면 두 길이의 합에서 1을 뺀 길이 이상으로 0을 채웁니다.'
+    application: [filters]
+  sig.dtft:
+    name: 이산시간 푸리에 변환
+    english: Discrete-Time Fourier Transform
+    kind: topic
+    nature: principle
+    fields: [signal]
+    parents: [spectral]
+    summary: 표본 번호가 정수인 신호도 연속적인 주파수 축에서 분석할 수 있습니다. 표본마다 정수 바퀴를 더 회전해도 같은 값이므로 스펙트럼이 반복됩니다.
+    aliases: [DTFT]
+    detail: '절대합이 유한한 수열 $x$에 대해 $X(\omega)=\sum_n x[n]e^{-j\omega n}$이고 각주파수 $\omega$는 rad/표본, 주기는 $2\pi$, $j$는 허수 단위입니다.'
+  sig.dft:
+    name: 이산 푸리에 변환
+    english: Discrete Fourier Transform
+    kind: topic
+    nature: principle
+    fields: [signal]
+    parents: [spectral]
+    summary: 유한한 표본 묶음을 같은 개수의 복소 주파수 계수로 바꿉니다. FFT는 이 계수를 빠르게 계산하는 방법입니다.
+    aliases: [DFT]
+    detail: '$N$개 표본 $x[n]$에서 $X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N}$입니다. $j$는 허수 단위이고 $k=0,\ldots,N-1$은 주파수 칸 번호입니다.'
+    foundation: [fft, sig.periodogram]
+    representative: milestone.spectrum.1965
+  sig.sample:
+    name: 표본화
+    english: Sampling
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [sampling]
+    summary: 연속 신호를 일정한 시간 간격으로 읽습니다. 저역 통과 필터로 대역을 먼저 제한해야 서로 다른 진동을 같은 표본으로 기록하는 문제를 줄일 수 있습니다.
+    aliases: [샘플링]
+    detail: '최고 주파수 $B$ Hz로 대역이 제한된 저역 신호는 균일 표본과 이상적인 보간을 쓰면 $f_s=1/T_s>2B$로 복원할 수 있습니다. $T_s$는 표본 간격(초)입니다.'
+    application: [io.adc]
+    representative: history.sampling
+  sig.alias:
+    name: 주파수 겹침
+    english: Aliasing
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [sampling]
+    summary: 표본화 뒤 원래 다른 성분이 같은 주파수로 관측됩니다. 초당 100번 읽으면 90 Hz 코사인과 10 Hz 코사인은 초기 위상이 0일 때 같은 값을 냅니다.
+    aliases: [에일리어싱]
+    application: [digitization]
+  sig.quant:
+    name: 양자화
+    english: Quantization
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [sampling]
+    summary: 진폭을 정해진 대표값으로 치환합니다. 작은 입력의 계단 왜곡은 신호와 상관될 수 있어 오차를 항상 백색 잡음으로 볼 수 없습니다.
+    detail: '포화되지 않는 균일 양자기에서 가장 가까운 단계로 반올림하면 오차 $e$는 간격 $\Delta$의 절반 이내인 $|e|\le\Delta/2$입니다.'
+    application: [io.adc]
+  sig.difference:
+    name: 차분 방정식
+    english: Difference Equation
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [dsp]
+    summary: 현재 출력과 과거 입출력 사이의 관계로 표본을 차례로 계산합니다. 같은 입력이라도 초기 기억값이 남아 있으면 초기 응답이 달라집니다.
+    detail: '$y[n]=a y[n-1]+b x[n]$에서 $x,y$는 입력과 출력, $a,b$는 고정 계수입니다. $|a|<1$이면 초기값의 영향이 사라집니다.'
+    foundation: [sig.iir]
+  sig.decimate:
+    name: 데시메이션
+    english: Decimation
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [dsp]
+    summary: 표본률을 낮추기 전에 새 대역을 넘어서는 성분을 제거하고 일정 간격으로 표본을 남깁니다. 음성 통신에서 처리할 자료량을 줄입니다.
+  sig.fir:
+    name: 유한 임펄스 응답 필터
+    english: Finite Impulse Response Filter
+    kind: topic
+    nature: method
+    fields: [signal]
+    parents: [filters]
+    summary: 유한한 입력 이력에 계수를 곱해 더합니다. 계수가 유한하면 유계 입력에 안정하고 대칭 계수를 써서 파형의 상대 지연을 일정하게 만들 수 있습니다.
+    aliases: [FIR]
+    detail: '탭 수가 $M$이면 $y[n]=\sum_{k=0}^{M-1}b_kx[n-k]$입니다. $b_k$는 $k$칸 전 입력 $x[n-k]$의 가중치입니다.'
+    implementation: [prog.scipy]
+    representative: history.filters
+  sig.iir:
+    name: 무한 임펄스 응답 필터
+    english: Infinite Impulse Response Filter
+    kind: topic
+    nature: method
+    fields: [signal]
+    parents: [filters]
+    summary: 입력이 사라져도 응답이 유한 시간 안에 끝나지 않는 필터입니다. 과거 출력을 재사용하면 낮은 차수로도 급격한 감쇠를 얻지만 극점이 반올림으로 이동할 수 있습니다.
+    aliases: [IIR]
+    implementation: [prog.scipy]
+    related: [sig.fir]
+  sig.lowpass:
+    name: 저역 통과 필터
+    english: Low-Pass Filter
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [filters]
+    summary: 느린 변화를 통과시키고 높은 주파수를 감쇠시킵니다. 차단 주파수를 지나도 즉시 0이 되지 않으므로 표본률을 정할 때 전이 폭을 남깁니다.
+    aliases: [LPF]
+  sig.delay:
+    name: 군지연
+    english: Group Delay
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [filters]
+    summary: 인접 주파수 성분이 함께 만드는 포락선이 얼마나 늦어지는지 측정합니다. 대역마다 지연이 다르면 펄스 모양이 바뀝니다.
+    detail: '연속적으로 펼친 위상 $\phi$에 대해 $\tau_g=-d\phi/d\omega$입니다. 디지털 각주파수 $\omega$가 rad/표본이면 지연의 단위는 표본입니다.'
+  sig.bilinear:
+    name: 쌍선형 변환
+    english: Bilinear Transform
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [filters]
+    summary: 연속시간 필터의 안정한 극점을 단위원 안으로 옮겨 이산 필터를 만듭니다. 주파수 축이 비선형으로 압축되므로 중요한 경계 주파수는 미리 보정합니다.
+    detail: '표본 주기 $T$초에서 연속 복소 주파수 $s$를 $\frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}}$로 치환합니다. $z$는 Z 변환 변수입니다.'
+  sig.resolution:
+    name: 주파수 해상도
+    english: Frequency Resolution
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [spectrum]
+    summary: '가까운 두 주파수를 구별하는 능력입니다. 관측 길이와 창의 주엽 폭, 두 성분의 크기 차이에 좌우됩니다.'
+    detail: '표본률 $f_s$ Hz로 얻은 $N$점을 그대로 변환하면 칸 간격은 $\Delta f=f_s/N$ Hz입니다. 실제 분리 한계와는 다를 수 있습니다.'
+  sig.leakage:
+    name: 스펙트럼 누설
+    english: Spectral Leakage
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [spectrum]
+    summary: 관측 구간에 정수 주기가 들어맞지 않으면 한 정현파의 에너지가 여러 변환 칸에 퍼집니다. 강한 성분 옆의 약한 결함 신호가 가려지는 원인입니다.
+  sig.window:
+    name: 창 함수
+    english: Window Function
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [spectrum]
+    summary: 구간의 표본마다 가중치를 곱해 잘린 경계의 영향을 바꿉니다. Hann 창은 양 끝을 부드럽게 줄여 직사각 창보다 부엽을 낮추는 대신 주엽을 넓힙니다.
+    related: [sig.leakage]
+  sig.periodogram:
+    name: 주기도
+    english: Periodogram
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [spectrum]
+    summary: 관측 구간의 푸리에 변환 크기를 제곱하고 길이와 표본률에 맞춰 환산해 주파수별 전력을 추정합니다. 한 구간만 쓰면 잡음에 따라 봉우리 높이가 크게 흔들립니다.
+    development: [sig.welch]
+  sig.welch:
+    name: 웰치 방법
+    english: 'Welch''s Method'
+    kind: topic
+    nature: algorithm
+    fields: [signal]
+    parents: [spectrum]
+    summary: 기록을 겹칠 수 있는 짧은 구간으로 나누고 각 구간에 창을 씌운 주기도를 평균합니다. 변동은 완화되지만 구간이 짧아져 가까운 성분을 분리하기 어려워질 수 있습니다.
+    implementation: [prog.scipy]
+    representative: history.welch
+  sig.autocorr:
+    name: 신호 자기상관 함수
+    english: Signal Autocorrelation Function
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [random-signal]
+    summary: 파형과 시간을 옮긴 자기 자신의 곱을 평균해 반복 구조를 찾습니다. 평균을 빼는 자기공분산과 달리 일정한 직류 성분도 남습니다.
+    detail: '광의 정상 실수 신호 $x$의 지연 $k$에 대해 $R[k]=E[x[n]x[n-k]]$입니다. $E$는 앙상블 기댓값이고 $R[0]$은 평균제곱입니다.'
+    foundation: [sig.psd]
+    related: [time.acf]
+  sig.psd:
+    name: 전력 스펙트럼 밀도
+    english: Power Spectral Density
+    kind: concept
+    nature: principle
+    fields: [signal]
+    parents: [random-signal]
+    summary: 광의 정상 신호에서 평균제곱이 주파수에 어떻게 분포하는지 나타냅니다. 전압 신호라면 V²/Hz 단위 밀도를 원하는 대역에 걸쳐 적분해 그 대역의 평균제곱 전압을 얻습니다.
+    aliases: [PSD]
+    application: [sig.welch]
+  sig.white:
+    name: 백색 잡음
+    english: White Noise
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [random-signal]
+    summary: 주파수에 걸쳐 전력 밀도가 일정한 이상화된 잡음입니다. 시간차가 있는 표본 사이에 상관이 없어도 독립성이나 가우스 분포가 자동으로 따라오지는 않습니다.
+  sig.matched:
+    name: 정합 필터
+    english: Matched Filter
+    kind: topic
+    nature: method
+    fields: [signal]
+    parents: [random-signal]
+    summary: 알려진 펄스를 시간 반전하고 복소 켤레를 취해 수신 파형과 합성곱합니다. 백색 잡음에서 지정 시점의 신호 대 잡음비를 최대화해 반사파 도착을 검출합니다.
+  sig.wiener:
+    name: 위너 필터
+    english: Wiener Filter
+    kind: topic
+    nature: method
+    fields: [signal]
+    parents: [random-signal]
+    summary: 관측과 원하는 신호의 상관 통계를 이용해 평균제곱오차가 가장 작은 선형 추정기를 구합니다. 최적 오차는 사용한 관측들과 직교합니다.
+    foundation: [sig.lms]
+  sig.error:
+    name: 적응 필터의 오차 신호
+    english: Adaptive Filter Error Signal
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [adaptive-filter]
+    summary: '목표 신호에서 필터 출력을 뺀 값입니다. 경로 식별에서는 계수 수정의 근거이고, 잡음 제거에서는 이 차이 자체가 보존하려는 신호일 수 있습니다.'
+  sig.lms:
+    name: 최소 평균 제곱 알고리즘
+    english: Least Mean Squares Algorithm
+    kind: topic
+    nature: algorithm
+    fields: [signal]
+    parents: [adaptive-filter]
+    summary: 기댓값 대신 현재 표본의 제곱오차 기울기로 필터 계수를 조금씩 바꿉니다. 입력 크기에 비해 보폭이 너무 크면 발산할 수 있습니다.
+    aliases: [LMS]
+    detail: '실수 입력 벡터 $x_n$과 계수 $w_n$에서 목표 $d_n$과의 차이 $e_n=d_n-w_n^Tx_n$를 구해 $w_{n+1}=w_n+\mu e_n x_n$로 갱신합니다. $\mu>0$은 보폭입니다.'
+    development: [sig.nlms]
+  sig.nlms:
+    name: 정규화 LMS
+    english: Normalized Least Mean Squares
+    kind: concept
+    nature: algorithm
+    fields: [signal]
+    parents: [adaptive-filter]
+    summary: 보폭을 현재 입력 벡터의 제곱 길이에 따라 조절해 큰 입력에서 과도한 수정을 줄입니다. 분모에 작은 양수를 더하면 무음 구간의 0 나눗셈을 피할 수 있습니다.
+    aliases: [NLMS]
+  sig.rls:
+    name: 재귀 최소제곱법
+    english: Recursive Least Squares
+    kind: topic
+    nature: algorithm
+    fields: [signal]
+    parents: [adaptive-filter]
+    summary: 과거 오차 제곱의 가중합을 줄이는 해를 새 표본으로 갱신합니다. 망각 계수로 오래된 기록의 영향을 줄이고 입력 상관을 반영하는 대신 행렬 연산이 필요합니다.
+    aliases: [RLS]
+    related: [sig.lms]
+    application: [identification]
+  sig.echo:
+    name: 음향 반향 제거
+    english: Acoustic Echo Cancellation
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [adaptive-filter]
+    summary: 재생 중인 신호를 기준 입력으로 두고 마이크가 다시 받은 반향을 예측해 뺍니다. 가구 이동으로 경로가 바뀌면 필터를 다시 적응시켜야 합니다.
+  sig.stft:
+    name: 단시간 푸리에 변환
+    english: Short-Time Fourier Transform
+    kind: topic
+    nature: method
+    fields: [signal]
+    parents: [spectrum]
+    summary: 짧은 창을 차례로 이동해 구간마다 복소 주파수 계수를 구합니다. 창을 짧게 하면 급격한 변화의 시점은 잡기 쉽지만 가까운 두 음을 구별하기는 어려워집니다.
+    aliases: [STFT]
+    detail: '$X[m,k]=\sum_{n=0}^{N-1}x[mH+n]w[n]e^{-j2\pi kn/N}$입니다. $m$은 구간, $k$는 주파수 칸, $x$는 입력, $w$는 길이 $N$의 창, $H$는 이동 표본 수이며 $j^2=-1$입니다.'
+    foundation: [sig.spectrogram]
+  sig.spectrogram:
+    name: 스펙트로그램
+    english: Spectrogram
+    kind: concept
+    nature: method
+    fields: [signal]
+    parents: [spectrum]
+    summary: 단시간 푸리에 계수의 크기 제곱을 시간과 주파수 위에 색으로 표시합니다. 운전 중 모터 속도가 올라갈 때 함께 이동하는 성분을 고정 주파수의 전원 잡음과 구별할 수 있습니다.
+    application: [predictive]
+  sig.overlap:
+    name: 분석 창 중첩
+    english: Window Overlap
+    kind: concept
+    nature: theory
+    fields: [signal]
+    parents: [spectrum]
+    summary: 이웃하는 구간에서 일부 표본을 공유합니다. 창 가장자리에서 약해진 성분을 다음 창에서 볼 수 있지만 중첩을 늘려도 같은 길이의 자료에서 독립적인 관측이 그만큼 늘어나지는 않습니다.
+    related: [sig.window]
+events:
+  history.welch:
+    year: 1967
+    stage: development
+    text: 피터 웰치가 FFT와 짧은 구간의 수정 주기도 평균을 결합해 전력 스펙트럼 계산량과 필요한 기억 공간을 줄이는 방법을 발표했다.
+    knowledge: [sig.welch, spectrum, fft]
+    sources: [https://research.ibm.com/publications/the-use-of-fast-fourier-transform-for-the-estimation-of-power-spectra-a-method-based-on-time-averaging-over-short-modified-periodograms]
+references:
+  guide.wave:
+    text: 'MIT 6.003에서 다루는 선형 시스템의 응답, 복소 주파수와 신호 변환.'
+    knowledge: [signals, sig.lti, sig.causal, sig.impulse, sig.convolution, sig.bibo, laplace, z-transform]
+    sources: [https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/lecture-notes/]
+  guide.harmonic:
+    text: 'MIT 2.161의 푸리에 급수와 변환, 이산화와 필터 설계 강의 3–19.'
+    knowledge: [spectral, sig.ft, sig.conv-theorem, sig.dtft, sig.dft, fft]
+    sources: [https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/]
+  guide.sample:
+    text: 'MIT 이산시간 신호처리의 표본화, 유한 정밀도와 필터 구현.'
+    knowledge: [dsp, sampling, sig.sample, sig.alias, sig.quant, sig.difference, sig.decimate, filters, sig.fir, sig.iir, sig.lowpass, sig.delay, sig.bilinear]
+    sources: [https://ocw.mit.edu/courses/6-341-discrete-time-signal-processing-fall-2005/pages/lecture-notes/, https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/]
+  guide.period:
+    text: 'MIT 2.161의 누설과 전력 밀도 추정, 웰치의 구간 평균 방법.'
+    knowledge: [spectrum, sig.resolution, sig.leakage, sig.window, sig.periodogram, sig.welch]
+    sources: [https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/, https://research.ibm.com/publications/the-use-of-fast-fourier-transform-for-the-estimation-of-power-spectra-a-method-based-on-time-averaging-over-short-modified-periodograms]
+  guide.noise:
+    text: 'MIT 신호·시스템·추론 강의의 확률 과정, 선형 추정과 정합 필터.'
+    knowledge: [random-signal, sig.autocorr, sig.psd, sig.white, sig.matched, sig.wiener]
+    sources: [https://ocw.mit.edu/courses/6-011-signals-systems-and-inference-spring-2018/, https://www.ocw.mit.edu/courses/6-011-signals-systems-and-inference-spring-2018/dfe2855f36e44436678bfd3736c937fe_MIT6_011S18lec24.pdf]
+  guide.adapt:
+    text: 미지 시스템 식별에서 LMS와 RLS의 계수 갱신과 수렴 비교.
+    knowledge: [adaptive-filter, sig.error, sig.lms, sig.nlms, sig.rls, sig.echo]
+    sources: [https://www.mathworks.com/help/dsp/ug/compare-rls-and-lms-adaptive-filter-algorithms.html, https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/]
+  guide.spectrogram:
+    text: 짧은 창의 푸리에 계수와 스펙트로그램 계산 예제.
+    knowledge: [sig.stft, sig.spectrogram, sig.overlap]
+    sources: [https://www.mathworks.com/help/signal/ug/spectrogram-computation-with-signal-processing-toolbox.html, https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/pages/lecture-notes/]
+  guide.signal-code:
+    text: NumPy의 FFT 구현과 SciPy의 다차원 합성곱, 디지털 필터, 스펙트럼 추정 함수.
+    knowledge: [fft, sig.convolution, sig.fir, sig.iir, sig.welch, prog.numpy, prog.scipy]
+    sources: [https://numpy.org/doc/stable/reference/routines.fft.html, https://docs.scipy.org/doc/scipy/reference/signal.html]

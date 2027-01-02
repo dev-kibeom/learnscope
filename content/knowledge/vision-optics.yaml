@@ -1,0 +1,338 @@
+nodes:
+  cv.pixel:
+    name: 화소
+    english: Pixel
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [vision-intro]
+    summary: 영상 격자의 한 위치에 저장된 밝기나 색 표본입니다. 같은 크기의 화소라도 렌즈와 촬영 거리에 따라 실제 공간에서 차지하는 길이가 달라집니다.
+    aliases: [픽셀]
+  cv.ambiguity:
+    name: 영상 복원의 모호성
+    english: Image Formation Ambiguity
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [vision-intro]
+    summary: 서로 다른 장면이 같은 영상값을 만들 수 있습니다. 한 장의 사진에서 어두운 영역이 검은 재료인지 그림자인지 구별하려면 조명이나 주변 형태 같은 단서가 필요합니다.
+  cv.occlusion:
+    name: 가림
+    english: Occlusion
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [vision-intro]
+    summary: 시선에 더 가까운 물체 때문에 뒷부분이 관측되지 않는 현상입니다. 두 영상의 대응점이 사라지거나 추적 대상의 식별자가 바뀌는 원인이 됩니다.
+    application: [tracking]
+  cv.opencv:
+    name: 오픈시브이
+    english: OpenCV
+    kind: topic
+    nature: library
+    fields: [vision]
+    parents: [vision-intro]
+    summary: '배열로 표현한 영상을 처리하고 특징과 좌표를 추정하는 라이브러리입니다. 보정 행렬과 영상 해상도, 색 채널 순서를 맞춰야 연산 결과를 비교할 수 있습니다.'
+    aliases: [Open Source Computer Vision Library]
+  cv.warp:
+    name: 영상 워핑
+    english: Image Warping
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [imaging]
+    summary: 좌표 대응에 맞게 입력 영상을 새 격자로 옮깁니다. 출력 위치에서 원래 위치를 역으로 찾으면 입력 화소를 앞으로 보낼 때 생기는 빈칸을 줄일 수 있습니다.
+  cv.bilinear:
+    name: 쌍선형 보간
+    english: Bilinear Interpolation
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [imaging]
+    summary: 격자 사이의 값을 주변 네 표본에서 두 축 방향으로 차례로 선형 보간합니다. 영상 확대에서 계단 현상을 줄이지만 없던 세부를 복원하지는 않습니다.
+    application: [cv.warp, texture]
+  cv.homogeneous:
+    name: 동차 좌표
+    english: Homogeneous Coordinates
+    kind: concept
+    nature: theory
+    fields: [vision, algebra, graphics]
+    parents: [imaging, projective, transforms]
+    summary: 한 차원을 더해 투영과 평행이동을 행렬 곱으로 다룹니다. 모든 성분에 같은 0 아닌 수를 곱해도 같은 사영점을 나타냅니다.
+    detail: |-
+      평면에서 $(u,v,w)$는 $w\ne0$일 때 $(u/w,v/w)$를 뜻합니다. $w=0$이고 앞 두 성분 중 하나라도 0이 아니면 무한원점으로 해석하며 유한 좌표로 나누지 않습니다.
+    foundation: [cv.homography]
+  cv.affine:
+    name: 아핀 변환
+    english: Affine Transformation
+    kind: concept
+    nature: theory
+    fields: [vision, graphics]
+    parents: [imaging, transforms]
+    summary: 선형 변환에 평행이동을 더합니다. 가역인 경우 평행선을 평행선으로 보내지만 각도와 길이는 달라질 수 있습니다.
+    aliases: [어파인 변환]
+    detail: |-
+      점 $x$가 $x'=Ax+b$로 이동합니다. $A$는 선형 부분, $b$는 이동 벡터입니다. 두 점의 차에서는 $b$가 상쇄되며 $b\ne0$이면 원점을 보존하지 않습니다.
+    related: [math.map]
+    foundation: [cv.warp]
+  cv.homography:
+    name: 평면 사영 변환
+    english: Planar Homography
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [imaging]
+    summary: 한 평면 위의 점을 두 시점 사이에서 대응시킵니다. 기울어진 문서의 모서리를 바로잡을 수 있지만 깊이가 다른 물체에는 한 변환으로 맞지 않을 수 있습니다.
+    aliases: [호모그래피]
+    detail: |-
+      동차 좌표 $x,x'$에 대해 $x'\sim Hx$이고 $\sim$는 0 아닌 배수까지 같다는 뜻입니다. 가역인 $3\times3$ 행렬 $H$는 전체 배율을 제외하면 자유도 8을 가집니다.
+    application: [cv.warp]
+  cv.rgb:
+    name: 가산 삼원색 표현
+    english: RGB Color Model
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [color]
+    summary: 빨강·초록·파랑 세 성분으로 색을 나타냅니다. 같은 수치라도 원색과 전달 함수가 다르면 다른 색이므로 밝기를 합산하기 전 선형 표현인지 확인합니다.
+    aliases: [RGB]
+  cv.hsv:
+    name: 색상·채도·명도 표현
+    english: HSV Color Model
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [color]
+    summary: '색의 종류와 선명도, 밝기 성분을 나눠 물체 색으로 영역을 고를 수 있습니다. 무채색에 가까우면 색상 각도가 작은 잡음에도 크게 흔들립니다.'
+    aliases: [HSV]
+  cv.hist:
+    name: 명암 히스토그램
+    english: Intensity Histogram
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [color]
+    summary: 밝기 구간별 화소 수를 세어 노출과 대비를 살핍니다. 같은 빈도표를 갖더라도 화소의 공간 배열과 물체 형태는 전혀 다를 수 있습니다.
+  cv.gauss:
+    detail: '등방성 커널에서 중심과의 거리 $r$와 표준편차 $\sigma>0$를 화소 단위로 재면 가중치 $w(r)\propto\exp(-r^2/(2\sigma^2))$다. 선택한 이웃의 가중치 합을 1로 맞추면 상수 영상의 밝기가 유지된다.'
+    name: 가우시안 평활화
+    english: Gaussian Smoothing
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [processing]
+    summary: 가까운 이웃일수록 큰 가중치를 주어 평균합니다. 잡음과 세부 무늬를 함께 줄이므로 검출하려는 물체 폭에 맞춰 커널의 표준편차를 고릅니다.
+    aliases: [가우시안 블러]
+  cv.median:
+    name: 중앙값 필터
+    english: Median Filter
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [processing]
+    summary: 이웃의 값을 정렬해 가운데 값을 택합니다. 고립된 밝거나 어두운 잡음에 강하지만 가는 선도 사라질 수 있고 선형 합성곱으로 표현되지 않습니다.
+  cv.sobel:
+    name: 소벨 연산자
+    english: Sobel Operator
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [processing]
+    summary: '한 축에서 차분하고 다른 축에서 평활화해 밝기의 수평·수직 변화를 추정합니다. 두 성분의 크기로 경계 세기를, 방향으로 경계 법선을 추정합니다.'
+    application: [canny]
+  cv.morph:
+    name: 영상 형태학
+    english: Mathematical Morphology
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [processing]
+    summary: 구조 요소를 움직여 대상 영역을 줄이는 침식과 늘리는 팽창을 조합합니다. 검사 영상에서 작은 구멍을 메울 때 가까운 부품이 붙는지도 확인합니다.
+    aliases: [모폴로지]
+  cv.pinhole:
+    name: 핀홀 카메라 모형
+    english: Pinhole Camera Model
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [camera]
+    summary: 빛이 한 점을 지나 영상면에 투영된다고 근사합니다. 같은 크기의 물체도 깊이가 두 배가 되면 이상적인 영상 폭은 절반이 됩니다.
+    detail: |-
+      왜곡과 축 기울임을 무시할 때 $u=f_x X/Z+c_x,\ v=f_y Y/Z+c_y$입니다. 카메라 좌표 $(X,Y,Z)$는 같은 길이 단위이고 $Z>0$입니다. 초점거리 $f_x,f_y$와 주점 $c_x,c_y$, 영상 좌표 $u,v$는 화소 단위입니다.
+    foundation: [cv.pnp, cv.triangulate]
+  cv.intrinsic:
+    name: 카메라 내부 매개변수
+    english: Camera Intrinsics
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [camera]
+    summary: 초점거리와 주점 등 카메라 좌표의 방향을 화소 위치로 대응시키는 값입니다. 영상 크기를 변경하면 화소 단위의 초점거리와 주점도 함께 변환합니다.
+    aliases: [내부 파라미터]
+    foundation: [cv.calib]
+  cv.extrinsic:
+    name: 카메라 외부 매개변수
+    english: Camera Extrinsics
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [camera]
+    summary: 기준 좌표를 카메라 좌표에 연결하는 회전과 이동입니다. 변환 방향을 바꾸면 이동 벡터도 회전시켜야 합니다.
+    aliases: [외부 파라미터]
+    detail: |-
+      $X_c=RX_w+t$에서 $R$은 세계에서 카메라로의 회전, $t$는 세계 원점의 카메라 좌표입니다. 카메라 중심의 세계 좌표는 $-R^\top t$입니다.
+    application: [pose]
+  cv.distort:
+    name: 렌즈 왜곡
+    english: Lens Distortion
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [camera]
+    summary: 이상적 투영에서 관측점이 체계적으로 벗어납니다. 중심 거리와 관련된 방사 왜곡과 렌즈 정렬에 따른 접선 왜곡을 모형화해 측정 오차를 줄입니다.
+    application: [cv.calib]
+  cv.calib:
+    name: 카메라 캘리브레이션
+    english: Camera Calibration
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [camera]
+    summary: 치수를 아는 패턴의 공간점과 영상점으로 내부 매개변수와 왜곡을 추정합니다. 다양한 기울기와 화면 위치를 써야 서로 비슷한 오차 원인을 분리하기 쉽습니다.
+    aliases: [카메라 보정]
+    representative: event.camera
+    implementation: [cv.opencv]
+  cv.pnp:
+    name: 원근 n점 문제
+    english: Perspective-n-Point
+    kind: topic
+    nature: problem
+    fields: [vision]
+    parents: [pose]
+    summary: 내부 매개변수를 알고 있을 때 물체의 3차원 점과 대응 영상점에서 카메라와 물체 사이의 자세를 구합니다. 점 배치에 따라 여러 해가 성립할 수 있습니다.
+    aliases: [PnP]
+    implementation: [cv.opencv]
+  cv.reproject:
+    name: 재투영 오차
+    english: Reprojection Error
+    kind: concept
+    nature: principle
+    fields: [vision]
+    parents: [pose]
+    summary: 추정한 자세로 기준점을 영상에 다시 투영하고 관측점과의 거리를 잽니다. 오차가 작아도 기준점 자체의 치수가 틀리면 실제 거리도 틀릴 수 있습니다.
+    detail: |-
+      점 $X_i$의 예측 화소 위치 $\pi(X_i)$와 관측 $u_i$에 대해 $e_i=\|u_i-\pi(X_i)\|_2$입니다. $\pi$에는 카메라와 자세 모형이 포함됩니다.
+    application: [cv.calib, cv.pnp]
+  cv.hand:
+    name: 손·눈 보정
+    english: Hand-Eye Calibration
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [pose]
+    summary: 로봇 손목에 고정한 카메라와 손목 사이의 변환을 서로 다른 자세의 관측에서 구합니다. 한 축으로만 움직이면 변환의 일부가 결정되지 않을 수 있습니다.
+    aliases: [핸드아이 캘리브레이션]
+    detail: |-
+      기준물 고정 상태에서 손목과 카메라의 상대 운동 $A,B$를 같은 순서로 잡으면 $AX=XB$입니다. $X$는 카메라 좌표를 손목 좌표로 바꾸는 강체 변환입니다.
+    application: [manipulation]
+  cv.six:
+    name: 물체의 6자유도 자세
+    english: 6D Object Pose
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [pose]
+    summary: 위치 세 성분과 회전 세 자유도로 물체가 어디에 어느 방향으로 놓였는지 나타냅니다. 대칭 물체는 서로 다른 회전이 같은 영상과 파지 결과를 낼 수 있습니다.
+    aliases: [6DoF Pose]
+    application: [grasp]
+  cv.epipolar:
+    name: 에피폴라 기하
+    english: Epipolar Geometry
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [multiview]
+    summary: 공간점과 두 카메라 중심을 지나는 평면이 각 영상면과 만나는 선을 이용합니다. 한 영상의 점에 대응할 후보를 다른 영상의 직선 위로 좁힙니다.
+    foundation: [cv.rectify, cv.fund]
+  cv.fund:
+    name: 기본 행렬
+    english: Fundamental Matrix
+    kind: concept
+    nature: principle
+    fields: [vision]
+    parents: [multiview]
+    summary: 두 시점의 화소 대응이 만족할 제약을 표현하는 행렬입니다. 내부 매개변수를 모르는 영상에서도 점 쌍으로 추정할 수 있습니다.
+    detail: |-
+      왜곡을 제거한 동차 영상점 $x,x'$에 대해 $x'^\top F x=0$입니다. $3\times3$ 기본 행렬 $F$가 만드는 $Fx$는 두 번째 영상의 대응 직선 계수입니다.
+  cv.triangulate:
+    name: 삼각측량
+    english: Triangulation
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [multiview]
+    summary: 여러 시점의 대응점에서 역으로 뻗은 광선으로 공간점을 구합니다. 광선이 거의 평행하면 작은 화소 오차가 큰 깊이 오차로 바뀝니다.
+  cv.rectify:
+    name: 스테레오 정류
+    english: Stereo Rectification
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [stereo]
+    summary: 두 영상의 대응 에피폴라 선이 같은 행 등에 오도록 좌표를 바꿉니다. 가로로만 후보를 비교할 수 있지만 두 영상에 모두 보이지 않는 부분은 남습니다.
+    application: [cv.disparity]
+  cv.disparity:
+    name: 양안 시차
+    english: Binocular Disparity
+    kind: concept
+    nature: theory
+    fields: [vision]
+    parents: [stereo]
+    summary: 정류한 두 영상에서 같은 특징이 나타나는 수평 위치 차이입니다. 가까운 점일수록 위치 차이가 커지는 성질을 깊이 측정에 사용합니다.
+    aliases: [시차]
+    detail: |-
+      주점이 일치하는 수평 정류 영상에서 $Z=fB/d$입니다. 초점거리 $f$와 왼쪽에서 오른쪽 좌표를 뺀 시차 $d>0$는 화소 단위, 기준선 길이 $B$와 깊이 $Z$는 m입니다.
+    application: [stereo]
+  cv.voxel:
+    name: 복셀 격자 다운샘플링
+    english: Voxel Grid Downsampling
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [cloud]
+    summary: 공간을 작은 상자로 나누고 각 상자 안의 점을 대표점으로 바꿉니다. 정합 시간을 줄이지만 격자보다 작은 돌출부가 사라질 수 있습니다.
+  cv.icp:
+    name: 반복 최근접점 정합
+    english: Iterative Closest Point
+    kind: topic
+    nature: algorithm
+    fields: [vision]
+    parents: [cloud]
+    summary: 두 점군의 가까운 점을 짝짓고 오차를 줄이는 강체 변환을 구하는 일을 반복합니다. 초기 자세가 크게 어긋나면 잘못된 정렬에 수렴할 수 있습니다.
+    aliases: [ICP]
+    application: [slam]
+  cv.normal:
+    name: 점군 법선 추정
+    english: Point Cloud Normal Estimation
+    kind: topic
+    nature: method
+    fields: [vision]
+    parents: [cloud]
+    summary: 이웃 점에 가장 잘 맞는 평면에서 수직 방향을 구합니다. 이웃을 크게 잡으면 잡음은 줄지만 서로 다른 면이 만나는 모서리가 무뎌집니다.
+references:
+  vision.light:
+    text: 'MIT 《Foundations of Computer Vision》에서 영상 형성, 표본화, 공간 필터와 장면 복원을 다룹니다.'
+    knowledge: [vision-intro, imaging, processing, recognition, vision3d, color, classify, detect, cv.pixel, cv.ambiguity, cv.occlusion]
+    sources: [https://visionbook.mit.edu/]
+  vision.ops:
+    text: 'OpenCV의 영상 변환, 색 변환, 필터와 영역 추출 연산입니다.'
+    knowledge: [processing, image-seg, color, cv.opencv, cv.warp, cv.bilinear, cv.rgb, cv.hsv, cv.hist, cv.gauss, cv.median, cv.sobel, cv.morph, cv.threshold, cv.watershed, cv.component]
+    sources: [https://docs.opencv.org/4.x/d7/dbd/group__imgproc.html]
+  vision.optics:
+    text: 'OpenCV의 카메라 모형, 평면 보정, 자세 해법과 다중 시점 복원 문서입니다.'
+    knowledge: [camera, pose, multiview, stereo, cv.homogeneous, cv.affine, cv.homography, cv.pinhole, cv.intrinsic, cv.extrinsic, cv.distort, cv.calib, cv.pnp, cv.reproject, cv.hand, cv.six, cv.epipolar, cv.fund, cv.triangulate, cv.rectify, cv.disparity]
+    sources: [https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html]
+  vision.pcl:
+    text: 'Point Cloud Library 튜토리얼의 점군 필터링, 법선 추정과 정합 사례입니다.'
+    knowledge: [cloud, cv.voxel, cv.icp, cv.normal]
+    sources: [https://pointclouds.org/documentation/tutorials/]

@@ -1,0 +1,414 @@
+nodes:
+  rl.trial:
+    name: 시행착오 학습
+    english: Trial-and-Error Learning
+    kind: topic
+    nature: paradigm
+    fields: [ai]
+    parents: [learning]
+    summary: 여러 반응을 시도하고 결과를 경험하며 이후의 선택을 바꿉니다. 동물의 학습 행동을 관찰하는 연구와 기계가 보상으로 정책을 개선하는 알고리즘은 같은 질문을 다른 방법으로 다룹니다.
+    representative: rl.history.trial
+    related: [rl.exploration]
+  rl.credit:
+    name: 공로 할당 문제
+    english: Credit Assignment Problem
+    aliases: [신용 할당 문제]
+    kind: topic
+    nature: problem
+    fields: [ai]
+    parents: [learning]
+    summary: 보상이 늦게 주어질 때 앞선 선택 가운데 어떤 행동이 결과에 기여했는지 판단하는 문제입니다. 성공 직전의 선택만 강화하면 초반에 필요한 준비 동작을 놓칠 수 있습니다.
+    representative: rl.history.credit
+    related: [rl.mc, td]
+  rl.return:
+    name: 리턴
+    english: Return
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 행동 이후에 받은 보상을 시간에 따라 가중해 더한 값입니다. 같은 최종 점수라도 도달이 늦고 중간 비용이 크면 리턴이 작아질 수 있습니다.
+    aliases: [누적 보상]
+    detail: |-
+      시각 $t$ 이후의 보상 $R$을 종결 시각 $T$까지 합하면 $G_t=\sum_{k=0}^{T-t-1}\gamma^kR_{t+k+1}$입니다. 할인율 $\gamma$가 1이면 모든 보상을 같은 비중으로 셉니다.
+    foundation: [rl.value, rl.action-value, rl.mc]
+  rl.discount:
+    name: 할인율
+    english: Discount Factor
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 보상을 한 단계 더 기다릴 때 적용하는 무차원 가중치입니다. 0이면 다음 보상만 보고 1에 가까울수록 먼 결과를 크게 반영합니다.
+    aliases: [할인 인자]
+    detail: |-
+      보상 절댓값이 $M$ 이하이고 $0\le\gamma<1$이면 무한히 계속되는 문제에서도 리턴의 절댓값은 $M/(1-\gamma)$ 이하입니다. 할인율 1에서는 수렴을 따로 확인합니다.
+    foundation: [rl.return]
+  rl.policy:
+    prerequisite: [rl.improvement]
+    name: 정책
+    english: Policy
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: '각 상태에서 행동을 고르는 규칙입니다. 결정적 정책은 행동 하나를, 확률적 정책은 가능한 행동의 분포를 정합니다.'
+    detail: |-
+      이산 행동에서 $\pi(a\mid s)$는 상태 $s$에서 행동 $a$를 뽑을 확률입니다. 가능한 행동 전체에 대해 $\sum_a\pi(a\mid s)=1$입니다.
+    foundation: [rl.evaluation, rl.value]
+  rl.value:
+    name: 상태 가치 함수
+    english: State Value Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 현재 상태에서 앞으로 특정 정책을 따를 때 얻을 리턴의 평균입니다. 경로 하나의 실제 점수와 달리 행동과 환경의 우연을 함께 평균합니다.
+    aliases: [상태 가치, V 함수]
+    detail: |-
+      $V^\pi(s)=\mathbb E_\pi[G_t\mid S_t=s]$. $G_t$는 시각 $t$부터의 리턴, $S_t$는 상태, $\pi$는 평가할 정책입니다.
+    foundation: [rl.bellman, rl.advantage]
+  rl.action-value:
+    prerequisite: [rl.sarsa,rl.q]
+    name: 행동 가치 함수
+    english: Action Value Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 현재 상태에서 첫 행동만 지정하고 그다음부터 정책을 따를 때의 기대 리턴입니다. 같은 칸에서도 이동 방향별 가치를 비교할 수 있습니다.
+    aliases: [행동 가치, Q 함수]
+    detail: |-
+      $Q^\pi(s,a)=\mathbb E_\pi[G_t\mid S_t=s,A_t=a]$. 시각 $t$의 상태 $s$와 행동 $a$를 고정합니다. 이산 행동이면 정책 $\pi$로 가중한 평균 $\sum_a\pi(a\mid s)Q^\pi(s,a)$가 상태 가치입니다.
+    foundation: [rl.optimality, rl.table, rl.advantage]
+  rl.episode:
+    name: 에피소드
+    english: Episode
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 시작부터 종결까지 이어진 한 번의 상호작용입니다. 계속되는 과제를 기록 편의상 일정 시간에서 자른 경우에는 그때부터의 가치가 남을 수 있습니다.
+    related: [rl.return]
+  rl.transition:
+    name: 상태 전이
+    english: State Transition
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 행동 이후 환경의 상태가 바뀌거나 유지되는 과정입니다. 같은 행동이라도 미끄러운 바닥에서는 서로 다른 다음 위치가 관측됩니다.
+    detail: |-
+      $P(s'\mid s,a)$는 상태 $s$에서 행동 $a$ 뒤 상태 $s'$에 도달할 조건부 확률입니다. 이산 상태라면 가능한 다음 상태에 걸쳐 더한 값은 1입니다.
+    foundation: [rl.mdp]
+  rl.markov:
+    name: 마르코프 성질
+    english: Markov Property
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [rl.mdp]
+    summary: 현재 상태와 행동을 알면 이전 이력이 다음 상태와 보상의 예측에 추가 정보를 주지 않는 성질입니다. 벽을 허물 수 있다면 위치만으로는 이동 가능 여부를 판단하기 어렵습니다.
+    foundation: [rl.mdp]
+  rl.optimality:
+    name: 벨만 최적 방정식
+    english: Bellman Optimality Equation
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [rl.bellman]
+    summary: 이후에 최선의 행동을 고른다는 조건으로 현재의 최적 가치를 표현합니다. 다음 상태의 행동을 정책 확률로 평균하는 자리에서 최대값을 취합니다.
+    detail: |-
+      유한 할인 문제에서 $Q^*(s,a)=\mathbb E[R+\gamma\max_b Q^*(S',b)\mid s,a]$. 상태 $s$와 행동 $a$ 뒤의 보상 $R$, 다음 상태 $S'$를 평균합니다. $\gamma$는 할인율이고 종결 상태의 미래 가치는 0입니다.
+    foundation: [rl.iteration, rl.q]
+  rl.table:
+    name: 행동 가치표
+    english: Q-Table
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 상태와 행동의 쌍마다 가치 추정치를 저장합니다. 한 칸을 바꿔도 다른 항목은 그대로여서 해석하기 쉽지만 연속 상태를 모두 표로 둘 수 없습니다.
+    aliases: [Q 테이블]
+  rl.exploration:
+    name: 탐험과 활용
+    english: Exploration and Exploitation
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: '덜 시도한 행동을 조사할지, 현재 가장 유망한 행동을 택할지 결정하는 문제입니다. 활용만 하면 초기에 우연히 낮은 보상을 준 행동을 다시 평가할 기회가 사라집니다.'
+    aliases: [탐색과 이용]
+    related: [rl.epsilon]
+  rl.epsilon:
+    name: 엡실론 탐욕 정책
+    english: Epsilon-Greedy Policy
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 일정 확률로 무작위 행동을 뽑고 나머지 경우에는 추정 가치가 가장 큰 행동을 고릅니다. 무작위 선택에서도 최선의 행동이 나올 수 있습니다.
+    aliases: [ε-greedy]
+    detail: |-
+      동점이 없고 행동 $m$개를 탐험 확률 $\epsilon$로 균등 탐험하면 최선의 행동 확률은 $1-\epsilon+\epsilon/m$입니다.
+    application: [rl.sarsa, rl.q]
+  rl.evaluation:
+    name: 정책 평가
+    english: Policy Evaluation
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 정책을 고정하고 상태나 행동의 기대 리턴을 구합니다. 전이 모형으로 가능한 결과를 합산하거나 실제로 정책을 실행해 표본 평균을 구할 수 있습니다.
+    foundation: [rl.policy-iteration]
+  rl.improvement:
+    name: 정책 개선
+    english: Policy Improvement
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 평가한 행동 가치에 따라 더 유리한 행동을 택하도록 정책을 고칩니다. 정확한 가치가 주어진 유한 할인 문제에서 탐욕적으로 바꾼 정책은 이전보다 나빠지지 않습니다.
+    foundation: [rl.policy-iteration]
+  rl.mc:
+    name: 몬테카를로 학습
+    english: Monte Carlo Learning
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 종결까지 경험한 리턴으로 가치를 추정합니다. 다른 상태의 예측 오류를 목표에 섞지 않지만 먼 미래의 우연이 표본 변동을 키웁니다.
+    aliases: [MC 학습]
+    detail: |-
+      고정 정책에서 상태 $s$의 에피소드별 첫 방문 이후 리턴을 $G_i$라 하면 $n$회 표본 평균은 $\hat V(s)=\frac{1}{n}\sum_{i=1}^n G_i$입니다.
+    related: [td]
+  rl.bootstrap:
+    name: 부트스트래핑
+    english: Bootstrapping in RL
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 아직 확정되지 않은 다음 상태의 가치 추정치를 현재 갱신 목표에 넣습니다. 끝을 기다리지 않고 배울 수 있는 대신 잘못된 예측도 앞 상태에 전해집니다.
+    foundation: [td]
+  rl.off-policy:
+    name: 오프폴리시 학습
+    english: Off-Policy Learning
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 경험을 수집한 행동 정책과 다른 목표 정책의 가치를 학습할 수 있습니다. 목표 행동에 대한 표본 자체가 없으면 경험만으로 그 결과를 알기 어렵습니다.
+    aliases: [정책 외 학습]
+    application: [rl.q, rl.ddpg, rl.sac]
+  rl.on-policy:
+    name: 온폴리시 학습
+    english: On-Policy Learning
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 경험을 모으는 정책 자체를 평가하고 개선합니다. 탐험하며 이동하는 동안의 위험까지 평가에 반영할 수 있습니다.
+    aliases: [정책 내 학습]
+    related: [rl.off-policy]
+    application: [rl.sarsa, ppo]
+  rl.approximation:
+    name: 가치 함수 근사
+    english: Value Function Approximation
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 모든 상태에 별도 값을 저장하기 어려울 때 특징과 공유 매개변수로 가치를 예측합니다. 한 상태의 학습이 유사한 상태로 일반화되거나 기존 예측을 해칠 수 있습니다.
+    foundation: [dqn, rl.actor-critic]
+  rl.iteration:
+    name: 가치 반복
+    english: Value Iteration
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [dp]
+    summary: 전이 모형으로 각 행동의 한 단계 결과를 평균하고 가장 큰 값으로 상태 가치를 교체합니다. 완전한 정책 평가를 기다리지 않고 갱신마다 행동을 다시 비교합니다.
+    related: [rl.policy-iteration]
+  rl.policy-iteration:
+    name: 정책 반복
+    english: Policy Iteration
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [dp]
+    summary: 현재 정책의 가치를 평가한 뒤 그 가치에 대해 더 유리한 정책으로 바꾸기를 반복합니다. 전형적인 유한 모형에서는 정책이 더 바뀌지 않을 때 최적성을 확인합니다.
+  rl.error:
+    name: 시간차 오차
+    english: Temporal Difference Error
+    kind: concept
+    nature: principle
+    fields: [ai]
+    parents: [td]
+    summary: 한 단계 보상과 다음 예측으로 만든 목표에서 현재 예측을 뺀 차이입니다. 보상이 양수라도 기대보다 못하면 오차는 음수입니다.
+    aliases: [TD Error, TD 오차]
+    detail: |-
+      상태 가치 $V$에 대한 TD(0)에서 $\delta_t=R_{t+1}+\gamma V(S_{t+1})-V(S_t)$입니다. $S_t$는 현재 상태, $R_{t+1}$은 보상, $\gamma$는 할인율이며 종결 시 다음 가치는 0입니다.
+    representative: event.td
+    foundation: [rl.q, rl.sarsa]
+  rl.sarsa:
+    name: 사르사
+    english: State–Action–Reward–State–Action
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [td]
+    summary: 다음 상태에서 실제로 선택한 행동의 가치를 목표에 넣는 온폴리시 제어입니다. 탐험 중 위험한 행동도 할 수 있다면 그 비용이 현재 경로 평가에 반영됩니다.
+    aliases: [SARSA]
+    detail: |-
+      $Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma Q(s',a')-Q(s,a)]$. 현재 상태·행동 $(s,a)$ 뒤 보상 $r$과 다음 상태·행동 $(s',a')$을 관측합니다. $\alpha$는 학습률, $\gamma$는 할인율이며 종결 시 다음 가치는 0입니다.
+    related: [rl.q]
+  rl.gradient:
+    name: 정책 경사법
+    english: Policy Gradient
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 매개변수를 조금 바꿀 때 기대 리턴이 늘어나는 방향을 추정합니다. 행동별 가치를 모두 비교하기 힘든 연속 제어에도 적용합니다.
+    aliases: [정책 그래디언트]
+    detail: |-
+      유한 에피소드의 총보상 $G$에 대해 $\nabla_\theta \mathbb E[G]=\mathbb E[G\sum_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)]$. 초기 분포와 환경이 매개변수 $\theta$에 무관하고 정책 $\pi$가 미분 가능하다고 둡니다. $S_t,A_t$는 시각별 상태와 행동입니다.
+    representative: rl.history.gradient
+    foundation: [rl.reinforce, rl.actor-critic, ppo]
+  rl.actor-critic:
+    name: 액터·크리틱
+    english: Actor-Critic
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [learning]
+    summary: 행동을 정하는 정책과 이를 평가하는 가치 추정기를 함께 학습합니다. 평가기가 리턴의 변동을 줄일 수 있지만 부정확한 평가가 정책 갱신에 영향을 줍니다.
+    aliases: [행위자 비평가]
+    foundation: [rl.sac, rl.ddpg]
+  rl.advantage:
+    name: 이점 함수
+    english: Advantage Function
+    kind: concept
+    nature: theory
+    fields: [ai]
+    parents: [learning]
+    summary: 같은 상태에서 특정 행동이 평소 정책보다 얼마나 나은지 나타냅니다. 난이도가 다른 상태끼리도 행동 선택의 상대적 효과를 비교할 수 있습니다.
+    aliases: [어드밴티지 함수]
+    detail: |-
+      $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$. 정책 $\pi$의 상태 $s$에서 행동 $a$를 먼저 택한 가치 $Q$에서 상태 가치 $V$를 뺍니다.
+    application: [ppo]
+  rl.reinforce:
+    name: 리인포스
+    english: REINFORCE
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [learning]
+    summary: 에피소드를 마친 후 행동 로그 확률의 경사에 관측 리턴을 곱해 정책을 조정합니다. 가치 함수를 따로 학습하지 않아도 되지만 긴 경로에서 분산이 커집니다.
+  rl.ddpg:
+    name: 심층 결정적 정책 경사법
+    english: Deep Deterministic Policy Gradient
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [continuous]
+    summary: 연속 행동을 직접 출력하는 신경망을 행동 가치가 증가하는 방향으로 학습합니다. 탐험용 잡음을 더해 수집한 경험을 재사용하며 목표망을 천천히 갱신합니다.
+    aliases: [DDPG]
+    representative: event.continuous
+    development: [rl.td3]
+  rl.td3:
+    name: 이중 지연 결정적 정책 경사법
+    english: Twin Delayed DDPG
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [continuous]
+    summary: 두 평가기의 작은 값으로 목표를 만들어 과대평가를 줄입니다. 목표 행동에 작은 잡음을 섞고 정책을 평가기보다 드물게 갱신해 좁은 추정 오류를 따라가는 현상을 줄입니다.
+    aliases: [TD3]
+    representative: rl.history.td3
+  rl.sac:
+    name: 소프트 액터·크리틱
+    english: Soft Actor-Critic
+    kind: topic
+    nature: algorithm
+    fields: [ai]
+    parents: [continuous]
+    summary: 누적 보상과 정책의 엔트로피를 함께 높이는 확률적 제어법입니다. 같은 상태에서도 다양한 행동을 시도하며 이전 정책이 모은 경험을 다시 씁니다.
+    aliases: [SAC]
+    representative: rl.history.sac
+    related: [rl.td3]
+  rl.replay:
+    name: 경험 재현
+    english: Experience Replay
+    kind: topic
+    nature: method
+    fields: [ai]
+    parents: [dqn]
+    summary: 관측한 전이를 메모리에 저장하고 무작위로 다시 뽑아 학습합니다. 연달아 얻은 표본의 상관을 줄이지만 오래된 경험은 현재 정책의 분포와 다를 수 있습니다.
+    aliases: [경험 리플레이]
+    application: [dqn, rl.ddpg]
+references:
+  ai.decision-process:
+    text: 'OpenAI Spinning Up에서 궤적과 리턴, 확률 정책, 상태·행동 가치의 관계를 비교할 수 있습니다.'
+    knowledge: [learning, rl.return, rl.discount, rl.policy, rl.value, rl.action-value, rl.episode, rl.transition]
+    sources: [https://spinningup.openai.com/en/latest/spinningup/rl_intro.html]
+  ai.trial:
+    text: 'Poole과 Mackworth의 강화학습 장과 Silver의 강의 중 모형 없는 예측과 제어, 가치 근사 단원입니다.'
+    knowledge: [rl.q, td, dp, rl.markov, rl.optimality, rl.table, rl.exploration, rl.epsilon, rl.evaluation, rl.improvement, rl.mc, rl.bootstrap, rl.off-policy, rl.on-policy, rl.approximation, rl.iteration, rl.policy-iteration, rl.error, rl.sarsa]
+    sources: [https://artint.info/3e/html/ArtInt3e.Ch13.html, https://www.davidsilver.uk/teaching/, https://web.stanford.edu/class/psych209/Readings/SuttonBartoRL.pdf]
+  ai.policy:
+    text: Spinning Up의 정책 경사 유도와 연속 제어 알고리즘 해설입니다. 기준선과 정책 갱신 방식을 비교합니다.
+    knowledge: [ppo, continuous, rl.gradient, rl.actor-critic, rl.advantage, rl.reinforce, rl.ddpg]
+    sources: [https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html, https://spinningup.openai.com/en/latest/algorithms/ppo.html, https://spinningup.openai.com/en/latest/algorithms/ddpg.html]
+  ai.twin-critics:
+    text: OpenAI Spinning Up의 두 평가기와 목표값 구성 비교입니다. SAC 해설은 초기 논문 이후의 변형을 다룹니다.
+    knowledge: [rl.td3, rl.sac]
+    sources: [https://spinningup.openai.com/en/latest/algorithms/td3.html, https://spinningup.openai.com/en/latest/algorithms/sac.html]
+  ai.arcade:
+    text: 'Mnih 등의 아타리 강화학습 연구에서 프레임과 행동, 보상 표본을 사용하는 방식을 확인할 수 있습니다.'
+    knowledge: [dqn, rl.replay]
+    sources: [https://www.cs.toronto.edu/~vmnih/docs/dqn.pdf, https://deepmind-media.storage.googleapis.com/dqn/DQNNaturePaper.pdf]
+events:
+  rl.history.trial:
+    year: 1898
+    stage: origin
+    text: 손다이크가 문제 상자에서 동물이 시행을 거듭하며 탈출 시간이 짧아지는 양상을 보고했다. 이 행동 연구는 시행착오 학습의 역사적 배경이다.
+    knowledge: [rl.trial, learning]
+    sources: [https://web.stanford.edu/class/psych209/Readings/SuttonBartoRL.pdf#page=320]
+  rl.history.credit:
+    year: 1961
+    stage: development
+    text: 민스키는 여러 결정 뒤의 성공을 앞선 선택들에 어떻게 나누어 귀속할지 공로 할당 문제로 논의했다.
+    knowledge: [rl.credit, learning]
+    sources: [https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=34]
+  rl.history.convergence:
+    year: 1992
+    stage: establishment
+    text: 왓킨스와 다얀은 표로 행동 가치를 나타내고 모든 상태·행동 쌍을 거듭 표집하는 등 명시한 조건에서 Q-Learning의 수렴을 증명했다. 이 결과가 신경망 근사까지 보장하지는 않는다.
+    knowledge: [rl.q, rl.table]
+    sources: [https://www.gatsby.ucl.ac.uk/~dayan/papers/cjch.pdf]
+  rl.history.gradient:
+    year: 1999
+    stage: development
+    text: 서튼과 동료들은 함수 근사를 쓰는 정책 경사 정리와 그 경사에 맞는 가치 근사의 조건을 제시했다.
+    knowledge: [rl.gradient, rl.approximation, rl.actor-critic]
+    sources: [https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html]
+  rl.history.td3:
+    year: 2018
+    stage: development
+    text: 후지모토와 동료들이 연속 제어에서 가치 근사 오차가 누적되는 문제를 다루기 위해 두 평가기와 지연 갱신을 결합했다.
+    knowledge: [rl.td3]
+    sources: [https://proceedings.mlr.press/v80/fujimoto18a.html]
+  rl.history.sac:
+    year: 2018
+    stage: development
+    text: 하르노야와 동료들이 최대 엔트로피 목적 아래 확률적 정책과 오프폴리시 학습을 결합한 실험을 ICML에서 발표했다.
+    knowledge: [rl.sac]
+    sources: [https://proceedings.mlr.press/v80/haarnoja18b.html]
+  rl.history.atari:
+    year: 2015
+    stage: development
+    text: Mnih 연구팀은 초기 아타리 연구를 확장해 화면과 점수로 학습하는 DQN을 49개 게임에서 평가했다.
+    knowledge: [dqn]
+    sources: [https://pubmed.ncbi.nlm.nih.gov/25719670/]

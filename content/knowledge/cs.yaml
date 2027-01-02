@@ -8,6 +8,7 @@ nodes:
     summary: 자료구조는 데이터와 그 사이의 관계를 저장하는 방식입니다. 삽입과 조회 빈도에 따라 배열·트리·해시의 비용을 비교해 검색 색인과 작업 대기열을 설계합니다.
     prerequisite: [algorithms, databases, compilers]
     representative: event.structures
+    detail: 추상 자료형은 제공할 연산과 결과를 정합니다. 예컨대 큐는 배열과 연결 리스트 양쪽으로 구현할 수 있어도 먼저 들어온 원소를 먼저 꺼내는 규칙은 같습니다.
   algorithms:
     name: 알고리즘
     english: Algorithms
@@ -19,6 +20,7 @@ nodes:
     application: [planning, routing]
     prerequisite: [search]
     representative: event.algorithms
+    detail: 한 단계마다 유지되는 불변식과 종료 조건을 구분하면 반복문이 언제 끝나며 그때 무엇을 보장하는지 설명할 수 있습니다. 평균 비용을 말할 때에는 입력 분포도 밝혀야 합니다.
   os:
     name: 운영체제
     english: Operating Systems
@@ -32,6 +34,7 @@ nodes:
     foundation: [systems]
     implementation: [unix, linux]
     representative: event.os
+    detail: 시분할 운영체제는 타이머 인터럽트로 실행권을 회수합니다. 레지스터를 저장한 뒤 다른 작업의 상태를 복원해 한 코어에서도 여러 작업이 번갈아 진행됩니다.
   architecture:
     name: 컴퓨터 구조
     english: Computer Architecture
@@ -42,6 +45,7 @@ nodes:
     prerequisite: [os, compilers]
     foundation: [stored-program, isa, mcu]
     representative: event.architecture
+    detail: '같은 명령어 집합이라도 캐시와 파이프라인 설계에 따라 실행 시간이 다릅니다. 명령 수 $I$, 명령당 평균 사이클 $c$, 클록 주파수 $f$ Hz일 때 해당 구간의 CPU 시간은 $Ic/f$초입니다.'
   databases:
     name: 데이터베이스
     english: Database Systems
@@ -52,8 +56,8 @@ nodes:
     summary: "데이터를 모델링하고 쿼리와 트랜잭션으로 일관성 있게 관리합니다. 여러 사용자가 같은 기록을 수정할 때 정확성을 지키는 저장 구조를 배웁니다. 스키마와 질의, 복구를 주문 관리에 적용합니다."
     related: [distributed]
     foundation: [sql, relational, transactions, indexing]
-    keywords: [DBMS]
     representative: event.databases
+    detail: 주문이 여러 상세 행으로 나뉘어도 구매자에게는 하나의 거래입니다. 데이터베이스 관리 시스템은 논리적인 제약과 저장·복구 절차를 함께 제공해 이런 업무 단위를 보존합니다.
   compilers:
     name: 컴파일러
     english: Compilers
@@ -64,6 +68,7 @@ nodes:
     summary: 프로그램의 의미를 보존하며 소스 코드를 다른 언어나 기계 명령으로 변환합니다. 구문 트리와 중간 표현을 따라 오류를 진단하고 중복 연산을 제거하는 방법을 배웁니다.
     related: [languages, jvm]
     representative: event.compilers
+    detail: 최적화는 관측 가능한 동작을 보존해야 합니다. 예컨대 두 번 읽는 식의 값이 같아 보여도 그 사이에 다른 경로를 통한 쓰기가 가능하면 첫 결과를 그대로 재사용할 수 없습니다.
   software:
     name: 소프트웨어 공학
     english: Software Engineering
@@ -75,6 +80,7 @@ nodes:
     application: [ros]
     keywords: [소프트웨어 공학 개론]
     representative: event.software
+    detail: '같은 기능이라도 목표 사용 환경과 허용 장애 시간이 다르면 필요한 설계와 검증도 달라집니다. 요구와 설계 결정, 검사 결과를 연결해 변경의 비용과 효과를 추적합니다.'
   electronic:
     name: 전자식 계산기
     english: Electronic Computer
@@ -84,6 +90,7 @@ nodes:
     parents: [architecture]
     foundation: [architecture]
     representative: event.electronic
+    summary: 릴레이의 기계적 움직임 대신 전자 회로의 전기 상태로 수를 표현하고 연산합니다. 에니악 초기에는 회로를 잇는 배선과 스위치 설정이 문제 풀이 절차를 정했습니다.
   stored-program:
     name: 내장 프로그램 실행
     english: Stored-Program Computer
@@ -92,6 +99,7 @@ nodes:
     fields: [cs]
     parents: [architecture]
     representative: event.stored-program
+    summary: 연산할 명령열을 기억 장치에서 가져옵니다. 분기 명령이 다음에 읽을 위치를 바꾸므로 배선을 고치지 않고도 반복과 조건 실행을 구성할 수 있습니다.
   microprocessor:
     name: 마이크로프로세서
     english: Microprocessor
@@ -100,14 +108,17 @@ nodes:
     fields: [cs, embedded]
     parents: [architecture, mcu]
     representative: event.microprocessor
+    aliases: [MPU]
+    summary: 산술 연산과 명령 제어 등 CPU 기능을 집적한 칩입니다. 외부 메모리와 주변 장치를 조합하거나 다른 회로와 한 칩에 통합해 제품을 구성합니다.
   fortran:
     name: 포트란
     english: Fortran
     kind: topic
     nature: language
-    fields: [cs]
-    parents: [compilers]
     representative: event.fortran
+    fields: [cs, programming]
+    parents: [compilers, language-history]
+    summary: 과학 계산식을 소스에 직접 적고 컴파일러가 기계 명령을 생성하게 한 언어입니다. 배열과 수치 반복을 다루기 쉬워 과학 모형의 계산 커널에 쓰입니다.
   unix:
     name: 유닉스
     english: Unix
@@ -117,6 +128,7 @@ nodes:
     parents: [os]
     related: [linux]
     representative: event.unix
+    summary: 각 프로그램이 파일 기술자를 통해 입출력하고 작은 명령들을 파이프로 연결할 수 있는 운영체제입니다. 독립된 도구를 조합해 정렬과 필터링을 수행합니다.
   linux:
     name: 리눅스 커널
     english: Linux Kernel
@@ -125,6 +137,7 @@ nodes:
     fields: [cs, embedded]
     parents: [os, embedded-linux]
     representative: event.linux
+    summary: '프로세스, 메모리와 장치를 관리하고 시스템 호출을 제공하는 커널입니다. 사용자 공간의 도구와 라이브러리를 조합하면 서버나 임베디드 장치용 운영 환경을 구성할 수 있습니다.'
   sql:
     name: 관계형 질의 언어
     english: Structured Query Language
@@ -134,59 +147,66 @@ nodes:
     aliases: [SQL]
     parents: [databases, relational]
     representative: event.sql
+    summary: '테이블에서 원하는 행과 열, 결합 조건과 집계를 선언하는 언어입니다. 같은 결과를 내는 여러 접근 경로 중 어떤 것을 실행할지는 데이터베이스가 결정할 수 있습니다.'
   basic:
     name: BASIC
     english: Beginner's All-purpose Symbolic Instruction Code
     kind: topic
     nature: language
-    fields: [cs]
-    parents: [compilers]
     representative: event.basic
+    fields: [cs, programming]
+    parents: [compilers, language-history]
+    summary: 시분할 컴퓨터에서 처음 프로그래밍을 배우는 사람도 계산 절차를 표현하도록 만든 언어입니다. 초기 다트머스 환경은 입력한 프로그램을 컴파일해 곧바로 실행할 수 있게 했습니다.
   cobol:
     name: COBOL
     english: Common Business-Oriented Language
     kind: topic
     nature: language
-    fields: [cs]
-    parents: [compilers]
     representative: event.cobol
+    fields: [cs, programming]
+    parents: [compilers, language-history]
+    summary: 급여와 회계처럼 정해진 형식의 기록을 처리하는 업무용 언어입니다. 자료의 필드와 십진 자리 구성을 선언해 여러 장비에서 같은 업무 규칙을 표현하도록 설계했습니다.
   simula:
     name: 시뮬라와 클래스
     english: Simula 67
     kind: topic
     nature: language
-    fields: [cs]
-    parents: [software, oop]
-    development: [smalltalk]
     representative: event.simula
+    fields: [cs, programming]
+    parents: [software, oop, language-history]
+    development: [smalltalk, prog.cpp]
+    summary: 동시에 활동하는 대상들을 모의실험하려고 상태와 절차를 클래스로 묶은 언어입니다. 클래스의 속성을 이어받아 더 구체적인 대상을 기술할 수 있습니다.
   smalltalk:
     name: 스몰토크
     english: Smalltalk
     kind: topic
     nature: language
-    fields: [cs]
-    parents: [software, oop]
     related: [gui]
     representative: event.smalltalk
+    fields: [cs, programming]
+    parents: [software, oop, language-history]
+    summary: 수신 객체가 메시지에 응답할 메서드를 고르는 객체지향 언어입니다. 같은 메시지를 여러 객체가 다르게 처리하므로 호출자는 구체적인 자료 표현을 몰라도 됩니다.
   jvm:
     name: 자바 가상 머신
     english: Java Virtual Machine
     kind: topic
     nature: platform
-    fields: [cs]
     aliases: [JVM]
-    parents: [software]
     representative: event.jvm
+    fields: [cs, programming]
+    parents: [software, languages]
+    summary: 클래스 파일의 바이트코드를 실행하는 추상 기계입니다. 구현에 따라 명령을 해석하거나 실행 중 기계어로 번역해 같은 파일을 서로 다른 플랫폼에서 실행합니다.
   web:
     name: 월드 와이드 웹
     english: World Wide Web
     kind: topic
     nature: platform
-    fields: [cs]
     aliases: [WWW]
-    parents: [software]
     foundation: [http1]
     representative: event.web
+    fields: [cs, network]
+    parents: [software, app-protocol]
+    summary: 자원을 주소로 식별하고 링크로 연결해 분산된 문서를 탐색하게 하는 정보 시스템입니다. 브라우저가 HTTP로 표현을 받아 해석해 화면을 구성합니다.
   isa:
     name: 명령어 집합 구조
     english: Instruction Set Architecture
@@ -197,6 +217,7 @@ nodes:
     parents: [architecture]
     keywords: [호환 명령어 체계]
     representative: event.isa
+    summary: '기계 명령, 레지스터와 주소 지정 방식 등 소프트웨어가 의존하는 동작을 규정합니다. 내부 회로가 달라도 같은 명령을 지원하면 호환되는 프로그램을 실행할 수 있습니다.'
   disk:
     name: 디스크 임의 접근
     english: Random Access Disk Storage
@@ -206,6 +227,7 @@ nodes:
     parents: [structures]
     related: [databases]
     representative: event.disk
+    summary: 앞선 모든 레코드를 차례대로 읽지 않고 원하는 블록을 지정해 접근합니다. 회전 디스크에서는 헤드 이동과 회전 대기 때문에 무작위 읽기의 비용이 커질 수 있습니다.
   transistor:
     name: 트랜지스터
     english: Transistor
@@ -215,6 +237,7 @@ nodes:
     parents: [architecture, semiconductor]
     foundation: [ic]
     representative: event.transistor
+    summary: 한 단자의 전압이나 전류로 다른 단자 사이의 전류를 제어하는 반도체 소자입니다. 동작점을 선택해 작은 신호를 증폭하거나 논리 회로에서 스위치로 사용합니다.
   ic:
     name: 집적 회로
     english: Integrated Circuit
@@ -225,6 +248,7 @@ nodes:
     parents: [architecture, electronics, digital]
     foundation: [microprocessor]
     representative: event.ic
+    summary: 여러 트랜지스터와 배선 등을 기판 위에 함께 형성한 전자 회로입니다. 개별 부품을 따로 연결할 때보다 짧은 경로로 복잡한 연산 회로를 구성할 수 있습니다.
   gui:
     name: 그래픽 사용자 인터페이스
     english: Graphical User Interface
@@ -232,8 +256,9 @@ nodes:
     nature: paradigm
     fields: [cs]
     aliases: [GUI, 그래픽 사용자 환경]
-    parents: [os]
     representative: event.gui
+    parents: [os, hci]
+    summary: '창, 아이콘, 메뉴 같은 시각적 표현을 통해 명령을 선택하게 하는 인터페이스입니다. 선택이나 드래그의 결과를 즉시 보여 주면 다음 조작을 예측하기 쉽습니다.'
   intro-cs:
     name: 컴퓨터 과학 개론
     english: Introduction to Computer Science
@@ -244,6 +269,7 @@ nodes:
     summary: 현실 문제를 정보 표현과 계산 단계로 나눕니다. 추상화와 알고리즘의 비용을 비교해 검색과 데이터 처리에 적합한 풀이를 고릅니다.
     related: [coding, algorithms]
     representative: event.algorithms
+    detail: 같은 정수도 고정 길이 비트열로 옮기면 표현 범위가 생깁니다. 실제 계산에서는 알고리즘이 가정한 연산을 선택한 자료형이 그대로 수행하는지 확인합니다.
   computation:
     name: 계산 이론
     english: Theory of Computation
@@ -255,6 +281,7 @@ nodes:
     foundation: [compilers]
     keywords: [오토마타 이론]
     representative: event.algorithms
+    detail: 인식기는 언어에 속하는 입력을 받아들이지만 다른 입력에서는 멈추지 않을 수 있습니다. 모든 입력에서 유한 시간 안에 답하는 판정기가 존재하는지가 결정 가능성의 기준입니다.
   parallel:
     name: 병렬 컴퓨팅
     english: Parallel Computing
@@ -265,6 +292,7 @@ nodes:
     related: [architecture, concurrency]
     keywords: [HPC, 고성능 컴퓨팅]
     representative: history.parallel
+    detail: '데이터 병렬화는 여러 조각에 같은 연산을 배치하고, 작업 병렬화는 독립된 연산을 나눕니다. 병목을 찾을 때에는 가장 오래 걸리는 의존 경로와 전체 연산량을 함께 봅니다.'
   information:
     name: 정보이론
     english: Information Theory
@@ -275,6 +303,7 @@ nodes:
     related: [probability]
     foundation: [communication]
     representative: milestone.information
+    detail: 확률이 낮은 결과일수록 관측했을 때 얻는 정보가 큽니다. 압축은 출처의 규칙성을 활용하고 통신 오류 정정은 오히려 복구에 필요한 규칙성을 더합니다.
   infosec:
     name: 정보보안
     english: Information Security
@@ -285,6 +314,7 @@ nodes:
     related: [security, os]
     keywords: [컴퓨터 보안]
     representative: history.infosec
+    detail: 한 사용자의 신원을 확인한 뒤에도 자료별 읽기와 수정 권한은 따로 결정합니다. 업무에 꼭 필요한 권한만 부여하면 계정 하나에서 발생한 실수의 범위를 줄일 수 있습니다.
   hci:
     name: 인간과 컴퓨터 상호작용
     english: Human-Computer Interaction
@@ -295,6 +325,7 @@ nodes:
     summary: 사람의 목표와 조작 결과가 어긋나는 원인을 조사합니다. 과업 분석과 사용성 평가로 화면 흐름과 오류 피드백을 개선합니다.
     application: [hri, supervision]
     representative: event.gui
+    detail: '작업 시간을 줄이면서 오류가 늘 수 있습니다. 같은 과업에서 성공률, 완료 시간과 막힌 지점을 함께 기록해 어떤 설계 선택이 문제인지 추적합니다.'
 events:
   event.structures:
     year: 1958
@@ -305,9 +336,9 @@ events:
   event.algorithms:
     year: 1936
     text: 튜링이 기계가 단계별로 수행할 수 있는 계산을 형식화했다.
-    knowledge: [algorithms, computation, intro-cs]
     sources: [https://mathshistory.st-andrews.ac.uk/Biographies/Turing/]
     stage: development
+    knowledge: [algorithms, computation, intro-cs, cs.tm]
   event.os:
     year: 1961
     text: MIT가 여러 사용자가 한 컴퓨터를 번갈아 쓰는 시분할 시스템 CTSS를 시연했다.
@@ -323,9 +354,9 @@ events:
   event.databases:
     year: 1970
     text: 에드거 코드가 물리적인 저장 방식과 분리해 데이터를 관계로 표현하는 모델을 제안했다.
-    knowledge: [databases, relational]
     sources: [https://www.ibm.com/history/relational-database]
     stage: establishment
+    knowledge: [databases, relational, db.independence]
   event.compilers:
     year: 1952
     text: 그레이스 호퍼가 프로그램에 필요한 루틴을 자동으로 불러와 조합하는 A-0을 완성했다.
@@ -378,7 +409,7 @@ events:
     year: 1974
     text: 체임벌린과 보이스가 원하는 데이터를 선언적으로 지정하는 SEQUEL을 제안했다.
     knowledge: [sql]
-    sources: [https://research.ibm.com/publications/sequel-a-struciured-english-query-language]
+    sources: [https://research.ibm.com/publications/sequel-a-struciured-english-query-language, https://moodle.cornellcollege.edu/pluginfile.php/169082/mod_resource/content/1/sequel-1974.pdf#page=1]
     stage: development
   event.basic:
     year: 1964
@@ -394,10 +425,10 @@ events:
     stage: development
   event.simula:
     year: 1967
-    text: 시뮬라 67은 모의실험의 대상과 행동을 클래스로 묶어 독립된 객체로 표현했다.
-    knowledge: [simula, oop, paradigms]
-    sources: [https://www.computerhistory.org/timeline/software-languages/, https://archive.computerhistory.org/resources/access/text/2017/09/102661095/102661095-05-v6-n3-acc.pdf]
+    text: 노르웨이 컴퓨팅 센터가 시뮬라 67의 공통 정의를 발표했다. 달과 뉘고르가 모의실험에 쓰던 개념을 일반화해 클래스와 하위 클래스의 관계를 표현했다.
+    sources: [https://www.mn.uio.no/english/services/it/simula/versions/index.html, https://www.mn.uio.no/ifi/english/about/ole-johan-dahl/bibliography/the-birth-of-object-orientation-the-simula-languages.pdf#page=1]
     stage: development
+    knowledge: [simula, oop, paradigms, prog.class]
   event.smalltalk:
     year: 1972
     text: 제록스 PARC에서 객체끼리 메시지를 보내는 방식으로 프로그램을 구성하는 스몰토크를 개발했다.
@@ -407,9 +438,9 @@ events:
   event.jvm:
     year: 1995
     text: 자바가 공개됐다. 컴파일한 바이트코드를 가상 머신에서 실행해 운영체제에 대한 의존을 줄였다.
-    knowledge: [jvm]
     sources: [https://www.computerhistory.org/timeline/1995/]
     stage: development
+    knowledge: [jvm, prog.java]
   event.web:
     year: 1989
     text: 버너스리가 CERN에서 문서를 하이퍼링크로 연결해 연구 정보를 공유하는 체계를 제안했다.
@@ -449,21 +480,21 @@ events:
   milestone.information:
     year: 1948
     text: 섀넌의 《A Mathematical Theory of Communication》이 통신에서 정보량과 채널 용량을 수학적으로 다뤘다.
-    knowledge: [information, communication]
     sources: [https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf]
     stage: establishment
+    knowledge: [information, communication, cs.entropy, cs.capacity]
   history.parallel:
     year: 1967
     stage: development
     text: 암달이 대규모 계산 성능을 얻기 위한 단일 프로세서 접근의 타당성과 병렬화의 한계를 논의했다.
-    knowledge: [parallel]
-    sources: [https://dblp.org/rec/conf/afips/Amdahl67.html]
+    sources: [https://doi.org/10.1145/1465482.1465560]
+    knowledge: [parallel, cs.amdahl]
   history.infosec:
     year: 1975
     stage: establishment
     text: 솔처와 슈뢰더가 컴퓨터 시스템의 정보 보호를 위한 설계 원칙을 체계화했다.
-    knowledge: [infosec]
     sources: [https://www.microsoft.com/en-us/research/publication/the-protection-of-information-in-computer-systems/]
+    knowledge: [infosec, cs.least]
 references:
   milestone.intro-cs:
     text: MIT의 컴퓨터 과학 입문 수업에서 Python으로 문제를 계산 절차로 표현하는 방법을 가르쳤다.

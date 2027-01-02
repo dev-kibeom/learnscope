@@ -1,0 +1,424 @@
+nodes:
+  real.int:
+    name: 자연수와 정수
+    english: Natural Numbers and Integers
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numbers]
+    summary: 개수를 세는 자연수에 음의 방향과 0을 포함시켜 뺄셈 결과를 담는다. 자연수에 0을 포함하는 관례는 문맥에 따라 다르다.
+  real.rational:
+    name: 유리수
+    english: Rational Number
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numbers]
+    summary: 두 정수의 비로 나타내며 분모는 0일 수 없다. 두 유리수 사이에는 항상 다른 유리수가 있지만 제곱이 2인 유리수는 없다.
+  real.real:
+    name: 실수와 완비성
+    english: Completeness of the Real Numbers
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numbers]
+    summary: 공집합이 아니고 위로 유계인 실수 집합은 실수인 최소 상계를 갖는다. 유리수만으로 채울 수 없는 무리수까지 포함해 극한을 다룰 수 있다.
+    aliases: [실수, 상한 공리]
+  real.complex:
+    name: 복소수
+    english: Complex Number
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [numbers]
+    summary: 실수 성분 둘을 결합해 음수의 제곱근을 다룬다. 영이 아닌 복소수의 곱에서 크기는 곱해지고 편각은 더해져 진동의 위상 계산이 간단해진다.
+    detail: '실수 $a,b$와 $i^2=-1$인 허수 단위로 $z=a+bi$라 쓰면 크기는 $\lvert z\rvert=\sqrt{a^2+b^2}$다.'
+    application: [response, fourier]
+  real.seq:
+    name: 수열의 수렴
+    english: Sequence Convergence
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [analysis]
+    summary: 원하는 오차를 아무리 작게 정해도 충분히 뒤의 항들이 모두 그 오차 안에 남으면 수렴한다. 일부 항만 가까워지는 현상과 구분한다.
+    detail: '양수 $\varepsilon$마다 문턱 $N$이 있어 $n\ge N$이면 $\lvert a_n-L\rvert<\varepsilon$일 때 수열 $a_n$의 극한이 $L$이다.'
+  real.cauchy:
+    name: 코시 수열
+    english: Cauchy Sequence
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [real.seq]
+    summary: 뒤쪽 임의의 두 항 사이 거리가 한없이 작아진다. 극한을 미리 몰라도 완비 공간에서는 수렴을 보장할 수 있다.
+  real.series:
+    name: 무한급수
+    english: Infinite Series
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [analysis]
+    summary: 앞에서부터 유한 개씩 더한 부분합의 극한으로 합을 정의한다. 일반항이 0으로 가더라도 조화급수처럼 합이 발산할 수 있다.
+    detail: '공비 $r$가 $\lvert r\rvert<1$이면 첫 항이 1인 등비급수는 $\sum_{k=0}^\infty r^k=1/(1-r)$이다.'
+    application: [rl.return]
+  real.uniform:
+    name: 균등수렴
+    english: Uniform Convergence
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [analysis]
+    summary: 정의역 전체에 공통인 항 번호 하나로 오차를 제한한다. 연속 함수열의 균등극한은 연속이지만 점별극한은 불연속일 수 있다.
+  real.measure:
+    name: 측도
+    english: Measure
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [analysis]
+    summary: 길이나 면적의 규칙을 일반화한다. 측정 가능한 서로소 집합을 가산 개 합쳤을 때 전체 크기가 각 크기의 합이어야 한다.
+    foundation: [lebesgue, axioms]
+  top.open:
+    name: 열린집합과 위상
+    english: Open Sets and Topology
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 공집합과 전체를 포함하고 임의 합집합과 유한 교집합에 닫힌 집합족을 위상으로 정한다. 그 원소가 열린집합이며 거리 없이도 근방을 지정할 수 있다.
+  top.closed:
+    name: 닫힌집합
+    english: Closed Set
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 여집합이 열린 집합이다. 거리 공간에서는 집합 안의 점으로 만든 수렴 수열의 극한을 모두 포함한다. 한 집합이 동시에 열리고 닫힐 수도 있다.
+  top.metric:
+    detail: '거리 $d$와 세 점 $x,y,z$에 대해 $d(x,z)\le d(x,y)+d(y,z)$다. 점을 잇는 직선이 장애물을 지나더라도 유클리드 거리는 우회 경로 길이의 하한이다.'
+    name: 거리 공간
+    english: Metric Space
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 두 점 사이에 대칭인 음이 아닌 거리를 주며 같은 점에서만 거리가 0이다. 우회 거리가 직접 거리보다 짧아지지 않는 삼각부등식도 요구한다.
+    application: [planning]
+  top.map:
+    name: 위상적 연속성
+    english: Topological Continuity
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 목표 공간의 모든 열린집합을 역상으로 당겼을 때 열린집합이 된다. 함수에 역함수가 존재할 필요는 없다.
+    related: [limits]
+  top.homeo:
+    name: 위상동형
+    english: Homeomorphism
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 양방향 모두 연속인 전단사가 존재하는 두 공간의 관계다. 길이와 각도가 달라도 연결성과 콤팩트성은 보존된다.
+  top.connected:
+    name: 연결 공간
+    english: Connected Space
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 서로소인 두 비어 있지 않은 열린 부분으로 나눌 수 없다. 임의의 두 점을 연속 경로로 이을 수 있으면 연결되지만 그 역은 일반적으로 성립하지 않는다.
+  top.path:
+    name: 경로 연결성
+    english: Path Connectedness
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 공간 안에서 임의의 두 점을 잇는 연속 곡선이 존재한다. 장애물을 뺀 자유 공간의 서로 다른 경로 성분 사이에는 충돌 없는 경로가 없다.
+    application: [configuration-space]
+  top.compact:
+    name: 콤팩트성
+    english: Compactness
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [topology]
+    summary: 열린집합으로 공간을 덮는 어떤 방법에서도 유한 개만 골라 전체를 덮을 수 있다. 비어 있지 않은 콤팩트 공간의 연속 실함수는 최댓값과 최솟값을 갖는다.
+    aliases: [컴팩트성]
+    application: [optimization]
+  geo.distance:
+    name: 유클리드 거리
+    english: Euclidean Distance
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [analytic]
+    summary: 직교 단위축에서 좌표 차의 제곱을 더한 뒤 제곱근을 취한다. 회전과 평행이동으로 좌표가 바뀌어도 거리는 유지된다.
+    detail: '같은 단위로 잰 점 $x,y$의 거리는 $d(x,y)=\sqrt{\sum_i(x_i-y_i)^2}$이며 $i$는 축 번호다.'
+  geo.plane:
+    name: 평면의 법선 표현
+    english: Point-normal Form of a Plane
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [analytic]
+    summary: 평면에서 움직인 변위는 법선에 수직이다. 내적의 부호를 이용하면 점이 평면의 어느 쪽에 있는지 판정할 수 있다.
+    detail: '평면 위 기준점 $p$, 영이 아닌 법선 $n$에 대해 점 $x$가 평면 위에 있을 조건은 $n\cdot(x-p)=0$이다.'
+    application: [collision]
+  geo.param:
+    name: 매개곡선
+    english: Parametric Curve
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [differential]
+    summary: 매개변수 하나에 공간의 점 하나를 대응시켜 자취를 그린다. 같은 길을 다른 속도로 달리면 자취는 같아도 도함수가 달라진다.
+    application: [trajectory]
+  geo.tangent:
+    name: 접평면
+    english: Tangent Plane
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [differential]
+    summary: 매끄러운 정칙 곡면의 한 점에서 가능한 접선 방향들을 모아 국소적으로 평면 근사를 만든다. 곡면의 법선에 수직이다.
+    application: [lighting]
+  geo.curve:
+    name: 곡률
+    english: Curvature
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [differential]
+    summary: 곡선을 따라 단위 길이만큼 갈 때 진행 방향이 얼마나 빨리 바뀌는지 잰다. 반지름이 작은 원일수록 크다.
+    detail: '호 길이 $s$, 단위 접선 $T$에 대해 $\kappa=\lVert dT/ds\rVert$다. 길이를 m로 재면 단위는 $\mathrm{m}^{-1}$이다.'
+    application: [trajectory]
+  geo.geodesic:
+    name: 측지선
+    english: Geodesic
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [riemann]
+    summary: 공간 안의 거리 규칙에 따라 곧게 나아가는 곡선이다. 구면의 대원처럼 짧은 구간에서는 최단이더라도 멀리 가면 더 짧은 길이 있을 수 있다.
+    application: [relativity]
+  calc.derivative:
+    prerequisite: [de.ode]
+    representative: event.calculus
+    name: 미분계수와 도함수
+    english: Derivative
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 두 점을 잇는 기울기에서 간격을 줄여 한 점의 순간변화율을 얻는다. 좌우 기울기가 다른 모서리에서는 미분계수가 없다.
+    detail: '입력 $x$의 증분 $h$에 대해 $f''(x)=\lim_{h\to0}\frac{f(x+h)-f(x)}h$다. 위치를 m, 시간을 s로 넣으면 속도 단위는 m/s다.'
+    aliases: [미분, 도함수, 미분계수]
+    foundation: [calc.chain, calc.taylor]
+    application: [classical, pid]
+  calc.chain:
+    prerequisite: [ml.back]
+    name: 연쇄법칙
+    english: Chain Rule
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [calc.derivative]
+    summary: 합성함수의 작은 변화가 각 단계에서 확대되는 비율을 곱한다. 여러 층을 통과한 손실을 각 가중치로 미분하는 근거다.
+    detail: '안쪽 함수 $g$가 $x$에서, 바깥 함수 $f$가 $g(x)$에서 미분 가능하면 $(f\circ g)''(x)=f''(g(x))g''(x)$다.'
+    application: [neural, robot-kinematics]
+  calc.mvt:
+    name: 평균값 정리
+    english: Mean Value Theorem
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [calc.derivative]
+    summary: 구간의 평균 기울기와 순간 기울기가 일치하는 내부 점이 존재한다. 도함수의 상한으로 총변화를 제한할 수 있다.
+    detail: '$f$가 $[a,b]$에서 연속이고 내부에서 미분 가능하면 어떤 $a<c<b$에서 $f''(c)=(f(b)-f(a))/(b-a)$다.'
+  calc.integral:
+    name: 정적분
+    english: Definite Integral
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 작은 구간마다 함수값과 폭을 곱해 더한 합의 극한으로 부호 있는 누적량을 구한다. 속도를 적분하면 변위가 되고 속력을 적분하면 이동 거리가 된다.
+    detail: '시각 $a,b$ 사이 연속 속도 $v(t)$에 대해 $\Delta x=\int_a^b v(t)\,dt$다. 초와 m/s를 사용하면 변위는 m다.'
+    aliases: [리만 적분]
+    application: [integration-method]
+  calc.ftc:
+    name: 미적분학의 기본정리
+    english: Fundamental Theorem of Calculus
+    kind: concept
+    nature: principle
+    fields: [algebra]
+    parents: [calculus]
+    summary: 연속함수를 가변 상한까지 누적하고 미분하면 원래 함수가 나온다. 따라서 원시함수의 끝점 차이로 누적량을 계산할 수 있다.
+    detail: '$F''=f$이고 $f$가 구간에서 연속이면 $\int_a^b f(x)\,dx=F(b)-F(a)$다. $a,b$는 구간 양 끝이다.'
+    related: [calc.derivative, calc.integral]
+  calc.taylor:
+    name: 테일러 근사
+    english: Taylor Approximation
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [calculus]
+    summary: 한 점의 함수값과 도함수들을 맞춘 다항식으로 주변을 근사한다. 전개점에서 멀어질 때는 나머지항의 크기를 따져야 한다.
+    detail: '$f$의 이계도함수가 근방에서 유계이면 작은 증분 $h$에 대해 $f(x+h)=f(x)+hf''(x)+O(h^2)$다. 마지막 항은 제곱에 비례하는 크기 이하의 오차다.'
+    application: [numerical, nonlinear]
+  calc.partial:
+    application: [de.pde]
+    name: 편미분
+    english: Partial Derivative
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 한 변수만 바꾸고 나머지는 고정해 변화율을 측정한다. 모든 축 방향의 편미분이 존재해도 전체 함수를 하나의 선형식으로 근사할 수 없는 경우가 있다.
+    foundation: [calc.grad]
+  calc.grad:
+    prerequisite: [rl.gradient]
+    name: 그래디언트
+    english: Gradient
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 스칼라 함수의 편미분들을 모은다. 유클리드 좌표에서 미분 가능하고 기울기가 0이 아니면 그 방향으로 가장 빠르게 증가한다.
+    detail: '함수 $f$와 단위 방향 $u$에 대한 방향미분은 $D_u f=\nabla f\cdot u$다.'
+    aliases: [기울기 벡터, 그레이디언트]
+    foundation: [opt.gd]
+    application: [processing]
+  calc.jac:
+    name: 야코비 행렬
+    english: Jacobian Matrix
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 벡터 함수의 각 출력이 각 입력에 얼마나 민감한지 배열한다. 한 점에서 작은 입력 변화에 대한 출력 변화를 선형으로 근사한다.
+    detail: '함수 $f$의 $i$번째 출력과 $j$번째 입력에 대해 $J_{ij}=\partial f_i/\partial x_j$다. 단위는 해당 출력 단위 나누기 입력 단위다.'
+    aliases: [야코비안]
+    foundation: [rob.jacobian]
+  calc.hessian:
+    name: 헤세 행렬
+    english: Hessian Matrix
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 스칼라 함수의 이차 편미분을 모아 방향별 굽음을 판정한다. 두 번 연속 미분 가능하고 기울기가 0일 때 양의 정부호이면 엄격한 국소 최솟점이다.
+    aliases: [헤시안]
+    application: [optimization]
+  calc.div:
+    name: 발산
+    english: Divergence
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 아주 작은 부피에서 빠져나가는 순유량을 그 부피로 나눈 극한이다. 일정 밀도의 비압축성 흐름에서는 속도장의 발산이 0이다.
+    application: [fluids, electromagnetism]
+  calc.curl:
+    name: 회전 연산자
+    english: Curl
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [calculus]
+    summary: 벡터장의 국소 순환을 면적당 양과 회전축 방향으로 나타낸다. 곡선을 따라 흐르는 유체도 작은 유체 요소의 회전은 없을 수 있다.
+    application: [fluids, electromagnetism]
+  de.ode:
+    name: 상미분방정식
+    english: Ordinary Differential Equation
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [ode]
+    summary: 독립변수 하나에 대한 함수와 도함수의 관계를 준다. 시간에 따른 운동을 예측하려면 방정식 차수에 맞는 초기 자료가 필요하다.
+    aliases: [ODE]
+    application: [system-model]
+  de.ivp:
+    name: 초깃값 문제
+    english: Initial Value Problem
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [de.ode]
+    summary: 한 시각에서 상태를 지정하고 시간에 따른 해를 찾는다. 변화율이 상태에 대해 국소 리프시츠이고 시간에 대해 연속이면 근방에서 유일한 해가 있다.
+    aliases: [초기값 문제]
+  de.sep:
+    name: 변수분리법
+    english: Separation of Variables for ODEs
+    kind: concept
+    nature: method
+    fields: [algebra]
+    parents: [de.ode]
+    summary: 변화율이 시간 함수와 상태 함수의 곱이면 서로 다른 쪽으로 모아 적분한다. 상태 함수로 나누는 과정에서 빠지는 상수해를 따로 확인한다.
+  de.linear:
+    name: 선형 미분방정식
+    english: Linear Differential Equation
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [de.ode]
+    summary: 미지 함수와 그 도함수가 일차로 들어간다. 동차식의 해를 더해도 해이며 강제항이 있으면 특수해에 동차해를 더한다.
+    detail: '일정한 계수 $a$에 대해 $y''+ay=0$이면 $y(t)=y(0)e^{-at}$다. 지수 $at$는 무차원이다.'
+    application: [circuits]
+  de.pde:
+    name: 편미분방정식
+    english: Partial Differential Equation
+    kind: topic
+    nature: theory
+    fields: [algebra]
+    parents: [ode]
+    summary: 공간과 시간 등 여러 독립변수에 대한 편미분으로 장의 변화를 기술한다. 경계와 초기 자료의 종류는 방정식 유형에 맞아야 한다.
+    aliases: [PDE]
+  de.heat:
+    representative: history.heat
+    name: 열 방정식
+    english: Heat Equation
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [de.pde]
+    summary: 주변보다 온도가 높은 부분에서 열이 퍼지며 급격한 차이가 완화된다. 높은 공간 주파수 성분일수록 빨리 줄어든다.
+    detail: '균질한 1차원 물체에 열원이 없으면 $\partial_t T=\alpha\partial_{xx}T$다. $T$는 온도, $t$는 시간, $x$는 위치, $\alpha$는 열확산율(m²/s)이다.'
+    application: [thermal]
+  de.laplace:
+    name: 라플라스 방정식
+    english: Laplace Equation
+    kind: concept
+    nature: theory
+    fields: [algebra]
+    parents: [de.pde]
+    summary: 원천이 없는 정상 상태의 전위나 온도를 기술한다. 내부 값이 작은 구면에서의 평균과 같아 경계 자료로 내부를 구할 수 있다.
+    detail: '스칼라장 $u$에 대해 $\nabla^2u=0$이다. 연산자는 직교 데카르트 좌표에서 각 축 이계 편미분의 합이다.'
+references:
+  guide.continuous.analysis:
+    text: MIT 18.100A의 실수 공리, 수열·급수, 함수열과 적분. 복소수 표현은 MIT 미분방정식 강의의 복소 지수 단원을 참고한다.
+    knowledge: [analysis, numbers, real.int, real.rational, real.real, real.complex, real.seq, real.cauchy, real.series, real.uniform]
+    sources: [https://ocw.mit.edu/courses/18-100a-real-analysis-fall-2020/, https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/]
+  guide.continuous.topology:
+    text: MIT 18.901의 위상 공간, 연속성, 연결성과 콤팩트성.
+    knowledge: [topology, top.open, top.closed, top.metric, top.map, top.homeo, top.connected, top.path, top.compact]
+    sources: [https://ocw.mit.edu/courses/18-901-introduction-to-topology-fall-2004/]
+  guide.continuous.geometry:
+    text: MIT 다변수 미적분의 좌표·곡면과 미분기하의 곡률, 측지선 강의.
+    knowledge: [geometry, geo.distance, geo.plane, geo.param, geo.tangent, geo.curve, geo.geodesic]
+    sources: [https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/, https://ocw.mit.edu/courses/18-950-differential-geometry-fall-2008/]
+  guide.continuous.calculus:
+    text: MIT 18.01SC와 18.02SC의 미분, 적분 및 벡터 해석 강의.
+    knowledge: [calculus, calc.derivative, calc.chain, calc.mvt, calc.integral, calc.ftc, calc.taylor, calc.partial, calc.grad, calc.jac, calc.hessian, calc.div, calc.curl]
+    sources: [https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/, https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/]
+  guide.continuous.ode:
+    text: MIT 18.03SC의 선형계·위상선과 18.152의 열·파동·라플라스 방정식.
+    knowledge: [ode, de.ode, de.ivp, de.sep, de.linear, de.pde, de.heat, de.laplace]
+    sources: [https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/, https://ocw.mit.edu/courses/18-152-introduction-to-partial-differential-equations-fall-2011/]
+  guide.measure:
+    text: MIT 18.125의 측도와 적분 강의에서 측정 가능성과 수렴 정리를 다룬다.
+    knowledge: [real.measure, lebesgue, analysis]
+    sources: [https://ocw.mit.edu/courses/18-125-measure-and-integration-fall-2003/]

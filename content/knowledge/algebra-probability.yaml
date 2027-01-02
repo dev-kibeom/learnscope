@@ -1,0 +1,242 @@
+nodes:
+  prob.event:
+    name: 표본공간과 사건
+    english: Sample Space and Event
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 가능한 결과 전체를 표본공간으로 정한다. 확률을 매길 수 있도록 지정한 부분집합이 사건이며 같은 결과가 여러 사건에 속할 수 있다.
+  prob.conditional:
+    prerequisite: [stat.posterior]
+    name: 조건부 확률
+    english: Conditional Probability
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 어떤 사실을 안 뒤에는 그 사실과 양립하는 경우에 한정해 확률을 다시 배분한다. 조건과 결과를 바꾸면 분모가 달라진다.
+    detail: '사건 $A,B$에서 $P(B)>0$일 때 $P(A\mid B)=P(A\cap B)/P(B)$다.'
+    foundation: [bayes, markov-chain, rl.transition]
+  prob.independent:
+    name: 사건의 독립
+    english: Independence of Events
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 두 사건이 함께 일어날 확률이 각 확률의 곱이면 독립이다. 양의 확률을 가진 두 사건이 동시에 일어날 수 없다면 오히려 독립일 수 없다.
+  prob.rv:
+    name: 확률변수
+    english: Random Variable
+    kind: topic
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 시행 결과를 측정 가능한 숫자로 바꾸는 함수다. 주사위 두 개의 결과가 달라도 합이라는 확률변수는 같을 수 있다.
+    foundation: [prob.mean, processes]
+  prob.cdf:
+    name: 누적분포함수
+    english: Cumulative Distribution Function
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [prob.rv]
+    summary: 문턱 이하의 값이 나올 확률을 누적한다. 이산과 연속 양쪽에 쓸 수 있고 문턱에서의 점프 크기는 그 점의 확률이다.
+    detail: '확률변수 $X$에 대해 $F(x)=P(X\le x)$이면 $P(a<X\le b)=F(b)-F(a)$다.'
+    aliases: [CDF]
+  prob.pmf:
+    name: 확률질량함수
+    english: Probability Mass Function
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [prob.rv]
+    summary: 셀 수 있는 값 각각에 배정된 확률이다. 음수가 될 수 없고 가능한 값 전체에 대해 합하면 1이다.
+    aliases: [PMF]
+  prob.pdf:
+    name: 확률밀도함수
+    english: Probability Density Function
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [prob.rv]
+    summary: 절대연속분포에서 구간 확률을 적분으로 준다. 높이 자체는 1을 넘을 수 있고 단위는 관측 단위의 역수다.
+    detail: '확률변수 $X$의 밀도 $f$에 대해 $P(a<X<b)=\int_a^b f(x)\,dx$다.'
+    aliases: [PDF]
+  prob.mean:
+    prerequisite: [stat.bias]
+    application: [sim.mc]
+    name: 기댓값
+    english: Expected Value
+    kind: topic
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 가능한 값을 그 발생 확률로 가중한 이론적 평균이다. 실제로 한 번에 나올 수 없는 값도 기댓값이 될 수 있다.
+    detail: '$E[|X|]<\infty$라 하자. 이산 확률변수 $X$는 $E[X]=\sum_x xP(X=x)$이고 밀도 $f$가 있으면 $E[X]=\int_{-\infty}^\infty x f(x)\,dx$다. 합은 가능한 값 $x$를 돈다.'
+    aliases: [기대값, Expectation]
+    foundation: [prob.var, rl.value, rl.bellman]
+  prob.var:
+    name: 분산
+    english: Variance
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 평균과의 차이를 제곱해 평균한다. 부호가 상쇄되지 않으며 원래 단위의 제곱으로 산포를 표시한다.
+    detail: '이차 적률이 유한한 확률변수 $X$와 평균 $\mu=E[X]$에서 $\operatorname{Var}(X)=E[(X-\mu)^2]=E[X^2]-\mu^2$다.'
+    foundation: [stat.sd]
+  prob.joint:
+    name: 결합분포와 주변분포
+    english: Joint and Marginal Distributions
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 두 측정값을 함께 관찰할 때의 확률을 정한다. 한쪽을 모두 합하거나 적분하면 다른 쪽만의 분포를 얻지만 반대로 의존성까지 복원할 수는 없다.
+    foundation: [stat.cov]
+  prob.binomial:
+    name: 베르누이 시행과 이항분포
+    english: Bernoulli Trials and Binomial Distribution
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 성공 확률이 같은 독립 시행에서 성공한 횟수를 센다. 검사 대상마다 불량률이 달라지면 단순 이항 모형의 전제가 깨진다.
+    detail: '$n$번의 시행, 성공 확률 $p$, 성공 횟수 $X$에 대해 $P(X=k)=\binom nk p^k(1-p)^{n-k}$다. $k$는 0부터 $n$까지의 정수다.'
+    aliases: [이항분포]
+  stat.normal:
+    name: 정규분포
+    english: Normal Distribution
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 평균 주위에 대칭인 종 모양의 연속분포다. 많은 작은 독립 오차의 합을 근사할 때 쓰지만 극단값이 잦은 현상은 과소평가할 수 있다.
+    detail: '평균 $\mu$, 표준편차 $\sigma>0$인 정규변수 $X$를 $Z=(X-\mu)/\sigma$로 바꾸면 평균 0, 분산 1인 표준정규분포다.'
+    aliases: [가우스 분포]
+    application: [kalman]
+  prob.poisson:
+    name: 포아송 분포
+    english: Poisson Distribution
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 일정 구간의 드문 사건 수를 모델링한다. 평균과 분산이 같으므로 관측 분산이 훨씬 크면 군집 발생 등을 살펴야 한다.
+    detail: '평균 건수 $\lambda>0$일 때 사건 수 $X$에 대해 $P(X=k)=e^{-\lambda}\lambda^k/k!$이며 $k$는 음이 아닌 정수다.'
+  prob.clt:
+    related: [large-numbers]
+    representative: history.laplace
+    name: 중심극한정리
+    english: Central Limit Theorem
+    kind: concept
+    nature: principle
+    fields: [algebra, stats]
+    parents: [probability]
+    summary: 독립이고 같은 분포를 따르는 관측의 표본평균을 중심화하고 확대하면 정규분포에 가까워진다. 관측 자체가 정규분포로 바뀌지는 않는다.
+    detail: '모평균 $\mu$, 유한한 모표준편차 $\sigma>0$에서 크기 $n$의 표본평균 $\bar X$에 대해 $\sqrt n(\bar X-\mu)/\sigma$가 표준정규분포로 분포 수렴한다.'
+    aliases: [CLT]
+    foundation: [inference]
+  stat.sample:
+    name: 모집단과 표본
+    english: Population and Sample
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [statistics]
+    summary: 알아내려는 전체와 실제로 관측한 일부를 구분한다. 특정 집단이 뽑히지 않는 표집 편향은 표본 수만 늘려도 사라지지 않는다.
+  stat.mean:
+    name: 표본평균
+    english: Sample Mean
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [descriptive]
+    summary: 관측값을 합해 개수로 나눈다. 같은 평균이라도 산포가 다를 수 있고 극단적인 관측 하나가 중심을 크게 바꿀 수 있다.
+    detail: '$n$개 관측값 $x_i$의 평균은 $\bar x=\frac{1}{n}\sum_{i=1}^n x_i$다.'
+    aliases: [산술평균]
+    related: [prob.mean]
+  stat.median:
+    name: 중앙값
+    english: Median
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [descriptive]
+    summary: 정렬한 관측의 가운데 위치를 읽는다. 짝수 표본에서는 흔히 가운데 두 값의 평균을 쓴다. 극단값의 크기에 덜 민감하다.
+  stat.quantile:
+    name: 분위수
+    english: Quantile
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [descriptive]
+    summary: 누적 비율에 해당하는 경계값이다. 중간 절반의 퍼짐을 보려면 상하 사분위수의 차이를 구한다. 표본 분위수의 보간 방식은 도구마다 다를 수 있다.
+  stat.sd:
+    prerequisite: [stat.corr]
+    name: 표준편차
+    english: Standard Deviation
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [descriptive]
+    summary: 분산의 음이 아닌 제곱근으로 관측 단위에서 산포를 읽는다. 관측의 산포와 표본평균 추정의 흔들림을 구별해야 한다.
+    detail: '독립 동일분포 표본 $x_i$가 $n>1$개이면 표본평균 $\bar x$로부터 $s=\sqrt{\sum_i(x_i-\bar x)^2/(n-1)}$를 계산한다. 불편성은 분산 추정량 $s^2$에 해당한다.'
+  stat.hist:
+    name: 히스토그램
+    english: Histogram
+    kind: concept
+    nature: method
+    fields: [algebra, stats]
+    parents: [descriptive]
+    summary: 수치축을 구간으로 나누어 빈도를 표시한다. 폭이 다를 때는 상대도수를 폭으로 나눠 막대 면적이 관측 비율이 되도록 한다.
+  stat.se:
+    name: 표준오차
+    english: Standard Error
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [inference]
+    summary: 표본을 반복해 바꿀 때 추정량이 보이는 표준편차다. 관측들이 강하게 연관되면 같은 크기의 독립표본보다 평균의 오차가 클 수 있다.
+    detail: '모표준편차 $\sigma$인 독립 동일분포 관측 $n$개의 평균은 표준오차가 $\sigma/\sqrt n$이다.'
+  stat.ci:
+    name: 신뢰구간
+    english: Confidence Interval
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [inference]
+    summary: 같은 절차를 반복할 때 참 모수를 정해진 비율로 포함하도록 만든 구간이다. 관측 뒤 고정된 모수에 확률을 부여하는 해석과 구분한다.
+    detail: '모표준편차 $\sigma$를 아는 독립 정규표본 $n$개의 평균 $\bar x$에서 약 95% 구간은 $\bar x\pm1.96\sigma/\sqrt n$이다.'
+    aliases: [CI]
+  stat.p:
+    name: 유의확률
+    english: P-value
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [hypotheses]
+    summary: 귀무가설과 모형 가정 아래 관측 통계량만큼 또는 더 극단적인 결과가 나올 확률이다. 귀무가설 자체가 참일 확률로 해석할 수 없다.
+    aliases: [p값]
+  stat.power:
+    name: 검정력과 오류
+    english: Statistical Power
+    kind: concept
+    nature: theory
+    fields: [algebra, stats]
+    parents: [hypotheses]
+    summary: 참인 귀무가설을 기각하면 1종 오류다. 특정 대립 상황에서 귀무가설을 기각할 확률이 검정력이며 표본 수와 효과 크기에 따라 달라진다.
+    detail: '해당 대립 상황에서 기각하지 못할 확률을 $\beta$라 하면 검정력은 $1-\beta$다.'
+    aliases: [검정력]
+    application: [experiment]
+references:
+  guide.probability.probability:
+    text: Statlect 확률론과 Pishro-Nik의 공개 교재에서 사건, 분포, 기댓값 및 극한정리를 비교한다.
+    knowledge: [probability, prob.event, prob.conditional, prob.independent, prob.rv, prob.cdf, prob.pmf, prob.pdf, prob.mean, prob.var, prob.joint, prob.binomial, stat.normal, prob.poisson, prob.clt]
+    sources: [https://statlect.com/fundamentals-of-probability/, https://www.probabilitycourse.com/]
+  guide.probability.statistics:
+    text: NIST 통계 핸드북의 탐색적 분석, 표본 요약과 구간 추정. 공개 확률 교재의 빈도주의 추론 단원.
+    knowledge: [statistics, descriptive, inference, stat.sample, stat.mean, stat.median, stat.quantile, stat.sd, stat.hist, stat.se, stat.ci, stat.p, stat.power]
+    sources: [https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm, https://www.probabilitycourse.com/]

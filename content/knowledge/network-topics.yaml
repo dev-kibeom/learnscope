@@ -1,0 +1,579 @@
+nodes:
+  net.osi:
+    name: 개방형 시스템 간 상호 연결 참조 모델
+    english: Open Systems Interconnection Reference Model
+    kind: topic
+    nature: theory
+    fields: [network]
+    parents: [layers]
+    summary: 물리·데이터 링크·네트워크·전송·세션·표현·응용의 일곱 계층으로 통신 기능을 나눕니다. 실제 구현에서 한 규약이 여러 계층의 일을 맡을 수도 있습니다.
+    aliases: [OSI, OSI 7계층]
+  net.encapsulation:
+    name: 프로토콜 캡슐화
+    english: Protocol Encapsulation
+    kind: concept
+    nature: method
+    fields: [network]
+    parents: [layers]
+    summary: 상위 메시지를 하위 계층의 데이터로 감싸며 각 계층에 필요한 주소나 제어 정보를 덧붙입니다. 수신 측은 자기 계층의 정보를 해석하고 안쪽 내용을 넘깁니다.
+  net.packet:
+    name: 패킷 교환
+    english: Packet Switching
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [networks]
+    summary: 메시지를 여러 단위로 나누어 다른 흐름과 같은 링크를 번갈아 씁니다. 전용 회선을 확보할 필요가 줄어드는 대신 여러 흐름이 몰리면 대기와 손실이 발생합니다.
+  net.switch:
+    name: 이더넷 스위치
+    english: Ethernet Switch
+    kind: topic
+    nature: hardware
+    fields: [network]
+    summary: 받은 프레임의 출발지 주소와 포트를 학습하고 목적지 주소에 따라 전달할 포트를 고릅니다. 목적지를 모르면 같은 브로드캐스트 영역의 다른 포트들로 프레임을 보냅니다.
+    parents: [ethernet]
+  net.router:
+    name: 라우터
+    english: Router
+    kind: topic
+    nature: hardware
+    fields: [network]
+    parents: [networks, routing]
+    summary: 패킷의 목적지 IP 주소를 전달 표와 대조해 다음 홉과 출력 인터페이스를 정합니다. 링크의 주소만으로는 갈 수 없는 다른 네트워크로 패킷을 연결합니다.
+  net.vlan:
+    name: 가상 근거리 통신망
+    english: Virtual Local Area Network
+    kind: topic
+    nature: method
+    fields: [network]
+    summary: 하나의 스위치 기반 망을 여러 논리적 브로드캐스트 영역으로 나눕니다. 여러 영역이 같은 링크를 쓸 때 프레임 태그로 소속을 구별할 수 있습니다.
+    aliases: [VLAN]
+    parents: [ethernet]
+  net.media:
+    name: 전송 매체
+    english: Transmission Medium
+    kind: topic
+    nature: theory
+    fields: [network]
+    summary: '꼬임선은 전기 신호, 광섬유는 빛, 무선은 공간을 지나는 전자기파를 전달합니다. 도달 거리와 설치 환경, 전자기 간섭을 함께 고려합니다.'
+    parents: [link]
+  net.frame:
+    name: 링크 프레임
+    english: Link Frame
+    kind: concept
+    nature: theory
+    fields: [network]
+    summary: '한 링크에서 데이터의 시작과 끝을 구분해 전달하는 단위입니다. 이더넷은 주소와 상위 프로토콜 식별 정보, 오류 검사용 값을 함께 보냅니다.'
+    parents: [link]
+  net.mac:
+    name: 매체 접근 제어 주소
+    english: Media Access Control Address
+    kind: concept
+    nature: theory
+    fields: [network]
+    summary: 링크에서 송수신 인터페이스를 식별합니다. 스위치의 전달 표가 사용하는 주소이며 라우터가 참조하는 IP 접두사와 역할이 다릅니다.
+    aliases: [MAC 주소]
+    parents: [ethernet]
+  net.mtu:
+    name: 최대 전송 단위
+    english: Maximum Transmission Unit
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [communication]
+    summary: 한 링크가 한 번에 실을 수 있는 상위 패킷 크기의 상한입니다. 여러 링크를 지나는 경로에서는 가장 작은 한도가 조각화 없이 보낼 수 있는 크기를 제한합니다.
+    aliases: [MTU]
+  net.delay:
+    name: 전송 지연과 전파 지연
+    english: Transmission and Propagation Delay
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [communication]
+    summary: '비트를 선로에 밀어 넣는 시간은 패킷 길이에, 첫 신호가 반대편에 도착하는 시간은 거리에 좌우됩니다. 대역폭을 높여도 전파 지연은 남습니다.'
+    detail: '길이 $L$비트, 속도 $R$비트/초, 거리 $d$미터, 전파 속도 $v$미터/초인 단일 링크에서 처리와 대기를 빼면 마지막 비트까지 $L/R+d/v$초입니다.'
+  net.throughput:
+    name: 처리율
+    english: Throughput
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [communication, management]
+    summary: 관측 구간에서 실제로 전달된 양을 시간으로 나눈 값입니다. 헤더와 재전송을 제외하고 응용에 도착한 유효 자료만 세면 유효 처리율을 얻습니다.
+    detail: $T>0$초 동안 $B$바이트를 전달했다면 평균 처리율은 $8B/T$비트/초입니다.
+  net.modulation:
+    name: 디지털 변조
+    english: Digital Modulation
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [wireless, communication]
+    summary: 비트 묶음을 반송파의 진폭이나 위상 등 구별할 수 있는 상태에 대응합니다. 같은 전력에서 상태를 촘촘히 놓을수록 잡음이 있는 수신기가 구별하기 어려워집니다.
+    detail: 상태가 $M=2^k$개이고 심벌당 $k$비트로 대응할 때 초당 $R_s$심벌이면 부호화 전송 비트율은 $kR_s$비트/초입니다.
+  net.multipath:
+    name: 다중 경로 전파
+    english: Multipath Propagation
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [wireless]
+    summary: 반사와 산란으로 같은 신호가 서로 다른 지연과 위상으로 도착합니다. 합쳐지는 방식에 따라 수신 세기가 달라지고 앞 심벌의 흔적이 다음 심벌에 섞일 수 있습니다.
+  net.ofdm:
+    name: 직교 주파수 분할 다중화
+    english: Orthogonal Frequency Division Multiplexing
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [wireless]
+    summary: 서로 직교하는 여러 부반송파에 자료를 나눠 동시에 보냅니다. 충분한 순환 전치 구간을 두면 다중 경로 처리가 쉬워지지만 유효 전송 시간은 줄어듭니다.
+    detail: 유효 심벌 길이를 $T$초로 둔 기본 구성에서 부반송파 간격은 $\Delta f=1/T$ Hz입니다.
+    aliases: [OFDM]
+    related: [fourier]
+  net.mimo:
+    name: 다중 입력 다중 출력 통신
+    english: Multiple-Input Multiple-Output Communication
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [wireless]
+    summary: 여러 송수신 안테나가 만드는 서로 다른 경로를 활용합니다. 채널이 충분히 독립적이면 같은 시간과 주파수에서도 여러 데이터 흐름을 분리할 수 있습니다.
+    detail: 협대역 선형 모형은 $\mathbf y=H\mathbf x+\mathbf n$입니다. 송신 벡터 $\mathbf x$에 채널 행렬 $H$가 작용하고 잡음 $\mathbf n$이 더해져 수신 벡터 $\mathbf y$가 됩니다.
+    aliases: [MIMO]
+    related: [linear]
+  net.wlan:
+    name: 무선 근거리 통신망
+    english: Wireless Local Area Network
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [wireless]
+    summary: 가까운 장치들이 전파로 프레임을 교환합니다. 기반 시설 방식에서는 단말이 액세스 포인트에 연결해 유선망과 통신할 수 있습니다.
+    aliases: [WLAN]
+    keywords: [Wi-Fi]
+  net.avoid:
+    name: 충돌 회피 다중 접근
+    english: Carrier Sense Multiple Access with Collision Avoidance
+    kind: topic
+    nature: method
+    fields: [network]
+    summary: 채널이 사용 중이면 기다리고 임의의 대기 시간을 두어 동시에 송신할 가능성을 줄입니다. 서로 소리를 듣지 못하는 단말이 같은 수신자에게 보내면 충돌할 수 있습니다.
+    aliases: [CSMA/CA]
+    parents: [net.wlan]
+  net.ip:
+    name: 인터넷 프로토콜
+    english: Internet Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [tcp-ip]
+    summary: 망마다 다른 링크 기술 위에서 공통 주소로 데이터그램을 전달합니다. 자체적으로 도착이나 순서를 보장하지 않으므로 필요하면 상위 계층이 이를 맡습니다.
+    aliases: [IP]
+  net.port:
+    name: 전송 계층 포트
+    english: Transport Port
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [tcp-ip, socket]
+    summary: 한 호스트 안에서 UDP와 TCP의 송수신 끝점을 구별하는 번호입니다. TCP 연결은 양쪽의 주소와 포트 쌍으로 구별해 같은 서버 포트를 여러 연결이 함께 씁니다.
+  net.icmp:
+    name: 인터넷 제어 메시지 프로토콜
+    english: Internet Control Message Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    summary: IP 전달 중 발생한 오류와 진단 정보를 알립니다. 어떤 목적지에 도달하지 못했다는 메시지가 오지 않았다고 해서 전달 성공을 뜻하지는 않습니다.
+    aliases: [ICMP]
+    parents: [net.ip]
+  net.handshake:
+    name: TCP 연결 설정
+    english: TCP Three-Way Handshake
+    kind: concept
+    nature: method
+    fields: [network]
+    parents: [tcp]
+    summary: 양쪽이 초기 순서 번호를 교환하고 그 번호가 상대에게 도착했음을 확인합니다. 이를 통해 각 방향에서 어느 바이트부터 식별할지 맞춥니다.
+  net.ack:
+    name: 누적 수신 확인
+    english: Cumulative Acknowledgment
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [tcp]
+    summary: 끊김 없이 받은 구간 다음에 기대하는 순서 번호를 알립니다. 뒤쪽 데이터가 먼저 와도 중간 공백을 메우기 전에는 누적 확인 번호가 전진하지 않습니다.
+    aliases: [ACK]
+  net.flow:
+    name: TCP 흐름 제어
+    english: TCP Flow Control
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [tcp]
+    summary: 수신 측이 더 받을 수 있는 범위를 윈도로 알려 송신자가 버퍼를 넘치게 하지 않도록 합니다. 수신 프로그램이 읽기를 멈추면 망이 한가해도 전송이 막힐 수 있습니다.
+  net.congestion:
+    name: TCP 혼잡 제어
+    english: TCP Congestion Control
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [tcp]
+    summary: 망의 혼잡 신호에 따라 송신자가 확인되지 않은 데이터 양을 조절합니다. 수신 여유 공간과 네트워크의 수용량이 모두 전송에 영향을 줍니다.
+    detail: '기본 TCP에서 미확인 데이터의 전송 한도는 수신 윈도 $rwnd$와 혼잡 윈도 $cwnd$ 중 작은 값 $\min(rwnd,cwnd)$바이트입니다.'
+    related: [net.flow]
+  net.prefix:
+    name: 클래스 없는 도메인 간 라우팅
+    english: Classless Inter-Domain Routing
+    kind: topic
+    nature: theory
+    fields: [network]
+    parents: [routing, net.ip]
+    summary: 고정된 주소 등급 대신 연속된 앞부분의 길이로 네트워크 범위를 나타냅니다. 인접한 여러 경로를 더 짧은 공통 접두사로 요약할 수 있습니다.
+    detail: 'IPv4에서 앞 $p$비트를 고정하면 주소 수는 $2^{32-p}$개입니다. 이 값은 실제로 단말에 배정할 수 있는 개수와 다를 수 있습니다.'
+    aliases: [CIDR]
+  net.longest:
+    name: 최장 접두사 일치
+    english: Longest Prefix Match
+    kind: concept
+    nature: method
+    fields: [network]
+    parents: [routing]
+    summary: 목적지 주소에 일치하는 경로가 여럿이면 고정된 앞부분이 가장 긴 항목을 선택합니다. 기본 경로와 특정 하위 망의 예외 경로를 함께 둘 수 있습니다.
+    application: [net.router]
+  net.distance:
+    name: 거리 벡터 라우팅
+    english: Distance-Vector Routing
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [routing]
+    summary: 이웃이 알려 준 목적지까지의 거리와 이웃으로 가는 비용을 더해 후보를 비교합니다. 연결이 끊어진 뒤 낡은 거리 정보가 반복 전달되면 수렴이 느려질 수 있습니다.
+    detail: '목적지 $d$에 대한 노드 $u$의 거리 추정은 이웃 $v$와 링크 비용 $c(u,v)$로 $D_u(d)\leftarrow\min_v[c(u,v)+D_v(d)]$처럼 갱신합니다.'
+    representative: event.routing
+  net.linkstate:
+    name: 링크 상태 라우팅
+    english: Link-State Routing
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [routing]
+    summary: 각 장비가 인접 관계와 비용을 전파해 망의 구조를 공유합니다. 이웃의 최종 거리만 받는 방식과 달리 각자 전체 구조를 이용해 경로를 계산합니다.
+    foundation: [ospf]
+  net.as:
+    name: 자율 시스템
+    english: Autonomous System
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [routing]
+    summary: 공통된 라우팅 정책에 따라 외부와 경로를 교환하는 네트워크 집단입니다. BGP 경로에는 거쳐 온 자율 시스템 정보가 있어 순환 방지에 쓰입니다.
+    aliases: [AS]
+    application: [bgp]
+  net.clock:
+    name: 논리 시계
+    english: Logical Clock
+    kind: concept
+    nature: theory
+    fields: [network, cs]
+    parents: [distributed]
+    summary: 각 프로세스가 자신의 사건과 수신한 메시지에 따라 계수를 갱신해 인과 순서를 보존합니다. 숫자가 더 작다는 사실만으로 실제 인과관계를 단정할 수는 없습니다.
+    detail: 사건 $a$가 $b$보다 인과적으로 앞서면 램포트 시각은 $C(a)<C(b)$입니다. 역은 성립하지 않습니다.
+    representative: event.distributed
+  net.rpc:
+    name: 원격 프로시저 호출
+    english: Remote Procedure Call
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [distributed]
+    summary: 함수의 식별자와 인수를 메시지로 보내 상대가 실행한 결과를 받습니다. 반환 메시지가 유실되면 호출자가 원격 실행의 완료 여부를 모를 수 있습니다.
+    aliases: [RPC]
+  net.consensus:
+    name: 분산 합의
+    english: Distributed Consensus
+    kind: topic
+    nature: problem
+    fields: [network, cs]
+    parents: [distributed]
+    summary: 독립 노드가 장애와 통신 지연 속에서 같은 결정을 내리도록 합니다. 서로 다른 결정을 하지 않는 안전성과 결국 결정에 도달하는 진행 조건을 구분합니다.
+    application: [db.replication]
+  net.raft:
+    name: 래프트 합의 알고리즘
+    english: Raft Consensus Algorithm
+    kind: topic
+    nature: algorithm
+    fields: [network, cs]
+    summary: 리더 선출과 로그 복제를 나눠 여러 서버가 같은 명령을 순서대로 적용하도록 합니다. 다수와 통신할 수 없는 집단에서는 새 결정을 확정하지 못합니다.
+    detail: 고정 구성에서 서버 $n$개의 과반은 $\lfloor n/2\rfloor+1$개입니다. 서로 다른 과반 집합도 적어도 한 서버를 공유합니다.
+    parents: [net.consensus]
+    representative: history.net.raft
+  net.http:
+    name: 하이퍼텍스트 전송 프로토콜
+    english: Hypertext Transfer Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [app-protocol]
+    summary: 대상 자원과 요청 메서드로 의도를 표현하고 상태 코드와 표현으로 결과를 돌려줍니다. 전송 방식이 다른 버전에서도 공통된 요청 의미를 사용할 수 있습니다.
+    aliases: [HTTP]
+    representative: milestone.app-protocol
+  net.cache:
+    name: HTTP 캐싱
+    english: HTTP Caching
+    kind: topic
+    nature: method
+    fields: [network]
+    summary: 저장한 응답의 유효 기간과 재사용 조건을 확인해 원 서버로 가는 요청을 줄입니다. 유효 기간이 끝나면 검증자를 이용해 내용이 바뀌었는지 확인할 수 있습니다.
+    parents: [net.http]
+  net.smtp:
+    name: 단순 전자우편 전송 프로토콜
+    english: Simple Mail Transfer Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [app-protocol]
+    summary: '메일을 제출하고 서버 사이에서 넘길 때 발신자와 수신자, 메시지를 전달합니다. 수신자가 우편함에서 과거 메시지를 조회하는 역할은 별도 규약이 맡습니다.'
+    aliases: [SMTP]
+    application: [email]
+  net.mqtt:
+    name: MQTT
+    english: MQTT Messaging Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [app-protocol, industrial]
+    summary: 발행자가 주제 이름을 붙여 브로커에 보내면 일치하는 주제를 구독한 클라이언트에게 전달됩니다. 센서 전송에서 확인 절차와 중복 가능성을 서비스 품질 수준으로 조절합니다.
+    application: [smart]
+  net.coap:
+    name: 제약 장치 응용 프로토콜
+    english: Constrained Application Protocol
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [app-protocol]
+    summary: 메모리와 통신 자원이 적은 장치에서 자원 단위의 요청과 응답을 간결하게 표현합니다. 기본 UDP 방식에서는 메시지 확인 여부와 응용 응답을 구분합니다.
+    aliases: [CoAP]
+    representative: history.net.coap
+  net.endpoint:
+    name: 소켓
+    english: Socket
+    kind: topic
+    nature: theory
+    fields: [network, programming]
+    parents: [socket]
+    summary: 응용이 네트워크 통신에 사용하는 운영체제의 끝점입니다. TCP 서버에서 연결을 기다리는 소켓과 수락한 특정 연결의 데이터를 읽는 소켓은 구별됩니다.
+  net.framing:
+    name: 메시지 경계 복원
+    english: Message Framing
+    kind: topic
+    nature: method
+    fields: [network, programming]
+    parents: [socket]
+    summary: 연속된 바이트를 길이 필드나 구분자로 잘라 메시지를 복원합니다. 구분자가 본문에도 나타날 수 있으면 구분과 이스케이프 규칙을 함께 정합니다.
+  net.multiplex:
+    name: 입출력 다중화
+    english: I/O Multiplexing
+    kind: topic
+    nature: method
+    fields: [network, programming]
+    parents: [socket]
+    summary: 여러 소켓에서 읽거나 쓸 준비가 되었는지 함께 감시합니다. 준비 신호를 받았어도 요청한 메시지가 전부 도착했다는 보장은 없습니다.
+    related: [prog.loop-event]
+  net.blocking:
+    name: 비차단 입출력
+    english: Nonblocking I/O
+    kind: topic
+    nature: method
+    fields: [network, programming]
+    parents: [socket]
+    summary: 당장 수행할 수 없는 연산이 호출자를 계속 기다리게 하지 않고 그 상태를 돌려줍니다. 준비가 되었을 때 다시 시도할 수 있도록 미처리 부분을 보존합니다.
+  net.mib:
+    name: 관리 정보 베이스
+    english: Management Information Base
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [management]
+    summary: 장치 상태와 설정을 관리 객체의 식별자와 자료형으로 정의합니다. 인터페이스의 수신 바이트 수처럼 다른 제조사의 장치에서도 비교할 항목을 지정합니다.
+    aliases: [MIB]
+    application: [snmp]
+  net.utilization:
+    name: 링크 이용률
+    english: Link Utilization
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [management]
+    summary: 한 방향에서 관측한 전송량이 그 시간에 보낼 수 있던 양의 몇 퍼센트인지 나타냅니다. 짧은 과부하는 긴 시간 평균에 가려질 수 있습니다.
+    detail: 속도 $C$비트/초가 일정하고 $t$초 동안 바이트 계수기가 초기화나 순환 없이 $\Delta B$만큼 늘면 이용 비율은 $8\Delta B/(Ct)$입니다.
+  net.telemetry:
+    name: 네트워크 텔레메트리
+    english: Network Telemetry
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [management]
+    summary: 망의 동작 자료를 수집해 전달하고 분석합니다. 주기적 상태 보고와 사건 기반 알림을 함께 사용해 장애 직전 변화를 추적합니다.
+    representative: history.net.telemetry
+  net.syslog:
+    name: 시스템 로그 전송
+    english: Syslog
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [management]
+    summary: '출처와 심각도, 시각, 메시지 등을 공통 형식으로 전달합니다. 장치별 시계가 어긋나면 여러 로그의 기록 순서만으로 원인을 정하기 어렵습니다.'
+  net.netconf:
+    name: 네트워크 구성 프로토콜
+    english: NETCONF
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [management]
+    summary: 구성과 상태를 가져오고 구성 데이터 저장소를 편집하는 연산을 정의합니다. 실행 중인 설정과 적용 전 후보 설정의 구분은 장비가 지원하는 기능에 달려 있습니다.
+  net.jitter:
+    name: 패킷 지연 변동
+    english: Packet Delay Variation
+    kind: concept
+    nature: theory
+    fields: [network]
+    parents: [industrial, management]
+    summary: 패킷 사이에 편도 전달 지연이 달라지는 현상입니다. 주기적으로 보낸 제어 메시지도 받는 쪽에서는 불규칙한 간격으로 나타날 수 있습니다.
+    detail: '선택한 두 패킷의 편도 지연이 $d_i,d_j$초이면 부호 있는 지연 차는 $d_j-d_i$초입니다. 표준편차 같은 집계 지표와 구별합니다.'
+    aliases: [지터]
+    application: [realtime]
+  net.sync:
+    name: 네트워크 시계 동기화
+    english: Network Clock Synchronization
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [industrial, management]
+    summary: 장치끼리 송수신 시각 정보를 교환해 시계 차이를 추정합니다. 양방향 전송 지연이 크게 다르면 왕복 지연을 반으로 나눈 추정에 편향이 생깁니다.
+  net.qos:
+    name: 네트워크 서비스 품질
+    english: Quality of Service
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [industrial, management]
+    summary: '지연과 손실, 처리량에 대한 요구에 따라 트래픽을 분류하고 자원을 배분합니다. 높은 우선순위 표시만으로 경로 전체의 지연 상한이 보장되지는 않습니다.'
+    aliases: [QoS]
+  net.tsn:
+    name: 시간 민감형 네트워킹
+    english: Time-Sensitive Networking
+    kind: topic
+    nature: protocol
+    fields: [network]
+    parents: [industrial]
+    summary: '이더넷 기반 망에서 시간 동기와 전송 일정, 트래픽 제어를 조합하는 IEEE 표준 기술군입니다. 제어 주기에 맞추려면 경로에 참여하는 장치들의 설정이 맞아야 합니다.'
+    aliases: [TSN]
+    related: [net.sync]
+  net.segment:
+    name: 네트워크 분할
+    english: Network Segmentation
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [security]
+    summary: 기능과 신뢰 수준별로 통신 영역을 나누고 경계를 지나는 흐름을 정합니다. 설비 제어와 사무망 사이에서 필요한 교환과 장애 전파 범위를 검토할 때 사용합니다.
+    application: [industrial]
+  net.firewall:
+    name: 방화벽
+    english: Firewall
+    kind: topic
+    nature: platform
+    fields: [network]
+    parents: [security]
+    summary: 정책에 따라 영역 사이의 통신을 허용하거나 제한합니다. 통과시킨 연결 안에서 각 사용자가 수행할 수 있는 업무까지 자동으로 결정하는 것은 아닙니다.
+  net.auth:
+    name: 통신 상대 인증
+    english: Peer Authentication
+    kind: concept
+    nature: principle
+    fields: [network]
+    parents: [security]
+    summary: 연결한 상대가 기대한 신원인지 확인합니다. 보호된 채널의 상대를 확인하는 일과 수신한 명령의 실행 권한을 확인하는 일은 구별됩니다.
+    application: [tls]
+  net.tunnel:
+    name: 네트워크 터널링
+    english: Network Tunneling
+    kind: topic
+    nature: method
+    fields: [network]
+    parents: [security]
+    summary: 한 프로토콜의 패킷을 다른 전달 단위 안에 담아 중간망을 건넙니다. 추가 헤더만큼 유효 공간이 줄고 기밀성은 사용한 보호 규약에 달려 있습니다.
+    application: [ipsec]
+events:
+  history.net.raft:
+    year: 2014
+    stage: development
+    text: '옹가로와 아우스터하우트가 리더 선출, 로그 복제와 안전성을 구분해 설명한 Raft 합의 알고리즘을 USENIX ATC에서 발표했습니다.'
+    knowledge: [net.raft, net.consensus, distributed]
+    sources: [https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro]
+  history.net.coap:
+    year: 2014
+    stage: establishment
+    text: RFC 7252가 작은 장치와 손실이 있는 망에서 웹 자원처럼 센서 값을 다루기 위한 CoAP를 명시했습니다.
+    knowledge: [net.coap, app-protocol]
+    sources: [https://www.rfc-editor.org/rfc/rfc7252.html]
+  history.net.telemetry:
+    year: 2022
+    stage: development
+    text: 'RFC 9232가 네트워크 관측 자료의 수집과 전달, 분석을 연결하는 텔레메트리 체계를 정리했습니다.'
+    knowledge: [net.telemetry, management]
+    sources: [https://www.rfc-editor.org/rfc/rfc9232.html]
+  history.net.tcp:
+    year: 2022
+    stage: establishment
+    text: RFC 9293이 RFC 793 이후 여러 문서에 흩어져 있던 TCP의 변경 사항을 통합해 기본 규격을 갱신했습니다.
+    knowledge: [tcp, tcp-ip]
+    sources: [https://www.rfc-editor.org/rfc/rfc9293.html]
+references:
+  net.basics:
+    text: 'Peter L. Dordal의 공개 네트워크 교재, OSI 기본 참조 모델과 인터넷 호스트 계층의 요구사항.'
+    knowledge: [net.osi, net.encapsulation, net.packet, net.switch, net.router, net.vlan, net.media, net.frame, net.mac, net.mtu, net.delay, net.throughput, layers, link, ethernet, arp]
+    sources: [https://intronetworks.cs.luc.edu/current2/html/, https://www.itu.int/rec/T-REC-X.200-199407-I/en, https://www.rfc-editor.org/rfc/rfc1122.html]
+  net.radio:
+    text: 'Tse와 Viswanath의 무선 통신 교재와 네트워크 교재의 무선 LAN, 매체 공유 및 다중 경로.'
+    knowledge: [net.modulation, net.multipath, net.ofdm, net.mimo, net.wlan, net.avoid]
+    sources: [https://web.stanford.edu/~dntse/wireless_book.html, https://intronetworks.cs.luc.edu/current2/html/]
+  net.transport:
+    text: '인터넷 계층과 TCP 명세, 혼잡 제어 및 ICMP 오류 보고.'
+    knowledge: [net.ip, net.port, net.icmp, net.handshake, net.ack, net.flow, net.congestion, tcp, udp, ipv6]
+    sources: [https://www.rfc-editor.org/rfc/rfc9293.html, https://www.rfc-editor.org/rfc/rfc5681.html, https://www.rfc-editor.org/rfc/rfc8200.html, https://www.rfc-editor.org/rfc/rfc792.html, https://intronetworks.cs.luc.edu/current2/html/]
+  net.route:
+    text: 'CIDR과 거리 벡터, 링크 상태, 자율 시스템 간 BGP 경로 정책 명세.'
+    knowledge: [net.prefix, net.longest, net.distance, net.linkstate, net.as, ospf, bgp]
+    sources: [https://www.rfc-editor.org/rfc/rfc4632.html, https://www.rfc-editor.org/rfc/rfc1058.html, https://www.rfc-editor.org/rfc/rfc2328.html, https://www.rfc-editor.org/rfc/rfc4271.html]
+  net.distributed:
+    text: '램포트의 사건 순서, Raft의 복제 로그 합의와 원격 프로시저 호출 규격.'
+    knowledge: [net.clock, net.rpc, net.consensus, net.raft]
+    sources: [https://lamport.azurewebsites.net/pubs/time-clocks.pdf, https://raft.github.io/raft.pdf, https://www.rfc-editor.org/rfc/rfc5531.html]
+  net.app:
+    text: 'HTTP의 공통 의미와 캐시, SMTP, MQTT와 제약 장치용 CoAP의 메시지 모델.'
+    knowledge: [net.http, net.cache, net.smtp, net.mqtt, net.coap, email]
+    sources: [https://www.rfc-editor.org/rfc/rfc9110.html, https://www.rfc-editor.org/rfc/rfc9111.html, https://www.rfc-editor.org/rfc/rfc5321.html, https://mqtt.org/, https://www.rfc-editor.org/rfc/rfc7252.html]
+  net.socket:
+    text: 'Python 소켓 프로그래밍 안내, IPv6 소켓 확장과 이벤트 루프의 입출력 감시.'
+    knowledge: [net.endpoint, net.framing, net.multiplex, net.blocking]
+    sources: [https://docs.python.org/3/howto/sockets.html, https://www.rfc-editor.org/rfc/rfc3493, https://docs.python.org/3/library/asyncio-eventloop.html]
+  net.manage:
+    text: 'SNMP 관리 구조와 인터페이스 계수기, 텔레메트리 체계, NETCONF와 Syslog 명세.'
+    knowledge: [net.mib, net.utilization, net.telemetry, net.syslog, net.netconf, snmp]
+    sources: [https://www.rfc-editor.org/rfc/rfc3411.html, https://www.rfc-editor.org/rfc/rfc2863.html, https://www.rfc-editor.org/rfc/rfc9232.html, https://www.rfc-editor.org/rfc/rfc6241.html, https://www.rfc-editor.org/rfc/rfc5424.html]
+  net.industrial:
+    text: 'IEEE의 시간 민감형 네트워크와 IETF의 패킷 지연 변동, 시계 동기화 및 차등 서비스 규격.'
+    knowledge: [net.jitter, net.sync, net.qos, net.tsn]
+    sources: [https://1.ieee802.org/tsn/, https://www.rfc-editor.org/rfc/rfc3393.html, https://www.rfc-editor.org/rfc/rfc5905.html, https://www.rfc-editor.org/rfc/rfc2475.html]
+  net.security:
+    text: 'NIST 운영 기술 보호 지침과 인터넷 보안 용어집, 통신 상대 확인과 IP 계층 보호의 범위.'
+    knowledge: [net.segment, net.firewall, net.auth, net.tunnel, tls, ipsec]
+    sources: [https://csrc.nist.gov/pubs/sp/800/82/r3/final, https://www.rfc-editor.org/rfc/rfc4949.html, https://www.rfc-editor.org/rfc/rfc8446.html, https://www.rfc-editor.org/rfc/rfc4301.html]
+  net.web:
+    text: HTTP 버전별 전송 방식과 QUIC의 스트림 다중화.
+    knowledge: [http1, http2, http3, quic]
+    sources: [https://www.rfc-editor.org/rfc/rfc9112.html, https://www.rfc-editor.org/rfc/rfc9113.html, https://www.rfc-editor.org/rfc/rfc9114.html, https://www.rfc-editor.org/rfc/rfc9000.html]
+  net.addresses:
+    text: DNS 이름 공간과 DHCP 주소 설정.
+    knowledge: [dns, dhcp]
+    sources: [https://www.rfc-editor.org/rfc/rfc1034.html, https://www.rfc-editor.org/rfc/rfc2131.html]

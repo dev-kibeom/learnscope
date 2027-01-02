@@ -1,0 +1,332 @@
+nodes:
+  phy.inertia:
+    name: 관성계
+    english: Inertial Frame
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [classical]
+    summary: 외력이 없는 질점이 일정 속도로 움직이는 기준계다. 회전하는 관찰자의 좌표에서는 같은 운동을 설명하려고 관성력을 도입하게 된다.
+  phy.newton:
+    name: 뉴턴의 운동 법칙
+    english: Newton's Laws of Motion
+    kind: topic
+    nature: principle
+    fields: [physics]
+    parents: [classical]
+    summary: 관성계에서 알짜힘은 운동량을 바꾼다. 두 물체가 주고받는 힘은 크기가 같고 방향이 반대지만 서로 다른 물체에 작용한다.
+    detail: '질량 $m$(kg)이 일정할 때 $\sum\mathbf F=m\mathbf a$다. 가속도 $\mathbf a$는 m/s², 힘은 N으로 잰다.'
+    application: [dynamics, rigid]
+  phy.momentum:
+    name: 선운동량
+    english: Linear Momentum
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [classical]
+    summary: 질량과 속도를 곱한 벡터다. 충돌 중 내부 힘이 커도 계에 가해진 외부 충격량이 없다면 전체 선운동량은 보존된다.
+    detail: '운동량 변화 $\Delta\mathbf p=\int\mathbf F\,dt$는 알짜힘 $\mathbf F$의 시간 적분이다. 단위 N·s는 kg·m/s와 같다.'
+    aliases: [운동량]
+    application: [contact]
+  phy.work:
+    name: 역학적 일
+    english: Mechanical Work
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [classical]
+    summary: 힘의 이동 방향 성분이 물체에 전달하는 에너지다. 등속 원운동의 구심력은 이동에 수직이므로 일을 하지 않는다.
+    detail: '일정한 힘 $\mathbf F$와 변위 $\Delta\mathbf r$에 대해 $W=\mathbf F\cdot\Delta\mathbf r$이고 단위는 J다.'
+  phy.energy:
+    name: 역학적 에너지
+    english: Mechanical Energy
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [classical]
+    summary: 운동에너지와 위치에너지의 합이다. 시간에 무관한 보존력만 일을 하면 두 형태가 서로 바뀌어도 합은 일정하다.
+    detail: '저속 질점의 질량 $m$, 속력 $v$, 위치에너지 $U$에 대해 $E=mv^2/2+U$다. SI 단위는 J다.'
+    foundation: [phy.lagrange]
+  phy.angular:
+    application: [rigid]
+    name: 각운동량
+    english: Angular Momentum
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [classical]
+    summary: 기준점에서 본 운동량의 회전 효과다. 기준점 선택에 따라 달라지며 고정점에 대한 외력의 총토크가 0이면 보존된다.
+    detail: '고정점에서 질점으로 향하는 위치 $\mathbf r$와 선운동량 $\mathbf p$에 대해 $\mathbf L=\mathbf r\times\mathbf p$다. 단위는 kg·m²/s다.'
+  phy.gravity:
+    application: [robot-dynamics]
+    name: 만유인력 법칙
+    english: Newton's Law of Universal Gravitation
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [classical]
+    summary: 질량을 가진 두 질점은 연결선을 따라 서로 끌어당긴다. 구대칭 천체 바깥에서는 중심에 질량이 모인 것처럼 계산할 수 있다.
+    detail: '질량 $m,M$, 거리 $r>0$, 중력 상수 $G$에 대해 힘의 크기는 $F=GmM/r^2$다. $G$의 단위는 N·m²/kg²이다.'
+    related: [rel.general]
+  phy.coord:
+    name: 일반화 좌표
+    english: Generalized Coordinates
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [analytical]
+    summary: 구속을 만족하는 계의 배치를 국소적으로 지정할 독립 변수다. 길이가 고정된 평면 진자는 끝점의 두 좌표 대신 각도 하나로 표현할 수 있다.
+    application: [robot-dynamics]
+  phy.action:
+    name: 작용과 정지 작용 원리
+    english: Stationary Action Principle
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [analytical]
+    summary: 시작점과 끝점을 고정한 채 실제 경로를 조금 바꾸면 작용의 일차 변화가 사라진다. 반드시 최솟값일 필요는 없다.
+    detail: '라그랑지안 $L$의 시간 적분 $S=\int_{t_1}^{t_2}L\,dt$가 작용이다. $t_1,t_2$는 양 끝 시각이며 단위는 J·s다.'
+  phy.lagrange:
+    representative: milestone.analytical
+    name: 라그랑주 역학
+    english: Lagrangian Mechanics
+    kind: topic
+    nature: method
+    fields: [physics]
+    parents: [analytical]
+    summary: 이상적인 구속을 좌표에 반영해 구속력을 직접 풀지 않고 운동을 구한다. 속도에 무관한 위치에너지의 경우 운동에너지에서 위치에너지를 빼 라그랑지안을 만든다.
+    detail: '추가 일반화 힘이 없을 때 각 좌표 $q_i$와 속도 $\dot q_i$에 대해 $\frac{d}{dt}\frac{\partial L}{\partial\dot q_i}-\frac{\partial L}{\partial q_i}=0$이다. $L$은 라그랑지안이다.'
+    aliases: [오일러 라그랑주 방정식]
+    application: [robot-dynamics]
+  phy.conjugate:
+    name: 일반화 운동량
+    english: Conjugate Momentum
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [phy.lagrange]
+    summary: 라그랑지안을 해당 일반화 속도로 편미분한다. 좌표가 각도라면 선운동량 대신 각운동량이 대응할 수 있다.
+    foundation: [phy.hamilton]
+  phy.hamilton:
+    representative: history.hamilton
+    name: 해밀턴 역학
+    english: Hamiltonian Mechanics
+    kind: topic
+    nature: method
+    fields: [physics]
+    parents: [analytical]
+    summary: 위치와 속도 대신 좌표와 켤레 운동량으로 상태를 기술한다. 운동량에서 속도를 구할 수 있을 때 르장드르 변환으로 라그랑주 표현에서 옮긴다.
+    detail: '해밀토니안 $H(q,p,t)$에 대해 좌표 $q$와 운동량 $p$의 시간 변화율은 $\dot q=\partial H/\partial p$, $\dot p=-\partial H/\partial q$다.'
+    related: [phy.lagrange]
+  phy.noether:
+    name: 뇌터 정리
+    english: Noether's Theorem
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [analytical]
+    summary: 작용의 연속 대칭에 보존량이 대응한다. 닫힌 역학계에서 시간 이동 대칭은 에너지 보존, 공간 이동 대칭은 선운동량 보존과 연결된다.
+  fluid.pressure:
+    name: 유체 압력
+    english: Fluid Pressure
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [fluids]
+    summary: 정지 유체가 면에 수직으로 가하는 힘의 면적당 크기다. 같은 압력이라도 피스톤 면적에 따라 전달력이 다르다.
+    detail: '밀도 $\rho$가 일정하면 깊이 $h$에서 표면 대비 증가량은 $\Delta p=\rho gh$다. $g$는 중력가속도이며 압력은 Pa로 잰다.'
+    application: [fluid-power]
+  fluid.continuity:
+    name: 질량 연속 방정식
+    english: Continuity Equation
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [fluids]
+    summary: 고정 영역의 질량 증가는 들어온 질량과 나간 질량의 차이다. 새는 곳 없는 관에서 비압축성 정상 흐름은 좁은 곳일수록 빨라진다.
+    detail: '두 단면의 면적 $A_i$(m²)와 평균 법선속력 $v_i$(m/s)에 대해 $A_1v_1=A_2v_2$로 체적 유량(m³/s)을 보존한다.'
+  fluid.viscosity:
+    name: 점성
+    english: Viscosity
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [fluids]
+    summary: 유체의 이웃 층이 서로 다른 속도로 움직일 때 운동량이 전달되며 전단에 저항한다. 관에서 압력 손실이 생기는 원인이다.
+    detail: '뉴턴 유체의 단순 전단에서 전단응력 $\tau=\mu\,du/dy$다. $u$는 유속, $y$는 층에 수직인 좌표, $\mu$는 점성계수(Pa·s)다.'
+  fluid.re:
+    name: 레이놀즈수
+    english: Reynolds Number
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [fluids]
+    summary: 관성 효과와 점성 효과의 상대 크기다. 축소 모형에서 흐름을 비교할 때 쓰며 난류로 바뀌는 값은 형상과 교란에 따라 다르다.
+    detail: '$\mathrm{Re}=\rho UL/\mu$에서 $\rho$는 밀도, $U$는 대표 속력, $L$은 대표 길이, $\mu$는 동점도가 아닌 점성계수다. 단위는 상쇄된다.'
+  fluid.bernoulli:
+    name: 베르누이 방정식
+    english: Bernoulli Equation
+    kind: topic
+    nature: principle
+    fields: [physics]
+    parents: [fluids]
+    summary: 비점성·비압축성 정상 유동에서 유선을 따라 압력과 운동 및 중력 에너지의 교환을 계산한다. 펌프나 마찰에 의한 변화는 별도로 고려한다.
+    detail: '$p+\rho v^2/2+\rho gz$가 일정하다. 압력 $p$, 밀도 $\rho$, 속력 $v$, 중력가속도 $g$, 높이 $z$를 쓰며 각 항은 Pa다.'
+  fluid.ns:
+    name: 나비에–스토크스 방정식
+    english: Navier–Stokes Equations
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [fluids]
+    summary: 움직이는 유체 요소의 가속도를 압력, 점성, 체적력과 연결한다. 유속이 스스로를 운반하는 항 때문에 일반적으로 비선형이다.
+    detail: '비압축성이고 밀도 $\rho$와 점성계수 $\mu$가 일정하면 $\rho(\partial_t u+(u\cdot\nabla)u)=-\nabla p+\mu\nabla^2 u+f$다. $u$는 속도장, $p$는 압력, $f$는 체적당 외력(N/m³)이다.'
+    application: [thermal]
+  heat.state:
+    name: 열역학적 상태량
+    english: Thermodynamic State Function
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [thermo]
+    summary: 평형 상태만 정하면 값이 결정된다. 내부에너지 변화는 두 끝 상태로 정해지지만 그 사이에 주고받은 열과 일은 경로에 따라 다르다.
+  heat.ideal:
+    name: 이상기체 상태 방정식
+    english: Ideal Gas Law
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [thermo]
+    summary: 입자 사이 상호작용과 입자 자체의 부피가 무시될 때 압력과 온도, 부피를 잇는다. 응축 부근에서는 오차가 커질 수 있다.
+    detail: '$pV=nRT$에서 $p$는 절대압력(Pa), $V$는 부피(m³), $n$은 몰수, $T$는 절대온도(K), $R$은 기체 상수(J/(mol·K))다.'
+  heat.first:
+    name: 열역학 제1법칙
+    english: First Law of Thermodynamics
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [thermo]
+    summary: 닫힌 계가 받은 열 중 외부에 일로 내보내지 않은 몫은 계의 에너지를 바꾼다. 일의 부호 관례를 먼저 고정해야 한다.
+    detail: '거시적 운동·위치에너지 변화가 없으면 $\Delta U=Q-W$다. $U$는 내부에너지, $Q$는 흡수한 열, $W$는 계가 한 일이며 모두 J다.'
+  heat.entropy:
+    name: 열역학적 엔트로피
+    english: Thermodynamic Entropy
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [thermo]
+    summary: 가역 경로를 이용해 열의 교환과 절대온도로 변화량을 계산하는 상태량이다. 비가역 과정에서는 계 내부에서도 엔트로피가 생성된다.
+    detail: '가역 미소 열전달 $\delta Q_{rev}$와 절대온도 $T$에 대해 $dS=\delta Q_{rev}/T$다. 엔트로피 $S$의 단위는 J/K다.'
+  heat.second:
+    name: 열역학 제2법칙
+    english: Second Law of Thermodynamics
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [thermo]
+    summary: 고립계의 엔트로피는 줄어들지 않는다. 냉장고가 낮은 온도에서 높은 온도로 열을 보내려면 외부로부터 일을 받아야 한다.
+    foundation: [heat.carnot]
+  heat.carnot:
+    name: 카르노 사이클
+    english: Carnot Cycle
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [thermo]
+    summary: 두 등온 과정과 두 가역 단열 과정을 잇는다. 같은 두 열원 사이에서 가능한 열기관의 최고 효율을 제시한다.
+    detail: '고온과 저온 열원의 절대온도 $T_h>T_c>0$에 대해 효율 $\eta=1-T_c/T_h$다. 섭씨값의 비로 계산하면 안 된다.'
+    application: [thermal]
+  heat.free:
+    name: 헬름홀츠 자유에너지
+    english: Helmholtz Free Energy
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [thermo]
+    summary: 일정한 온도와 부피에서 조성이 고정된 계의 평형을 판단한다. 외부의 비팽창 일이 없다면 자발적 변화에서 증가하지 않는다.
+    detail: '$F=U-TS$에서 $U$는 내부에너지, $T$는 절대온도, $S$는 엔트로피다. $F$는 J로 잰다.'
+  statmech.micro:
+    name: 미시 상태와 거시 상태
+    english: Microstate and Macrostate
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 입자별로 구별되는 여러 배치가 같은 온도나 압력을 낼 수 있다. 주어진 거시 조건을 만족하는 배치 수가 평형의 통계적 해석에 쓰인다.
+  statmech.boltz:
+    representative: history.stat-mech
+    name: 볼츠만 엔트로피
+    english: Boltzmann Entropy
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 같은 확률의 미시 상태 수에 로그를 취하면 독립 계를 합칠 때 곱해지는 상태 수가 더해지는 엔트로피로 바뀐다.
+    detail: '$S=k_B\ln\Omega$에서 $\Omega$는 허용 미시 상태 수, $k_B$는 볼츠만 상수(J/K)다.'
+    related: [heat.entropy, cs.entropy]
+  statmech.canonical:
+    name: 정준 앙상블
+    english: Canonical Ensemble
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 입자 수와 부피가 고정된 계가 열저장고와 에너지를 교환하며 평형을 이룬다. 에너지가 큰 상태일수록 확률 가중치가 작다.
+    detail: '온도 $T>0$에서 에너지 $E_i$인 미시 상태의 확률은 $p_i=e^{-E_i/(k_BT)}/Z$다. $k_B$는 볼츠만 상수, $Z$는 가중치 합이다.'
+  statmech.partition:
+    name: 분배함수
+    english: Partition Function
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [statmech.canonical]
+    summary: 가능한 미시 상태의 볼츠만 가중치를 합해 확률을 정규화한다. 로그를 통해 거시적인 자유에너지에 접근할 수 있다.
+    detail: '정준 분배함수 $Z$에 대해 $F=-k_BT\ln Z$다. $F$는 헬름홀츠 자유에너지, $T$는 절대온도, $k_B$는 볼츠만 상수다.'
+    related: [heat.free]
+  statmech.fermi:
+    name: 페르미–디랙 분포
+    english: Fermi–Dirac Distribution
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 같은 단일입자 양자 상태를 둘 이상 점유할 수 없는 페르미 입자의 평형 점유율이다. 금속과 반도체에서 전자가 채워질 에너지 범위를 설명한다.
+    application: [semiconductor]
+  statmech.bose:
+    name: 보스–아인슈타인 분포
+    english: Bose–Einstein Distribution
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 같은 양자 상태에 여러 입자가 들어갈 수 있는 보스 입자의 이상기체 평형 점유를 기술한다. 광자의 열복사 스펙트럼을 구할 때 사용한다.
+    related: [statmech.fermi]
+  statmech.phase:
+    name: 상전이
+    english: Phase Transition
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [stat-mech]
+    summary: 온도나 압력에 따라 질서와 물성이 질적으로 달라진다. 잠열이 드나드는 용융과 임계점에서 연속적으로 자화가 사라지는 현상을 구별한다.
+references:
+  guide.mechanics.classical:
+    text: 파인만 물리학 강의 I권의 운동 법칙, 보존 법칙과 회전.
+    knowledge: [classical, phy.inertia, phy.newton, phy.momentum, phy.work, phy.energy, phy.angular, phy.gravity]
+    sources: [https://www.feynmanlectures.caltech.edu/I_toc.html]
+  guide.mechanics.analytical:
+    text: 데이비드 통의 고전 동역학 강의에서 작용, 구속, 대칭과 해밀턴 형식을 비교한다.
+    knowledge: [analytical, phy.coord, phy.action, phy.lagrange, phy.conjugate, phy.hamilton, phy.noether]
+    sources: [https://www.damtp.cam.ac.uk/user/tong/dynamics.html]
+  guide.mechanics.fluids:
+    text: MIT 2.06과 파인만 강의 II권의 유체 흐름, 점성 및 보존식.
+    knowledge: [fluids, fluid.pressure, fluid.continuity, fluid.viscosity, fluid.re, fluid.bernoulli, fluid.ns]
+    sources: [https://ocw.mit.edu/courses/2-06-fluid-dynamics-spring-2013/, https://www.feynmanlectures.caltech.edu/II_toc.html]
+  guide.mechanics.thermo:
+    text: 파인만 강의 I권의 열역학 법칙과 통의 통계물리 열역학 단원.
+    knowledge: [thermo, heat.state, heat.ideal, heat.first, heat.entropy, heat.second, heat.carnot, heat.free]
+    sources: [https://www.feynmanlectures.caltech.edu/I_toc.html, https://www.damtp.cam.ac.uk/user/tong/statphys.html]
+  guide.mechanics.stat-mech:
+    text: 통의 통계물리 강의에서 상태 수, 앙상블, 양자 기체와 상전이를 다룬다.
+    knowledge: [stat-mech, statmech.micro, statmech.boltz, statmech.canonical, statmech.partition, statmech.fermi, statmech.bose, statmech.phase]
+    sources: [https://www.damtp.cam.ac.uk/user/tong/statphys.html]

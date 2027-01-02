@@ -9,6 +9,8 @@ nodes:
     summary: "좌표 변환으로 이미지의 이동, 회전과 축척 변화를 설명합니다. 시점이 달라졌을 때 대응점과 좌표가 어떻게 바뀌는지 추적합니다. 동차 좌표와 평면 변환으로 촬영한 문서를 정면으로 보정합니다."
     prerequisite: [camera]
     representative: event.imaging
+    detail: |-
+      사진 속 직사각형이 평행사변형으로 변했는지, 마주 보는 변까지 한 점으로 수렴하는지에 따라 아핀 변환과 사영 변환을 선택합니다. 대응점을 늘려도 잘못 고른 모형의 편향은 남습니다.
   recognition:
     name: 객체 인식
     english: Object Recognition
@@ -21,6 +23,8 @@ nodes:
     application: [intelligence, inspection]
     foundation: [rcnn, yolo]
     representative: event.recognition
+    detail: |-
+      분류 정답이 맞아도 물체의 경계가 어긋나면 위치 검사는 실패할 수 있습니다. 범주 신뢰도와 위치 일치도를 나누어 측정한 뒤 물체 하나에 검출 하나씩 대응시킵니다.
   vision3d:
     name: 3D 비전
     english: 3D Computer Vision
@@ -34,6 +38,8 @@ nodes:
     prerequisite: [slam]
     foundation: [pointnet, nerf]
     representative: event.vision3d
+    detail: |-
+      거리 단위를 복원하려면 두 카메라 사이의 길이나 크기를 아는 기준물 같은 외부 정보가 필요합니다. 점을 많이 모으는 일과 절대 척도를 정하는 일은 다릅니다.
   processing:
     name: 디지털 영상처리
     english: Digital Image Processing
@@ -46,6 +52,8 @@ nodes:
     prerequisite: [features, tracking]
     foundation: [canny, harris, segmentation]
     representative: event.processing
+    detail: |-
+      검사 영상의 작은 밝은 점은 센서 잡음일 수도, 실제 흠집일 수도 있습니다. 필터를 고를 때 잡음이 얼마나 줄었는지뿐 아니라 검출할 최소 결함 폭이 남는지 확인합니다.
   camera:
     name: 카메라 모델과 캘리브레이션
     english: Camera Models and Calibration
@@ -55,8 +63,9 @@ nodes:
     summary: 공간의 점이 렌즈를 거쳐 영상 좌표로 투영되는 원리를 배웁니다. 렌즈 왜곡과 카메라 위치가 만드는 오차를 분리합니다. 내부·외부 매개변수를 추정해 영상에서 실제 치수를 측정합니다.
     prerequisite: [vision3d]
     foundation: [pose]
-    keywords: [카메라 캘리브레이션, 카메라 보정]
     representative: event.camera
+    detail: |-
+      치수를 잴 때는 먼저 왜곡을 보정하고 기준면 위에서 화소를 길이로 변환합니다. 기준면을 벗어난 부품은 같은 화소 폭이라도 실제 폭이 달라질 수 있습니다.
   features:
     name: 특징 추출 및 매칭
     english: Feature Extraction and Matching
@@ -66,8 +75,9 @@ nodes:
     summary: 서로 다른 영상에서 같은 지점을 찾는 문제를 다룹니다. 조명과 시점 변화에 강한 특징점과 기술자를 선택하고 잘못 짝지은 점을 걸러 파노라마를 합성합니다.
     application: [pose]
     foundation: [cascade]
-    keywords: [특징 매칭]
     representative: event.features
+    detail: |-
+      기술자 거리는 외형의 유사성을, 재투영 오차는 여러 대응점이 한 변환에 맞는지를 나타냅니다. 창문이 반복되는 벽면에서는 두 기준 모두 확인해야 합니다.
   tracking:
     name: 영상 추적
     english: Visual Tracking
@@ -80,6 +90,8 @@ nodes:
     application: [perception]
     foundation: [sort]
     representative: event.tracking
+    detail: |-
+      검출기가 한 프레임을 놓치면 운동 모형으로 예측을 이어갈 수 있습니다. 예측만으로 보내는 시간이 길수록 불확실성이 커져 다른 사람에게 이전 식별자를 붙일 위험도 커집니다.
   digitization:
     name: 사진의 디지털화
     english: Image Digitization
@@ -89,6 +101,7 @@ nodes:
     parents: [processing]
     foundation: [processing]
     representative: event.digitization
+    summary: 사진의 밝기를 격자 위치에서 측정하고 유한한 수치로 양자화합니다. 격자가 성기면 미세 무늬가 잘못 나타나고 단계가 적으면 부드러운 변화가 띠처럼 보입니다.
   canny:
     name: 캐니 에지 검출
     english: Canny Edge Detection
@@ -97,6 +110,7 @@ nodes:
     fields: [vision]
     parents: [processing]
     representative: event.canny
+    summary: 잡음을 줄인 뒤 밝기 경사의 능선을 가늘게 남기고 강한 경계와 연결된 약한 경계를 추적합니다. 문턱에 따라 잡음과 끊어진 경계의 비중이 달라집니다.
   harris:
     name: 해리스 코너
     english: Harris Corner Detector
@@ -105,6 +119,7 @@ nodes:
     fields: [vision]
     parents: [features]
     representative: event.harris
+    summary: 작은 창을 여러 방향으로 움직일 때 밝기 변화가 모든 방향에서 큰 곳을 찾습니다. 직선 경계보다 위치를 특정하기 좋은 점을 골라냅니다.
   cascade:
     name: 단계식 얼굴 검출
     english: Cascade Face Detection
@@ -113,6 +128,7 @@ nodes:
     fields: [vision]
     parents: [recognition]
     representative: event.cascade
+    summary: 단순한 특징을 쓰는 검사 단계부터 통과한 후보에만 더 복잡한 판정을 적용합니다. 배경이 대부분인 영상에서 비용을 줄이지만 초기에 버린 얼굴은 복구하지 못합니다.
   flow:
     name: 광류 추정
     english: Optical Flow
@@ -122,39 +138,50 @@ nodes:
     parents: [tracking]
     foundation: [tracking]
     representative: event.flow
+    summary: 연속 영상 사이에서 밝기 패턴이 이동한 방향과 크기를 추정합니다. 물체 이동뿐 아니라 카메라 이동과 그림자 변화도 영상 속 흐름을 만듭니다.
+    detail: |-
+      작은 변위와 밝기 보존 아래 $I_xu+I_yv+I_t=0$입니다. 밝기 $I$의 공간 편미분은 화소당, 시간 편미분은 초당 변화량이며 $u,v$는 초당 화소 이동입니다. 식 하나만으로 두 성분이 결정되지는 않습니다.
   rcnn:
-    name: R-CNN
+    name: 영역 기반 합성곱 신경망
     kind: topic
     nature: method
     fields: [vision]
-    parents: [recognition]
-    development: [faster-rcnn]
+    parents: [detect]
+    development: [cv.fast]
     representative: event.rcnn
+    summary: 영상에서 물체 후보 구역을 추출한 뒤 각각의 크기를 맞춰 합성곱 특징으로 분류합니다. 서로 겹치는 구역의 계산을 반복하는 비용이 큽니다.
+    english: R-CNN
   faster-rcnn:
-    name: Faster R-CNN
+    name: 영역 제안망 기반 검출기
     kind: topic
     nature: method
     fields: [vision]
-    parents: [recognition]
+    parents: [detect]
     development: [mask-rcnn]
     representative: event.faster-rcnn
+    summary: 영역 제안망이 특징 지도에서 후보 위치를 찾고 같은 특징으로 종류와 경계를 추정합니다. 후보 생성까지 신경망으로 학습해 별도 탐색 비용을 줄입니다.
+    english: Faster R-CNN
   yolo:
     name: YOLO
     english: You Only Look Once
     kind: topic
     nature: method
     fields: [vision]
-    parents: [recognition]
+    parents: [detect]
     representative: event.yolo
+    summary: 한 번의 신경망 평가로 여러 위치의 경계 상자와 범주 점수를 함께 예측합니다. 실시간 응용에서는 작은 물체의 검출률과 입력 해상도를 함께 검토합니다.
   residual:
     name: 잔차 연결
     english: Residual Connection
     kind: topic
     nature: method
-    fields: [vision]
-    parents: [features]
+    fields: [vision, ai]
+    parents: [features, deep-learning]
     foundation: [alphazero, mask-rcnn]
     representative: event.residual
+    summary: 입력을 우회시켜 층의 출력에 더함으로써 깊은 모형에서도 항등 변환에 가까운 함수를 배우기 쉽게 합니다. 더할 두 텐서의 차원이 다르면 투영으로 맞춥니다.
+    detail: |-
+      입력 $x$와 같은 크기의 잔차 함수 $F$에 대해 출력은 $y=x+F(x)$입니다. $F(x)=0$이면 입력이 그대로 전달됩니다.
   segmentation:
     name: 의미 분할
     english: Semantic Segmentation
@@ -164,21 +191,26 @@ nodes:
     parents: [processing, image-seg]
     foundation: [unet, sam]
     representative: event.segmentation
+    summary: 모든 화소에 도로와 사람 같은 범주를 붙입니다. 한 범주의 총면적을 알기 쉽지만 같은 종류의 이웃 물체를 각각 구별하지는 않습니다.
   unet:
-    name: U-Net
+    name: 유넷
     kind: topic
     nature: method
     fields: [vision]
-    parents: [processing]
+    parents: [processing, image-seg]
     foundation: [diffusion]
     representative: event.unet
+    summary: 해상도를 줄이며 얻은 문맥과 앞 층의 고해상도 특징을 복원 단계에서 결합합니다. 의료 영상처럼 작은 구조의 위치와 의미를 모두 보존해야 할 때 씁니다.
+    english: U-Net
   mask-rcnn:
-    name: Mask R-CNN
+    name: 마스크 R-CNN
     kind: topic
     nature: method
     fields: [vision]
-    parents: [recognition]
+    parents: [detect, cv.instance]
     representative: event.mask-rcnn
+    summary: 검출된 영역마다 물체의 마스크를 추가 예측합니다. 특징을 모을 때 좌표 반올림으로 생기는 어긋남을 줄여 화소 경계를 맞춥니다.
+    english: Mask R-CNN
   vit:
     name: 비전 트랜스포머
     english: Vision Transformer
@@ -189,6 +221,7 @@ nodes:
     parents: [features]
     foundation: [sam]
     representative: event.vit
+    summary: 영상을 패치열로 나눠 위치 정보와 함께 트랜스포머에 넣습니다. 멀리 떨어진 단서를 결합할 수 있지만 패치를 작게 하면 비교할 쌍이 급증합니다.
   nerf:
     name: 신경 복사장
     english: Neural Radiance Fields
@@ -199,6 +232,7 @@ nodes:
     parents: [vision3d]
     related: [splatting]
     representative: event.nerf
+    summary: '공간 위치에서 밀도를, 위치와 시선 방향에서 색을 예측한 뒤 광선을 따라 합성합니다. 여러 사진에서 보지 못한 시점을 그리지만 관측이 부족한 곳은 불확실합니다.'
   splatting:
     name: 가우시안 스플래팅
     english: 3D Gaussian Splatting
@@ -208,6 +242,7 @@ nodes:
     aliases: [3DGS]
     parents: [vision3d]
     representative: event.splatting
+    summary: '위치와 모양, 색과 불투명도를 가진 3차원 가우스 요소를 화면에 투영해 합성합니다. 빠르게 시점을 바꿀 수 있지만 요소 수에 따른 메모리 비용이 있습니다.'
   sam:
     name: 프롬프트 분할
     english: Segment Anything Model
@@ -215,8 +250,9 @@ nodes:
     nature: method
     fields: [vision]
     aliases: [SAM]
-    parents: [processing]
+    parents: [processing, image-seg]
     representative: event.sam
+    summary: 점이나 상자 같은 단서를 입력해 원하는 영역의 마스크를 얻습니다. 한 점이 물체 전체와 일부분을 모두 가리킬 수 있어 여러 후보가 나올 수 있습니다.
   pointnet:
     name: 점군 신경망
     english: PointNet
@@ -225,6 +261,7 @@ nodes:
     fields: [vision]
     parents: [vision3d]
     representative: event.pointnet
+    summary: 점마다 같은 함수를 적용하고 순서에 무관한 최댓값 집계로 전체 모양을 표현합니다. 순서를 정할 필요 없이 점군을 분류하거나 점별 표지를 예측합니다.
   sort:
     name: SORT
     english: Simple Online and Realtime Tracking
@@ -234,13 +271,16 @@ nodes:
     parents: [tracking]
     development: [deep-sort]
     representative: event.sort
+    summary: 칼만 필터로 다음 경계 상자를 예측하고 검출 상자와 일대일로 짝지어 추적합니다. 오랫동안 가려지면 위치만으로 같은 대상을 찾기 어렵습니다.
   deep-sort:
-    name: Deep SORT
+    name: 심층 외형 특징 기반 추적기
     kind: topic
     nature: algorithm
     fields: [vision]
     parents: [tracking]
     representative: event.deep-sort
+    summary: 운동 예측과 함께 외형의 유사도를 써서 재등장한 대상을 구별합니다. 비슷한 복장을 한 사람이 많은 경우 외형 단서도 모호해질 수 있습니다.
+    english: Deep SORT
   vision-intro:
     name: 컴퓨터 비전 개론
     english: Introduction to Computer Vision
@@ -251,6 +291,8 @@ nodes:
     summary: 픽셀에서 장면의 구조와 의미를 복원하는 역문제를 살핍니다. 투영·분할·인식의 출력과 오차를 비교해 검사 시스템의 처리 단계를 정합니다.
     related: [imaging, recognition]
     representative: event.vision3d
+    detail: |-
+      면적이 작은 결함을 찾는 문제라면 제품의 종류를 알아내는 분류기만으로는 부족합니다. 촬영 시 결함이 몇 화소에 걸쳐 나타나는지부터 살핀 뒤 검출과 분할의 오차를 구분합니다.
   image-seg:
     name: 영상 분할
     english: Image Segmentation
@@ -262,6 +304,8 @@ nodes:
     related: [recognition]
     application: [inspection]
     representative: event.segmentation
+    detail: |-
+      픽셀 면적으로 결함을 정량화할 때는 카메라 기울기로 위치마다 달라지는 축척을 먼저 보정합니다. 경계가 한 화소만 달라도 가늘고 긴 흠집에서는 상대 면적 오차가 커집니다.
   pose:
     name: 자세 추정
     english: Pose Estimation
@@ -272,6 +316,8 @@ nodes:
     summary: 관측된 특징에서 물체의 위치와 방향을 복원합니다. 좌표 대응과 재투영 오차를 이용해 로봇이 집을 부품의 자세를 구합니다.
     application: [manipulation]
     representative: milestone.pose
+    detail: |-
+      물체 기준점을 카메라로 옮긴 결과와 카메라를 기준 물체로 옮기는 변환은 서로 역관계입니다. 로봇 명령으로 연결할 때 두 좌표계의 방향과 길이 단위를 명시합니다.
   inspection:
     name: 산업용 비전
     english: Industrial Machine Vision
@@ -282,6 +328,8 @@ nodes:
     application: [quality]
     keywords: [머신비전, Machine Vision]
     representative: history.inspection
+    detail: |-
+      화면에서 물체의 속력이 $v$ 화소/s이고 노출 시간이 $t$초라면 등속 이동 중 번짐은 약 $vt$ 화소입니다. 노출을 짧게 할 때는 줄어드는 광량과 잡음도 함께 살핍니다.
   color:
     name: 색상 및 영상 표현
     english: Color and Image Representation
@@ -289,6 +337,7 @@ nodes:
     nature: theory
     fields: [vision]
     parents: [processing]
+    summary: 화소의 밝기와 색을 여러 채널의 수치로 표현합니다. 표시용 삼원색과 색을 기준으로 분리하기 쉬운 표현은 서로 다른 작업에 유리합니다.
   classify:
     name: 영상 분류
     english: Image Classification
@@ -297,6 +346,7 @@ nodes:
     fields: [vision]
     parents: [recognition]
     representative: event.recognition
+    summary: 영상 전체에 범주 점수를 부여합니다. 불량품 여부를 알 수 있어도 어느 부분이 불량인지 알려면 위치를 추정하는 별도 출력이 필요합니다.
   detect:
     name: 객체 검출
     english: Object Detection
@@ -305,6 +355,7 @@ nodes:
     fields: [vision]
     parents: [recognition]
     representative: event.rcnn
+    summary: 각 물체의 종류와 위치를 상자 등으로 예측합니다. 같은 물체에 상자가 여러 개 나오는 중복과 실제로 가까운 두 물체를 구별해야 합니다.
   multiview:
     name: 다중 시점 기하
     english: Multiple View Geometry
@@ -312,6 +363,7 @@ nodes:
     nature: theory
     fields: [vision]
     parents: [vision3d]
+    summary: 여러 관점의 영상에서 대응점을 찾아 공간 구조와 카메라 관계를 추정합니다. 기준 길이가 없는 단안 영상에서는 절대 척도가 결정되지 않을 수 있습니다.
   stereo:
     name: 스테레오 비전
     english: Stereo Vision
@@ -319,6 +371,7 @@ nodes:
     nature: method
     fields: [vision]
     parents: [vision3d]
+    summary: 기준선이 알려진 두 카메라의 시차를 이용해 깊이를 구합니다. 무늬가 없는 표면에서는 어느 점끼리 짝인지 정하기 어렵습니다.
   cloud:
     name: 포인트 클라우드 처리
     english: Point Cloud Processing
@@ -327,6 +380,7 @@ nodes:
     fields: [vision]
     parents: [vision3d]
     representative: event.pointnet
+    summary: 공간의 표본점을 필터링하고 국소 표면을 추정해 여러 관측을 같은 좌표계에 맞춥니다. 관측 밀도가 달라지면 이웃을 고르는 거리도 검토합니다.
 events:
   event.imaging:
     year: 1435
@@ -355,19 +409,19 @@ events:
   event.camera:
     year: 2000
     text: 장정유가 여러 각도에서 촬영한 평면 패턴으로 카메라 매개변수를 추정하는 방법을 발표했다.
-    knowledge: [camera]
+    knowledge: [camera, cv.calib]
     sources: [https://www.microsoft.com/en-us/research/publication/a-flexible-new-technique-for-camera-calibration/]
     stage: development
   event.features:
     year: 1999
     text: 데이비드 로가 크기 변화에 강한 국소 특징을 이용해 물체를 인식하는 방법을 발표했다.
-    knowledge: [features]
+    knowledge: [features, cv.sift]
     sources: [https://www.cs.ubc.ca/~lowe/papers/iccv99.pdf]
     stage: development
   event.tracking:
     year: 1981
     text: 루커스와 카나데가 두 영상의 대응 위치를 반복해서 찾는 영상 정합 방법을 제안했다.
-    knowledge: [tracking]
+    knowledge: [tracking, cv.lk]
     sources: [https://publications.ri.cmu.edu/an-iterative-image-registration-technique-with-an-application-to-stereo-vision-ijcai]
     stage: development
   event.digitization:
@@ -439,7 +493,7 @@ events:
   event.mask-rcnn:
     year: 2017
     text: 물체를 둘러싼 사각형뿐 아니라 각 물체가 차지하는 픽셀도 예측하도록 검출기를 확장했다.
-    knowledge: [mask-rcnn]
+    knowledge: [mask-rcnn, cv.instance]
     sources: [https://arxiv.org/abs/1703.06870]
     stage: development
   event.vit:

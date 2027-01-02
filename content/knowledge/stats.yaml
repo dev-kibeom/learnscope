@@ -1,5 +1,6 @@
 nodes:
   math-stats:
+    detail: '동일한 모수의 두 추정량을 비교할 때 반복 표집의 평균만 보면 불안정한 추정량도 좋아 보인다. 어떤 오차를 얼마나 무겁게 볼지 손실 함수를 정하면 표본 크기별 위험을 비교할 수 있다.'
     name: 수리통계학
     english: Mathematical Statistics
     kind: subject
@@ -10,6 +11,8 @@ nodes:
     related: [probability, statistics]
     representative: event.hypotheses
   processes:
+    application: [kalman]
+    detail: '어느 시각에서나 동전 앞면의 확률이 절반이어도 매번 새로 던지는 과정과 첫 결과를 계속 복사하는 과정은 다르다. 한 시점의 분포만으로는 시간 의존성을 정할 수 없다.'
     name: 확률과정
     english: Stochastic Processes
     kind: subject
@@ -19,6 +22,7 @@ nodes:
     foundation: [random-signal, timeseries]
     representative: event.markov-chain
   bayesian:
+    detail: '성공과 실패 횟수가 같은 실험이라도 사전 정보에 부여한 무게에 따라 사후 불확실성이 다르다. 소수 관측에서는 여러 사전분포에 대한 예측을 함께 비교하는 것이 유용하다.'
     name: 베이지안 통계
     english: Bayesian Statistics
     kind: subject
@@ -30,6 +34,7 @@ nodes:
     foundation: [estimation]
     representative: event.bayes
   regression:
+    detail: '온도가 높은 날 고장 건수가 많더라도 가동 시간이 함께 늘었다면 온도의 인과 효과로 해석하기 어렵다. 예측 대상과 교란 요인을 구분하고 관측 범위 밖의 외삽을 점검한다.'
     name: 회귀분석
     english: Regression Analysis
     kind: subject
@@ -39,6 +44,7 @@ nodes:
     related: [statistics, ml]
     representative: event.statistics
   multivariate:
+    detail: '길이를 mm에서 m로 바꾸면 공분산에 기반한 주축이 달라질 수 있다. 변동의 절대 크기가 의미 있는지 상대적 변화가 중요한지에 따라 원자료 또는 표준화 자료를 선택한다.'
     name: 다변량 분석
     english: Multivariate Analysis
     kind: subject
@@ -48,6 +54,7 @@ nodes:
     related: [linear, regression]
     representative: history.multivariate
   timeseries:
+    detail: '미래 시점의 관측이 앞 시점의 예측에 섞이지 않도록 기준일을 이동하면서 검증한다. 하루 앞 예측과 한 달 앞 예측은 이용 가능한 관측과 오차의 누적 방식이 다르다.'
     name: 시계열 분석
     english: Time Series Analysis
     kind: subject
@@ -57,6 +64,7 @@ nodes:
     related: [spectral]
     representative: milestone.timeseries.1927
   experiment:
+    detail: '한 인자씩 바꾸면 다른 인자의 수준에 따라 효과가 역전되는 경우를 놓칠 수 있다. 온도와 압력의 조합을 함께 바꾸고 실험 순서를 섞으면 시간 경과에 따른 드리프트와 구별하기 쉽다.'
     name: 실험계획법
     english: Design of Experiments
     kind: subject
@@ -67,6 +75,7 @@ nodes:
     application: [quality]
     representative: milestone.experiment
   nonparam:
+    detail: '표본 $x_1,\ldots,x_n$에서 경험분포 $F_n(t)=\frac1n\sum_{i=1}^n\mathbf1\{x_i\le t\}$는 문턱 $t$ 이하의 비율이다. 지시함수는 조건이 맞으면 1, 아니면 0이다. 분포 모양을 지정하지 않아도 표집의 대표성은 필요하다.'
     name: 비모수 통계
     english: Nonparametric Statistics
     kind: subject
@@ -77,6 +86,8 @@ nodes:
     representative: history.nonparam
   pca:
     name: 주성분 분석
+    summary: 중심을 뺀 관측을 분산이 큰 직교축 순서로 투영한다. 단위를 바꾸면 축도 달라질 수 있고 분산이 큰 방향이 분류에 유리하다는 보장은 없다.
+    detail: '공분산 행렬 $S$와 단위 방향 $u$에서 투영 분산은 $u^TSu$다. 이를 최대로 하는 첫 주축은 가장 큰 고유값에 대응하는 단위 고유벡터다.'
     english: Principal Component Analysis
     kind: topic
     nature: method
@@ -85,6 +96,12 @@ nodes:
     parents: [multivariate]
     representative: history.multivariate
 events:
+  history.bootstrap:
+    year: 1979
+    stage: development
+    text: 에프런이 잭나이프를 재검토한 논문에서 부트스트랩을 제시했다. 통계량의 표집 변동을 해석적으로 구하기 어려울 때 관측 자료에서 다시 뽑아 근사하는 접근이다.
+    knowledge: [np.bootstrap, nonparam, stat.se]
+    sources: [https://doi.org/10.1214/aos/1176344552]
   milestone.experiment:
     year: 1935
     text: 피셔가 실험 설계 원리를 정리한 《The Design of Experiments》를 출간했다.
@@ -101,8 +118,8 @@ events:
     year: 1945
     stage: development
     text: 윌콕슨이 순위를 이용해 관측값을 비교하는 비모수 검정 연구를 발표했다.
-    knowledge: [nonparam]
-    sources: [https://mathshistory.st-andrews.ac.uk//Miller/mathword/w/]
+    knowledge: [nonparam, np.rank, np.signed]
+    sources: [https://www.jstor.org/stable/i350470]
   history.multivariate:
     year: 1901
     stage: development

@@ -49,6 +49,7 @@ desktop(
   "로드맵의 연결 과목과 검색, 최근 열람 순서와 복귀",
   async ({ page, click, shot }) => {
     assert.equal(await page.locator(".gallery").count(), 0);
+    const initialMap = await page.locator(".atlas").innerText();
     await click("수학");
     await click("연결 과목 · 컴퓨터 비전 / 이미지의 기하 →");
     await page.clock.setFixedTime(new Date(2025, 0, 2, 12));
@@ -75,10 +76,8 @@ desktop(
     await click("전체 절 보기");
     await page.locator(".topic").first().click();
     await click("LearnScope");
-    assert.doesNotMatch(
-      await page.locator(".atlas").innerText(),
-      /최근|완료|열람|학습 가능|준비 중/,
-    );
+    // ‘최근접 이웃법’ 등 지식명은 그대로 두고 방문 전후의 지도 표시를 비교한다.
+    assert.equal(await page.locator(".atlas").innerText(), initialMap);
     assert.doesNotMatch(
       await page.locator("main").innerText(),
       /지식 로드맵|최근 열람한 학습|최근 학습 이어보기/,
@@ -212,7 +211,8 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await page.mouse.up();
   assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
   await click("확대");
-  await map.getByRole("button", { name: "Q-Learning", exact: true }).waitFor();
+  const lessonLabel = "Q-Learning 학습 · 표 기반 Q-Learning";
+  await map.getByRole("button", { name: lessonLabel, exact: true }).waitFor();
   const axis = map.locator(".era-axis");
   const top = (await axis.boundingBox())?.y;
   await map.evaluate((el) => (el.scrollTop = el.scrollHeight));
@@ -251,7 +251,7 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   await click("← 전체 지도");
   await page.getByRole("button", { name: "수학", exact: true }).waitFor();
   for (let step = 0; step < 3; step++) await click("확대");
-  await click("Q-Learning");
+  await click(lessonLabel);
   await page.getByRole("heading", { name: "표 기반 Q-Learning", exact: true }).waitFor();
 });
 

@@ -1,0 +1,360 @@
+nodes:
+  wave.sho:
+    name: 단순 조화 진동자
+    english: Simple Harmonic Oscillator
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 평형에서 멀어질수록 비례해서 되돌리는 힘이 커진다. 감쇠와 외력이 없으면 운동에너지와 위치에너지가 주기적으로 교환된다.
+    detail: '질량 $m$(kg), 용수철 상수 $k$(N/m), 변위 $x$(m)에 대해 $m\ddot x+kx=0$이고 고유 각진동수는 $\sqrt{k/m}$ rad/s다.'
+    application: [vibration]
+  wave.resonance:
+    name: 공명
+    english: Resonance
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 주기적으로 에너지를 공급할 때 특정 주파수 부근에서 응답이 두드러지게 커진다. 감쇠가 있으면 응답의 종류에 따라 정점이 고유진동수에서 벗어날 수 있다.
+    aliases: [공진]
+    application: [filters]
+  wave.eq:
+    representative: milestone.waves.1747
+    name: 파동 방정식
+    english: Wave Equation
+    kind: topic
+    nature: theory
+    fields: [physics, algebra]
+    parents: [de.pde, waves]
+    summary: 국소적인 굽음에 따라 변위의 가속도가 정해져 교란이 이웃으로 전파된다. 고정된 끝처럼 경계가 주어지면 허용되는 진동 모드가 달라진다.
+    detail: '균일한 팽팽한 현의 작은 횡변위 $u$는 위치 $x$, 시간 $t$, 전파속력 $c$(m/s)에 대해 $\partial_t^2u=c^2\partial_x^2 u$를 따른다.'
+  wave.phase:
+    name: 파장과 위상속도
+    english: Wavelength and Phase Velocity
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 같은 위상의 인접한 두 마루 사이 거리가 파장이다. 분산 매질에서는 개별 마루를 따라가는 속도와 파동 묶음의 이동 속도가 다를 수 있다.
+    detail: '주파수 $f$(Hz)와 파장 $\lambda$(m)에 대해 위상속력 $v=f\lambda$는 m/s다.'
+  wave.interference:
+    name: 파동의 간섭
+    english: Wave Interference
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 선형 매질에서 겹치는 파동의 변위가 더해진다. 같은 주파수의 파동은 위상차에 따라 진폭을 키우거나 줄인다.
+    application: [optics, wireless]
+  wave.standing:
+    name: 정상파
+    english: Standing Wave
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 진폭과 주파수가 같은 반대 방향 두 파동이 겹치면 움직이지 않는 마디가 생긴다. 양 끝이 고정된 현에는 반파장의 정수배가 들어맞는다.
+  wave.doppler:
+    name: 도플러 효과
+    english: Doppler Effect
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [waves]
+    summary: 파원과 관측자의 상대 운동이 파면을 만나는 빈도를 바꾼다. 소리의 경우 둘이 매질에 대해 어떻게 움직이는지도 중요하다.
+    application: [instruments]
+  em.field:
+    name: 전기장
+    english: Electric Field
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 한 지점에 놓은 정지 시험전하가 받을 전기력을 전하량으로 나눈 벡터다. 음전하에는 장의 반대 방향으로 힘이 작용한다.
+    detail: '전기장 $\mathbf E$에서 전하 $q$(C)의 전기력은 $\mathbf F=q\mathbf E$다. 전기장 단위는 N/C 또는 V/m다.'
+  em.coulomb:
+    name: 쿨롱 법칙
+    english: Coulomb's Law
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 진공에서 정지한 두 점전하 사이 힘은 거리가 두 배가 되면 4분의 1로 줄어든다. 같은 부호면 밀고 다른 부호면 당긴다.
+    detail: '거리 $r$인 전하 $q_1,q_2$의 힘 크기는 $F=|q_1q_2|/(4\pi\varepsilon_0r^2)$다. $\varepsilon_0$는 진공 유전율(F/m)이다.'
+  em.gauss:
+    name: 가우스 법칙
+    english: Gauss's Law
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 닫힌 면을 통과해 나가는 순전기선속은 내부 전하로 결정된다. 구대칭이면 같은 반지름에서 장의 크기가 같아 면적만으로 계산할 수 있다.
+    detail: '$\oint \mathbf E\cdot d\mathbf A=Q/\varepsilon_0$에서 $\mathbf E$는 전기장, $d\mathbf A$는 바깥 방향 면적 요소, $Q$는 내부 총전하, $\varepsilon_0$는 진공 유전율이다.'
+  em.potential:
+    name: 전위
+    english: Electric Potential
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 정전기장에서 단위 전하당 위치에너지다. 기준점을 바꾸면 모든 전위가 함께 이동해도 두 지점 사이의 차이는 유지된다.
+    foundation: [ee.voltage]
+  em.magnetic:
+    name: 자기선속과 자속밀도
+    english: Magnetic Flux and Flux Density
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 면을 수직으로 통과하는 자기장 성분을 면적에 걸쳐 더한다. 자석이 그대로여도 코일의 방향을 바꾸면 선속이 달라진다.
+    detail: '균일한 자속밀도 $B$(T), 평면 면적 $A$(m²), 장과 면 법선의 각 $\theta$에서 $\Phi=BA\cos\theta$의 단위는 Wb다.'
+    foundation: [em.induction]
+  em.lorentz:
+    name: 로런츠 힘
+    english: Lorentz Force
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 움직이는 전하에는 전기력과 속도에 수직인 자기력이 함께 작용한다. 자기력만으로는 입자의 속력 대신 운동 방향이 변한다.
+    detail: '전하 $q$, 속도 $\mathbf v$, 전기장 $\mathbf E$, 자속밀도 $\mathbf B$일 때 힘 $\mathbf F=q(\mathbf E+\mathbf v\times\mathbf B)$의 단위는 N이다.'
+    application: [motors]
+  em.induction:
+    representative: history.induction
+    name: 패러데이 전자기 유도 법칙
+    english: Faraday's Law of Induction
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 회로를 지나는 자기선속이 바뀌면 기전력이 생긴다. 유도 전류의 자기장은 변화에 저항하는 방향을 향한다.
+    detail: '각 감은 선에 같은 선속 $\Phi$(Wb)가 걸리면 $N$회 감은 코일의 기전력은 $\mathcal E=-N\,d\Phi/dt$ V다. $t$는 시간(s)이다.'
+    aliases: [전자기 유도, 패러데이 법칙]
+    application: [ee.ind, ee.emf, ee.induction]
+  em.maxwell:
+    name: 맥스웰 방정식
+    english: Maxwell's Equations
+    kind: topic
+    nature: principle
+    fields: [physics]
+    parents: [electromagnetism]
+    summary: 전하와 전류가 만드는 장, 시간에 따라 변하는 전기장과 자기장의 결합을 네 식으로 묶는다. 변위전류 항 덕분에 축전기 사이에서도 전류 연속성을 설명할 수 있다.
+    detail: '진공에서 파동 속력 $c=1/\sqrt{\mu_0\varepsilon_0}$다. $\mu_0$는 진공 투자율(H/m), $\varepsilon_0$는 진공 유전율(F/m)이다.'
+    application: [wireless, optics]
+  optics.reflect:
+    name: 빛의 반사 법칙
+    english: Law of Reflection
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [optics]
+    summary: 거울 표면의 법선을 기준으로 입사각과 반사각이 같다. 거친 표면에서는 각 지점의 법선이 달라 여러 방향으로 빛이 퍼진다.
+    application: [ray]
+  optics.snell:
+    name: 스넬의 굴절 법칙
+    english: Snell's Law
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [optics]
+    summary: 빛이 서로 다른 등방 매질을 지날 때 위상속도가 바뀌어 진행 방향이 꺾일 수 있다. 굴절률이 더 큰 쪽에서는 광선이 법선에 더 가깝다.
+    detail: '굴절률 $n_1,n_2$와 법선 기준 입사각·굴절각 $\theta_1,\theta_2$에 대해 $n_1\sin\theta_1=n_2\sin\theta_2$다.'
+    application: [ray]
+  optics.tir:
+    name: 전반사
+    english: Total Internal Reflection
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [optics]
+    summary: 빛이 높은 굴절률에서 낮은 굴절률로 갈 때 임계각을 넘으면 진행하는 굴절광이 사라진다. 광섬유 안에 빛을 가두는 원리다.
+    application: [link]
+  optics.lens:
+    related: [cv.pinhole]
+    name: 얇은 렌즈
+    english: Thin Lens
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [optics]
+    summary: 렌즈 두께를 무시하고 광축에 가까운 광선이 어디에 모이는지 근사한다. 가까운 물체에 초점을 맞추면 실상이 맺히는 거리가 길어진다.
+    detail: '실물체와 실상의 거리를 양으로 두면 $1/f=1/d_o+1/d_i$다. 초점거리 $f$, 물체거리 $d_o$, 상거리 $d_i$는 같은 길이 단위를 쓴다.'
+    application: [camera]
+  optics.diffraction:
+    name: 회절
+    english: Diffraction
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [optics]
+    summary: 유한한 구멍을 지난 빛이 여러 방향으로 퍼진다. 조리개를 좁히면 기하학적 흐림을 줄여도 회절 때문에 작은 세부를 잃을 수 있다.
+    detail: '폭 $a$인 단일 틈에 파장 $\lambda$의 평면파가 수직 입사할 때 원거리 첫 어두운 각 $\theta$는 $a\sin\theta=\lambda$를 만족한다.'
+    application: [inspection]
+  optics.polar:
+    name: 편광
+    english: Polarization of Light
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [optics]
+    summary: 빛의 진행에 수직인 전기장 방향이 시간에 따라 그리는 형태다. 편광 필터를 돌려 표면 반사를 약화하면 검사 대상의 무늬가 선명해질 수 있다.
+    application: [inspection]
+  rel.special:
+    representative: milestone.relativity
+    name: 특수상대성이론
+    english: Special Relativity
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [relativity]
+    summary: 모든 관성계에서 물리 법칙이 같은 형식을 가지며 진공 광속이 일정하다. 떨어진 사건의 동시성은 기준계에 따라 달라질 수 있다.
+  rel.interval:
+    name: 시공간 간격
+    english: Spacetime Interval
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [rel.special]
+    summary: 관성계마다 시간 차와 거리 차를 다르게 재더라도 일정한 이차 결합이 남는다. 부호와 영 여부로 두 사건의 인과적 연결 가능성을 분류한다.
+    detail: '시간 항을 양으로 두면 $s^2=c^2\Delta t^2-\lVert\Delta\mathbf x\rVert^2$다. $c$는 광속, $\Delta t$는 시간 차, $\Delta\mathbf x$는 공간 변위다.'
+  rel.lorentz:
+    name: 로런츠 변환
+    english: Lorentz Transformation
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [rel.special]
+    summary: 서로 일정한 속도로 움직이는 관성계의 시공간 좌표를 바꾼다. 시간 좌표에도 위치 차가 섞여 시공간 간격이 보존된다.
+    detail: '원점이 시각 0에서 일치하고 상대속도 $v$가 $x$축 방향이면 $x''=\gamma(x-vt)$, $t''=\gamma(t-vx/c^2)$다. $c$는 광속, $\gamma=(1-v^2/c^2)^{-1/2}$이며 $|v|<c$다.'
+  rel.time:
+    name: 운동에 의한 시간 지연
+    english: Kinematic Time Dilation
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [rel.special]
+    summary: 한 시계가 기록한 두 사건 사이의 고유시간은 그 시계가 움직인다고 보는 관성계의 좌표시간보다 짧다.
+    detail: '일정한 속력 $v$와 광속 $c$에 대해 고유시간 $\Delta\tau=\Delta t\sqrt{1-v^2/c^2}$다. $\Delta t$는 관찰자의 좌표시간 차다.'
+  rel.energy:
+    name: 질량과 에너지의 등가성
+    english: Mass–Energy Equivalence
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [rel.special]
+    summary: 정지한 물체도 질량에 비례하는 에너지를 지닌다. 결합할 때 외부로 에너지를 방출하면 남은 계의 질량은 감소한다.
+    detail: '질량 $m$(kg)과 진공 광속 $c$(m/s)에 대해 정지 에너지 $E_0=mc^2$는 J다.'
+  rel.general:
+    representative: history.general
+    name: 일반상대성이론
+    english: General Relativity
+    kind: topic
+    nature: theory
+    fields: [physics]
+    parents: [relativity]
+    summary: 물질과 에너지가 시공간의 기하와 연결된다. 중력 이외의 힘을 받지 않는 작은 시험 물체는 그 기하가 정하는 측지선을 따르며 빛의 경로도 휜다.
+    related: [riemann]
+  rel.eq:
+    name: 등가원리
+    english: Equivalence Principle
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [rel.general]
+    summary: 자유낙하하는 작은 실험실에서는 국소적으로 중력이 없는 관성계의 법칙을 적용할 수 있다. 넓은 영역에서 두 물체의 상대 가속도로 나타나는 조석 효과는 남는다.
+  qm.wave:
+    representative: history.wave-mechanics
+    name: 파동함수
+    english: Wave Function
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [quantum]
+    summary: 위치 표현에서 순수 양자 상태를 복소 진폭으로 나타낸다. 진폭의 상대 위상은 경로를 합칠 때 간섭에 영향을 준다.
+    detail: '입자 하나의 정규화 조건은 $\int |\psi(\mathbf r,t)|^2\,d^3r=1$이다. $\mathbf r$은 공간 위치, $t$는 시각이며 적분은 공간 전체에 걸친다.'
+  qm.born:
+    name: 보른 규칙
+    english: Born Rule
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [quantum]
+    summary: 측정 결과에 대응하는 진폭의 절댓값 제곱으로 확률을 구한다. 구별할 수 없는 경로는 확률을 더하기 전에 진폭부터 합친다.
+    detail: '정규화된 상태 $\psi$를 정규직교 기저에서 측정할 때 기저 벡터 $u$의 확률은 $|\langle u,\psi\rangle|^2$다.'
+  qm.observable:
+    name: 관측가능량
+    english: Observable
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [quantum]
+    summary: 위치나 에너지처럼 측정할 물리량을 자기수반 연산자로 나타낸다. 이산 스펙트럼에서는 대응하는 고유값들이 측정 결과의 후보가 된다.
+    related: [math.eigen]
+  qm.schrodinger:
+    representative: history.wave-mechanics
+    name: 슈뢰딩거 방정식
+    english: Schrödinger Equation
+    kind: topic
+    nature: principle
+    fields: [physics]
+    parents: [quantum]
+    summary: 외부와의 측정 상호작용을 따로 두지 않은 닫힌 양자계에서 상태가 시간에 따라 어떻게 변하는지를 정한다.
+    detail: '$i\hbar\partial_t\psi=\hat H\psi$에서 $i$는 허수 단위, $\hbar$는 환산 플랑크 상수(J·s), $\psi$는 상태, $\hat H$는 에너지 연산자, $t$는 시간이다.'
+    related: [phy.hamilton]
+  qm.uncertainty:
+    name: 불확정성 원리
+    english: Uncertainty Principle
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [quantum]
+    summary: 같은 상태를 반복 준비해 얻는 위치와 대응 운동량의 분포 폭을 동시에 임의로 좁힐 수 없다. 측정 장치의 정밀도를 올려도 남는다.
+    detail: '한 축의 위치와 운동량 표준편차 $\sigma_x,\sigma_p$는 $\sigma_x\sigma_p\ge\hbar/2$를 만족한다. $\hbar$는 환산 플랑크 상수다.'
+  qm.spin:
+    name: 스핀
+    english: Spin
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [quantum]
+    summary: 공간을 도는 궤도와 별도로 입자가 지니는 내재 각운동량이다. 전자의 스핀을 한 축으로 측정하면 두 결과만 가능하다.
+  qm.tunnel:
+    name: 양자 터널링
+    english: Quantum Tunnelling
+    kind: concept
+    nature: theory
+    fields: [physics]
+    parents: [quantum]
+    summary: 입자 에너지보다 높은 유한 장벽에서도 파동함수가 장벽 내부로 이어져 반대쪽에 도달할 확률이 생긴다. 장벽 폭의 영향이 커 미세 거리 측정에 쓴다.
+    application: [semiconductor]
+  qm.pauli:
+    name: 파울리 배타 원리
+    english: Pauli Exclusion Principle
+    kind: concept
+    nature: principle
+    fields: [physics]
+    parents: [quantum]
+    summary: 동일한 페르미 입자 둘은 같은 단일입자 상태를 차지할 수 없다. 원자에서 전자가 여러 껍질로 나뉘어 채워지는 이유다.
+    foundation: [statmech.fermi]
+references:
+  guide.fields.waves:
+    text: 파인만 I권의 조화 진동, 공명, 파동과 MIT 진동 및 파동 강의.
+    knowledge: [waves, wave.sho, wave.resonance, wave.eq, wave.phase, wave.interference, wave.standing, wave.doppler]
+    sources: [https://www.feynmanlectures.caltech.edu/I_toc.html, https://ocw.mit.edu/courses/8-03sc-physics-iii-vibrations-and-waves-fall-2016/]
+  guide.fields.electromagnetism:
+    text: 파인만 강의 II권의 전기장, 자기장, 유도, 맥스웰 방정식과 에너지 흐름.
+    knowledge: [electromagnetism, em.field, em.coulomb, em.gauss, em.potential, em.magnetic, em.lorentz, em.induction, em.maxwell]
+    sources: [https://www.feynmanlectures.caltech.edu/II_toc.html]
+  guide.fields.optics:
+    text: 파인만 I권의 기하광학, 간섭, 회절 및 편광.
+    knowledge: [optics, optics.reflect, optics.snell, optics.tir, optics.lens, optics.diffraction, optics.polar]
+    sources: [https://www.feynmanlectures.caltech.edu/I_toc.html]
+  guide.fields.relativity:
+    text: 막스 플랑크 중력물리연구소 Einstein Online의 특수·일반상대론과 통의 일반상대론 강의.
+    knowledge: [relativity, rel.special, rel.interval, rel.lorentz, rel.time, rel.energy, rel.general, rel.eq]
+    sources: [https://www.einstein-online.info/en/elementary/, https://www.damtp.cam.ac.uk/user/tong/gr.html]
+  guide.fields.quantum:
+    text: 파인만 III권의 확률 진폭, 두 상태계와 슈뢰딩거 방정식 및 MIT 양자물리 강의.
+    knowledge: [quantum, qm.wave, qm.born, qm.observable, qm.schrodinger, qm.uncertainty, qm.spin, qm.tunnel, qm.pauli]
+    sources: [https://www.feynmanlectures.caltech.edu/III_toc.html, https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/]

@@ -1,0 +1,835 @@
+nodes:
+  cs.bit:
+    name: 비트와 위치 기수법
+    english: Binary Representation
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [intro-cs, architecture]
+    summary: 두 상태로 한 비트를 나타내고 자리마다 두 배씩 큰 가중치를 줍니다. 같은 비트열을 숫자나 명령으로 읽는 것은 표현 규칙에 달려 있습니다.
+    detail: '하위 자리부터 $b_i\in\{0,1\}$이면 부호 없는 $n$비트 정수는 $\sum_{i=0}^{n-1} b_i 2^i$입니다.'
+  cs.complement:
+    name: 2의 보수 표현
+    english: Two's Complement
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [intro-cs, architecture]
+    summary: 최상위 자리의 가중치를 음수로 두어 덧셈 회로를 부호 있는 정수에도 씁니다. 가장 작은 음수의 절댓값은 같은 폭의 양수로 표현되지 않습니다.
+    detail: '폭이 $n$비트면 정수 범위는 $-2^{n-1}$부터 $2^{n-1}-1$까지입니다.'
+  cs.float:
+    name: 부동소수점
+    english: Floating Point
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [intro-cs, architecture]
+    summary: 유효 숫자와 지수를 분리해 크기가 크게 다른 수를 제한된 비트에 담습니다. 표현할 수 있는 값의 간격이 달라서 큰 수에 작은 수를 더한 효과가 사라질 수 있습니다.
+    detail: '정규화된 이진수는 $(-1)^s(1+f)2^e$입니다. $s$는 부호 비트, $0\le f<1$은 소수 부분, $e$는 편향을 제거한 지수입니다.'
+    application: [numerical]
+  cs.cpu:
+    name: 중앙처리장치
+    english: Central Processing Unit
+    kind: topic
+    nature: hardware
+    fields: [cs]
+    parents: [architecture]
+    summary: 프로그램 카운터가 가리키는 명령을 가져와 해독하고 필요한 연산을 지시합니다. 실행 결과를 레지스터나 메모리에 기록해 다음 명령에 넘깁니다.
+    aliases: [CPU]
+    related: [microprocessor]
+  cs.register:
+    name: 프로세서 레지스터
+    english: Processor Register
+    kind: concept
+    nature: hardware
+    fields: [cs]
+    parents: [architecture]
+    summary: 실행에 자주 쓰는 피연산자나 제어 상태를 CPU 내부에 보관합니다. 개수가 한정돼 동시에 필요한 값이 많으면 일부를 메모리로 옮겨야 합니다.
+  cs.pipeline:
+    name: 명령어 파이프라이닝
+    english: Instruction Pipelining
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [architecture]
+    summary: 여러 명령의 인출과 실행 단계를 겹쳐 처리량을 높입니다. 뒤 명령이 앞 명령의 결과를 기다리거나 분기 예측이 빗나가면 빈 사이클이 생깁니다.
+    detail: 정지 없이 한 사이클에 한 단계씩 나아가는 $k$단 구조에서 $n$개 명령에 $k+n-1$사이클이 듭니다.
+  cs.cache:
+    name: 캐시 메모리
+    english: Cache Memory
+    kind: topic
+    nature: hardware
+    fields: [cs]
+    parents: [architecture]
+    summary: 다시 읽을 가능성이 큰 데이터 블록을 처리기에 가까운 작은 저장소에 둡니다. 연속 배열을 순서대로 읽으면 한 블록에서 여러 값을 얻을 수 있습니다.
+    detail: '먼저 캐시를 확인하는 단일 계층에서 평균 접근 시간은 $t_h+m t_p$입니다. $t_h$는 조회 시간, $m$은 미스 비율, $t_p$는 미스 때 추가되는 평균 시간입니다.'
+  cs.locality:
+    name: 참조 지역성
+    english: Locality of Reference
+    kind: concept
+    nature: principle
+    fields: [cs]
+    parents: [architecture]
+    summary: 최근 접근한 위치를 재사용하는 시간 지역성과 인접 주소를 이어 읽는 공간 지역성을 구분합니다. 행렬을 작은 블록으로 나누면 작업 구간을 캐시에 유지하기 쉽습니다.
+    foundation: [cs.cache]
+    application: [db.buffer]
+  cs.adt:
+    name: 추상 자료형
+    english: Abstract Data Type
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [intro-cs, structures]
+    summary: 저장 방식과 분리해 허용한 연산과 그 결과를 규정합니다. 스택에서 마지막에 넣은 값을 먼저 꺼낸다는 약속을 지키면 내부 표현을 바꿀 수 있습니다.
+    aliases: [ADT]
+  cs.array:
+    name: 배열
+    english: Array
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 같은 폭의 원소를 연속된 위치에 놓아 번호에서 주소를 바로 계산합니다. 순서를 보존하며 중간에 삽입하려면 뒤 원소를 옮길 수 있습니다.
+    detail: 시작 주소 $B$에서 원소 폭이 $w$바이트이면 0부터 센 $i$번째 원소의 바이트 주소는 $B+iw$입니다.
+  cs.list:
+    name: 연결 리스트
+    english: Linked List
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 각 노드가 다음 노드의 위치를 저장해 흩어진 원소를 순서대로 잇습니다. 앞 노드를 알고 있으면 삽입은 간단하지만 번호만으로 찾으려면 링크를 따라가야 합니다.
+  cs.stack:
+    name: 스택
+    english: Stack
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 최근에 넣은 항목부터 꺼내는 후입선출 구조입니다. 괄호 짝을 검사할 때 가장 최근의 열린 괄호와 닫는 괄호를 대조합니다.
+    aliases: [LIFO]
+    foundation: [cs.dfs]
+    application: [prog.frame]
+  cs.queue:
+    name: 큐
+    english: Queue
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 먼저 넣은 항목부터 처리합니다. 고정 배열을 원형으로 쓰면 앞을 꺼낼 때 남은 항목을 옮기지 않고 양 끝 위치만 갱신할 수 있습니다.
+    aliases: [FIFO]
+    foundation: [cs.bfs]
+  cs.hash:
+    name: 해시 테이블
+    english: Hash Table
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 키를 저장 위치로 변환하고 같은 위치를 얻은 키끼리는 비교로 구별합니다. 분포가 한쪽으로 쏠리면 조회에 필요한 비교가 늘어납니다.
+    detail: 버킷 수 $m$에 키 $n$개면 적재율은 $\alpha=n/m$입니다. 균등하게 분배되는 체이닝에서 평균 검색 비용은 $O(1+\alpha)$입니다.
+    application: [db.hash]
+  cs.bst:
+    name: 이진 탐색 트리
+    english: Binary Search Tree
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: '서로 다른 키를 기준으로 왼쪽에는 더 작은 키, 오른쪽에는 더 큰 키를 둡니다. 높이에 비례해 탐색하므로 한쪽으로 치우치면 순차 탐색만큼 느려집니다.'
+    aliases: [BST]
+  cs.avl:
+    name: AVL 트리
+    english: AVL Tree
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    summary: 각 노드의 두 자식 트리 높이 차이를 1 이하로 유지합니다. 갱신 뒤 불균형한 부분을 회전하면 순서를 보존하면서 탐색 높이를 로그 규모로 제한합니다.
+    parents: [cs.bst]
+  cs.priority:
+    name: 우선순위 큐
+    english: Priority Queue
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: 도착 순서와 무관하게 우선순위가 가장 높은 항목을 먼저 꺼냅니다. 사건 시각이 가장 이른 항목을 선택하는 모의실험에도 사용합니다.
+    application: [cs.dijkstra]
+  cs.heap:
+    name: 이진 힙
+    english: Binary Heap
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [structures]
+    summary: '완전 이진 트리에서 부모가 자식보다 크지 않게 두면 루트에 최솟값이 옵니다. 삽입한 값을 위로, 루트를 교체한 값을 아래로 이동해 순서를 복구합니다.'
+    foundation: [cs.priority]
+  cs.order:
+    name: 점근적 상한
+    english: Big O Notation
+    kind: concept
+    nature: theory
+    fields: [cs, algebra]
+    parents: [algorithms, discrete]
+    summary: 입력이 충분히 클 때 비용이 기준 함수의 상수배 이하로 자라는지 나타냅니다. 느슨한 상한도 가능해 실제 증가율을 정확히 정하는 표기는 아닙니다.
+    detail: '음이 아닌 비용 $T(n)$이 $O(g(n))$이면 어떤 $c>0,n_0$가 있어 모든 입력 크기 $n\ge n_0$에서 $T(n)\le c g(n)$입니다.'
+    aliases: [빅오, Big O]
+  cs.amortized:
+    name: 분할 상환 분석
+    english: Amortized Analysis
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [algorithms]
+    summary: 한 연산이 가끔 크게 비싸져도 연산열 전체의 비용을 횟수로 나눠 보장치를 구합니다. 배열 용량을 두 배로 늘리며 끝에 추가하면 복사 총량은 추가 횟수에 선형입니다.
+  cs.binary:
+    name: 이진 탐색
+    english: Binary Search
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: 정렬된 구간의 가운데 값과 목표를 비교해 불가능한 절반을 제외합니다. 중간 위치에 바로 접근하는 배열에서 비교 횟수가 길이의 로그만큼 증가합니다.
+    aliases: [이분 탐색]
+  cs.divide:
+    name: 분할 정복
+    english: Divide and Conquer
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [algorithms]
+    summary: 문제를 작은 같은 종류의 문제로 나누고 각각의 답을 조합합니다. 분할의 균형과 합치는 비용이 전체 시간에 영향을 줍니다.
+    foundation: [cs.merge, fft]
+  cs.merge:
+    name: 병합 정렬
+    english: Merge Sort
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: 양쪽 절반을 정렬한 뒤 각각의 맨 앞에서 작은 값을 차례로 옮깁니다. 값이 같을 때 왼쪽부터 옮기면 원래 순서도 보존됩니다.
+    detail: 원소 수 $n$이 2의 거듭제곱이고 병합이 선형 시간이면 $T(n)=2T(n/2)+\Theta(n)$이므로 전체 시간은 $\Theta(n\log n)$입니다.
+  cs.greedy:
+    name: 탐욕 알고리즘
+    english: Greedy Algorithm
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [algorithms]
+    summary: 지금 가장 유리한 선택을 확정하고 남은 문제를 풉니다. 그 선택을 포함해도 최적해를 얻을 수 있다는 교환 논증 등이 있어야 전체 최적성을 주장할 수 있습니다.
+    foundation: [cs.dijkstra]
+  cs.traversal:
+    name: 그래프 순회
+    english: Graph Traversal
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [algorithms]
+    summary: 시작 정점에서 간선을 따라 도달 가능한 정점을 방문합니다. 방문 기록을 남겨 순환하는 경로에서 같은 정점을 계속 처리하는 일을 막습니다.
+    related: [graph]
+  cs.bfs:
+    name: 너비 우선 탐색
+    english: Breadth-First Search
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [cs.traversal]
+    summary: 큐에 발견한 정점을 넣어 시작점에서 적은 수의 간선으로 닿는 정점부터 방문합니다. 모든 이동 비용이 같으면 처음 발견한 경로가 최단 경로입니다.
+    aliases: [BFS]
+  cs.dfs:
+    name: 깊이 우선 탐색
+    english: Depth-First Search
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [cs.traversal]
+    summary: 갈 수 있는 가지를 먼저 깊이 따라간 뒤 막히면 직전 갈림길로 돌아갑니다. 탐색이 끝난 순서를 이용해 순환 없는 의존 그래프에서 작업 순서를 정할 수 있습니다.
+    aliases: [DFS]
+  cs.dijkstra:
+    name: 데이크스트라 알고리즘
+    english: Dijkstra's Algorithm
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: 시작점까지의 잠정 거리가 가장 짧은 미확정 정점을 골라 거리를 확정합니다. 남은 경로가 거리를 줄이지 않는다는 논리에 음이 아닌 간선 비용이 필요합니다.
+    detail: '확정 정점 $u$에서 이웃 $v$로 비용 $w(u,v)$에 이동할 때 잠정 거리를 $d(v)\leftarrow\min\{d(v),d(u)+w(u,v)\}$로 완화합니다.'
+    aliases: [다익스트라 알고리즘]
+    application: [ospf]
+    related: [astar]
+  cs.bellman:
+    name: 벨만–포드 알고리즘
+    english: Bellman–Ford Algorithm
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: 모든 간선을 반복해서 완화하므로 음수 비용도 처리합니다. 정점 수보다 하나 적은 횟수의 전체 순회 뒤에도 개선되면 시작점에서 도달 가능한 음수 순환이 있습니다.
+    application: [net.distance]
+  cs.fsm:
+    name: 유한 상태 기계
+    english: Finite State Machine
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [computation]
+    summary: 유한한 상태와 입력에 따른 전이 규칙으로 동작을 기술합니다. 제어기가 대기 중인지 동작 중인지에 따라 같은 버튼에 다른 결과를 줄 수 있습니다.
+    detail: '결정적인 기계에서 $q_{t+1}=\delta(q_t,x_t)$입니다. 현재 상태 $q_t$와 입력 $x_t$가 전이 함수 $\delta$를 통해 다음 상태를 정합니다.'
+    aliases: [FSM, 유한 오토마타, 상태 머신]
+    application: [sequence-control, firmware, se.state, cs.lex]
+  cs.regular:
+    name: 정규 언어
+    english: Regular Language
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [computation]
+    summary: 유한 오토마타로 인식할 수 있는 문자열들의 집합입니다. 고전적인 정규 표현식으로도 같은 범위를 나타내지만 깊이 제한 없는 괄호 짝은 표현할 수 없습니다.
+    foundation: [cs.lex]
+  cs.grammar:
+    name: 문맥 자유 문법
+    english: Context-Free Grammar
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [computation]
+    summary: 비단말 기호 하나를 그 주변과 무관하게 우변 기호열로 바꿉니다. 재귀적인 생성 규칙으로 중첩된 수식과 블록을 나타냅니다.
+    aliases: [CFG]
+    foundation: [cs.parse]
+  cs.tm:
+    name: 튜링 기계
+    english: Turing Machine
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [computation]
+    summary: 유한 제어부가 테이프의 한 칸을 읽고 쓰며 이동하는 계산 모형입니다. 기억 공간을 계속 늘릴 수 있어 유한 오토마타보다 넓은 범위의 문제를 기술합니다.
+    representative: event.algorithms
+  cs.halt:
+    name: 정지 문제
+    english: Halting Problem
+    kind: topic
+    nature: problem
+    fields: [cs]
+    parents: [computation]
+    summary: 주어진 프로그램이 지정된 입력에서 끝나는지 묻습니다. 모든 경우를 판정하는 알고리즘은 존재하지 않지만 개별 프로그램의 종료는 증명할 수 있습니다.
+  cs.complexity:
+    name: 계산 복잡도
+    english: Computational Complexity
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [computation, algorithms]
+    summary: 입력 길이에 따라 문제 해결에 필요한 시간과 공간을 분류합니다. 한 풀이의 실행 시간과 어떤 풀이로도 피할 수 없는 하한을 구별합니다.
+  cs.p:
+    name: 다항 시간 복잡도류 P
+    english: Polynomial Time
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [cs.complexity]
+    summary: 결정적 기계가 입력 길이의 다항 시간 안에 판정할 수 있는 문제의 모임입니다. 다항식의 차수와 상수가 크면 실제 계산은 여전히 비쌀 수 있습니다.
+  cs.np:
+    name: 비결정적 다항 시간 복잡도류
+    english: Nondeterministic Polynomial Time
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [cs.complexity]
+    summary: 답이 예인 입력에는 다항 길이의 증거가 있고 이를 결정적으로 다항 시간 안에 검증할 수 있는 판정 문제들의 모임입니다. 검증과 증거 찾기의 비용은 구별해야 합니다.
+    aliases: [NP]
+  cs.process:
+    name: 프로세스
+    english: Process
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [os]
+    summary: 실행 중인 프로그램에 주소 공간과 열린 파일 같은 자원을 결합한 단위입니다. 같은 실행 파일로 여러 프로세스를 만들어도 각각의 가상 주소가 가리키는 실제 메모리는 다를 수 있습니다.
+  cs.thread:
+    name: 스레드
+    english: Thread
+    kind: topic
+    nature: theory
+    fields: [cs, programming]
+    parents: [os, concurrency]
+    summary: 한 프로세스 안에서 명령을 이어 가는 실행 흐름입니다. 다른 스레드와 주소 공간을 공유하지만 호출 스택과 현재 명령 위치는 별도로 유지합니다.
+  cs.scheduling:
+    name: CPU 스케줄링
+    english: CPU Scheduling
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [os]
+    summary: 실행 가능한 작업 중 다음에 CPU를 쓸 작업을 정합니다. 짧게 번갈아 실행하면 반응은 빨라져도 문맥 교환에 드는 비중이 커질 수 있습니다.
+    application: [realtime]
+  cs.syscall:
+    name: 시스템 호출
+    english: System Call
+    kind: concept
+    nature: protocol
+    fields: [cs, programming]
+    parents: [os, systems]
+    summary: 사용자 프로그램이 커널에 파일 읽기처럼 권한이 필요한 처리를 요청하는 통로입니다. 커널은 전달된 인자와 접근 권한을 검사하고 결과나 오류를 돌려줍니다.
+  cs.vm:
+    name: 가상 메모리
+    english: Virtual Memory
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [os]
+    summary: 프로그램이 보는 주소를 실제 메모리 위치와 분리합니다. 프로세스마다 다른 대응표를 쓰면 같은 주소에 서로 다른 데이터를 둘 수 있습니다.
+  cs.fs:
+    name: 파일 시스템
+    english: File System
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [os]
+    summary: 이름과 디렉터리를 통해 저장 장치의 블록에 접근하게 합니다. 파일 길이와 블록 위치 같은 메타데이터도 함께 갱신해야 장애 뒤에 파일을 복원할 수 있습니다.
+  cs.paging:
+    name: 페이징
+    english: Paging
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [cs.vm]
+    summary: 가상 주소 공간을 같은 크기의 페이지로 나눠 물리 프레임과 연결합니다. 필요한 페이지가 메모리에 없으면 페이지 폴트 처리가 개입합니다.
+    detail: 페이지 크기가 $P$바이트이면 바이트 주소 $a$의 페이지 번호는 $\lfloor a/P\rfloor$이고 내부 위치는 $a\bmod P$입니다.
+  cs.tlb:
+    name: 주소 변환 캐시
+    english: Translation Lookaside Buffer
+    kind: concept
+    nature: hardware
+    fields: [cs]
+    parents: [cs.vm]
+    summary: 최근 가상 페이지와 물리 프레임의 대응을 저장합니다. 이곳에서 찾지 못해도 페이지 테이블에 유효한 정보가 있으면 저장 장치에서 페이지를 가져올 필요가 없습니다.
+    aliases: [TLB]
+  cs.lex:
+    name: 어휘 분석
+    english: Lexical Analysis
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [compilers]
+    summary: '문자열에서 식별자, 연산자, 리터럴 등 문법 분석의 단위를 잘라 냅니다. 여러 규칙과 일치하면 길이나 규칙 순서에 따라 토큰을 선택합니다.'
+  cs.parse:
+    name: 구문 분석
+    english: Parsing
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [compilers]
+    summary: 토큰의 나열이 문법을 따르는지 확인하고 구조를 복원합니다. 곱셈과 덧셈이 섞인 식에서 우선순위에 맞는 묶음을 결정합니다.
+  cs.ast:
+    name: 추상 구문 트리
+    english: Abstract Syntax Tree
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [compilers]
+    summary: 소스의 연산과 피연산자 관계를 계층으로 나타냅니다. 괄호 자체는 생략해도 중첩 구조에 그 효과가 남으므로 이후 타입 검사에 활용할 수 있습니다.
+    aliases: [AST]
+  cs.ir:
+    name: 중간 표현
+    english: Intermediate Representation
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [compilers]
+    summary: 원본 언어와 목표 기계 사이에서 프로그램을 분석하고 변환할 공통 형식입니다. 여러 언어의 번역기가 같은 최적화 단계를 공유하도록 합니다.
+    aliases: [IR]
+    implementation: [cs.llvm]
+  cs.ssa:
+    name: 정적 단일 대입 형식
+    english: Static Single Assignment Form
+    kind: concept
+    nature: theory
+    fields: [cs]
+    summary: 각 값 이름에 정의를 하나씩만 부여해 어디서 계산한 값인지 추적합니다. 분기가 합쳐지는 곳에서는 선행 경로에 따른 값을 선택하는 φ 노드를 쓸 수 있습니다.
+    aliases: [SSA]
+    parents: [cs.ir]
+  cs.llvm:
+    name: LLVM 컴파일러 인프라
+    english: LLVM
+    kind: topic
+    nature: framework
+    fields: [cs]
+    parents: [compilers]
+    summary: 타입이 있는 중간 표현과 분석·변환 도구를 제공합니다. 같은 연산을 여러 대상 기계의 명령으로 옮길 때 공통 단계와 목표별 단계를 나눌 수 있습니다.
+  cs.amdahl:
+    name: 암달의 법칙
+    english: Amdahl's Law
+    kind: concept
+    nature: principle
+    fields: [cs]
+    parents: [parallel]
+    summary: 고정된 작업에서 병렬화할 수 없는 구간이 전체 속도 향상의 상한을 정합니다. 작업량도 함께 키우는 실험과 구별해야 합니다.
+    detail: '순차 시간 비율 $s$, 처리기 수 $p$이면 나머지가 균등 분할되고 추가 비용이 없을 때 속도 향상은 $S(p)=1/(s+(1-s)/p)$입니다.'
+    representative: history.parallel
+  cs.data:
+    name: 데이터 병렬 처리
+    english: Data Parallelism
+    kind: topic
+    nature: paradigm
+    fields: [cs]
+    parents: [parallel]
+    summary: 같은 변환을 서로 다른 원소 묶음에 적용합니다. 영상 픽셀을 독립적으로 처리할 때 효과적이며 이웃 값에 의존하면 경계 자료를 공유해야 합니다.
+  cs.simd:
+    name: 단일 명령 다중 데이터
+    english: Single Instruction Multiple Data
+    kind: concept
+    nature: paradigm
+    fields: [cs]
+    parents: [parallel]
+    summary: 벡터 명령 하나가 여러 원소 쌍에 같은 연산을 적용합니다. 배열 길이가 한 번에 처리할 폭의 배수가 아니면 남은 원소도 별도로 다룹니다.
+    aliases: [SIMD]
+  cs.gpu:
+    name: 그래픽 처리 장치
+    english: Graphics Processing Unit
+    kind: topic
+    nature: hardware
+    fields: [cs]
+    parents: [parallel, architecture]
+    summary: 다수의 실행 자원에 많은 스레드를 올려 비슷한 연산을 대량 처리합니다. 병렬 작업량이 작거나 메모리 이동이 지배적이면 가속 효과가 작습니다.
+    aliases: [GPU]
+    application: [gpu, deep-learning]
+  cs.simt:
+    name: 단일 명령 다중 스레드
+    english: Single Instruction Multiple Threads
+    kind: concept
+    nature: paradigm
+    fields: [cs]
+    parents: [parallel]
+    summary: 개별 스레드로 표현한 연산을 묶어 공통 명령을 실행합니다. 같은 묶음에서 분기 방향이 갈리면 경로별로 일부 스레드만 활성화돼 처리량이 낮아질 수 있습니다.
+    aliases: [SIMT]
+    implementation: [cs.cuda]
+  cs.cuda:
+    name: CUDA 병렬 컴퓨팅 플랫폼
+    english: CUDA
+    kind: topic
+    nature: platform
+    fields: [cs]
+    parents: [parallel]
+    summary: NVIDIA GPU에 실행할 커널과 스레드 묶음을 지정합니다. 블록 안에서 데이터를 공유하고 동기화하면 반복되는 외부 메모리 접근을 줄일 수 있습니다.
+    related: [cs.gpu]
+    representative: history.cs.cuda
+  cs.surprise:
+    name: 자기 정보량
+    english: Self-Information
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [information]
+    summary: 드문 사건일수록 관측할 때의 놀라움을 크게 둡니다. 독립 사건의 확률을 곱할 때 정보량은 더해지도록 로그를 사용합니다.
+    detail: 발생 확률 $0<p\le1$인 결과의 정보량은 $-\log_2 p$비트입니다.
+    foundation: [cs.entropy]
+  cs.entropy:
+    name: 섀넌 엔트로피
+    english: Shannon Entropy
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [information]
+    summary: 이산 정보원이 한 번 결과를 낼 때 얻는 평균 정보량입니다. 같은 수의 가능한 결과 중 모두가 똑같이 일어날 때 가장 큽니다.
+    detail: '결과 $i$가 확률 $p_i$로 발생하면 $H(X)=-\sum_{i:p_i>0} p_i\log_2 p_i$비트입니다.'
+    representative: milestone.information
+  cs.mutual:
+    name: 상호 정보량
+    english: Mutual Information
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [information]
+    summary: 한 변수를 관측해 다른 변수의 불확실성이 평균적으로 얼마나 줄어드는지 잽니다. 두 변수가 독립이면 0입니다.
+    detail: '유한 이산 변수 $X,Y$에 대해 $I(X;Y)=H(X)-H(X\mid Y)$입니다. 두 번째 항은 $Y$를 알 때의 평균 조건부 엔트로피입니다.'
+    foundation: [cs.capacity]
+  cs.capacity:
+    name: 채널 용량
+    english: Channel Capacity
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [information]
+    summary: 오류 확률을 임의로 작게 할 수 있는 전송률의 상한입니다. 용량 가까이 전송하려면 긴 부호가 필요할 수 있어 실제 지연도 고려합니다.
+    detail: '유한 이산 무기억 채널은 입력 분포 $p(x)$를 바꿔 $C=\max_{p(x)}I(X;Y)$를 얻습니다. 단위는 채널 사용당 비트입니다.'
+    representative: milestone.information
+    application: [wireless]
+  cs.source:
+    name: 정보원 부호화
+    english: Source Coding
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [information]
+    summary: 발생 빈도와 기호 사이의 의존성을 이용해 메시지 표현 길이를 줄입니다. 무손실 압축에서는 서로 다른 메시지를 다시 구별할 수 있어야 합니다.
+  cs.channel:
+    name: 채널 부호화
+    english: Channel Coding
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [information]
+    summary: 전송 중 섞인 오류를 검출하거나 정정하려고 구조적인 여분을 넣습니다. 같은 신호 속도라면 추가한 비트만큼 순수 데이터 전송률이 줄어듭니다.
+    application: [communication]
+  cs.authn:
+    name: 인증
+    english: Authentication
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [infosec]
+    summary: 주장한 신원이 맞는지 증거로 확인합니다. 사용자의 로그인과 서비스 상대의 신원 확인은 서로 다른 대상을 검증합니다.
+    application: [security]
+  cs.authz:
+    name: 인가
+    english: Authorization
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [infosec]
+    summary: 주체가 대상에 대해 요청한 동작을 허용할지 정책으로 정합니다. 같은 문서라도 읽기 권한과 승인 권한을 분리할 수 있습니다.
+    related: [cs.authn]
+  cs.least:
+    name: 최소 권한 원칙
+    english: Principle of Least Privilege
+    kind: concept
+    nature: principle
+    fields: [cs]
+    parents: [infosec]
+    summary: 작업에 필요한 권한만 필요한 기간에 줍니다. 보고서 조회 도구에 원본 삭제 권한을 주지 않으면 오조작의 영향을 좁힐 수 있습니다.
+    representative: history.infosec
+  cs.acl:
+    name: 접근 제어 목록
+    english: Access Control List
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [infosec]
+    summary: 자원별로 어떤 주체에게 어떤 연산을 허용할지 기록합니다. 특정 파일의 접근 범위를 검토하기 쉽지만 한 사용자의 전체 권한은 여러 목록에 흩어질 수 있습니다.
+    aliases: [ACL]
+    application: [cs.fs]
+  cs.audit:
+    name: 보안 감사 기록
+    english: Security Audit Trail
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [infosec]
+    summary: 누가 언제 어떤 대상에 무엇을 요청했고 결과가 어땠는지 남겨 책임을 추적합니다. 기록 자체의 접근 범위와 민감 정보 노출도 함께 관리합니다.
+  cs.task:
+    name: 과업 분석
+    english: Task Analysis
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [hci]
+    summary: '사용자가 이루려는 목표를 행동, 필요한 정보와 의사 결정으로 분해합니다. 현재 화면의 버튼 목록에 없는 우회 작업도 현장 관찰로 드러낼 수 있습니다.'
+    application: [se.elicit]
+  cs.prototype:
+    name: 사용자 인터페이스 프로토타이핑
+    english: User Interface Prototyping
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [hci]
+    summary: 종이 화면이나 제한된 시제품으로 흐름을 미리 시험합니다. 조작의 의미는 일찍 검토할 수 있지만 실제 지연은 완성도가 낮은 시제품으로 평가하기 어렵습니다.
+  cs.fitts:
+    name: 피츠의 법칙
+    english: Fitts's Law
+    kind: concept
+    nature: principle
+    fields: [cs]
+    parents: [hci]
+    summary: 포인터로 목표를 가리키는 시간은 거리가 멀고 이동 방향의 목표 폭이 좁을수록 늘어나는 경향이 있습니다. 장치와 과업에 따라 계수를 측정해야 합니다.
+    detail: '섀넌 형식은 $T=a+b\log_2(1+D/W)$입니다. 거리 $D$와 폭 $W>0$은 같은 단위로 두고 $a$는 시간, $b$는 난이도 비트당 시간입니다.'
+  cs.usability:
+    name: 사용성 검사
+    english: Usability Testing
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [hci]
+    summary: 대표 사용자가 과업을 수행하는 과정을 관찰해 막히는 지점과 오류를 찾습니다. 진행자가 풀이를 알려주면 독립 수행 능력을 판단하기 어려워집니다.
+  cs.heuristic:
+    name: 휴리스틱 평가
+    english: Heuristic Evaluation
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [hci]
+    summary: '평가자가 일관성, 오류 예방 같은 원칙에 비추어 인터페이스를 점검합니다. 사용자 시험 전에 문제 후보를 추릴 수 있지만 실제 발생 빈도는 따로 확인합니다.'
+    related: [cs.usability]
+  cs.access:
+    name: 디지털 접근성
+    english: Digital Accessibility
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [hci]
+    summary: '입력 방식과 감각의 차이가 있어도 정보를 얻고 조작할 수 있도록 설계합니다. 키보드만으로 이동할 때 초점이 보이는지, 그림의 기능을 대체 텍스트가 전하는지 확인합니다.'
+    representative: history.cs.wcag
+  cs.unicode:
+    name: 유니코드
+    english: Unicode
+    kind: topic
+    nature: theory
+    fields: [cs]
+    parents: [intro-cs]
+    summary: 여러 문자 체계의 문자와 기호에 공통된 부호 위치를 부여합니다. 사용자가 글자 하나로 보는 모양도 기본 문자와 결합 기호 등 여러 부호 위치로 구성될 수 있습니다.
+    application: [token]
+  cs.utf8:
+    name: UTF-8 부호화
+    english: UTF-8
+    kind: topic
+    nature: protocol
+    fields: [cs]
+    parents: [intro-cs]
+    summary: 유니코드 스칼라 값 하나를 1~4바이트의 가변 길이로 나타냅니다. ASCII 영역은 기존 1바이트 표현을 유지하므로 영문과 한글이 섞인 문자열에서 바이트 수와 글자 수는 다를 수 있습니다.
+    aliases: [UTF8]
+    related: [cs.unicode]
+    representative: history.cs.utf8
+  cs.cia:
+    name: 기밀성·무결성·가용성
+    english: 'Confidentiality, Integrity and Availability'
+    kind: concept
+    nature: principle
+    fields: [cs]
+    parents: [infosec]
+    summary: 권한 없는 열람을 막고 허가되지 않은 변경을 방지하며 필요할 때 쓸 수 있어야 합니다. 접근을 지나치게 제한하면 정당한 사용자의 가용성을 떨어뜨릴 수 있습니다.
+    aliases: [CIA 3요소]
+  cs.risk:
+    name: 정보보호 위험 평가
+    english: Information Security Risk Assessment
+    kind: topic
+    nature: method
+    fields: [cs]
+    parents: [infosec]
+    summary: 보호할 자산과 이를 사용하는 과정에서 발생할 수 있는 사건을 파악해 가능성과 영향을 평가합니다. 같은 정보도 공개되거나 사라졌을 때의 손실이 다를 수 있습니다.
+    related: [se.risk]
+  cs.rr:
+    name: 라운드 로빈 스케줄링
+    english: Round-Robin Scheduling
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [cs.scheduling]
+    summary: 실행 가능한 각 작업에 짧은 시간 조각을 차례대로 줍니다. 조각이 너무 짧으면 문맥 교환 부담이 늘고 너무 길면 다른 작업의 대기 시간이 늘어납니다.
+    aliases: [RR]
+  cs.semaphore:
+    name: 세마포어
+    english: Semaphore
+    kind: topic
+    nature: method
+    fields: [cs, programming]
+    parents: [os, concurrency]
+    summary: 이용 가능한 자원 수를 나타내는 계수와 대기·신호 연산으로 여러 작업을 조율합니다. 잠근 주체가 풀어야 하는 뮤텍스와 달리 다른 작업이 신호를 보내 진행을 허용할 수 있습니다.
+  cs.context:
+    name: 문맥 교환
+    english: Context Switch
+    kind: concept
+    nature: method
+    fields: [cs]
+    parents: [os]
+    summary: 실행 중인 작업의 레지스터와 다음 명령 위치를 저장한 뒤 다른 작업의 상태를 복원합니다. 직접적인 저장 비용 외에 캐시에 남은 작업 자료가 바뀌는 영향도 있습니다.
+    application: [cs.scheduling]
+  cs.topological:
+    name: 위상 정렬
+    english: Topological Sort
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: '유향 그래프에서 모든 간선의 출발점이 도착점보다 앞서도록 정점을 나열합니다. 순환이 있으면 불가능하고, 순환이 없어도 독립 작업의 순서는 여러 가지가 될 수 있습니다.'
+    related: [graph.dag, cs.dfs]
+  cs.insertion:
+    name: 삽입 정렬
+    english: Insertion Sort
+    kind: topic
+    nature: algorithm
+    fields: [cs]
+    parents: [algorithms]
+    summary: 이미 정렬해 둔 앞부분에서 다음 원소가 들어갈 자리를 찾아 끼웁니다. 배열이 거의 정렬돼 있으면 이동이 적지만 역순이면 매 단계 앞부분 전체를 밀 수 있습니다.
+    detail: '서로 다른 $n$개 원소가 역순일 때 앞 원소를 미는 횟수의 합은 $\sum_{i=1}^{n-1}i=n(n-1)/2$입니다.'
+    related: [cs.merge]
+  cs.space:
+    name: 공간 복잡도
+    english: Space Complexity
+    kind: concept
+    nature: theory
+    fields: [cs]
+    parents: [cs.complexity]
+    summary: '입력 길이에 따라 계산 중 동시에 필요한 기억 공간의 크기를 따집니다. 입력 자체를 포함하는지, 별도 작업 공간만 세는지 구분해야 합니다. 재귀 호출에 쓰이는 스택도 포함합니다.'
+events:
+  history.cs.wcag:
+    year: 1999
+    stage: establishment
+    text: W3C가 웹 콘텐츠 접근성 지침 1.0을 권고안으로 발표해 다양한 사용 환경을 고려할 기준을 제시했습니다.
+    knowledge: [cs.access, hci]
+    sources: [https://www.w3.org/TR/1999/WAI-WEBCONTENT-19990505/]
+  history.cs.cuda:
+    year: 2006
+    stage: development
+    text: NVIDIA가 그래픽 장치의 병렬 처리 자원을 과학 계산에도 이용할 수 있도록 CUDA 아키텍처를 공개했습니다. 개별 도구 판본의 배포와 구별되는 발표입니다.
+    knowledge: [cs.cuda, cs.gpu, parallel]
+    sources: [https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/]
+  history.cs.utf8:
+    year: 2003
+    stage: establishment
+    text: RFC 3629가 UTF-8의 표현 범위를 유니코드의 범위에 맞춰 한 값당 네 바이트 이내로 제한하고 이전 RFC 2279를 대체했습니다.
+    knowledge: [cs.utf8, cs.unicode]
+    sources: [https://www.rfc-editor.org/rfc/rfc3629.html]
+references:
+  cs.representation:
+    text: 'MIT 계산 구조와 CMU 컴퓨터 시스템 강의의 수 표현, 명령 실행과 메모리 계층.'
+    knowledge: [cs.bit, cs.complement, cs.float, cs.cpu, cs.register, cs.pipeline, cs.cache, cs.locality]
+    sources: [https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/, https://www.cs.cmu.edu/~213/schedule.html]
+  cs.structures:
+    text: 'MIT 알고리즘 강의와 Open Data Structures에서 배열과 연결 구조, 사전, 우선순위 큐의 연산 비용을 비교합니다.'
+    knowledge: [cs.adt, cs.array, cs.list, cs.stack, cs.queue, cs.hash, cs.bst, cs.avl, cs.priority, cs.heap]
+    sources: [https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/, https://opendatastructures.org/]
+  cs.algo:
+    text: 'MIT 알고리즘 입문과 설계·분석 강의의 정렬, 그래프 순회, 최단 경로와 설계 전략.'
+    knowledge: [cs.order, cs.amortized, cs.binary, cs.divide, cs.merge, cs.greedy, cs.traversal, cs.bfs, cs.dfs, cs.dijkstra, cs.bellman]
+    sources: [https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/, https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/]
+  cs.automata:
+    text: 'MIT 계산 이론 강의의 형식 언어, 계산 가능성과 자원 복잡도.'
+    knowledge: [cs.fsm, cs.regular, cs.grammar, cs.tm, cs.halt, cs.complexity, cs.p, cs.np]
+    sources: [https://ocw.mit.edu/courses/18-404j-theory-of-computation-fall-2020/pages/lecture-notes/]
+  cs.os:
+    text: 'Operating Systems: Three Easy Pieces의 가상화, 동시성 및 영속 저장 장.'
+    knowledge: [cs.process, cs.thread, cs.scheduling, cs.syscall, cs.vm, cs.fs, cs.paging, cs.tlb]
+    sources: [https://pages.cs.wisc.edu/~remzi/OSTEP/]
+  cs.compiler:
+    text: 케임브리지와 브라운 대학의 언어 처리 강의 및 LLVM 중간 표현 명세.
+    knowledge: [cs.lex, cs.parse, cs.ast, cs.ir, cs.ssa, cs.llvm]
+    sources: [https://www.cl.cam.ac.uk/teaching/1617/CompConstr/, https://llvm.org/docs/LangRef.html, https://cs.brown.edu/courses/csci1730/2012/book/]
+  cs.parallel:
+    text: 'MIT 성능 공학과 NVIDIA CUDA 프로그래밍 안내서의 병렬화, 작업 분배와 메모리 접근. 암달의 논의와 함께 읽습니다.'
+    knowledge: [cs.amdahl, cs.data, cs.simd, cs.gpu, cs.simt, cs.cuda]
+    sources: [https://ocw.mit.edu/courses/6-172-performance-engineering-of-software-systems-fall-2018/, https://docs.nvidia.com/cuda/cuda-programming-guide/, https://doi.org/10.1145/1465482.1465560]
+  cs.info:
+    text: 섀넌의 통신 이론에서 정보원 불확실성과 잡음 있는 채널의 전송 한계를 살펴봅니다.
+    knowledge: [cs.surprise, cs.entropy, cs.mutual, cs.capacity, cs.source, cs.channel]
+    sources: [https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf]
+  cs.security:
+    text: '인터넷 보안 용어집과 솔처·슈뢰더의 보호 원칙에서 신원, 권한과 책임 추적을 구분합니다.'
+    knowledge: [cs.authn, cs.authz, cs.least, cs.acl, cs.audit]
+    sources: [https://www.rfc-editor.org/rfc/rfc4949.html, https://www.microsoft.com/en-us/research/publication/the-protection-of-information-in-computer-systems/]
+  cs.hci:
+    text: 'MIT 사용자 인터페이스 강의의 과업 분석, 입력 장치와 평가 방법 및 W3C 웹 접근성 지침.'
+    knowledge: [cs.task, cs.prototype, cs.fitts, cs.usability, cs.heuristic, cs.access]
+    sources: [https://ocw.mit.edu/courses/6-831-user-interface-design-and-implementation-spring-2011/pages/lecture-notes/, https://www.w3.org/TR/WCAG22/]
+  cs.encoding:
+    text: Python 유니코드 안내와 RFC 3629의 문자 부호화 규칙.
+    knowledge: [cs.unicode, cs.utf8]
+    sources: [https://docs.python.org/3/howto/unicode.html, https://www.rfc-editor.org/rfc/rfc3629.html]
+  cs.security-goals:
+    text: NIST 정보보안 입문과 인터넷 보안 용어집의 세 보호 목표와 위험 관리.
+    knowledge: [cs.cia, cs.risk]
+    sources: [https://www.nist.gov/publications/introduction-information-security, https://www.rfc-editor.org/rfc/rfc4949.html]
+  cs.programs:
+    text: 'MIT의 그래프 순회와 정렬 비용, OSTEP의 프로세스 실행과 동기화 기초.'
+    knowledge: [cs.rr, cs.semaphore, cs.context, cs.topological, cs.insertion, cs.space]
+    sources: [https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/, https://pages.cs.wisc.edu/~remzi/OSTEP/]

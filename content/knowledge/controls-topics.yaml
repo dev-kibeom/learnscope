@@ -1,0 +1,598 @@
+nodes:
+  ctl.feedback:
+    name: 피드백 제어
+    english: Feedback Control
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [control]
+    summary: 출력 측정값을 다시 입력 결정에 사용합니다. 마찰이 달라져도 목표 속도를 회복할 수 있지만 지연이 크면 뒤늦은 보정이 진동을 키웁니다.
+    aliases: [되먹임 제어, 폐루프 제어]
+    detail: '단위 음의 피드백에서 목표 $r$, 출력 $y$의 오차는 $e=r-y$입니다. 선형 단일 루프의 순방향 전달함수가 $L$이면 초기 정지 조건에서 $y/r=L/(1+L)$입니다.'
+    representative: event.control
+    foundation: [pid, ctl.sensitivity]
+    application: [robot-control]
+  ctl.feedforward:
+    name: 피드포워드 제어
+    english: Feedforward Control
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [control]
+    summary: 알려진 목표 변화나 측정한 외란에서 필요한 입력을 미리 계산합니다. 로봇 팔의 중력을 모형으로 상쇄하고 남은 오차는 피드백으로 줄일 수 있습니다.
+    aliases: [앞먹임 제어]
+    related: [ctl.feedback]
+  ctl.open:
+    name: 개루프 제어
+    english: Open-Loop Control
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [control]
+    summary: 실제 출력의 결과를 되돌려 보지 않고 입력을 정합니다. 정해진 시간만 밸브를 열면 공급 압력 변화로 달라진 주입량을 스스로 고치지 못합니다.
+  ctl.disturbance:
+    name: 외란
+    english: Disturbance
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [control]
+    summary: 의도한 명령 외에 계의 실제 거동을 바꾸는 영향입니다. 축에 걸린 추가 하중과 속도계만 흔드는 측정 잡음은 루프에 들어오는 위치가 다릅니다.
+  ctl.transfer:
+    name: 전달함수
+    english: Transfer Function
+    kind: topic
+    nature: theory
+    fields: [controls]
+    parents: [system-model]
+    summary: 초기 상태가 0인 선형 시불변 계에서 입력이 출력으로 전달되는 방식을 나타냅니다. 입출력에서 상쇄된 내부 모드는 보이지 않을 수 있습니다.
+    detail: '라플라스 변환한 입력 $U$와 출력 $Y$에 대해 $G(s)=Y(s)/U(s)$입니다. 복소 주파수 $s$에서 계산하며 단위는 출력 단위와 입력 단위의 비입니다.'
+    foundation: [response, ctl.root]
+    implementation: [prog.scipy]
+  ctl.lumped:
+    name: 집중 매개변수 모델
+    english: Lumped-Parameter Model
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [system-model]
+    summary: 공간에 퍼진 온도나 질량을 유한 개의 값으로 묶어 시간 변화만 추적합니다. 금속 내부의 온도 차이가 크면 한 온도 대신 여러 구획이 필요합니다.
+  ctl.linearize:
+    name: 동작점 선형화
+    english: Operating-Point Linearization
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [system-model]
+    summary: 평형 부근의 작은 편차에 대해 상태와 입력 변화의 일차 항만 남깁니다. 진자의 아래쪽과 위쪽 평형에서는 같은 중력이 다른 안정성을 만듭니다.
+    aliases: [국소 선형화]
+    application: [nonlinear]
+  ctl.poles:
+    name: 극점과 영점
+    english: Poles and Zeros
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [ctl.transfer]
+    summary: '기약 유리 전달함수에서 분모의 근은 응답에 남는 모드를, 분자의 근은 전달이 사라지는 복소 주파수를 나타냅니다. 우반평면 영점은 빠른 추종을 어렵게 합니다.'
+  ctl.time:
+    name: 시정수
+    english: Time Constant
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [ctl.transfer]
+    summary: 안정한 일차 계가 최종값까지 남은 차이를 처음의 약 37%로 줄이는 시간입니다. 여러 모드가 있으면 응답 전체를 한 숫자로 설명하기 어렵습니다.
+    detail: '초기 출력 0에서 단위 계단을 가하면 $y(t)=K(1-e^{-t/\tau})$입니다. $K$는 정상 이득, 양의 $\tau$와 경과 시간 $t$는 초입니다.'
+  ctl.root:
+    name: 근궤적
+    english: Root Locus
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [classical-control]
+    summary: 한 이득을 바꾸면서 폐루프 극점의 이동을 복소평면에 그립니다. 극점이 허수축을 통과하는 지점으로 안정한 이득 구간의 경계를 찾습니다.
+  ctl.bode:
+    name: 보드 선도
+    english: Bode Plot
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [response]
+    summary: 로그 주파수 축에서 이득과 위상을 나란히 그립니다. 여러 요소의 응답을 곱할 때 데시벨 이득과 위상은 각각 더할 수 있습니다.
+    detail: '무차원 진폭비 $a>0$의 데시벨 값은 $20\log_{10}a$입니다. 전력비에는 계수 10을 씁니다.'
+  ctl.nyquist:
+    name: 나이퀴스트 안정 판별법
+    english: Nyquist Stability Criterion
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [response]
+    summary: '단위 음의 피드백에서 루프 전달함수의 궤적이 복소수 −1을 감싸는 횟수와 개루프 우반평면 극점 수를 함께 셉니다. 개루프가 불안정해도 폐루프를 판정할 수 있습니다.'
+    representative: milestone.classical-control.1932
+  ctl.margin:
+    name: 이득 여유와 위상 여유
+    english: Gain and Phase Margins
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [response]
+    summary: '위상이 −180°일 때의 추가 이득 허용량과 이득이 1일 때의 추가 위상 지연 허용량입니다. 교차점이 여럿이면 한 쌍의 수치만으로 안정성을 단정하기 어렵습니다.'
+  ctl.windup:
+    name: 적분 포화 방지
+    english: Anti-Windup
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [pid]
+    summary: 실제 구동기가 한계에 걸렸는데 적분항이 계속 커지면 목표를 지나도 명령이 풀리지 않습니다. 제한 전후의 출력 차이를 적분기에 되먹여 누적을 줄일 수 있습니다.
+    aliases: [안티와인드업]
+  ctl.tune:
+    name: 지글러–니컬스 조정법
+    english: Ziegler–Nichols Tuning
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [pid]
+    summary: 계단 응답의 특징이나 지속 진동을 만드는 이득과 주기로 PID의 초기 설정을 추정하는 경험 규칙입니다. 지연과 허용 초과량에 따라 추가 조정이 필요합니다.
+    representative: milestone.pid
+  ctl.statefeedback:
+    name: 상태 피드백
+    english: State Feedback
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [modern-control]
+    summary: 측정하거나 추정한 상태에 이득 행렬을 곱해 제어합니다. 위치가 같아도 접근 속도가 다르면 제동 명령이 달라집니다.
+    detail: '$\dot x=Ax+Bu$에서 입력 $u=-Kx$를 넣으면 상태 $x$의 변화 행렬은 $A-BK$입니다. $A,B$는 계의 상태·입력 행렬이고 $K$는 설계할 이득입니다.'
+  ctl.observer:
+    name: 상태 관측기
+    english: State Observer
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [modern-control]
+    summary: 모형의 출력을 실제 출력과 비교해 상태 예측의 오차를 줄입니다. 보정 이득으로 수렴 속도를 높이면 센서 잡음의 영향도 커질 수 있습니다.
+    application: [estimation]
+  ctl.controllable:
+    name: 가제어성
+    english: Controllability
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [state-space]
+    summary: 허용된 입력으로 원하는 상태에 도달할 수 있는지를 묻습니다. 수학적으로 가능해도 실제 입력 제한 안에서 도달하기 어려울 수 있습니다.
+    aliases: [제어 가능성]
+    detail: '입력 제한이 없는 연속 선형 시불변 계의 상태 차원이 $n$, 상태·입력 행렬이 $A,B$이면 $\operatorname{rank}[B,AB,\ldots,A^{n-1}B]=n$인지 검사합니다.'
+    foundation: [ctl.place]
+  ctl.observable:
+    name: 가관측성
+    english: Observability
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [state-space]
+    summary: 알려진 입력에 대한 출력 기록으로 서로 다른 초기 상태를 구별할 수 있는 성질입니다. 센서 개수가 상태 차원보다 적어도 시간 변화가 정보를 줄 수 있습니다.
+    aliases: [관측 가능성]
+    detail: '선형 시불변 계의 상태 행렬 $A$, 출력 행렬 $C$, 상태 차원 $n$에 대해 $C,CA,\ldots,CA^{n-1}$을 세로로 쌓은 행렬의 계수가 $n$인지 봅니다.'
+    foundation: [ctl.observer]
+  ctl.place:
+    name: 극점 배치
+    english: Pole Placement
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [ctl.statefeedback]
+    summary: 폐루프 행렬의 고유값이 원하는 위치에 오도록 상태 이득을 선택합니다. 지나치게 빠른 극점은 큰 입력을 요구하고 모델에 없는 진동을 자극할 수 있습니다.
+  ctl.pe:
+    name: 지속 여기
+    english: Persistent Excitation
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [identification]
+    summary: 입력이나 회귀 벡터가 일정 구간마다 충분히 다양한 방향을 자극하는 조건입니다. 변화가 거의 없는 데이터에서는 서로 다른 매개변수가 같은 출력을 설명할 수 있습니다.
+    application: [adaptive]
+  ctl.arx:
+    name: 외생 입력 자기회귀 모형
+    english: Autoregressive Model with Exogenous Inputs
+    kind: topic
+    nature: theory
+    fields: [controls]
+    parents: [identification]
+    summary: 과거 출력과 지연된 외부 입력의 선형결합으로 현재 출력을 예측합니다. 오차와 회귀 변수가 상관되면 단순 최소제곱 계수가 치우칠 수 있습니다.
+    aliases: [ARX]
+  ctl.residual:
+    name: 식별 잔차 분석
+    english: Residual Analysis for System Identification
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [identification]
+    summary: 실측값에서 한 단계 예측값을 뺀 수열을 조사합니다. 남은 오차가 과거 입력에 따라 달라진다면 전달 지연이나 모형 차수를 다시 살펴볼 근거가 됩니다.
+  ctl.pem:
+    detail: '스칼라 측정 $y_t$와 매개변수 $\theta$에 따른 예측 $\hat y_t(\theta)$의 차이를 사용한다. 예를 들어 $N$개 표본에 대해 $J(\theta)=\frac1N\sum_{t=1}^N(y_t-\hat y_t(\theta))^2$를 줄인다. 이 비용의 단위는 출력 단위의 제곱이다.'
+    name: 예측 오차법
+    english: Prediction Error Method
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [identification]
+    summary: 후보 모형이 내놓은 한 단계 예측의 오차를 모아 비용을 최소화합니다. 잡음 모형을 함께 바꾸면 같은 측정 자료에서도 다른 동특성을 추정할 수 있습니다.
+    aliases: [PEM]
+  ctl.innovation:
+    name: 혁신량
+    english: Innovation
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [kalman]
+    summary: 실제 측정에서 이전 정보로 예측한 측정을 뺀 값입니다. 혁신량이 같은 방향으로 오래 치우치면 센서 편향이나 모형에서 빠진 힘을 의심할 수 있습니다.
+  ctl.cov:
+    name: 추정 오차 공분산
+    english: Estimation Error Covariance
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [kalman]
+    summary: 상태별 추정 오차가 함께 흔들리는 정도를 담습니다. 대각 원소는 분산이고 비대각 원소가 있으면 위치 측정으로 속도 추정까지 고칠 수 있습니다.
+  ctl.ekf:
+    name: 확장 칼만 필터
+    english: Extended Kalman Filter
+    kind: topic
+    nature: algorithm
+    fields: [controls, robotics]
+    parents: [estimation, fusion]
+    summary: 비선형 상태 전이와 관측 식을 현재 추정 부근에서 일차 근사해 공분산을 전파합니다. 초기 자세 오차가 크면 선형화된 보정 방향이 부정확해질 수 있습니다.
+    aliases: [EKF]
+    application: [slam]
+  ctl.ukf:
+    name: 무향 칼만 필터
+    english: Unscented Kalman Filter
+    kind: topic
+    nature: algorithm
+    fields: [controls, robotics]
+    parents: [estimation, fusion]
+    summary: 평균과 공분산을 대표하는 시그마 점을 뽑아 비선형 함수를 통과시킨 뒤 가중 통계를 다시 구합니다. 야코비안은 필요 없지만 여러 봉우리를 한 평균으로 표현하기는 어렵습니다.
+    aliases: [UKF]
+    related: [ctl.ekf]
+  ctl.running:
+    name: 단계 비용과 종단 비용
+    english: Stage and Terminal Costs
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [optimal-control]
+    summary: 과정 중 매 단계의 부담과 마지막에 남은 상태의 불이익을 구별합니다. 예측 구간 뒤에도 정지하는 데 비용이 든다는 점을 종단 항으로 근사할 수 있습니다.
+  ctl.hjb:
+    name: 해밀턴–야코비–벨만 방정식
+    english: Hamilton–Jacobi–Bellman Equation
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [optimal-control]
+    summary: 연속시간 최적제어에서 지금의 비용률과 최적 잔여 비용의 변화율을 합해 최소화합니다. 상태 차원이 크면 가치 함수를 격자로 표현하는 비용이 급증합니다.
+    aliases: [HJB 방정식]
+    related: [dp]
+  ctl.riccati:
+    name: 제어 리카티 방정식
+    english: Control Riccati Equation
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [optimal-control]
+    summary: 선형 이차 문제에서 상태에 대한 최적 비용의 이차 계수를 정하는 행렬 방정식입니다. 유한 구간에서는 종단 조건에서 거꾸로 풀어 시간마다 다른 이득을 얻습니다.
+    foundation: [lqr]
+    representative: history.robust
+  ctl.equilibrium:
+    name: 상태 평형점
+    english: Equilibrium Point
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [nonlinear]
+    summary: 고정된 입력에서 출발한 상태가 그대로 머무는 지점입니다. 뒤집어 세운 진자처럼 균형은 가능해도 작은 교란이 커지는 평형이 있습니다.
+  ctl.phase:
+    name: 위상 평면
+    english: Phase Plane
+    kind: concept
+    nature: method
+    fields: [controls, algebra]
+    parents: [nonlinear, de.ode]
+    summary: '두 상태를 가로세로 축으로 놓고 시간에 따른 궤적을 그립니다. 변위와 속도가 원점 쪽으로 감기는지, 닫힌 곡선을 따라 반복하는지 비교합니다.'
+  ctl.lyapunov:
+    name: 리아푸노프 안정성
+    english: Lyapunov Stability
+    kind: topic
+    nature: principle
+    fields: [controls]
+    parents: [nonlinear]
+    summary: 평형에 충분히 가깝게 출발한 해가 계속 원하는 근방에 남는 성질입니다. 시간이 지나 결국 평형으로 돌아오는 점근 안정성과 구별합니다.
+    detail: '원점 근방에서 $V(0)=0$이고 원점 밖에서 $V(x)>0$인 미분 가능한 함수를 찾습니다. 자율계 $\dot x=f(x)$의 해를 따라 $\dot V=\nabla V^Tf(x)<0$이면 원점은 국소 점근 안정입니다.'
+  ctl.basin:
+    name: 흡인 영역
+    english: Region of Attraction
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [nonlinear]
+    summary: 주어진 평형점으로 수렴하는 초기 상태의 집합입니다. 감소하는 에너지 함수의 등위면 안쪽을 이용해 그 일부를 보수적으로 추정할 수 있습니다.
+  ctl.fbl:
+    name: 피드백 선형화
+    english: Feedback Linearization
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [nonlinear]
+    summary: 입력과 상태 변환으로 비선형 항을 상쇄해 선형 형태를 얻습니다. 모형 오차가 있으면 상쇄가 불완전하고 출력에 나타나지 않는 내부 운동도 확인해야 합니다.
+    application: [robot-control]
+  ctl.mrac:
+    name: 모델 기준 적응제어
+    english: Model Reference Adaptive Control
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [adaptive]
+    summary: 원하는 동특성을 기준 모형으로 정하고 실제 출력이 모형을 따라가도록 계수를 조정합니다. 기준 응답이 구동 한계를 넘으면 추종 오차만으로 조정하기 어렵습니다.
+    aliases: [MRAC]
+    representative: history.adaptive
+  ctl.direct:
+    name: 직접 적응제어
+    english: Direct Adaptive Control
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [adaptive]
+    summary: 제어 이득 자체를 오차에 따라 조정합니다. 설비의 질량이나 마찰을 따로 추정하지 않고도 정해진 구조 안에서 추종 성능을 바꿀 수 있습니다.
+  ctl.indirect:
+    name: 간접 적응제어
+    english: Indirect Adaptive Control
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [adaptive]
+    summary: 운전 데이터로 설비 모형을 먼저 갱신하고 그 추정치에 맞춰 제어기를 다시 계산합니다. 추정 오차가 제어 이득 선택으로 전달됩니다.
+    related: [ctl.direct]
+  ctl.gain:
+    detail: '무차원 스칼라 입력 $x_k$, 관측 $y_k$에 대한 단순 경사 적응 예에서 오차는 $e_k=y_k-\theta_k x_k$이고 추정 계수는 $\theta_{k+1}=\theta_k+\eta x_k e_k$가 된다. $k$는 표본 번호, $\eta$는 양의 적응 이득이다. 이 식만으로 폐루프 안정성이 보장되지는 않는다.'
+    name: 적응 이득
+    english: Adaptation Gain
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [adaptive]
+    summary: 오차가 매개변수를 바꾸는 속도를 정합니다. 크게 잡으면 변화에 빨리 반응할 수 있지만 측정 잡음과 모형에 없는 빠른 동특성에도 민감해집니다.
+  ctl.uncertainty:
+    name: 모델 불확실성
+    english: Model Uncertainty
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [robust]
+    summary: 실제 장치와 명목 모형 사이의 가능한 차이를 집합으로 표현합니다. 부품 값의 공차를 직접 넣거나 주파수별 상대 오차의 상한을 둘 수 있습니다.
+  ctl.sensitivity:
+    name: 민감도 함수
+    english: Sensitivity Function
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [robust]
+    summary: 단위 음의 피드백에서 출력에 더해진 외란이 폐루프 출력에 얼마나 남는지를 나타냅니다. 저주파에서 작게 만들어 느린 부하 변화를 억제합니다.
+    detail: '단일 루프 전달함수 $L$에 대해 $S=1/(1+L)$이고 상보 민감도 $T=L/(1+L)$와 $S+T=1$을 만족합니다. 같은 주파수에서 둘을 동시에 작게 할 수 없습니다.'
+  ctl.hinf:
+    name: 에이치 무한대 제어
+    english: H-Infinity Control
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [robust]
+    summary: 폐루프를 안정화하면서 외란에서 성능 출력으로 가는 최악 에너지 증폭을 줄입니다. 가중 함수를 통해 대역별 허용 오차와 입력 부담을 정합니다.
+    aliases: ['H∞ 제어']
+    representative: history.robust
+  ctl.small:
+    name: 소이득 정리
+    english: Small-Gain Theorem
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [robust]
+    summary: 안정한 두 블록의 유도 이득 곱이 1보다 작으면 적절히 정의된 피드백 연결도 안정하다는 충분조건입니다. 위상 정보를 버리므로 조건을 넘었다고 곧바로 발산하는 것은 아닙니다.
+  ctl.recede:
+    name: 이동 지평 제어
+    english: Receding Horizon Control
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [mpc]
+    summary: 제어 결정을 내릴 때마다 최적화 구간을 앞으로 옮깁니다. 구간 뒤의 제약을 무시하면 지금은 가능한 결정이 다음 시점의 선택지를 모두 없앨 수 있습니다.
+  ctl.horizon:
+    detail: '일정한 표본 간격 $\Delta t$에서 $N$단계 앞은 $N\Delta t$초다. 단계 비용 $\ell$, 종단 비용 $V$, 상태 $x_k$와 입력 $u_k$를 쓰면 $J=\sum_{k=0}^{N-1}\ell(x_k,u_k)+V(x_N)$을 제약 아래 최소화한다. 첫 입력을 적용한 뒤 새 관측으로 다시 푼다.'
+    name: 예측 지평
+    english: Prediction Horizon
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [mpc]
+    summary: 모형으로 비용과 제약을 살펴보는 미래 길이입니다. 입력을 바꿔도 온도가 한동안 그대로인 공정에서는 그 지연을 넘어설 만큼 앞을 볼 필요가 있습니다.
+  ctl.terminal:
+    name: 종단 제약
+    english: Terminal Constraint
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [mpc]
+    summary: 마지막 예측 상태가 특정 집합에 들어오도록 요구합니다. 그 안에서 계속 운전할 수 있는 국소 제어 법칙과 결합하면 다음 최적화의 실행 가능성을 보이는 데 쓰입니다.
+  ctl.qp:
+    name: 예측 제어의 이차 계획
+    english: Quadratic Programming in MPC
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [mpc]
+    summary: '선형 예측식과 선형 부등식, 볼록 이차 비용을 결합해 입력 열을 구합니다. 포화된 제어량을 사후에 잘라내는 경우와 달리 다른 시점의 입력도 제한을 고려해 정합니다.'
+  ctl.hold:
+    name: 영차 홀드
+    english: Zero-Order Hold
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [digital-control]
+    summary: 변환기가 새 명령을 받을 때까지 직전 값을 유지합니다. 계단 모양의 입력이 연속 장치에 가하는 효과를 표본 사이에서 적분해 이산 모형을 만듭니다.
+    aliases: [ZOH]
+  ctl.zpole:
+    name: 이산시간 극점 안정성
+    english: Discrete-Time Pole Stability
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [digital-control]
+    summary: 이산 선형 시불변 계에서 상태 행렬의 모든 고유값이 열린 단위원 안에 있으면 자유 응답이 사라집니다. 경계 위의 단순 모드는 감쇠하지 않습니다.
+    detail: '주기 $T$초로 표본화한 연속 모드 $e^{st}$의 한 단계 배율은 $z=e^{sT}$입니다. 복소 지수 $s$의 실수부가 음수이면 $|z|<1$입니다.'
+  ctl.delay:
+    name: 제어 연산 지연
+    english: Computational Delay in Control
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [digital-control]
+    summary: 측정 뒤 제어 명령이 나올 때까지 장치는 이전 입력으로 더 움직입니다. 일정한 지연도 높은 주파수에서 위상 여유를 크게 줄일 수 있습니다.
+    related: [realtime]
+  ctl.discrete:
+    name: 상태 방정식 이산화
+    english: State-Space Discretization
+    kind: concept
+    nature: method
+    fields: [controls]
+    parents: [digital-control]
+    summary: 표본 간 연속 운동을 한 단계 상태 갱신으로 바꿉니다. 단순 전진 차분은 주기가 길면 안정한 계를 불안정하게 근사할 수 있습니다.
+    detail: '$\dot x=Ax+Bu$에서 입력 $u$를 $T$초 유지하면 $x_{k+1}=e^{AT}x_k+(\int_0^T e^{A\tau}B\,d\tau)u_k$입니다. $x_k$는 표본 상태, $A,B$는 일정한 상태·입력 행렬, $\tau$는 적분 시간입니다.'
+    implementation: [prog.scipy]
+    related: [sig.bilinear]
+  ctl.luenberger:
+    name: 루엔버거 관측기
+    english: Luenberger Observer
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [ctl.observer]
+    summary: 선형 계의 입력과 출력으로 내부 상태를 추정합니다. 같은 입력을 넣은 모형에서 예측한 출력과 실제 출력의 차를 보정에 씁니다.
+    detail: '직접 전달이 없는 계에서 $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$입니다. $\hat x$는 추정 상태, $u,y$는 입출력, $A,B,C$는 상태·입력·출력 행렬입니다. 관측 이득 $L$로 오차 행렬 $A-LC$를 안정화합니다.'
+    representative: history.luenberger
+  ctl.lqg:
+    name: 선형 이차 가우스 제어
+    english: Linear Quadratic Gaussian Control
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [optimal-control, estimation]
+    summary: 선형 동역학과 가우스 잡음 아래에서 이차 비용의 기댓값을 줄입니다. 표준 문제에서는 칼만 필터가 추정한 상태에 LQR 이득을 적용해 측정할 수 없는 상태까지 제어에 반영합니다.
+    aliases: [LQG]
+  ctl.separation:
+    name: 분리 원리
+    english: Separation Principle
+    kind: concept
+    nature: principle
+    fields: [controls]
+    parents: [modern-control]
+    summary: 선형 계의 상태 피드백과 관측기 이득을 각각 설계할 수 있는 근거입니다. 적절한 안정화와 검출 조건에서 결합계의 극점은 제어와 추정 오차의 두 극점 집합으로 나뉩니다.
+    foundation: [ctl.lqg]
+  ctl.step:
+    name: 계단 응답
+    english: Step Response
+    kind: topic
+    nature: method
+    fields: [controls]
+    parents: [classical-control]
+    summary: 입력을 갑자기 바꾼 뒤 일정하게 유지하며 출력이 어떻게 이동하는지 봅니다. 명령 변화를 따라가는 빠르기와 최종 목표에 가까워지는 정도를 구별할 수 있습니다.
+  ctl.settling:
+    name: 정착 시간
+    english: Settling Time
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [ctl.step]
+    summary: 출력이 최종값 주위의 정해진 허용 띠 안으로 들어와 이후 계속 그 안에 머무르기까지의 시간입니다. 처음 목표를 통과한 시각과 다르며 띠의 폭을 함께 밝혀야 합니다.
+  ctl.overshoot:
+    name: 최대 초과량
+    english: Maximum Overshoot
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [ctl.step]
+    summary: 목표가 높아진 뒤 출력이 최종값을 얼마나 넘어서는지 나타냅니다. 반응이 빠르더라도 가열 공정의 허용 온도보다 올라갈 수 있습니다.
+    aliases: [오버슈트]
+    detail: '초기 출력 $y_0$, 최종값 $y_f>y_0$, 최고값 $y_p$이면 백분율 초과량은 $100\max(0,y_p-y_f)/(y_f-y_0)$입니다.'
+  ctl.sse:
+    name: 정상 상태 오차
+    english: Steady-State Error
+    kind: concept
+    nature: theory
+    fields: [controls]
+    parents: [ctl.step]
+    summary: 과도 응답이 사라진 뒤에도 목표와 실제 출력 사이에 남는 차입니다. 안정한 계도 일정한 외란이나 계속 증가하는 명령에는 편차가 남을 수 있습니다.
+    detail: '명령 $r(t)$와 출력 $y(t)$ 차의 극한이 존재할 때 $e_{ss}=\lim_{t\to\infty}(r(t)-y(t))$입니다. 두 값은 같은 단위로 비교합니다.'
+    application: [pid]
+events:
+  history.luenberger:
+    year: 1964
+    stage: development
+    text: '데이비드 루엔버거가 선형 시스템의 입출력 관측을 이용해 직접 측정하지 못하는 상태를 복원하는 방법을 《Observing the State of a Linear System》에 발표했다.'
+    knowledge: [ctl.luenberger, ctl.observer, estimation]
+    sources: [https://cir.nii.ac.jp/crid/1361418518564395264]
+references:
+  guide.loop:
+    text: 오스트룀과 머리의 Feedback Systems 및 MIT 피드백 제어 강의에서 설명한 루프 구조와 안정 여유.
+    knowledge: [ctl.feedback, ctl.feedforward, ctl.open, ctl.disturbance, system-model, ctl.transfer, ctl.lumped, ctl.linearize, ctl.poles, ctl.time, classical-control, response, ctl.root, ctl.bode, ctl.nyquist, ctl.margin, pid, ctl.windup, ctl.tune]
+    sources: [https://fbsbook.org/, https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/]
+  guide.state:
+    text: 'MIT 동적 시스템과 제어 강의의 상태 표현, 도달성·관측성, 추정과 피드백.'
+    knowledge: [modern-control, state-space, ctl.statefeedback, ctl.observer, ctl.controllable, ctl.observable, ctl.place]
+    sources: [https://ocw.mit.edu/courses/6-241j-dynamic-systems-and-control-spring-2011/pages/lecture-notes/]
+  guide.identify:
+    text: 'MIT 식별·추정·학습 강의의 동적 모형, 실험 입력과 매개변수 추정.'
+    knowledge: [identification, ctl.pe, ctl.arx, ctl.residual, ctl.pem]
+    sources: [https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/pages/lecture-notes/]
+  guide.estimate:
+    text: 선형 칼만 필터와 비선형 근사에서 예측·보정하는 평균과 오차 공분산.
+    knowledge: [estimation, kalman, ctl.innovation, ctl.cov, ctl.ekf, ctl.ukf]
+    sources: [https://ocw.mit.edu/courses/2-160-identification-estimation-and-learning-spring-2006/pages/lecture-notes/, https://www.mathworks.com/help/ident/ug/extended-and-unscented-kalman-filter-algorithms-for-online-state-estimation.html]
+  guide.optimal:
+    text: 테드레이크의 선형 이차 조절기 유도와 MIT 최적제어 원리 강의.
+    knowledge: [optimal-control, lqr, ctl.running, ctl.hjb, ctl.riccati]
+    sources: [https://underactuated.mit.edu/lqr.html, https://ocw.mit.edu/courses/16-323-principles-of-optimal-control-spring-2008/]
+  guide.nonlinear:
+    text: '평형점의 국소 안정성과 흡인 영역, 비선형 제어의 설계 방법.'
+    knowledge: [nonlinear, ctl.equilibrium, ctl.phase, ctl.lyapunov, ctl.basin, ctl.fbl]
+    sources: [https://underactuated.mit.edu/lyapunov.html, https://ocw.mit.edu/courses/6-243j-dynamics-of-nonlinear-systems-fall-2003/]
+  guide.adaptive:
+    text: '기준 모형 추종과 온라인 매개변수 조정, 불확실한 계의 제어.'
+    knowledge: [adaptive, ctl.mrac, ctl.direct, ctl.indirect, ctl.gain]
+    sources: [https://www.mathworks.com/help/simscape-electrical/ref/modelreferenceadaptivecontroller.html, https://underactuated.mit.edu/robust.html]
+  guide.robust:
+    text: '다변수 제어와 피드백 시스템의 민감도, 불확실성과 최악 이득.'
+    knowledge: [robust, ctl.uncertainty, ctl.sensitivity, ctl.hinf, ctl.small]
+    sources: [https://ocw.mit.edu/courses/6-245-multivariable-control-systems-spring-2004/pages/lecture-notes/, https://fbsbook.org/]
+  guide.mpc:
+    text: 예측 제어의 공정 적용과 제약이 있는 궤적 최적화.
+    knowledge: [mpc, ctl.recede, ctl.horizon, ctl.terminal, ctl.qp]
+    sources: [https://www.do-mpc.com/en/latest/theory_mpc.html, https://underactuated.mit.edu/trajopt.html, https://skoge.folk.ntnu.no/npc/richalet.pdf]
+  guide.digital:
+    text: 미시간대 디지털 제어 예제와 Feedback Systems의 이산시간 응답.
+    knowledge: [digital-control, ctl.hold, ctl.zpole, ctl.delay, ctl.discrete]
+    sources: ['https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=ControlDigital', https://fbsbook.org/]
+  guide.output:
+    text: 출력 피드백에서 상태 관측과 제어를 분리하는 조건과 LQG 조절기 구성.
+    knowledge: [ctl.luenberger, ctl.lqg, ctl.separation]
+    sources: [https://underactuated.mit.edu/output_feedback.html, https://www.mathworks.com/help/control/ref/ss.lqgreg.html, https://ocw.mit.edu/courses/6-241j-dynamic-systems-and-control-spring-2011/pages/lecture-notes/]
+  guide.step:
+    text: 미시간대 제어 튜토리얼의 시간 응답과 이차 계 성능 지표.
+    knowledge: [ctl.step, ctl.settling, ctl.overshoot, ctl.sse]
+    sources: ['https://ctms.engin.umich.edu/CTMS/index.php?example=Introduction&section=SystemAnalysis', https://fbsbook.org/]
+  guide.state-code:
+    text: SciPy에서 상태공간과 전달함수를 변환하고 연속 모델을 이산화하는 함수.
+    knowledge: [state-space, ctl.transfer, ctl.discrete, prog.scipy]
+    sources: [https://docs.scipy.org/doc/scipy/reference/signal.html]
+  guide.kalman-code:
+    text: OpenCV의 KalmanFilter 클래스에서 상태와 공분산을 예측하고 관측으로 보정하는 연산.
+    knowledge: [kalman, cv.opencv]
+    sources: [https://docs.opencv.org/4.x/dd/d6a/classcv_1_1KalmanFilter.html]

@@ -1,0 +1,375 @@
+nodes:
+  rob.chain:
+    name: 운동 사슬
+    english: Kinematic Chain
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [robot-intro]
+    summary: 여러 링크가 관절로 연결된 구조입니다. 직렬 팔은 끝까지 한 경로로 이어지며 병렬 기구는 여러 경로가 같은 말단에 이르러 추가 구속이 생깁니다.
+    foundation: [frames]
+  rob.link:
+    name: 로봇 링크
+    english: Robot Link
+    kind: concept
+    nature: theory
+    fields: [robotics, mechanical]
+    parents: [robot-intro, kinematics]
+    summary: 관절 사이에서 상대 위치가 고정됐다고 보는 구조 부분입니다. 길고 가벼운 팔의 휨이 크면 강체 근사의 위치 오차를 검토합니다.
+    foundation: [rob.chain]
+  rob.joint:
+    name: 로봇 관절
+    english: Robot Joint
+    kind: concept
+    nature: theory
+    fields: [robotics, mechanical]
+    parents: [robot-intro, kinematics]
+    summary: '두 링크 사이에 허용할 상대 운동을 한정합니다. 회전 관절은 축 주위 각도, 직동 관절은 축을 따르는 변위로 자세를 정합니다.'
+    foundation: [rob.chain]
+  rob.effector:
+    name: 말단 장치
+    english: End Effector
+    kind: topic
+    nature: hardware
+    fields: [robotics, automation]
+    parents: [robot-intro, industrial-robot]
+    summary: 물체나 환경과 직접 상호작용하는 팔 끝의 장치입니다. 그리퍼를 용접 도구로 바꾸면 제어해야 할 도구 끝 위치와 하중도 달라집니다.
+    aliases: [엔드 이펙터, EOAT, End-of-Arm Tooling]
+    application: [manipulation]
+  rot.matrix:
+    name: 회전 행렬
+    english: Rotation Matrix
+    kind: concept
+    nature: theory
+    fields: [robotics, graphics]
+    parents: [frames, transforms]
+    summary: 서로 직교하는 단위 축을 열로 모아 오른손 좌표계의 방향을 나타냅니다. 길이와 각도를 보존하며 같은 축 기준의 회전이 아니면 곱하는 순서가 중요합니다.
+    detail: |-
+      3차원에서 $R^\top R=I_3$이고 $\det R=1$입니다. $R$은 회전 행렬, $I_3$은 단위 행렬입니다. 역회전은 전치 $R^\top$로 구합니다.
+    foundation: [rob.se3]
+    related: [rot.quaternion, rot.euler]
+  rot.quaternion:
+    name: 단위 사원수
+    english: Unit Quaternion
+    kind: concept
+    nature: theory
+    fields: [robotics, graphics]
+    parents: [frames, animation]
+    summary: 네 성분의 길이를 1로 유지해 공간 회전을 표현합니다. 세 각도에서 생기는 좌표 특이점을 피하지만 서로 부호가 반대인 두 값이 같은 회전을 가리킵니다.
+    aliases: [회전 사원수]
+    detail: |-
+      단위 회전축 $u$와 회전각 $\theta$에 대해 스칼라 성분을 앞에 쓰면 $q=(\cos(\theta/2),u\sin(\theta/2))$입니다. 보간할 때는 $q$와 $-q$ 중 경로에 맞는 부호를 고릅니다.
+  rot.euler:
+    name: 오일러 각
+    english: Euler Angles
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [frames]
+    summary: 정해진 축 순서의 세 회전각으로 방향을 표현합니다. 같은 세 수라도 움직이는 축인지 고정 축인지에 따라 결과가 달라지고 특정 자세에서는 두 회전 자유도가 겹쳐 보입니다.
+  rob.se3:
+    name: 강체 변환
+    english: Rigid Body Transformation
+    kind: concept
+    nature: theory
+    fields: [robotics, simulation, graphics]
+    parents: [frames, rigid, transforms]
+    summary: 회전과 평행이동으로 한 좌표계의 점을 다른 좌표계에 표현합니다. 변환을 연쇄할 때 중간 좌표계가 맞아야 합니다.
+    aliases: [SE(3) 변환]
+    detail: |-
+      점 $p_B$를 기준계 $A$로 바꾸면 $p_A=R_{AB}p_B+t_{AB}$입니다. $R_{AB}$는 축 방향, $t_{AB}$는 $B$의 원점을 $A$에서 본 위치입니다. 방향 벡터에는 이동을 더하지 않습니다.
+    foundation: [rob.fk, cv.extrinsic, cv.hand]
+  rob.twist:
+    name: 트위스트
+    english: Twist
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [frames]
+    summary: 각속도와 선속도 성분을 한 쌍으로 표현합니다. 좌표축 방향과 속도 기준점을 함께 정해야 하며 회전할 때는 기준점이 달라지면 선속도도 달라집니다.
+    aliases: [강체 속도 벡터]
+    related: [rob.wrench]
+  rob.wrench:
+    name: 렌치
+    english: Wrench
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [frames]
+    summary: 힘과 지정한 점 주위의 모멘트를 함께 나타냅니다. 같은 힘이라도 작용선과 기준점의 거리가 달라지면 모멘트가 바뀌므로 속도 표현과 기준을 맞춥니다.
+    aliases: [힘·모멘트 벡터]
+  rob.dh:
+    name: 데나빗·하텐버그 표기법
+    english: Denavit–Hartenberg Convention
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 이웃한 관절축에 기준계를 두고 네 매개변수로 링크 간 상대 변환을 적습니다. 표준과 수정 표기법의 기준계 위치가 달라 표를 섞을 수 없습니다.
+    aliases: [DH 파라미터]
+    representative: milestone.robot-kinematics
+    application: [rob.fk]
+  rob.fk:
+    prerequisite: [rob.ik]
+    name: 순기구학
+    english: Forward Kinematics
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 주어진 관절값에서 말단의 위치와 방향을 구합니다. 직렬 팔에서는 고정된 기준계에서 도구까지 링크 변환을 차례로 합성합니다.
+    aliases: [FK]
+    detail: |-
+      평면 두 회전 관절에서 첫 각도 $q_1$과 상대각 $q_2$, 링크 길이 $l_1,l_2$로 말단 가로 위치 $x=l_1\cos q_1+l_2\cos(q_1+q_2)$를 얻습니다. 각도는 rad, 길이는 m입니다.
+    foundation: [rob.jacobian]
+  rob.ik:
+    name: 역기구학
+    english: Inverse Kinematics
+    kind: topic
+    nature: problem
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 목표 자세를 만드는 관절 조합을 구합니다. 팔꿈치 방향에 따라 해가 여러 개일 수 있고 작업 범위를 벗어나면 해가 없습니다. 수치 해법은 초기 자세에 민감합니다.
+    aliases: [IK]
+  rob.jacobian:
+    name: 로봇 자코비안
+    english: Robot Jacobian
+    kind: concept
+    nature: principle
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 현재 자세에서 각 관절의 작은 움직임이 말단 속도에 미치는 영향을 열벡터로 모읍니다. 같은 관절 속도라도 팔이 펴지는 정도에 따라 끝의 이동이 다릅니다.
+    aliases: [로봇 야코비안, 자코비안]
+    detail: |-
+      기하 자코비안 $J(q)$에 대해 $\begin{bmatrix}v\\\omega\end{bmatrix}=J(q)\dot q$입니다. $q$는 관절값, $\dot q$는 회전 관절에서 rad/s, 직동 관절에서 m/s입니다. 같은 기준계로 나타낸 말단 원점의 선속도 $v$는 m/s, 각속도 $\omega$는 rad/s입니다.
+    foundation: [rob.singular, rob.redundant]
+    application: [rob.ik, force]
+  rob.singular:
+    name: 기구학적 특이점
+    english: Kinematic Singularity
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 자코비안의 계수가 가능한 최댓값보다 낮아져 일부 방향 속도를 만들 수 없는 자세입니다. 평면 두 링크가 일직선이 되면 그 축 방향으로 즉시 뻗는 속도를 낼 수 없습니다.
+    aliases: [로봇 특이점]
+  rob.redundant:
+    name: 여유 자유도
+    english: Kinematic Redundancy
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 주어진 작업을 수행하는 데 필요한 수보다 관절 자유도가 많습니다. 자코비안의 영공간 속도를 이용하면 순간 말단 속도를 바꾸지 않고 관절 한계를 피할 수 있습니다.
+    aliases: [기구학적 여유도]
+  rob.workspace:
+    name: 로봇 작업 공간
+    english: Robot Workspace
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [robot-kinematics]
+    summary: 관절 범위와 기구 구조로 도달할 수 있는 말단 위치나 자세의 집합입니다. 한 위치에 도달할 수 있어도 모든 방향에서 접근할 수 있다는 뜻은 아닙니다.
+    aliases: [가동 영역]
+    application: [rob.ik]
+  rob.mass:
+    name: 관절 공간 관성 행렬
+    english: Joint-Space Inertia Matrix
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [robot-dynamics]
+    summary: 관절 가속도와 관성 토크를 연결합니다. 팔 자세가 바뀌면 질량 분포가 달라져 같은 속도 변화에도 필요한 토크가 달라집니다.
+    detail: |-
+      운동 에너지는 $K=\frac12\dot q^\top M(q)\dot q$ J입니다. $M(q)$는 관절값 $q$에서의 관성 행렬이고 $\dot q$는 관절 속도입니다. 독립 좌표와 비퇴화 질량 모형에서는 양의 정부호입니다.
+    foundation: [rob.inverse, rob.forward]
+  rob.inverse:
+    name: 역동역학
+    english: Inverse Dynamics
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-dynamics]
+    summary: '지정된 관절 위치와 속도, 가속도를 실현할 구동력을 계산합니다. 빠른 이송 궤적이 모터의 토크 한계를 넘는지 예측하는 데 씁니다.'
+    foundation: [rob.ct]
+    related: [rob.forward]
+  rob.forward:
+    name: 순동역학
+    english: Forward Dynamics
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-dynamics]
+    summary: 현재 상태와 구동력에서 관절 가속도를 풉니다. 계산한 가속도를 시간 적분하면 물리 엔진에서 다음 자세를 예측할 수 있습니다.
+    application: [rigid]
+  rob.rnea:
+    name: 재귀 뉴턴·오일러 알고리즘
+    english: Recursive Newton–Euler Algorithm
+    kind: topic
+    nature: algorithm
+    fields: [robotics]
+    parents: [robot-dynamics, rob.inverse]
+    summary: 기준 링크부터 속도와 가속도를 전달한 뒤 말단부터 필요한 힘과 모멘트를 거슬러 합산합니다. 직렬 팔의 역동역학에서 링크별 계산을 재사용합니다.
+    aliases: [RNEA]
+    representative: history.robot-dynamics
+  rob.ct:
+    name: 계산 토크 제어
+    english: Computed Torque Control
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-control]
+    summary: 동역학 모형으로 관절 간 결합과 중력을 상쇄하고 추종 오차 피드백을 더합니다. 하중을 잘못 추정하면 의도한 오차 동역학과 실제 응답이 달라집니다.
+  rob.gravity:
+    name: 중력 보상
+    english: Gravity Compensation
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-control]
+    summary: 관절 자세에 따른 중력 항을 미리 계산해 정지 자세를 지지합니다. 마찰이나 가속에 필요한 토크까지 자동으로 없어지지는 않습니다.
+  rob.hybrid:
+    name: 하이브리드 위치·힘 제어
+    english: Hybrid Position/Force Control
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-control, force]
+    summary: '표면을 따라가는 방향은 위치로, 표면이 움직임을 막는 법선 방향은 힘으로 제어합니다. 접촉면 방향을 잘못 알면 두 요구가 서로 간섭합니다.'
+    representative: milestone.robot-control
+  rob.admittance:
+    name: 어드미턴스 제어
+    english: Admittance Control
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [robot-control]
+    summary: 측정한 외력을 가상 질량과 감쇠 등에 통과시켜 원하는 운동을 계산합니다. 위치 명령을 따르는 로봇이 사람의 밀기에 반응하게 할 때 씁니다.
+    related: [impedance]
+  rob.time:
+    name: 시간 매개화
+    english: Time Parameterization
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [trajectory]
+    summary: 경로의 기하 형상은 유지하면서 각 지점을 지나는 시각을 정합니다. 같은 길의 경로라도 곡률과 관절 한계에 따라 가능한 소요 시간이 달라집니다.
+    aliases: [시간 스케일링]
+    detail: |-
+      관절 경로 $q(s)$와 무차원 진행률 $s(t)$에 대해 $\dot q=q'(s)\dot s$입니다. $t$는 초이고 $q'$는 진행률에 대한 미분입니다.
+    foundation: [rob.cubic, rob.quintic, rob.trapezoid]
+  rob.cubic:
+    name: 삼차 시간 스케일링
+    english: Cubic Time Scaling
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [trajectory]
+    summary: 출발과 도착에서 속도가 0이 되도록 세제곱 다항식으로 진행률을 정합니다. 시작 전후가 정지라면 경계에서 가속도가 불연속일 수 있습니다.
+    detail: |-
+      소요 시간 $T>0$과 경과 시간 $0\le t\le T$에 대해 $u=t/T$, 진행률은 $s=3u^2-2u^3$입니다. $s$는 0에서 1로 증가합니다.
+  rob.quintic:
+    name: 5차 다항식 궤적
+    english: Quintic Polynomial Trajectory
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [trajectory]
+    summary: 양 끝의 위치·속도·가속도 여섯 조건을 5차 다항식의 계수 여섯 개로 맞춥니다. 양끝의 가속도를 0으로 하면 정지 구간과 부드럽게 이을 수 있습니다.
+    aliases: [5차 다항식 보간]
+  rob.trapezoid:
+    name: 사다리꼴 속도 프로파일
+    english: Trapezoidal Velocity Profile
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [trajectory]
+    summary: '등가속, 정속, 감속으로 나눠 속도와 가속도 상한을 반영합니다. 거리가 짧으면 최고 속도까지 이르기 전 감속해 삼각형 모양이 됩니다.'
+  rob.cone:
+    name: 마찰 원뿔
+    english: Friction Cone
+    kind: concept
+    nature: theory
+    fields: [robotics, simulation]
+    parents: [grasp, contact]
+    summary: 미끄러지지 않는 점 접촉에서 전달할 수 있는 힘의 방향을 한정합니다. 접선력을 키우려면 누르는 힘이나 마찰계수가 충분해야 합니다.
+    detail: |-
+      등방 쿨롱 정지 마찰 모형에서 $\|f_t\|\le\mu_s f_n$입니다. $f_t$는 접선 힘, $f_n\ge0$은 압축 법선력으로 단위는 N이며 $\mu_s$는 무차원입니다.
+    foundation: [rob.closure]
+  rob.closure:
+    name: 힘 폐쇄
+    english: Force Closure
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [grasp]
+    summary: 허용된 접촉력 조합으로 임의 방향의 외부 렌치에 맞설 수 있는 파지입니다. 방향 조건을 만족해도 실제 구동기의 힘 상한이 버틸 하중을 제한합니다.
+    aliases: [힘 닫힘]
+    related: [rob.form]
+  rob.form:
+    name: 형상 폐쇄
+    english: Form Closure
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [grasp]
+    summary: 접촉 위치와 물체 형상만으로 가능한 움직임을 막는 구속입니다. 마찰에 의존하는 파지와 달리 접촉면이 미끄러워도 형상으로 고정할 수 있습니다.
+  rob.map:
+    name: 파지 행렬
+    english: Grasp Matrix
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [grasp]
+    summary: 여러 접촉점의 힘을 물체 기준의 합력과 모멘트에 연결합니다. 합력이 0이어도 양쪽 손가락으로 물체를 누르는 내부력은 남을 수 있습니다.
+    foundation: [rob.closure]
+  rob.free:
+    name: 자유 구성 공간
+    english: Free Configuration Space
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [planning, configuration-space]
+    summary: 장애물과 자기 충돌을 피하는 관절 조합의 집합입니다. 출발점과 목표가 모두 자유 공간에 있어도 서로 다른 연결 성분이면 경로가 없습니다.
+  rob.star:
+    name: 점근적 최적 무작위 트리
+    english: Optimal Rapidly-Exploring Random Tree
+    kind: topic
+    nature: algorithm
+    fields: [robotics]
+    parents: [planning]
+    summary: 표본을 추가할 때 주변 경로의 비용을 비교하고 더 싼 경로로 기존 연결도 바꿉니다. 적절한 표본화와 연결 조건 아래 최적 비용에 접근하며 유한 시간에 최적해를 보장하지는 않습니다.
+    aliases: [RRT*]
+    representative: rob.history.rrt-star
+  rob.kino:
+    name: 동역학 제약 경로 계획
+    english: Kinodynamic Planning
+    kind: topic
+    nature: method
+    fields: [robotics]
+    parents: [planning]
+    summary: 위치뿐 아니라 속도와 제어 입력의 한계를 고려해 도달 가능한 상태를 탐색합니다. 기하학적으로 통과할 수 있는 굽이도 제동 거리가 부족하면 실행할 수 없습니다.
+    aliases: [키노다이내믹 계획]
+    application: [mobile]
+  rob.complete:
+    name: 확률적 완전성
+    english: Probabilistic Completeness
+    kind: concept
+    nature: theory
+    fields: [robotics]
+    parents: [planning]
+    summary: 해와 표본 분포가 필요한 조건을 만족할 때 표본 수를 늘리면 해를 찾을 확률이 1에 접근하는 성질입니다. 주어진 계산 시간의 성공률이나 비용 최적성과는 구별합니다.
+    related: [prm, rrt]
+references:
+  robotics.motion:
+    text: 'Lynch와 Park의 《Modern Robotics》 2–6장에서 강체 표현, 속도 기구학과 역기구학의 해 존재 조건을 비교합니다.'
+    knowledge: [robot-intro, robot-kinematics, kinematics, frames, rob.chain, rob.link, rob.joint, rob.effector, rot.matrix, rot.quaternion, rot.euler, rob.se3, rob.twist, rob.wrench, rob.dh, rob.fk, rob.ik, rob.jacobian, rob.singular, rob.redundant, rob.workspace]
+    sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf, https://modernrobotics.northwestern.edu/nu-gm-book-resource/velocity-kinematics-and-statics/]
+  robotics.manipulation:
+    text: '《Modern Robotics》 8–12장의 동역학, 궤적 생성, 힘 제어와 마찰 접촉 문제입니다.'
+    knowledge: [dynamics, robot-dynamics, robot-control, trajectory, manipulation, force, grasp, impedance, rob.mass, rob.inverse, rob.forward, rob.rnea, rob.ct, rob.gravity, rob.hybrid, rob.admittance, rob.time, rob.cubic, rob.quintic, rob.trapezoid, rob.cone, rob.closure, rob.form, rob.map]
+    sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
+  robotics.planner:
+    text: 'LaValle의 《Planning Algorithms》 중 구성 공간, 표본 기반 계획, 미분 제약을 갖는 계획과 Karaman·Frazzoli의 최적 계획 논문입니다.'
+    knowledge: [planning, prm, rrt, astar, rob.free, rob.star, rob.kino, rob.complete]
+    sources: [https://lavalle.pl/planning/, https://arxiv.org/abs/1105.1186]

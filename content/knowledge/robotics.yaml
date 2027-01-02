@@ -11,6 +11,8 @@ nodes:
     foundation: [fastslam, orb-slam]
     keywords: [지도 작성 및 SLAM]
     representative: event.slam
+    detail: |-
+      같은 복도를 다시 지나며 과거와 현재 관측을 연결하면 지금 위치뿐 아니라 지나온 경로도 바뀝니다. 잘못된 연결 하나가 여러 지점에 영향을 주므로 외형과 기하 조건을 함께 살핍니다.
   control:
     name: 제어공학
     english: Control Engineering
@@ -24,6 +26,8 @@ nodes:
     foundation: [classical-control, modern-control]
     keywords: [제어공학 개론]
     representative: event.control
+    detail: |-
+      기준 속도까지 얼마나 빨리 이르는지와 외란 뒤 진동이 가라앉는지는 서로 다른 질문입니다. 피드백을 높이면 오차가 줄 수 있지만 시간 지연이나 측정 잡음의 영향도 커집니다.
   intelligence:
     name: 로봇 지능
     english: Robot Intelligence
@@ -35,6 +39,8 @@ nodes:
     foundation: [subsumption, rt1, diffusion-policy]
     keywords: [학습 기반 로봇 제어, 로봇 학습]
     representative: event.intelligence
+    detail: |-
+      시범을 정확히 따라 하는 정책도 작은 오차로 처음 보는 상태에 들어갈 수 있습니다. 시범과 비슷한 입력의 예측 정확도 외에 실제로 연속 행동했을 때의 성공률을 평가합니다.
   kinematics:
     name: 기구학
     english: Kinematics
@@ -47,6 +53,8 @@ nodes:
     prerequisite: [dynamics]
     foundation: [robot-kinematics]
     representative: history.kinematics
+    detail: |-
+      관절 하나를 고정하면 다른 관절의 허용 운동도 달라질 수 있습니다. 특히 닫힌 사슬에서는 어느 경로를 따라가도 같은 결합점의 좌표를 얻어야 합니다.
   dynamics:
     name: 동역학
     english: Dynamics
@@ -57,6 +65,8 @@ nodes:
     summary: "힘과 토크가 물체의 가속도와 운동에 미치는 영향을 분석합니다. 병진과 회전, 충격량과 에너지로 기계의 운동을 예측합니다. 링크의 가속도와 필요한 구동력을 구합니다."
     foundation: [robot-dynamics, rigid]
     representative: event.dynamics
+    detail: |-
+      질량 중심의 병진과 기준점 주위의 회전은 함께 나타납니다. 같은 힘도 작용선에 따라 회전 효과가 다르므로 힘의 크기와 작용 위치를 모두 기록합니다.
   fusion:
     name: 센서 융합
     english: Sensor Fusion
@@ -68,6 +78,8 @@ nodes:
     related: [sort]
     application: [localization]
     representative: event.fusion
+    detail: |-
+      영상과 관성 측정은 서로 다른 속도로 들어옵니다. 같은 좌표계와 시점으로 맞추기 전에 단순 평균하면 물체의 실제 움직임을 센서 오차로 해석할 수 있습니다.
   planning:
     name: 모션 플래닝
     english: Motion Planning
@@ -82,6 +94,8 @@ nodes:
     implementation: [moveit]
     keywords: [경로 계획, 경로 계획법, Path Planning]
     representative: milestone.configuration-space
+    detail: |-
+      장애물을 피하는 경로가 있어도 움직이는 동안 가속 한계를 넘을 수 있습니다. 구성만 탐색할지 속도와 입력까지 포함할지는 로봇이 얼마나 빠르게 운동을 바꿀 수 있는지에 달려 있습니다.
   ros:
     name: 로봇 소프트웨어 및 미들웨어
     english: Robot Software and Middleware
@@ -92,6 +106,8 @@ nodes:
     related: [fusion, integration]
     keywords: [ROS, Robot Operating System, 로봇 운영체제, 로봇 미들웨어]
     representative: event.ros
+    detail: |-
+      동일한 메시지 타입을 써도 좌표 기준과 관측 시각을 공유하지 않으면 측정값의 뜻이 달라집니다. 전송 신뢰도와 최신 정보의 필요성이 충돌하는 상황도 고려합니다.
   robot-arm:
     name: 산업용 로봇 팔
     english: Industrial Robot Arm
@@ -100,6 +116,7 @@ nodes:
     fields: [robotics]
     parents: [intelligence, industrial-robot]
     representative: event.robot-arm
+    summary: 관절로 연결된 링크 끝에 공구를 달아 반복 작업을 수행합니다. 같은 위치로 돌아가는 반복 정밀도와 절대 좌표의 정확도는 구별해야 합니다.
   stanford-arm:
     name: 스탠퍼드 로봇 팔
     english: Stanford Arm
@@ -108,6 +125,7 @@ nodes:
     fields: [robotics]
     parents: [kinematics]
     representative: event.stanford-arm
+    summary: 컴퓨터가 전기 구동 관절을 제어해 물체를 조작하는 연구용 팔입니다. 목표 자세에서 관절 운동을 계산하는 기구학과 구동 제어를 실제 장치에서 결합했습니다.
   sojourner:
     name: 소저너 탐사차
     english: Sojourner
@@ -117,6 +135,7 @@ nodes:
     parents: [intelligence]
     related: [mars-drive]
     representative: event.sojourner
+    summary: 화성 지표에서 이동하며 암석과 지형을 관측한 소형 탐사차입니다. 통신 지연 때문에 지상 명령과 현장의 장애물 판단을 나누는 사례입니다.
   mars-drive:
     name: 화성 자율 주행
     english: Autonomous Driving on Mars
@@ -125,6 +144,7 @@ nodes:
     fields: [robotics]
     parents: [planning]
     representative: event.mars-drive
+    summary: 지상에서 정한 목표로 향하는 동안 표면의 굴곡과 장애물을 차량 스스로 평가해 진행합니다. 쓸 수 있는 연산량 안에서 지형 해석과 이동을 조율합니다.
   sky-crane:
     name: 스카이 크레인
     english: Sky Crane
@@ -133,6 +153,7 @@ nodes:
     fields: [robotics]
     parents: [control]
     representative: event.sky-crane
+    summary: '추진기로 하강하는 장치가 탐사차를 줄에 매달아 지면에 내리는 착륙 방식입니다. 속도와 줄의 운동, 착지 후 분리 시점을 함께 고려합니다.'
   mars-flight:
     name: 화성 자율 비행
     english: Autonomous Flight on Mars
@@ -141,6 +162,7 @@ nodes:
     fields: [robotics]
     parents: [control]
     representative: event.mars-flight
+    summary: 희박한 대기에서 양력을 얻으며 통신 지연을 견디도록 비행체가 자세와 위치를 직접 조절합니다. 지상 계획과 기체의 빠른 피드백을 분리하는 사례입니다.
   desert:
     name: 사막 자율 주행
     english: Desert Autonomous Driving
@@ -150,6 +172,7 @@ nodes:
     parents: [planning]
     related: [urban]
     representative: event.desert
+    summary: 표시가 부족한 야외에서 지형과 주행 가능한 영역을 파악해 경로를 선택합니다. 장애물을 멀리서 판단하는 거리와 주행 속도의 관계가 중요합니다.
   urban:
     name: 도심 자율 주행
     english: Urban Autonomous Driving
@@ -158,29 +181,36 @@ nodes:
     fields: [robotics]
     parents: [planning]
     representative: event.urban
+    summary: '도로 구조와 교통 규칙, 다른 차량의 움직임을 함께 고려해 주행합니다. 정지한 장애물만 있는 경로 계획보다 상대의 다음 행동 예측이 중요해집니다.'
   orb-slam:
-    name: ORB-SLAM
+    name: ORB 특징 기반 단안 SLAM
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
     development: [orb-slam2]
     representative: event.orb-slam
+    summary: '영상의 이진 특징을 추적과 지도 생성, 재방문 판정에 공통 사용합니다. 단안 영상만으로 복원한 지도의 척도는 별도 단서가 필요합니다.'
+    english: ORB-SLAM
   orb-slam2:
-    name: ORB-SLAM2
+    name: ORB 기반 스테레오·깊이 확장 SLAM
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
     development: [orb-slam3]
     representative: event.orb-slam2
+    summary: 단안 방식에 더해 스테레오와 RGB-D 관측을 처리합니다. 카메라 간 거리나 깊이 측정에서 실제 길이 척도를 얻을 수 있습니다.
+    english: ORB-SLAM2
   orb-slam3:
-    name: ORB-SLAM3
+    name: ORB 기반 시각·관성 다중 지도 SLAM
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
     representative: event.orb-slam3
+    summary: 영상과 관성 측정을 함께 최적화하고 추적을 잃은 동안 따로 만든 지도도 다시 연결합니다. 여러 차례 같은 장소를 방문한 정보를 재사용할 수 있습니다.
+    english: ORB-SLAM3
   rt1:
     name: RT-1
     english: Robotics Transformer 1
@@ -190,6 +220,7 @@ nodes:
     parents: [intelligence]
     development: [rt2]
     representative: event.rt1
+    summary: 영상과 자연어 지시에서 여러 관절과 그리퍼 동작을 토큰으로 예측합니다. 하나의 트랜스포머 모형에 여러 로봇 작업의 시범을 모은 사례입니다.
   rt2:
     name: RT-2
     english: Robotics Transformer 2
@@ -198,6 +229,7 @@ nodes:
     fields: [robotics]
     parents: [intelligence]
     representative: event.rt2
+    summary: 시각·언어 모델이 로봇 행동도 기호열로 출력하도록 학습합니다. 웹 자료의 물체·개념 지식을 동작 선택에 활용하지만 실제 수행 가능한 동작은 시범의 영향을 받습니다.
   diffusion-policy:
     name: 확산 정책
     english: Diffusion Policy
@@ -206,13 +238,16 @@ nodes:
     fields: [robotics]
     parents: [intelligence]
     representative: event.diffusion-policy
+    summary: 잡음이 섞인 동작열에서 관측에 맞는 동작을 반복적으로 복원합니다. 왼쪽과 오른쪽으로 우회하는 시범을 단순 평균하면 생기는 부적절한 중간 행동을 피하는 데 유리합니다.
   fastslam:
-    name: FastSLAM
+    name: 경로 입자 기반 SLAM
     kind: topic
     nature: algorithm
     fields: [robotics]
     parents: [slam]
     representative: event.fastslam
+    summary: 경로 가설을 입자로 나타내고 각 경로를 조건으로 랜드마크 추정을 분리합니다. 가설 수가 부족하면 관측과 맞는 경로를 잃을 수 있습니다.
+    english: FastSLAM
   rrt:
     name: 급속 탐색 무작위 트리
     english: Rapidly-exploring Random Tree
@@ -224,6 +259,7 @@ nodes:
     parents: [planning]
     implementation: [ompl]
     representative: event.rrt
+    development: [rob.star]
   prm:
     name: 확률적 로드맵
     english: Probabilistic Roadmap
@@ -233,6 +269,8 @@ nodes:
     aliases: [PRM]
     parents: [planning]
     representative: event.prm
+    summary: 충돌 없는 구성을 표본으로 뽑아 국소적으로 연결하고 그래프에 출발점과 목표를 붙여 경로를 묻습니다. 같은 환경에서 여러 질의를 처리할 때 준비 비용을 나눌 수 있습니다.
+    implementation: [ompl]
   subsumption:
     name: 계층형 행동 제어
     english: Subsumption Architecture
@@ -241,6 +279,7 @@ nodes:
     fields: [robotics]
     parents: [intelligence]
     representative: event.subsumption
+    summary: 낮은 층의 빠른 반응 위에 다른 행동 층을 더하고 신호를 억제하거나 대체해 행동을 조합합니다. 중앙 모형 없이도 반응할 수 있으나 층 간 상호작용을 예측하기 어렵습니다.
   robot-intro:
     name: 로보틱스 개론 및 역사
     english: Introduction to Robotics
@@ -251,6 +290,8 @@ nodes:
     summary: 반복 작업 기계에서 자율 로봇으로 기능이 확장된 과정을 살핍니다. 감지·계획·구동의 역할을 비교해 운반과 조립에 필요한 구조를 정합니다.
     related: [intelligence, mechatronics]
     representative: event.stanford-arm
+    detail: |-
+      정해진 위치를 반복하는 팔에서는 기준점이 안정적이어야 합니다. 이동 로봇은 기준점 자체를 추정하며 움직여야 하므로 관측과 위치 추정이 행동의 일부가 됩니다.
   robot-kinematics:
     name: 로봇 기구학
     english: Robot Kinematics
@@ -259,8 +300,9 @@ nodes:
     fields: [robotics]
     summary: "관절값과 작업 공간의 목표 자세를 서로 변환합니다. 좌표계 연결과 야코비안, 특이점을 분석해 로봇 팔의 접근 자세를 결정합니다."
     foundation: [robot-dynamics, manipulation]
-    keywords: [순기구학, 역기구학]
     representative: milestone.robot-kinematics
+    detail: |-
+      순기구학은 주어진 관절 조합의 결과를 구하고 역기구학은 원하는 자세에 맞는 조합을 찾습니다. 위치 해가 존재해도 특이점 부근에서는 요구한 속도를 실현하기 어려울 수 있습니다.
   robot-dynamics:
     name: 로봇 동역학
     english: Robot Dynamics
@@ -269,8 +311,9 @@ nodes:
     fields: [robotics]
     summary: 관절 간 결합과 중력을 고려해 필요한 토크를 계산합니다. 관성 행렬과 순·역동역학으로 하중을 든 팔의 구동기 요구량을 추정합니다.
     foundation: [robot-control]
-    keywords: [역동역학]
     representative: history.robot-dynamics
+    detail: |-
+      외부 접촉과 마찰을 생략한 고정 기저 팔에서 $\tau=M(q)\ddot q+C(q,\dot q)\dot q+g(q)$입니다. 관절값 $q$의 시간 미분은 속도와 가속도이고 $M$은 관성 행렬입니다. 둘째 항은 속도 결합, $g$는 중력 보상 항입니다. 구동력 $\tau$는 회전 관절에서 N·m, 직동 관절에서 N입니다.
   robot-control:
     name: 로봇 제어
     english: Robot Control
@@ -281,6 +324,8 @@ nodes:
     related: [control]
     application: [manipulation]
     representative: milestone.robot-control
+    detail: |-
+      자유 공간에서는 위치 오차를 줄이면 목표에 가까워집니다. 접촉 뒤에는 같은 동작이 환경을 누르는 힘을 키울 수 있어 밀어야 할 방향과 따라가야 할 방향을 분리합니다.
   trajectory:
     name: 궤적 생성
     english: Trajectory Generation
@@ -290,8 +335,9 @@ nodes:
     summary: 공간 경로에 시간을 부여해 속도와 가속도의 급변을 줄입니다. 다항식 보간과 시간 스케일링으로 이송 동작의 주기를 정합니다.
     related: [planning]
     application: [robot-control]
-    keywords: [시간 매개화]
     representative: milestone.trajectory.1972
+    detail: |-
+      같은 기하 경로를 절반의 시간에 같은 비율로 따라가면 각 지점의 속도는 두 배, 가속도는 네 배입니다. 이동 주기를 줄일 때 속도 한계만 확인해서는 충분하지 않습니다.
   manipulation:
     name: 로봇 매니퓰레이션
     english: Robotic Manipulation
@@ -302,6 +348,8 @@ nodes:
     summary: 접촉을 이용해 물체를 잡고 옮기거나 원하는 자세로 바꿉니다. 마찰과 파지 안정성을 분석해 조립용 그리퍼와 접촉 위치를 정합니다.
     application: [industrial-robot]
     representative: milestone.manipulation
+    detail: |-
+      그리퍼가 물체에 닿기까지는 충돌 회피가, 닿은 뒤에는 접촉 유지가 목표입니다. 들어 올려도 버티는 파지가 회전하며 끼워 맞추는 작업에 그대로 적합한지는 별개입니다.
   mobile:
     name: 이동 로봇
     english: Mobile Robotics
@@ -312,6 +360,8 @@ nodes:
     foundation: [navigation]
     keywords: [차륜형 로봇]
     representative: event.intelligence
+    detail: |-
+      직진할 때 바퀴별 유효 반지름이 조금만 달라도 좌우 이동 거리 차이가 방향 오차로 쌓입니다. 외부 기준으로 측정한 궤적과 주행 거리 추정치를 비교합니다.
   perception:
     name: 로봇 인지
     english: Robot Perception
@@ -323,6 +373,8 @@ nodes:
     related: [fusion]
     application: [navigation]
     representative: event.intelligence
+    detail: |-
+      센서 광선이 장애물에서 반사되면 그 앞 공간은 비어 있다는 단서가 됩니다. 장애물 뒤쪽은 관측하지 못했으므로 빈 공간으로 간주할 수 없습니다.
   localization:
     name: 위치 추정
     english: Robot Localization
@@ -334,6 +386,8 @@ nodes:
     related: [slam]
     application: [navigation]
     representative: milestone.localization.1999
+    detail: |-
+      한 번의 거리 관측으로는 비슷한 복도 두 곳을 구별하기 어렵습니다. 이동 뒤 예상되는 관측과 실제 관측을 비교하면 어느 위치 가설이 더 타당한지 갱신할 수 있습니다.
   navigation:
     name: 자율주행과 내비게이션
     english: Autonomous Navigation
@@ -342,8 +396,11 @@ nodes:
     fields: [robotics]
     summary: "변하는 환경에서 목적지까지 주행하는 시스템을 구성합니다. 전역 경로와 국소 회피, 추종 제어를 통합해 배송 로봇의 주행을 평가합니다."
     related: [slam]
-    keywords: [Navigation, 자율주행, 경로 추종]
+    keywords: [Navigation, 자율주행]
     representative: event.desert
+    detail: |-
+      목적지까지의 통로 선택과 다음 순간의 제어는 다른 시간 범위에서 결정됩니다. 사람이 지나갈 때 잠시 피할지 통로 전체를 다시 계획할지에 따라 필요한 지도가 달라집니다.
+    implementation: [rob.nav2]
   multi:
     name: 다중 로봇 시스템
     english: Multi-Robot Systems
@@ -354,6 +411,8 @@ nodes:
     related: [planning, distributed]
     keywords: [군집 로봇]
     representative: milestone.multi.1988
+    detail: |-
+      좁은 통로를 여러 대가 반대 방향으로 지나려 하면 각자의 최단 경로를 더한 해가 실행 불가능할 수 있습니다. 누가 기다릴지와 어느 작업을 맡길지를 함께 최적화합니다.
   hri:
     name: 인간·로봇 상호작용
     english: Human-Robot Interaction
@@ -364,6 +423,8 @@ nodes:
     summary: "사람과 로봇이 서로의 의도를 이해하며 협업하는 방법을 연구합니다. 신호와 역할 분담, 사용성 평가를 협동 작업 설계에 적용합니다."
     related: [manipulation]
     representative: milestone.hri
+    detail: |-
+      빠른 수행만으로 협업을 평가하기 어렵습니다. 상대가 다음 동작을 예측할 수 있는지, 역할이 바뀔 때 혼란이 있는지 관찰하고 사용자가 보고한 부담과 함께 해석합니다.
   frames:
     name: 로봇 구조와 좌표계
     english: Robot Structure and Coordinate Frames
@@ -372,6 +433,7 @@ nodes:
     fields: [robotics]
     parents: [robot-kinematics]
     representative: milestone.robot-kinematics
+    summary: 링크와 관절에 좌표계를 붙여 상대 위치와 방향을 기록합니다. 센서가 본 물체를 집으려면 센서 기준에서 로봇 기준까지 변환을 올바른 순서로 합성해야 합니다.
   grasp:
     name: 파지 및 그리퍼
     english: Grasping and Grippers
@@ -380,7 +442,9 @@ nodes:
     fields: [robotics]
     parents: [manipulation]
     representative: milestone.manipulation
+    summary: '손가락이나 흡착 장치로 접촉을 만들고 물체를 지지합니다. 들어 올린 뒤의 외력과 모멘트, 접촉 위치와 표면 마찰을 함께 고려해야 합니다.'
   force:
+    related: [contact]
     name: 힘 제어 및 접촉 제어
     english: Force and Contact Control
     kind: topic
@@ -388,6 +452,7 @@ nodes:
     fields: [robotics]
     parents: [robot-control]
     representative: milestone.robot-control
+    summary: 구속된 방향에서 로봇이 환경에 가하는 힘을 조절합니다. 단단한 표면에 위치 명령만 강하게 적용하면 작은 위치 오차도 큰 접촉력을 만들 수 있습니다.
   configuration-space:
     name: 구성 공간
     english: Configuration Space
@@ -409,6 +474,8 @@ nodes:
     summary: 시작점에서 온 비용과 목표까지의 추정 비용을 합쳐 탐색할 후보를 고릅니다.
     parents: [planning, search]
     representative: event.planning
+    detail: |-
+      후보 $n$까지 확인한 경로 비용 $g(n)$과 남은 비용 추정 $h(n)$을 합쳐 $f(n)=g(n)+h(n)$가 작은 후보를 먼저 봅니다. 유한 그래프의 비음수 비용에서 일관된 휴리스틱을 쓰면 닫힌 정점을 다시 열지 않는 방식으로도 최적 경로를 찾을 수 있습니다.
   ompl:
     name: OMPL
     english: Open Motion Planning Library
@@ -425,6 +492,7 @@ nodes:
     fields: [robotics]
     summary: 로봇 조작을 위한 프레임워크입니다. OMPL을 계획기로 연결해 로봇 팔의 운동을 계획할 수 있습니다.
     parents: [planning]
+    english: MoveIt 2 Motion Planning Framework
   avoidance:
     name: 로봇팔 장애물 회피
     english: Robot Arm Obstacle Avoidance
@@ -453,6 +521,7 @@ nodes:
     summary: 로봇 소프트웨어를 노드로 구성하는 프레임워크입니다. 미들웨어 추상화 계층을 통해 DDS 구현 등을 선택합니다.
     parents: [ros]
     representative: milestone.dds
+    foundation: [moveit, rob.nav2]
   impedance:
     name: 임피던스 제어
     english: Impedance Control
@@ -463,6 +532,9 @@ nodes:
     related: [force]
     summary: 로봇이 환경과 접촉할 때 변위와 속도에 따라 어떤 힘으로 반응할지 질량·감쇠·강성으로 설계합니다.
     representative: history.impedance
+    detail: |-
+      한 축에서 목표로부터 변위 $e$가 외력 $F$에 반응하는 예는 $M\ddot e+B\dot e+Ke=F$입니다. 길이 m, 시간 s일 때 가상 질량 $M$은 kg, 감쇠 $B$는 N·s/m, 강성 $K$는 N/m, 힘은 N입니다.
+    application: [manipulation]
 events:
   event.slam:
     year: 1986
@@ -473,7 +545,7 @@ events:
   event.control:
     year: 1868
     text: 맥스웰이 회전 속도를 일정하게 유지하는 조속기의 안정성을 수학적으로 분석했다.
-    knowledge: [control]
+    knowledge: [control, ctl.feedback]
     sources: [https://www.damtp.cam.ac.uk/user/gold/pdfs/teaching/old_literature/Maxwell1868.pdf]
     stage: development
   event.intelligence:
@@ -498,7 +570,7 @@ events:
     year: 1960
     text: 칼만이 잡음이 있는 관측과 모델의 예측을 결합해 상태를 추정하는 필터를 발표했다.
     knowledge: [fusion, estimation, kalman]
-    sources: [https://cs-www.cs.yale.edu/homes/yry/readings/general/Kalman1960.pdf, https://lavalle.pl/planning/book.pdf]
+    sources: [https://cir.nii.ac.jp/crid/1360855570047666048, https://lavalle.pl/planning/book.pdf]
     stage: establishment
   event.planning:
     year: 1968
@@ -600,7 +672,7 @@ events:
     year: 2002
     text: 로봇 경로 후보별로 랜드마크의 위치를 따로 추정하도록 동시 위치 추정과 지도 작성 문제를 분해했다.
     knowledge: [fastslam]
-    sources: [https://robots.stanford.edu/papers/montemerlo.fastslam-tr.html]
+    sources: [https://aaai.org/Papers/AAAI/2002/AAAI02-089.pdf]
     stage: development
   event.rrt:
     year: 1998
@@ -629,7 +701,7 @@ events:
   milestone.multi:
     year: 2019
     text: "스턴과 동료들이 여러 이동 주체의 경로 계획에서 충돌 조건과 목표, 비교용 문제를 정리했다."
-    knowledge: [multi]
+    knowledge: [multi, rob.mapf]
     sources: [https://arxiv.org/abs/1906.08291]
     stage: establishment
   milestone.hri:
@@ -647,7 +719,7 @@ events:
   milestone.robot-kinematics:
     year: 1955
     text: 데나빗과 하텐버그가 기구의 운동 관계를 행렬로 기술하는 표기법을 발표했다.
-    knowledge: [robot-kinematics, frames]
+    knowledge: [robot-kinematics, frames, rob.dh]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
     stage: development
   milestone.trajectory.1972:
@@ -659,7 +731,7 @@ events:
   milestone.robot-control:
     year: 1981
     text: 레이버트와 크레이그가 매니퓰레이터의 위치와 힘을 결합한 제어 방법을 발표했다.
-    knowledge: [robot-control, force]
+    knowledge: [robot-control, force, rob.hybrid]
     sources: [https://hades.mech.northwestern.edu/images/7/7f/MR.pdf]
     stage: development
   milestone.manipulation:
@@ -677,7 +749,7 @@ events:
   milestone.localization.1999:
     year: 1999
     text: 이동 로봇의 위치를 몬테카를로 방법으로 추정하는 연구가 ICRA에서 발표됐다.
-    knowledge: [localization, mobile]
+    knowledge: [localization, mobile, rob.mcl]
     sources: [https://lavalle.pl/planning/book.pdf]
     stage: development
   milestone.multi.1988:
@@ -696,7 +768,7 @@ events:
     year: 1980
     stage: development
     text: "루와 워커, 폴이 로봇 팔의 컴퓨터 제어에 뉴턴·오일러 동역학을 적용하는 방법을 발표했다."
-    knowledge: [robot-dynamics]
+    knowledge: [robot-dynamics, rob.rnea]
     sources: [https://www.sciencedirect.com/science/article/pii/B9780080244525500230]
   history.kinematics:
     year: 1875

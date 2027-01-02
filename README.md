@@ -23,7 +23,7 @@ npm run dev
 
 ## 지식과 과정 추가
 
-[분야별 지식 원본](content/knowledge/)에서 과목·주제·개념과 관계, 사건과 출처를 관리한다. [저작 순서](docs/designs/mld/content.md#지식과-사건-작성)에 따라 지식만 먼저 등록하거나 [학습 경로](content/catalog.yaml)에 단원 판본을 연결한 뒤 `npm run test:content`로 검사한다.
+[분야별 지식 원본](content/knowledge/)에서 과목·주제·개념과 관계, 사건과 출처를 관리한다. [저작 순서](docs/designs/mld/content.md#지식과-사건-작성)에 따라 지식만 먼저 등록하거나 [학습 경로](content/catalog.yaml)에 단원 판본을 연결한 뒤 `npm run test:content`로 검사한다. `node scripts/knowledge-report.mjs`로 과목별 하위 주제와 개념, 수식 포함 항목 수 및 사건 수를 출력한다.
 
 ## 지식에서 학습으로
 

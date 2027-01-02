@@ -362,7 +362,7 @@ export const Atlas = memo(function Atlas({
                   <button
                     type="button"
                     className="map-subject"
-                    style={zoom < 1 ? { maxWidth: column * zoom - 8 } : undefined}
+                    style={{ maxWidth: column * zoom - 8 }}
                     aria-label={item.kind === "concept" ? `${item.name} 소개` : item.name}
                     title={[item.name, item.english].filter(Boolean).join(" · ")}
                     data-detail={item.kind !== "subject"}
@@ -398,6 +398,7 @@ export const Atlas = memo(function Atlas({
                                   <button
                                     key={`${b.id}/${id}`}
                                     type="button"
+                                    aria-label={`${items[id].name} 학습 · ${b.title ?? b.id}`}
                                     onClick={() => open(r.id, b.id)}
                                   >
                                     {items[id].name}
