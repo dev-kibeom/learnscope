@@ -87,7 +87,7 @@ events:
   assert.equal(k.years.k, -4000);
   assert.equal(k.history.k[0].id, k.history.a[0].id);
   assert.equal(k.history.k[1].id, "next");
-  const map = layout(k, "세부 포함");
+  const map = layout(k, "세부 지식");
   assert.deepEqual(new Set(map.timeline.map((n) => n.id)), new Set(Object.keys(k.nodes)));
   assert.ok(map.edges.every((e) => e.from !== "k" && e.to !== "k"));
   assert.deepEqual(navigation(k, []).choices("other").paths, []);
@@ -223,12 +223,12 @@ test("공개된 분류는 소속마다 과목과 대표 항목을 찾을 수 있
       ([, n]) => n.kind === "subject" && n.fields.includes(id),
     );
     assert.deepEqual(
-      new Set(layout(k, "과목", scope).timeline.map((n) => n.id)),
+      new Set(layout(k, "전체 과목", scope).timeline.map((n) => n.id)),
       new Set(subjects.map(([k]) => k)),
     );
     assert.deepEqual(
-      new Set(layout(k, "대표 과목", scope).timeline.map((n) => n.id)),
-      new Set(f.featured),
+      new Set(layout(k, "세부 지식", scope).timeline.map((n) => n.id)),
+      new Set(Object.keys(k.nodes).filter((key) => k.nodes[key].fields.includes(id))),
     );
   }
   for (const [id, n] of Object.entries(k.nodes)) {
@@ -268,13 +268,13 @@ events:
   assert.deepEqual(errors, []);
   assert.equal(k.years.next, undefined);
   assert.equal(k.dates.shared, "1800년 – 1805년경");
-  assert.equal(layout(k, "대표 과목").lanes[0].field, "two");
+  assert.ok(k.fields.two.featured.includes("shared"));
   assert.deepEqual(
     new Set(k.adjacent.shared.map((l) => l.kind)),
     new Set(["foundation", "prerequisite"]),
   );
   assert.deepEqual(
-    layout(k, "과목").edges.map((l) => l.from),
+    layout(k, "전체 과목").edges.map((l) => l.from),
     ["shared"],
   );
 });
@@ -399,7 +399,7 @@ references:
   assert.deepEqual(errors, []);
   assert.equal(k.dates.only, "연대 미상");
   assert.equal(knowledgeSearch(k)("제조")[0][0], "only");
-  assert.ok(layout(k, "과목").timeline.some((item) => item.id === "only"));
+  assert.ok(layout(k, "전체 과목").timeline.some((item) => item.id === "only"));
 });
 test("참고 자료에 사건 날짜를 부여할 수 없다", () => {
   const errors: string[] = [];

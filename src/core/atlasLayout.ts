@@ -2,7 +2,8 @@ import type { Knowledge } from "./knowledge.ts";
 import { dateLabel } from "./knowledge.ts";
 
 export const column = 178;
-export type Level = "세부 포함" | "과목" | "대표 과목";
+export const levels = ["전체 과목", "세부 지식"] as const;
+export type Level = (typeof levels)[number];
 export function layout(
   { fields, nodes, years, links, adjacent }: Knowledge,
   level: Level,
@@ -12,14 +13,9 @@ export function layout(
   const dated: { id: string; lane: string }[] = [];
   for (const id of Object.keys(nodes)) {
     const node = nodes[id];
-    if (level !== "세부 포함" && node.kind !== "subject") continue;
-    const field = node.fields.find(
-      (f) =>
-        fields[f] &&
-        (!scope || scope.has(f)) &&
-        (level !== "대표 과목" || fields[f].featured.includes(id)),
-    );
-    if (!field && (scope || level === "대표 과목")) continue;
+    if (level === "전체 과목" && node.kind !== "subject") continue;
+    const field = node.fields.find((f) => fields[f] && (!scope || scope.has(f)));
+    if (!field && scope) continue;
     const lane = field ?? "";
     const members = byField.get(lane) ?? [];
     members.push(id);
@@ -30,7 +26,7 @@ export function layout(
   const eras: { id: string; start?: number; end?: number }[] = [];
   // 같은 시대의 여러 분야를 묶되 한 분야에 카드가 몰리면 다음 열로 넘긴다.
   const depth = new Map<string, number>();
-  const capacity = level === "대표 과목" ? 8 : 12;
+  const capacity = 12;
   let used = 0;
   dated.sort((a, b) => Number(years[a.id]) - Number(years[b.id]));
   for (const { id, lane } of dated) {

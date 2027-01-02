@@ -229,11 +229,10 @@ desktop(
   "준비 중인 과목도 검색과 관계 탐색을 지원하고 공통 자료로 이동한다",
   async ({ page, click, shot }) => {
     const nodes = page.locator(".map-subject");
-    await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
+    await click("전체 과목");
     const knowledge = readKnowledge(files, []);
     const courses = Object.entries(knowledge.nodes).filter(([, n]) => n.kind === "subject");
-    const subjects = await nodes.count();
-    assert.equal(subjects, courses.length);
+    assert.equal(await page.getByRole("button", { name: "대표 과목", exact: true }).count(), 0);
     assert.equal(await nodes.filter({ hasText: "사영기하학" }).count(), 0);
     assert.equal(
       await nodes.evaluateAll(
@@ -278,7 +277,8 @@ desktop(
     await page.mouse.move(0, 0);
     await shot("-all");
     await page.setViewportSize({ width: 760, height: 700 });
-    await click("세부 포함");
+    await click("세부 지식");
+    await nodes.filter({ hasText: "사영기하학" }).waitFor();
     assert.equal(
       await nodes.evaluateAll((items) => {
         const boxes = items.map((node) => node.getBoundingClientRect());
@@ -294,16 +294,13 @@ desktop(
     );
     await shot("-all-narrow");
     await page.setViewportSize({ width: 1340, height: 920 });
-    await click("대표 과목");
-    const expected = new Set(Object.values(knowledge.fields).flatMap((f) => f.featured));
+    await click("전체 과목");
     assert.deepEqual(
       new Set(
         await nodes.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label"))),
       ),
-      new Set([...expected].map((id) => knowledge.nodes[id].name)),
+      new Set(courses.map(([, n]) => n.name)),
     );
-    await nodes.filter({ hasText: "선형대수" }).waitFor();
-    await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
     const slam = page.getByRole("button", { name: "SLAM", exact: true });
     await slam.hover();
     await page.locator('[data-to="SLAM"]').first().waitFor();
@@ -342,7 +339,7 @@ desktop("세부 항목은 상위 과목과 시대별 사례를 공유한다", as
   await info.getByRole("button", { name: "신경 복사장" }).click();
   await info.getByRole("heading", { name: "3D 비전", exact: true }).waitFor();
   await click("닫기");
-  await page.getByRole("button", { name: /^\d+개 과목$/ }).click();
+  await click("전체 과목");
   await page.getByRole("searchbox").fill("시간차 학습");
   await page.locator(".results button").filter({ hasText: "강화학습" }).first().click();
   await info.locator(".center-subject").getByText("시간차 학습", { exact: true }).waitFor();

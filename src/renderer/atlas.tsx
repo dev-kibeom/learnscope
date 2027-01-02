@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { column, type Level, layout } from "../core/atlasLayout";
+import { column, type Level, layout, levels } from "../core/atlasLayout";
 import type { Library } from "../core/library";
 import { navigation } from "../core/navigation";
 import { SubjectInfo } from "./subjectInfo";
@@ -25,7 +25,7 @@ export const Atlas = memo(function Atlas({
 }: View) {
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [level, setLevel] = useState<Level>("세부 포함");
+  const [level, setLevel] = useState<Level>("세부 지식");
   const { nodes: items, fields, dates, areas } = knowledge;
   const [area, setArea] = useState("");
   const [field, setField] = useState("");
@@ -103,7 +103,7 @@ export const Atlas = memo(function Atlas({
         setArea("");
         setField("");
       }
-      setLevel("세부 포함");
+      setLevel("세부 지식");
       return;
     }
 
@@ -378,7 +378,7 @@ export const Atlas = memo(function Atlas({
           </button>
         ))}
         <span className="push" />
-        {(["대표 과목", "과목", "세부 포함"] as const).map((mode) => (
+        {levels.map((mode) => (
           <button
             key={mode}
             type="button"
@@ -388,7 +388,7 @@ export const Atlas = memo(function Atlas({
               setLevel(mode);
             }}
           >
-            {mode === "과목" ? `${subjects.length}개 과목` : mode}
+            {mode}
           </button>
         ))}
         <button type="button" aria-label="축소" onClick={() => scale(1 / 1.3)}>
@@ -398,7 +398,7 @@ export const Atlas = memo(function Atlas({
           type="button"
           aria-label="지도 초기화"
           onClick={() => {
-            setLevel("세부 포함");
+            setLevel("세부 지식");
             scale(0);
           }}
         >
