@@ -198,9 +198,17 @@ desktop("전 분야 지도 확대와 이동, 전체 화면에서 과목 진입",
   );
   assert.equal(await zoom.innerText(), enlarged);
   const left = await map.evaluate((el) => el.scrollLeft);
-  await page.mouse.move(330, 300);
+  const drag = await map.evaluate((el) => {
+    const bounds = el.getBoundingClientRect();
+    for (let x = bounds.right - 40; x > bounds.left; x -= 20) {
+      const y = bounds.top + 120;
+      if (document.elementFromPoint(x, y)?.closest(".time-band")) return { x, y };
+    }
+  });
+  assert.ok(drag);
+  await page.mouse.move(drag.x, drag.y);
   await page.mouse.down();
-  await page.mouse.move(280, 300, { steps: 5 });
+  await page.mouse.move(drag.x - 50, drag.y, { steps: 5 });
   await page.mouse.up();
   assert.ok((await map.evaluate((el) => el.scrollLeft)) > left);
   await click("확대");
@@ -452,3 +460,34 @@ desktop("과목의 연표와 근거, 참고 자료와 검색어를 구분한다"
   await page.locator(".results button").first().click();
   await info.locator(".center-subject").getByText("임피던스 제어").waitFor();
 });
+
+desktop(
+  "세부 분야 열에서 공유 지식을 열고 범위 밖 검색으로 이동한다",
+  async ({ page, click, shot }) => {
+    const map = page.locator(".map-window");
+    const row = map.getByRole("button", { name: "수학 · 기하학 세부 분야" });
+    const start = await row.boundingBox();
+    await map.evaluate((el) => (el.scrollLeft = el.scrollWidth / 2));
+    assert.equal((await row.boundingBox())?.x, start?.x);
+    await row.click();
+    const group = page.getByLabel("세부 분야 선택");
+    assert.equal(await group.inputValue(), "geometry");
+    const points = map.locator(".map-subject");
+    await points.filter({ hasText: "선형대수" }).waitFor();
+    await points.filter({ hasText: "미분기하학" }).waitFor();
+    assert.equal(await points.filter({ hasText: "정수론" }).count(), 0);
+    await shot("-geometry-scope");
+    await group.selectOption("analysis");
+    await points.filter({ hasText: "미분기하학" }).click();
+    const info = page.getByRole("dialog");
+    const membership = await info.locator(".row > small").first().innerText();
+    for (const name of ["기하학", "해석학"]) assert.ok(membership.includes(name));
+    await page.keyboard.press("Escape");
+    await click("전체 과목");
+    await page.getByRole("searchbox").fill("정수론");
+    await page.locator(".results button").first().click();
+    await info.getByRole("heading", { name: "정수론", exact: true }).waitFor();
+    assert.equal(await group.inputValue(), "");
+    assert.equal(await page.getByLabel("분야 선택", { exact: true }).inputValue(), "algebra");
+  },
+);

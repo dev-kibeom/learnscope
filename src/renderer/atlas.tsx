@@ -15,7 +15,7 @@ import { navigation } from "../core/navigation";
 import { SubjectInfo } from "./subjectInfo";
 import "./atlas.css";
 
-const sidebar = 118,
+const sidebar = 220,
   header = 38;
 type View = Pick<Library, "routes" | "knowledge"> & {
   searchBox: ReactNode;
@@ -40,6 +40,7 @@ export const Atlas = memo(function Atlas({
   const { nodes: items, fields, dates, areas } = knowledge;
   const [area, setArea] = useState("");
   const [field, setField] = useState("");
+  const [subfield, setSubfield] = useState("");
   const options = useMemo(
     () => Object.keys(fields).filter((id) => !area || fields[id].areas.includes(area)),
     [area, fields],
@@ -48,17 +49,11 @@ export const Atlas = memo(function Atlas({
     () => (field ? new Set([field]) : area ? new Set(options) : undefined),
     [field, area, options],
   );
-  const subjects = useMemo(
-    () =>
-      Object.entries(items).filter(
-        ([, item]) => item.kind === "subject" && (!scope || item.fields.some((f) => scope.has(f))),
-      ),
-    [items, scope],
-  );
   const { eras, lanes, timeline, width, height, edges } = useMemo(
-    () => layout(knowledge, level, scope),
-    [knowledge, level, scope],
+    () => layout(knowledge, level, scope, subfield),
+    [knowledge, level, scope, subfield],
   );
+  const subjects = field ? timeline.filter(({ id }) => items[id].kind === "subject") : [];
   const { chapters, choices } = useMemo(() => navigation(knowledge, routes), [knowledge, routes]);
   const [full, setFull] = useState(false);
   const [hover, highlight] = useState<string>();
@@ -110,6 +105,7 @@ export const Atlas = memo(function Atlas({
     const point = timeline.find((n) => n.id === inspected);
     if (!box) return;
     if (!point) {
+      if (subfield && !knowledge.subfieldsOf(inspected, field).includes(subfield)) setSubfield("");
       if (scope && !items[inspected].fields.some((f) => scope.has(f))) {
         setArea("");
         setField("");
@@ -122,7 +118,12 @@ export const Atlas = memo(function Atlas({
       point.x * zoom - (box.clientWidth - sidebar) / 2,
       point.y * zoom - (box.clientHeight - header) / 2,
     );
-  }, [inspected, timeline, zoom, scope, items]);
+  }, [inspected, timeline, zoom, scope, items, knowledge, subfield, field]);
+  function filterField(id: string, group = "") {
+    setField(id);
+    setSubfield(group);
+    scale(0);
+  }
   const focus = inspected ?? hover;
   const neighbors = new Map<string, string>();
   if (focus) {
@@ -140,8 +141,7 @@ export const Atlas = memo(function Atlas({
             value={area}
             onChange={(e) => {
               setArea(e.target.value);
-              setField("");
-              scale(0);
+              filterField("");
             }}
           >
             <option value="">전체 학문 영역</option>
@@ -154,10 +154,7 @@ export const Atlas = memo(function Atlas({
           <select
             aria-label="분야 선택"
             value={field}
-            onChange={(e) => {
-              setField(e.target.value);
-              scale(0);
-            }}
+            onChange={(e) => filterField(e.target.value)}
           >
             <option value="">전체 분야</option>
             {options.map((id) => (
@@ -167,6 +164,20 @@ export const Atlas = memo(function Atlas({
               </option>
             ))}
           </select>
+          {field && Object.keys(fields[field].subfields).length > 0 && (
+            <select
+              aria-label="세부 분야 선택"
+              value={subfield}
+              onChange={(e) => filterField(field, e.target.value)}
+            >
+              <option value="">전체 세부 분야</option>
+              {Object.entries(fields[field].subfields).map(([key, group]) => (
+                <option key={key} value={key}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          )}
           {searchBox}
         </div>
         {field ? (
@@ -178,9 +189,9 @@ export const Atlas = memo(function Atlas({
         )}
         {field && (
           <div className="row subject-list">
-            {subjects.map(([id, n]) => (
+            {subjects.map(({ id }) => (
               <button type="button" key={id} onClick={() => inspect(id)}>
-                {n.name}
+                {items[id].name}
               </button>
             ))}
           </div>
@@ -189,6 +200,7 @@ export const Atlas = memo(function Atlas({
       <div
         className="map-window"
         ref={viewport}
+        style={{ scrollPaddingLeft: sidebar + 6 }}
         onPointerDown={(e) => {
           if (e.button !== 0 || (e.target as Element).closest("button")) return;
           const box = e.currentTarget;
@@ -210,7 +222,10 @@ export const Atlas = memo(function Atlas({
           style={{ width: sidebar + width * zoom, height: header + height * zoom }}
         >
           <div className="era-axis" style={{ height: header }}>
-            <strong style={{ width: sidebar }}>분야</strong>
+            <strong style={{ width: sidebar }}>
+              <span>분야</span>
+              <span>세부 분야</span>
+            </strong>
             {eras.map((era) => (
               <span key={era.id} style={{ width: column * zoom }}>
                 {era.label}
@@ -218,27 +233,53 @@ export const Atlas = memo(function Atlas({
             ))}
           </div>
           <div className="field-axis" style={{ width: sidebar }}>
-            {lanes.map(({ field, height, first }) => {
-              const r = routes.find((r) => r.fieldId === field && r.subjectId);
+            {lanes.map(({ field: id, height, first, groups }) => {
+              const r = routes.find((r) => r.fieldId === id && r.subjectId);
+              const info = fields[id];
               return (
-                <button
-                  key={field}
-                  className="region-title"
-                  type="button"
-                  style={{ height: height * zoom, borderLeftColor: fields[field]?.color }}
-                  onClick={() => {
-                    if (r) select(r.id);
-                    else {
-                      const i = first;
-                      const box = viewport.current;
-                      if (box)
-                        box.scrollLeft =
-                          (i + 0.5) * column * zoom - (box.clientWidth - sidebar) / 2;
-                    }
-                  }}
-                >
-                  {fields[field]?.name ?? "미분류"}
-                </button>
+                <div key={id} className="field-block" style={{ height: height * zoom }}>
+                  <div
+                    className="field-label"
+                    style={{
+                      borderLeftColor: info?.color,
+                      backgroundColor: info && `${info.color}12`,
+                    }}
+                  >
+                    <button
+                      className="region-title"
+                      type="button"
+                      onClick={() => {
+                        if (r) select(r.id);
+                        else if (viewport.current)
+                          viewport.current.scrollLeft =
+                            (first + 0.5) * column * zoom -
+                            (viewport.current.clientWidth - sidebar) / 2;
+                      }}
+                    >
+                      {info?.name ?? "미분류"}
+                    </button>
+                  </div>
+                  <div>
+                    {groups.map(({ key, height }) => {
+                      const name = info?.subfields[key]?.name ?? "미분류";
+                      const active = field === id && key === subfield;
+                      return (
+                        <button
+                          type="button"
+                          key={key}
+                          className="subfield-title"
+                          disabled={!key}
+                          aria-label={`${info?.name ?? "미분류"} · ${name} 세부 분야`}
+                          aria-pressed={active && !!key}
+                          style={{ height: height * zoom }}
+                          onClick={() => filterField(id, active ? "" : key)}
+                        >
+                          {name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -260,7 +301,11 @@ export const Atlas = memo(function Atlas({
                   height: lane.height * zoom,
                   backgroundColor: `${fields[lane.field]?.color ?? "#4382cc"}0d`,
                 }}
-              />
+              >
+                {lane.groups.map((g) => (
+                  <div key={g.key} style={{ height: g.height * zoom }} />
+                ))}
+              </div>
             ))}
             <svg
               viewBox={`0 0 ${width} ${height}`}

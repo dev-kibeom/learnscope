@@ -62,7 +62,15 @@ export function SubjectInfo({
     >
       <div className="row">
         <small>
-          {item.fields.map((id) => fields[id]?.name).join(" · ")} / {item.name}
+          {item.fields
+            .map((id) => {
+              const groups = knowledge
+                .subfieldsOf(name, id)
+                .map((key) => fields[id].subfields[key].name);
+              return groups.length ? `${fields[id].name} › ${groups.join(", ")}` : fields[id]?.name;
+            })
+            .join(" · ")}{" "}
+          / {item.name}
         </small>
         <span className="push" />
         <button type="button" onClick={() => dialog.current?.close()}>

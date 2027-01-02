@@ -416,3 +416,68 @@ references:
   );
   assert.match(errors.join(), /year/);
 });
+
+test("소속 분야마다 세부 분류를 탐색하고 전체 지도에는 공유 항목을 한 번만 표시한다", () => {
+  const k = readKnowledge(files, []);
+  for (const [id, n] of Object.entries(k.nodes)) {
+    for (const field of n.fields) assert.ok(k.subfieldsOf(id, field).length, `${field}/${id}`);
+  }
+  for (const level of ["전체 과목", "세부 지식"] as const) {
+    const all = layout(k, level).timeline.map((n) => n.id);
+    assert.equal(new Set(all).size, all.length);
+    for (const [field, f] of Object.entries(k.fields)) {
+      const scope = new Set([field]);
+      for (const key of Object.keys(f.subfields)) {
+        const selected = layout(k, level, scope, key);
+        const expected = Object.entries(k.nodes)
+          .filter(
+            ([id, n]) =>
+              (level === "세부 지식" || n.kind === "subject") &&
+              k.subfieldsOf(id, field).includes(key),
+          )
+          .map(([id]) => id);
+        assert.deepEqual(new Set(selected.timeline.map((n) => n.id)), new Set(expected));
+        assert.ok(
+          selected.edges.every((e) => expected.includes(e.from) && expected.includes(e.to)),
+        );
+      }
+    }
+  }
+});
+test("다중 상위 분류의 세부 분야를 이어받되 소속 밖 참조와 중복을 검출한다", () => {
+  const errors: string[] = [];
+  const k = readKnowledge(
+    {
+      "knowledge/sample.yaml": `
+fields:
+  one:
+    name: 분야
+    subfields:
+      a: {name: 첫, members: [x,x]}
+      b: {name: 둘, members: [y,absent]}
+      c: {name: 둘, members: [other]}
+  two: {name: 다른 분야}
+nodes:
+  x: {name: X, kind: subject, fields: [one]}
+  y: {name: Y, kind: subject, fields: [one]}
+  mid: {name: M, kind: topic, fields: [one], parents: [x,y]}
+  concept: {name: C, kind: concept, fields: [one], parents: [mid]}
+  other: {name: O, kind: topic, fields: [two], parents: [mid]}
+`,
+    },
+    errors,
+  );
+  assert.deepEqual(new Set(k.subfieldsOf("concept", "one")), new Set(["a", "b"]));
+  assert.deepEqual(k.subfieldsOf("other", "one"), []);
+  assert.ok(knowledgeSearch(k)("첫").some(([id]) => id === "concept"));
+  for (const msg of [
+    "세부 분야 소속 중복",
+    "세부 분야 이름 중복",
+    "소속 오류 other",
+    "소속 오류 absent",
+  ])
+    assert.ok(
+      errors.some((e) => e.includes(msg)),
+      msg,
+    );
+});

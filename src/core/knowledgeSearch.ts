@@ -23,6 +23,7 @@ export function knowledgeSearch(k: Knowledge) {
               field.name,
               field.english,
               ...field.aliases,
+              ...k.subfieldsOf(id, f).map((key) => field.subfields[key].name),
               ...field.areas.flatMap((a) => [k.areas[a]?.name, k.areas[a]?.english]),
             ]
           : [];

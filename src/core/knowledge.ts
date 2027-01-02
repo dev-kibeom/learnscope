@@ -23,6 +23,9 @@ const field = z.strictObject({
   name: text,
   areas: refs,
   featured: refs,
+  subfields: z
+    .record(identifier, z.strictObject({ name: text, members: z.array(identifier).min(1) }))
+    .default({}),
   english: text.optional(),
   aliases: z.array(text).default([]),
   summary: text.optional(),
@@ -207,6 +210,37 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
     }
     for (const id of Object.keys(nodes)) visit(id);
   }
+  // 세부 분야는 같은 분야에 소속된 하위 지식에만 전파한다.
+  const memberships = new Map<string, Map<string, string[]>>();
+  for (const [fieldId, field] of Object.entries(fields)) {
+    const byNode = new Map<string, string[]>();
+    memberships.set(fieldId, byNode);
+    const names = new Set<string>();
+    for (const [key, group] of Object.entries(field.subfields)) {
+      const name = normalize(group.name);
+      if (names.has(name)) errors.push(`${fieldId} · 세부 분야 이름 중복 ${group.name}`);
+      names.add(name);
+      const members = new Set(group.members);
+      if (members.size !== group.members.length)
+        errors.push(`${fieldId}/${key} · 세부 분야 소속 중복`);
+      for (const id of members) {
+        if (!nodes[id]?.fields.includes(fieldId)) {
+          errors.push(`${fieldId}/${key} · 세부 분야 소속 오류 ${id}`);
+          continue;
+        }
+        const groups = byNode.get(id) ?? [];
+        groups.push(key);
+        byNode.set(id, groups);
+        for (const child of children[id]) {
+          if (nodes[child].kind !== "subject" && nodes[child].fields.includes(fieldId))
+            members.add(child);
+        }
+      }
+    }
+  }
+  function subfieldsOf(id: string, field: string): readonly string[] {
+    return memberships.get(field)?.get(id) ?? [];
+  }
   function index<T extends z.infer<typeof reference>>(
     entries: Record<string, T>,
     target: Record<string, (T & { id: string })[]>,
@@ -274,5 +308,6 @@ export function readKnowledge(files: Record<string, string>, errors: string[]) {
     dates,
     years,
     subjectsOf,
+    subfieldsOf,
   };
 }
